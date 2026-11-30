@@ -18,7 +18,7 @@
       "typeLabel": "Loại hợp đồng",
       "policyLabel": "Chính sách phê duyệt",
       "originLabel": "Nguồn dữ liệu",
-      "searchCode": "Tìm theo mã hoặc tên hợp đồng"
+      "searchCode": "Tìm mã, tên hợp đồng"
     },
     "table": {
       "columns": {

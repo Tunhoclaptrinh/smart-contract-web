@@ -103,7 +103,7 @@ function ContractListPage() {
       breadcrumb={[{ label: t("breadcrumb.contracts") }]}
     >
       <PageContainer>
-        <Space direction="vertical" size={12} style={{ width: "100%" }}>
+        <Space orientation="vertical" size={12} style={{ width: "100%" }}>
           {supplierView ? (
             <Alert
               type="info"
