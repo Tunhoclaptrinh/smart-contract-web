@@ -1,7 +1,9 @@
 {
   "breadcrumb": {
     "contracts": "Hợp đồng",
-    "upload": "Tải hợp đồng lên"
+    "upload": "Tải hợp đồng lên",
+    "new": "Soạn hợp đồng",
+    "review": "Rà soát"
   },
   "contractList": {
     "upload": "Tải hợp đồng lên",
@@ -17,7 +19,8 @@
       "searchPlaceholder": "Tìm theo mã, tên hợp đồng, bên mua, nhà cung cấp (không cần dấu)",
       "typeLabel": "Loại hợp đồng",
       "policyLabel": "Chính sách phê duyệt",
-      "originLabel": "Nguồn dữ liệu"
+      "originLabel": "Nguồn dữ liệu",
+      "searchCode": "Tìm theo mã hoặc tên hợp đồng"
     },
     "table": {
       "columns": {
@@ -30,7 +33,9 @@
         "progress": "Tiến độ các mốc",
         "status": "Trạng thái",
         "waiting": "Đang chờ",
-        "actions": "Thao tác"
+        "actions": "Thao tác",
+        "term": "Thời hạn",
+        "updated": "Cập nhật"
       }
     },
     "progress": {
@@ -54,7 +59,9 @@
       "detail": "Xem nhanh",
       "verify": "Kiểm tra chữ ký",
       "activity": "Xem nhật ký",
-      "more": "Thao tác khác"
+      "more": "Thao tác khác",
+      "continueDraft": "Tiếp tục soạn",
+      "review": "Rà soát"
     },
     "tabs": {
       "ALL": "Tất cả"
@@ -90,7 +97,10 @@
       "openPage": "Mở trang chi tiết",
       "paymentTerms": "Thời hạn thanh toán",
       "paymentValue": "{{days}} ngày sau khi hoàn thành · lãi chậm trả {{rate}}%/năm"
-    }
+    },
+    "newDraft": "Soạn hợp đồng",
+    "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát.",
+    "error": "Không tải được danh sách hợp đồng. Thử lại sau."
   },
   "contractUpload": {
     "form": {
@@ -264,5 +274,14 @@
       "noFile": "Chưa chọn tệp hợp đồng.",
       "noSigners": "Chưa chọn người ký."
     }
+  },
+  "status": {
+    "DRAFT": "Bản nháp",
+    "IN_REVIEW": "Đang rà soát",
+    "CHANGES_REQUESTED": "Cần sửa",
+    "AGREED": "Đã thống nhất",
+    "SIGNING": "Đang ký",
+    "ACTIVE": "Có hiệu lực",
+    "CANCELLED": "Đã huỷ"
   }
 }

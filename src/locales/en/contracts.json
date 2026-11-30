@@ -1,7 +1,9 @@
 {
   "breadcrumb": {
     "contracts": "Contracts",
-    "upload": "Upload contract"
+    "upload": "Upload contract",
+    "new": "Draft a contract",
+    "review": "Review"
   },
   "contractList": {
     "upload": "Upload a contract",
@@ -17,7 +19,8 @@
       "searchPlaceholder": "Search code, title, buyer or supplier",
       "typeLabel": "Contract type",
       "policyLabel": "Approval policy",
-      "originLabel": "Data source"
+      "originLabel": "Data source",
+      "searchCode": "Search by code or title"
     },
     "table": {
       "columns": {
@@ -30,7 +33,9 @@
         "progress": "Milestones",
         "status": "Status",
         "waiting": "Waiting for",
-        "actions": "Actions"
+        "actions": "Actions",
+        "term": "Term",
+        "updated": "Updated"
       }
     },
     "progress": {
@@ -54,7 +59,9 @@
       "detail": "Quick view",
       "verify": "Verify signatures",
       "activity": "View activity",
-      "more": "More actions"
+      "more": "More actions",
+      "continueDraft": "Continue drafting",
+      "review": "Review"
     },
     "tabs": {
       "ALL": "All"
@@ -90,7 +97,10 @@
       "openPage": "Open the detail page",
       "paymentTerms": "Payment term",
       "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year"
-    }
+    },
+    "newDraft": "Draft a contract",
+    "supplierNotice": "You only see the contracts the buyer sent you for review.",
+    "error": "The contracts could not be loaded. Try again later."
   },
   "contractUpload": {
     "form": {
@@ -264,5 +274,14 @@
       "noFile": "No contract file selected.",
       "noSigners": "No signers selected."
     }
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "IN_REVIEW": "In review",
+    "CHANGES_REQUESTED": "Changes requested",
+    "AGREED": "Agreed",
+    "SIGNING": "Signing",
+    "ACTIVE": "Active",
+    "CANCELLED": "Cancelled"
   }
 }
