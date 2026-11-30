@@ -52,6 +52,18 @@ function pages() {
       path: "/home",
       lazy: () => import("@/shared/pages/HomePage").then(asRoute),
     },
+    ...(
+      [
+        ["/audit/overview", () => import("@/features/audit/DashboardPage")],
+        ["/audit/entries", () => import("@/features/audit/ActivityLogPage")],
+        ["/audit/integrity", () => import("@/features/audit/IntegrityPage")],
+        ["/audit/dlq", () => import("@/features/audit/DlqPage")],
+        [
+          "/audit/notifications",
+          () => import("@/features/audit/NotificationsPage"),
+        ],
+      ] as const
+    ).map(([path, load]) => ({ path, lazy: () => load().then(asRoute) })),
     // Platform base: the generic CRUD screen for every resource and the permission matrix.
     // Business screens are added here, one lazy route each, as they are moved in.
     {

@@ -317,5 +317,50 @@
   "scope": {
     "all": "Everyone",
     "mine": "Mine ({{count}})"
+  },
+  "tv6": {
+    "group": "Audit",
+    "entries": "Audit journal",
+    "integrity": "Integrity check",
+    "source": "Source service",
+    "sequence": "Sequence",
+    "action": "Action",
+    "record": "Record",
+    "time": "Time",
+    "status": "Status",
+    "sealed": "Sealed records",
+    "head": "Chain head hash",
+    "anchor": "Anchor comparison",
+    "problem": "First problem",
+    "valid": "Valid",
+    "broken": "Broken",
+    "unknown": "No data",
+    "overview": "Overview",
+    "dlq": "Dead-letter queue",
+    "queue": "Queue",
+    "event": "Event",
+    "attempts": "Attempts",
+    "replay": "Replay",
+    "confirmReplay": "Replay into the original queue?",
+    "replayError": "The parked delivery could not be replayed.",
+    "notifications": "Notifications",
+    "unread": "Unread notifications",
+    "read": "Read",
+    "markRead": "Mark as read",
+    "readError": "The notification could not be marked as read.",
+    "all": "All services",
+    "empty": "No records yet",
+    "error": "Could not load data. Try again.",
+    "denied": "You do not have access to this screen.",
+    "loading": "Loading",
+    "refresh": "Reload",
+    "anchorStatus": {
+      "MATCH": "Match",
+      "MISMATCH": "Mismatch",
+      "NOT_FOUND": "Missing entry"
+    },
+    "eventNames": {
+      "signing_step_ready": "Ready for your signature"
+    }
   }
 }
