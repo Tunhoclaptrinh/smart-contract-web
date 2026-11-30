@@ -2,7 +2,8 @@
   "breadcrumb": {
     "contracts": "Hợp đồng",
     "upload": "Tải hợp đồng lên",
-    "new": "Soạn hợp đồng"
+    "new": "Soạn hợp đồng",
+    "review": "Rà soát"
   },
   "contractList": {
     "upload": "Tải hợp đồng lên",
@@ -389,6 +390,88 @@
     "UNKNOWN": "Không lưu được. Thử lại sau.",
     "TITLE_REQUIRED": "Nhập tên hợp đồng.",
     "INVALID_TITLE": "Tên hợp đồng tối đa 250 ký tự.",
-    "TOO_LONG": "Tối đa {{max}} ký tự."
+    "TOO_LONG": "Tối đa {{max}} ký tự.",
+    "INVALID_TRANSITION": "Hợp đồng không còn ở bước cho phép thao tác này. Màn đã tải trạng thái mới nhất.",
+    "CONFIRMATION_RESET": "Điều khoản vừa đổi sang bản mới. Hãy đọc lại rồi xác nhận.",
+    "REASON_REQUIRED": "Hãy ghi rõ cần sửa gì."
+  },
+  "review": {
+    "agreement": {
+      "title": "Hai bên đồng thuận",
+      "BUYER": "Bên mua",
+      "SUPPLIER": "Bên bán",
+      "confirmed": "Đã xác nhận bản {{version}}",
+      "waiting": "Chưa xác nhận",
+      "notSent": "Chưa gửi rà soát",
+      "agreed": "Hai bên đã thống nhất điều khoản bản {{version}}.",
+      "hint": "Mỗi lần sửa điều khoản, các xác nhận cũ bị huỷ và hai bên xác nhận lại."
+    },
+    "actions": {
+      "SUBMIT_REVIEW": "Gửi bên bán rà soát",
+      "REQUEST_CHANGES": "Yêu cầu sửa",
+      "CONFIRM": "Xác nhận điều khoản",
+      "CANCEL": "Huỷ hợp đồng",
+      "edit": "Sửa bản nháp"
+    },
+    "confirm": {
+      "SUBMIT_REVIEW": "Gửi hợp đồng cho bên bán rà soát? Trong lúc rà soát, điều khoản không sửa được.",
+      "CONFIRM": "Xác nhận đồng ý với điều khoản bản {{version}}?",
+      "ok": "Đồng ý",
+      "cancel": "Thôi"
+    },
+    "reason": {
+      "REQUEST_CHANGES": "Cần sửa gì",
+      "REQUEST_CHANGESPlaceholder": "Ví dụ: lùi hạn giao hàng sang tháng 4",
+      "CANCEL": "Lý do huỷ (không bắt buộc)",
+      "CANCELPlaceholder": "Ví dụ: bên mua dừng dự án",
+      "required": "Hãy ghi rõ cần sửa gì để bên mua biết."
+    },
+    "done": {
+      "SUBMIT_REVIEW": "Đã gửi bên bán rà soát.",
+      "REQUEST_CHANGES": "Đã gửi yêu cầu sửa cho bên mua.",
+      "CONFIRM": "Đã xác nhận điều khoản.",
+      "CANCEL": "Đã huỷ hợp đồng."
+    },
+    "changeRequest": "Bên bán yêu cầu sửa ({{date}}): {{reason}}",
+    "cancelled": "Hợp đồng đã huỷ.",
+    "cancelledBecause": "Hợp đồng đã huỷ: {{reason}}",
+    "notReady": "Chưa gửi rà soát được. Sửa các mục sau trong bản nháp:",
+    "conflict": "Hợp đồng vừa được người khác sửa. Màn đã tải bản mới nhất, hãy xem lại rồi làm tiếp.",
+    "terms": {
+      "title": "Điều khoản",
+      "buyer": "Bên mua",
+      "supplier": "Bên bán",
+      "type": "Loại hợp đồng",
+      "value": "Giá trị",
+      "period": "Thời hạn",
+      "policy": "Phê duyệt chi",
+      "penalty": "Phạt chậm tiến độ",
+      "penaltyValue": "Ân hạn {{grace}} ngày, {{rate}}%/ngày, trần {{cap}}%",
+      "payment": "Thanh toán",
+      "paymentValue": "{{days}} ngày sau khi hoàn thành, lãi chậm trả {{rate}}%/năm",
+      "noPayment": "Không có điều khoản trả chậm",
+      "version": "Bản điều khoản"
+    },
+    "milestones": {
+      "title": "Mốc thanh toán"
+    },
+    "people": {
+      "title": "Thành viên và người ký",
+      "members": "Thành viên",
+      "signers": "Thứ tự ký",
+      "noSigners": "Chưa chọn người ký",
+      "duties": "Thực hiện mốc {{executes}}; duyệt mốc {{approves}}",
+      "executes": "Thực hiện mốc {{list}}",
+      "approves": "Duyệt mốc {{list}}",
+      "noDuty": "Chưa giao mốc"
+    },
+    "comments": {
+      "title": "Trao đổi",
+      "empty": "Chưa có trao đổi. Ghi câu hỏi hoặc đề xuất về điều khoản ở đây.",
+      "placeholder": "Viết trao đổi cho bên kia",
+      "send": "Gửi",
+      "closed": "Trao đổi đã đóng vì hợp đồng không còn ở giai đoạn thương lượng.",
+      "you": "Bạn"
+    }
   }
 }
