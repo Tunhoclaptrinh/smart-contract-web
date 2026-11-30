@@ -317,5 +317,50 @@
   "scope": {
     "all": "Mọi người",
     "mine": "Do tôi ({{count}})"
+  },
+  "tv6": {
+    "group": "Kiểm toán",
+    "entries": "Nhật ký",
+    "integrity": "Kiểm tra toàn vẹn",
+    "source": "Dịch vụ nguồn",
+    "sequence": "Số thứ tự",
+    "action": "Thao tác",
+    "record": "Bản ghi",
+    "time": "Thời điểm",
+    "status": "Trạng thái",
+    "sealed": "Số mục đã niêm phong",
+    "head": "Mã băm đầu chuỗi",
+    "anchor": "Đối chiếu neo",
+    "problem": "Lỗi đầu tiên",
+    "valid": "Hợp lệ",
+    "broken": "Sai lệch",
+    "unknown": "Chưa có dữ liệu",
+    "overview": "Tổng quan",
+    "dlq": "Hàng đợi lỗi",
+    "queue": "Hàng đợi",
+    "event": "Sự kiện",
+    "attempts": "Số lần thử",
+    "replay": "Phát lại",
+    "confirmReplay": "Phát lại vào hàng đợi gốc?",
+    "replayError": "Không thể phát lại thông điệp lỗi.",
+    "notifications": "Thông báo",
+    "unread": "Thông báo chưa đọc",
+    "read": "Đã đọc",
+    "markRead": "Đánh dấu đã đọc",
+    "readError": "Không thể đánh dấu thông báo đã đọc.",
+    "all": "Tất cả",
+    "empty": "Chưa có bản ghi",
+    "error": "Không tải được dữ liệu. Hãy thử lại.",
+    "denied": "Bạn không có quyền mở màn hình này.",
+    "loading": "Đang tải",
+    "refresh": "Làm mới",
+    "anchorStatus": {
+      "MATCH": "Khớp",
+      "MISMATCH": "Sai lệch",
+      "NOT_FOUND": "Thiếu mục đối chiếu"
+    },
+    "eventNames": {
+      "signing_step_ready": "Đến lượt bạn ký"
+    }
   }
 }
