@@ -1,5 +1,9 @@
 import type { ComponentType } from "react";
-import { HomeOutlined, SettingOutlined } from "@ant-design/icons";
+import {
+  FileTextOutlined,
+  HomeOutlined,
+  SettingOutlined,
+} from "@ant-design/icons";
 import type { Role } from "../api/types";
 
 /**
@@ -7,7 +11,7 @@ import type { Role } from "../api/types";
  * adds its key here, its item to `byRole` and its route permission to `ROUTE_PERMISSIONS` when it
  * is moved in.
  */
-export type NavKey = "home" | "platform";
+export type NavKey = "home" | "platform" | "contracts";
 
 export interface NavChild {
   /** Route path; also the menu key so the open route is highlighted. */
@@ -70,7 +74,16 @@ const platform: NavItem = {
   ],
 };
 
+/** Contract drafting and review (TV2, contract service). */
+const contracts: NavItem = {
+  key: "contracts",
+  to: "/contracts",
+  icon: FileTextOutlined,
+  labelKey: "nav.contracts",
+};
+
 const base: NavSection[] = [
+  { labelKey: "nav.groups.workflow", items: [contracts] },
   { labelKey: "nav.groups.data", items: [home, platform] },
 ];
 
@@ -98,6 +111,8 @@ export const navByRole = Object.fromEntries(
 const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/platform/permissions", "permissions:read"],
   ["/account/invite", "users:create"],
+  ["/contracts/new", "contracts:draft-write"],
+  ["/contracts", "contracts:read"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [
     `/platform/${name}`,
     `${name}:read`,
