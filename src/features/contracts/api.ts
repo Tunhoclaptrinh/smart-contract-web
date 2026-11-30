@@ -7,8 +7,10 @@ import type {
   ContractSummary,
   ContractTemplate,
   ContractTerms,
+  ContractComment,
   Member,
   MilestoneInput,
+  ReviewAction,
 } from "./types";
 
 /** The contracts the caller is a member of, one page (BR-A01: a supplier only after review). */
@@ -57,3 +59,27 @@ export const putMilestones = (
 
 export const putMembers = (id: string, version: number, members: Member[]) =>
   platform.put<Contract>(`${contractPath(id)}/members`, { version, members });
+
+/**
+ * A step of the review (BR-A02) on the version the member read: 409 VERSION_CONFLICT, or
+ * CONFIRMATION_RESET for a confirmation of terms that changed meanwhile (BR-A08).
+ */
+export const transitionContract = (
+  id: string,
+  version: number,
+  action: ReviewAction,
+  reason?: string,
+) =>
+  platform.post<Contract>(`${contractPath(id)}/transitions`, {
+    action,
+    version,
+    ...(reason ? { reason } : {}),
+  });
+
+/** The review thread, oldest first. */
+export const listComments = (id: string) =>
+  platform.get<ContractComment[]>(`${contractPath(id)}/comments`);
+
+/** A member adds to the thread while the terms are discussed (409 CONTRACT_LOCKED after). */
+export const postComment = (id: string, text: string) =>
+  platform.post<ContractComment>(`${contractPath(id)}/comments`, { text });
