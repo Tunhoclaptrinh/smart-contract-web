@@ -127,6 +127,7 @@ describe("problemOf", () => {
     expect(problemOf(error)).toEqual({
       code: "REQUIRED",
       fields: { title: "REQUIRED" },
+      issues: [{ field: "title", code: "REQUIRED" }],
     });
   });
 
@@ -134,6 +135,7 @@ describe("problemOf", () => {
     expect(problemOf(new TypeError("Failed to fetch"))).toEqual({
       code: "UNKNOWN",
       fields: {},
+      issues: [],
     });
   });
 });

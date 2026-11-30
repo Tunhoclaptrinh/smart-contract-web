@@ -142,17 +142,21 @@ export function listProblems(
 }
 
 /**
- * What a failed save tells the form: the business code for the banner and the refused fields.
- * Anything that is not an API answer (network down) has no fields and a generic code.
+ * What a failed save tells the screen: the business code for the banner, the refused fields of the
+ * terms form, and every field problem for the steps that read rows from it. Anything that is not an
+ * API answer (network down) is UNKNOWN with no fields.
  */
 export function problemOf(error: unknown): {
   code: string;
   fields: Record<string, string>;
+  issues: FieldIssue[];
 } {
-  if (!(error instanceof ApiError)) return { code: "UNKNOWN", fields: {} };
+  if (!(error instanceof ApiError))
+    return { code: "UNKNOWN", fields: {}, issues: [] };
   // A 400 carries `REQUIRED:title`; the field list says the same per field.
   return {
     code: error.code.split(":")[0],
     fields: fieldProblems(error.errors),
+    issues: error.errors,
   };
 }
