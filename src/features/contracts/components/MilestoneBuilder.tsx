@@ -133,12 +133,12 @@ function MilestoneTable() {
           ),
         },
         {
-          key: "valueMillion",
-          title: t("draft.milestones.valueMillion"),
+          key: "plannedVnd",
+          title: t("draft.milestones.plannedVnd"),
           align: "right",
           width: 130,
           // The service's amount for the saved share; it recomputes on save.
-          render: (_, row) => formatDecimalString(row.valueMillion),
+          render: (_, row) => formatDecimalString(row.plannedVnd),
         },
         {
           key: "dueDate",

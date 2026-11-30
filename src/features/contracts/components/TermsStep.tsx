@@ -11,6 +11,7 @@ import {
   Select,
   Switch,
 } from "antd";
+import { formatDecimalString } from "@/shared/lib/format";
 import { StepSection } from "./StepSection";
 import { LEGAL_PENALTY_CAP_PCT } from "@scw/contracts";
 import { termProblems, type TermsForm } from "../lib/draftForm";
@@ -174,11 +175,23 @@ export function TermsStep({
         <Row gutter={16}>
           <Col xs={24} md={8}>
             <Form.Item
-              name="valueMillion"
-              label={t("draft.terms.valueMillion")}
+              name="valueVnd"
+              label={t("draft.terms.valueVnd")}
               rules={[required]}
             >
-              <Input inputMode="decimal" data-testid="terms-value" />
+              {/* Whole VND kept as a string (no float), grouped as the user reads it. */}
+              <InputNumber<string>
+                stringMode
+                min="1"
+                precision={0}
+                controls={false}
+                formatter={(value) =>
+                  value ? formatDecimalString(String(value)) : ""
+                }
+                parser={(text) => (text ?? "").replace(/\D/g, "")}
+                style={{ width: "100%" }}
+                data-testid="terms-value"
+              />
             </Form.Item>
           </Col>
           <Col xs={24} md={10}>

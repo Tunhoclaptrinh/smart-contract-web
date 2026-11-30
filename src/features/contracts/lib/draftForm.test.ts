@@ -19,7 +19,7 @@ const template: ContractTemplate = {
   signerRoles: "CONTRACT_OWNER;SUPPLIER",
   contractType: "GOODS_SUPPLY",
   approvalPolicy: "SINGLE_BUYER_APPROVAL",
-  valueMillion: "1000.00",
+  valueVnd: "1000000000",
   graceDays: 5,
   penaltyRatePct: "0.10",
   maxPenaltyPct: "8.00",
@@ -30,7 +30,7 @@ const form = (overrides: Partial<TermsForm> = {}): TermsForm => ({
   title: "  Cung cấp máy chủ ",
   type: "GOODS_SUPPLY",
   supplierId: "S015",
-  valueMillion: "1250.50",
+  valueVnd: "1250500000",
   period: [dayjs("2026-12-01"), dayjs("2027-06-30")],
   approvalPolicy: "SINGLE_BUYER_APPROVAL",
   graceDays: 5,
@@ -102,6 +102,22 @@ describe("termProblems", () => {
       maxPenaltyPct: "PENALTY_OVER_LEGAL_CAP",
       period: "INVALID_DATES",
     });
+  });
+
+  it("takes the value in whole VND, above zero and up to 1,000 billion", () => {
+    for (const value of ["1", "1250500000", "1000000000000"])
+      expect(termProblems(form({ valueVnd: value }))).toEqual({});
+    for (const value of [
+      "0",
+      "1250.50",
+      "1.250.500",
+      "abc",
+      "",
+      "1000000000001",
+    ])
+      expect(termProblems(form({ valueVnd: value }))).toEqual({
+        valueVnd: "INVALID_VALUE",
+      });
   });
 
   it("asks for both payment terms or none", () => {

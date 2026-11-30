@@ -79,7 +79,8 @@ export interface ContractTemplate {
   signerRoles: string;
   contractType: ContractType;
   approvalPolicy: ApprovalPolicy;
-  valueMillion: string;
+  /** Default contract value, whole VND. */
+  valueVnd: string;
   graceDays: number;
   penaltyRatePct: string;
   maxPenaltyPct: string;
@@ -119,7 +120,8 @@ export interface MilestoneInput {
 export interface Milestone extends MilestoneInput {
   type: string;
   name: string;
-  valueMillion: string;
+  /** The milestone's share of the value, whole VND; the service computes it. */
+  plannedVnd: string;
   source: "WORKFLOW" | "EDITED";
 }
 
@@ -136,7 +138,8 @@ export interface ContractTerms {
   title: string;
   type: ContractType;
   supplierId: string;
-  valueMillion: string;
+  /** Whole VND (money-vnd.v1). */
+  valueVnd: string;
   startDate: string;
   endDate: string;
   approvalPolicy?: ApprovalPolicy;

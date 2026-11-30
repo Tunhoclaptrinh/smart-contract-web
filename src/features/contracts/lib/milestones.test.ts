@@ -8,7 +8,7 @@ const milestone = (sequence: number, paymentPercent: string): Milestone => ({
   type: "DELIVERY",
   name: "Goods Delivery",
   paymentPercent,
-  valueMillion: "0.00",
+  plannedVnd: "0",
   dueDate: "2027-03-12",
   eventTypes: ["DELIVERY"],
   latePenalty: true,

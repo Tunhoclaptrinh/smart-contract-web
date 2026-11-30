@@ -15,7 +15,8 @@ export interface TermsForm {
   title: string;
   type: ContractType;
   supplierId: string;
-  valueMillion: string;
+  /** Whole VND, digits only. */
+  valueVnd: string;
   period: [Dayjs, Dayjs];
   approvalPolicy: ApprovalPolicy;
   graceDays: number;
@@ -46,7 +47,7 @@ export function fromTemplate(
   return {
     templateId: template.id,
     type: template.contractType,
-    valueMillion: template.valueMillion,
+    valueVnd: template.valueVnd,
     period: [start, start.add(6, "month").subtract(1, "day")],
     approvalPolicy: template.approvalPolicy,
     graceDays: template.graceDays,
@@ -65,7 +66,7 @@ export function fromContract(contract: Contract): TermsForm {
     title: contract.title,
     type: contract.type,
     supplierId: contract.supplierId,
-    valueMillion: contract.valueMillion,
+    valueVnd: contract.valueVnd,
     period: [dayjs(contract.startDate), dayjs(contract.endDate)],
     approvalPolicy: contract.approvalPolicy,
     graceDays: contract.graceDays,
@@ -85,7 +86,7 @@ export function toTerms(
     title: form.title.trim(),
     type: form.type,
     supplierId: form.supplierId.trim(),
-    valueMillion: form.valueMillion.trim(),
+    valueVnd: String(form.valueVnd ?? "").trim(),
     startDate: form.period[0].format(DAY),
     endDate: form.period[1].format(DAY),
     approvalPolicy: form.approvalPolicy,
@@ -99,14 +100,28 @@ export function toTerms(
   };
 }
 
+/** The largest contract value the service takes, whole VND (1,000 billion). */
+export const MAX_CONTRACT_VND = 1_000_000_000_000n;
+const VND = /^(?:0|[1-9]\d*)$/;
+
+/** Whether a value is whole VND, above zero and within the service's limit. */
+export const validVnd = (value: string) =>
+  VND.test(value) && BigInt(value) > 0n && BigInt(value) <= MAX_CONTRACT_VND;
+
 /**
- * The rules the web and the service share (`draftProblems` of @scw/contracts: value, dates, the
- * penalty and its legal cap, payment terms), by form field, checked before sending. The service
- * checks them again with the cap of the type's legal profile (BR-A05, P1).
+ * The rules the web and the service share (`draftProblems` of @scw/contracts: dates, the penalty
+ * and its legal cap, payment terms), by form field, checked before sending. The value is whole
+ * VND, checked here until the shared rules take it. The service checks them all again with the
+ * cap of the type's legal profile (BR-A05, P1).
  */
 export function termProblems(form: TermsForm): Record<string, string> {
-  const problems: Record<string, string> = {};
-  for (const [field, code] of Object.entries(draftProblems(toTerms(form))))
+  const terms = toTerms(form);
+  // The shared rules still read the value in millions: any valid one stands in for it.
+  const shared = draftProblems({ ...terms, valueMillion: "1" });
+  const problems: Record<string, string> = validVnd(terms.valueVnd)
+    ? {}
+    : { valueVnd: "INVALID_VALUE" };
+  for (const [field, code] of Object.entries(shared))
     problems[formField(field)] ??= code;
   return problems;
 }

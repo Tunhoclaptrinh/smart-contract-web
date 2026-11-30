@@ -18,7 +18,7 @@ const template: ContractTemplate = {
   signerRoles: "CONTRACT_OWNER;SUPPLIER",
   contractType: "GOODS_SUPPLY",
   approvalPolicy: "SINGLE_BUYER_APPROVAL",
-  valueMillion: "1000.00",
+  valueVnd: "1000000000",
   graceDays: 5,
   penaltyRatePct: "0.10",
   maxPenaltyPct: "8.00",
@@ -33,7 +33,7 @@ const contract = (overrides: Partial<Contract> = {}): Contract => ({
   type: "GOODS_SUPPLY",
   organizationId: "B010",
   supplierId: "S015",
-  valueMillion: "1000.00",
+  valueVnd: "1000000000",
   startDate: "2026-12-01",
   endDate: "2027-06-30",
   version: 2,
@@ -56,7 +56,7 @@ const contract = (overrides: Partial<Contract> = {}): Contract => ({
       type: "SIGNING",
       name: "Contract Signing",
       paymentPercent: "40.00",
-      valueMillion: "400.00",
+      plannedVnd: "400000000",
       dueDate: "2026-12-12",
       eventTypes: ["CONTRACT_SIGNED"],
       latePenalty: false,
@@ -68,7 +68,7 @@ const contract = (overrides: Partial<Contract> = {}): Contract => ({
       type: "DELIVERY",
       name: "Goods Delivery",
       paymentPercent: "60.00",
-      valueMillion: "600.00",
+      plannedVnd: "600000000",
       dueDate: "2027-03-12",
       eventTypes: ["DELIVERY"],
       latePenalty: true,
@@ -136,11 +136,34 @@ describe("drafting a contract", () => {
       title: "Cung cấp máy chủ",
       supplierId: "S015",
       type: "GOODS_SUPPLY",
+      valueVnd: "1000000000",
       maxPenaltyPct: "8.00",
       paymentTermDays: 30,
       latePaymentRatePct: "10.00",
     });
     expect(String(body.startDate)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("shows the value grouped and sends the digits as whole VND", async () => {
+    serveTemplates();
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.post("*/api/v1/contracts", async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return ok(contract(), { status: 201 });
+      }),
+    );
+    renderDraft();
+    const user = userEvent.setup();
+    const value = await screen.findByTestId("terms-value");
+    expect(value).toHaveValue("1.000.000.000");
+    await user.clear(value);
+    await user.type(value, "1250500000");
+    expect(value).toHaveValue("1.250.500.000");
+    await user.type(screen.getByTestId("terms-title"), "X");
+    await user.type(screen.getByTestId("terms-supplier"), "S015");
+    await user.click(screen.getByTestId("terms-submit"));
+    await waitFor(() => expect(body.valueVnd).toBe("1250500000"));
   });
 
   it("warns before sending a penalty cap above the legal 8% (BR-A05)", async () => {
