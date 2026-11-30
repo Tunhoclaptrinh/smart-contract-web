@@ -27,26 +27,27 @@ const dutiesOf = (member: Member, duty: "EXECUTOR" | "APPROVER") =>
     .map((item) => item.sequence)
     .sort((a, b) => a - b);
 
-/** The member list `PUT /contracts/{id}/members` takes; empty rows are left out. */
+/**
+ * The member list `PUT /contracts/{id}/members` takes, every row in screen order: the service's
+ * problems (`members.2.userId`) then point at the row the user sees, a blank one included.
+ */
 export function toMembers(rows: MemberRow[]): Member[] {
-  return rows
-    .filter((row) => row.userId.trim())
-    .map((row) => ({
-      userId: row.userId.trim(),
-      party: row.party,
-      ...(row.role ? { role: row.role } : {}),
-      duties: [
-        ...row.executes.map((sequence) => ({
-          sequence,
-          duty: "EXECUTOR" as const,
-        })),
-        ...row.approves.map((sequence) => ({
-          sequence,
-          duty: "APPROVER" as const,
-        })),
-      ],
-      eventTypes: row.eventTypes,
-    }));
+  return rows.map((row) => ({
+    userId: row.userId.trim(),
+    party: row.party,
+    ...(row.role ? { role: row.role } : {}),
+    duties: [
+      ...row.executes.map((sequence) => ({
+        sequence,
+        duty: "EXECUTOR" as const,
+      })),
+      ...row.approves.map((sequence) => ({
+        sequence,
+        duty: "APPROVER" as const,
+      })),
+    ],
+    eventTypes: row.eventTypes,
+  }));
 }
 
 /**
@@ -56,16 +57,24 @@ export function toMembers(rows: MemberRow[]): Member[] {
 export const sodClash = (row: Pick<MemberRow, "executes" | "approves">) =>
   row.executes.filter((sequence) => row.approves.includes(sequence));
 
-/** The signers `PATCH` takes, in order; empty rows are left out. */
-export const toSigners = (rows: Signer[]): Signer[] =>
-  rows
-    .filter((row) => row.userId.trim())
-    .map((row) => ({ party: row.party, userId: row.userId.trim() }));
+/** The most signers a contract has (`signers.maxItems`, openapi.yaml); the service checks it. */
+export const MAX_SIGNERS = 4;
 
-/** Swaps a row with the one above it (signing order). */
-export function moveUp<T>(rows: T[], index: number): T[] {
-  if (index <= 0 || index >= rows.length) return rows;
+/** The signers `PATCH` takes, every row in order, so `signers.1.userId` is the second on screen. */
+export const toSigners = (rows: Signer[]): Signer[] =>
+  rows.map((row) => ({ party: row.party, userId: row.userId.trim() }));
+
+/** Whether a signer is still a member of their party; the service requires it on SUBMIT_REVIEW. */
+export const isMemberSigner = (signer: Signer, rows: MemberRow[]) =>
+  rows.some(
+    (row) => row.party === signer.party && row.userId.trim() === signer.userId,
+  );
+
+/** Moves a row one place up (-1) or down (+1); out of range leaves the order as it is. */
+export function move<T>(rows: T[], index: number, by: -1 | 1): T[] {
+  const target = index + by;
+  if (index < 0 || target < 0 || target >= rows.length) return rows;
   const next = [...rows];
-  [next[index - 1], next[index]] = [next[index], next[index - 1]];
+  [next[index], next[target]] = [next[target], next[index]];
   return next;
 }

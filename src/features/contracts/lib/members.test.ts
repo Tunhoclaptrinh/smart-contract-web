@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { listProblems } from "./draftForm";
 import {
-  moveUp,
+  isMemberSigner,
+  move,
   sodClash,
   toMemberRows,
   toMembers,
@@ -35,7 +36,7 @@ describe("members", () => {
     ]);
   });
 
-  it("leaves empty rows out and trims ids", () => {
+  it("sends every row in screen order, trimmed, so problems match the rows", () => {
     const rows = [
       {
         userId: " u-sup ",
@@ -52,7 +53,7 @@ describe("members", () => {
         eventTypes: [],
       },
     ];
-    expect(toMembers(rows).map((m) => m.userId)).toEqual(["u-sup"]);
+    expect(toMembers(rows).map((m) => m.userId)).toEqual(["u-sup", ""]);
   });
 
   it("finds a milestone a member would both execute and approve (BR-A07)", () => {
@@ -62,7 +63,7 @@ describe("members", () => {
 });
 
 describe("signers", () => {
-  it("keeps the order and drops empty rows", () => {
+  it("keeps the order and every row", () => {
     expect(
       toSigners([
         { party: "BUYER", userId: "u-owner" },
@@ -71,13 +72,37 @@ describe("signers", () => {
       ]),
     ).toEqual([
       { party: "BUYER", userId: "u-owner" },
+      { party: "SUPPLIER", userId: "" },
       { party: "SUPPLIER", userId: "u-sup" },
     ]);
   });
 
-  it("moves a signer up, never past the first", () => {
-    expect(moveUp(["a", "b", "c"], 2)).toEqual(["a", "c", "b"]);
-    expect(moveUp(["a", "b"], 0)).toEqual(["a", "b"]);
+  it("moves a signer up or down, never past the ends", () => {
+    expect(move(["a", "b", "c"], 2, -1)).toEqual(["a", "c", "b"]);
+    expect(move(["a", "b", "c"], 0, 1)).toEqual(["b", "a", "c"]);
+    expect(move(["a", "b"], 0, -1)).toEqual(["a", "b"]);
+    expect(move(["a", "b"], 1, 1)).toEqual(["a", "b"]);
+  });
+
+  it("a signer must still be a member of their party", () => {
+    const rows = [
+      {
+        userId: "u-owner",
+        party: "BUYER" as const,
+        executes: [],
+        approves: [],
+        eventTypes: [],
+      },
+    ];
+    expect(isMemberSigner({ party: "BUYER", userId: "u-owner" }, rows)).toBe(
+      true,
+    );
+    expect(isMemberSigner({ party: "SUPPLIER", userId: "u-owner" }, rows)).toBe(
+      false,
+    );
+    expect(isMemberSigner({ party: "BUYER", userId: "u-gone" }, rows)).toBe(
+      false,
+    );
   });
 
   it("reads the service's signer problems by row", () => {

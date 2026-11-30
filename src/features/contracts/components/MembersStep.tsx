@@ -1,22 +1,17 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Alert, Button, Input, Select, Space, Table, Typography } from "antd";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { SignerOrderActions } from "@/shared/ui/SignerOrderActions";
+import { useErrorText } from "../lib/errorText";
 import {
-  Alert,
-  Button,
-  Form,
-  Input,
-  Select,
-  Space,
-  Table,
-  Typography,
-} from "antd";
-import {
-  ArrowUpOutlined,
-  DeleteOutlined,
-  PlusOutlined,
-} from "@ant-design/icons";
-import { StepSection } from "./StepSection";
-import { moveUp, sodClash, toMemberRows, type MemberRow } from "../lib/members";
+  MAX_SIGNERS,
+  isMemberSigner,
+  move,
+  sodClash,
+  toMemberRows,
+  type MemberRow,
+} from "../lib/members";
 import {
   EVENT_TYPES,
   type Member,
@@ -24,6 +19,8 @@ import {
   type Party,
   type Signer,
 } from "../types";
+import { FieldError } from "./FieldError";
+import { StepSection } from "./StepSection";
 
 type Problems = Record<number, Record<string, string>>;
 
@@ -39,7 +36,6 @@ interface Props {
 }
 
 const PARTIES: Party[] = ["BUYER", "SUPPLIER"];
-const MAX_SIGNERS = 4;
 const emptyMember = (): MemberRow => ({
   userId: "",
   party: "SUPPLIER",
@@ -50,8 +46,9 @@ const emptyMember = (): MemberRow => ({
 
 /**
  * Step 3: who works on the contract and who signs it. A signer is picked from the members of their
- * party, so a signer is always a member (the service checks it again on SUBMIT_REVIEW). A milestone
- * a member executes is greyed out among those they may approve, and back (BR-A07).
+ * party; one whose member was removed or moved is marked at once (the service checks it again on
+ * SUBMIT_REVIEW). A milestone a member executes is greyed out among those they may approve, and
+ * back (BR-A07). Every row is sent as shown, so the service's problems land on the right row.
  */
 export function MembersStep({
   milestones,
@@ -64,19 +61,23 @@ export function MembersStep({
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  const errorText = useErrorText();
   const [rows, setRows] = useState(() => toMemberRows(members));
   const [order, setOrder] = useState<Signer[]>(signers);
 
-  const error = (list: Problems, index: number, field: string) => {
-    const code = list[index]?.[field];
-    return code
-      ? t(`errors.${code}`, { defaultValue: t("errors.INVALID") })
-      : null;
-  };
-  const listError = (list: Problems) => error(list, -1, "row");
-  const change = (index: number, patch: Partial<MemberRow>) =>
+  const memberProblem = (index: number, field: string) =>
+    problems.members[index]?.[field];
+  const signerProblem = (index: number, field: string) =>
+    problems.signers[index]?.[field];
+  const changeMember = (index: number, patch: Partial<MemberRow>) =>
     setRows((current) =>
       current.map((row, i) => (i === index ? { ...row, ...patch } : row)),
+    );
+  const changeSigner = (index: number, patch: Partial<Signer>) =>
+    setOrder((current) =>
+      current.map((signer, i) =>
+        i === index ? { ...signer, ...patch } : signer,
+      ),
     );
   const sequenceOptions = (taken: number[]) =>
     milestones.map((m) => ({
@@ -88,51 +89,47 @@ export function MembersStep({
     value,
     label: td(`side.${value}`),
   }));
+  const eventOptions = EVENT_TYPES.map((value) => ({
+    value,
+    label: td(`eventType.${value}`),
+  }));
   const membersOf = (party: Party) =>
     rows
       .filter((row) => row.party === party && row.userId.trim())
       .map((row) => ({ value: row.userId.trim(), label: row.userId.trim() }));
+  const listAlert = (list: Problems) => {
+    const text = errorText(list[-1]?.row);
+    return text ? (
+      <Alert type="error" showIcon title={text} style={{ marginBottom: 12 }} />
+    ) : null;
+  };
 
   return (
     <Space orientation="vertical" size={24} style={{ width: "100%" }}>
       <Alert type="info" showIcon title={t("draft.members.intro")} />
 
       <StepSection title={t("draft.members.membersTitle")}>
-        {listError(problems.members) ? (
-          <Alert
-            type="error"
-            showIcon
-            title={listError(problems.members)}
-            style={{ marginBottom: 12 }}
-          />
-        ) : null}
+        {listAlert(problems.members)}
         <Table<MemberRow>
           rowKey={(_, index) => String(index)}
           dataSource={rows}
           pagination={false}
           scroll={{ x: 1000 }}
-          data-testid="member-table"
           columns={[
             {
               key: "userId",
               title: t("draft.members.userId"),
               width: 170,
               render: (_, row, index) => (
-                <Form.Item
-                  style={{ margin: 0 }}
-                  validateStatus={
-                    error(problems.members, index, "userId")
-                      ? "error"
-                      : undefined
-                  }
-                  help={error(problems.members, index, "userId")}
-                >
+                <FieldError code={memberProblem(index, "userId")}>
                   <Input
                     value={row.userId}
                     aria-label={t("draft.members.userId")}
-                    onChange={(e) => change(index, { userId: e.target.value })}
+                    onChange={(e) =>
+                      changeMember(index, { userId: e.target.value })
+                    }
                   />
-                </Form.Item>
+                </FieldError>
               ),
             },
             {
@@ -145,7 +142,7 @@ export function MembersStep({
                   options={partyOptions}
                   aria-label={t("draft.members.party")}
                   style={{ width: "100%" }}
-                  onChange={(party) => change(index, { party })}
+                  onChange={(party) => changeMember(index, { party })}
                 />
               ),
             },
@@ -160,7 +157,9 @@ export function MembersStep({
                   options={sequenceOptions(row.approves)}
                   aria-label={t("draft.members.executes")}
                   style={{ width: "100%" }}
-                  onChange={(executes: number[]) => change(index, { executes })}
+                  onChange={(executes: number[]) =>
+                    changeMember(index, { executes })
+                  }
                 />
               ),
             },
@@ -169,15 +168,11 @@ export function MembersStep({
               title: t("draft.members.approves"),
               width: 200,
               render: (_, row, index) => (
-                <Form.Item
-                  style={{ margin: 0 }}
-                  validateStatus={
-                    error(problems.members, index, "duties") ||
-                    sodClash(row).length
-                      ? "error"
-                      : undefined
+                <FieldError
+                  code={
+                    memberProblem(index, "duties") ??
+                    (sodClash(row).length ? "SOD_CONFLICT" : undefined)
                   }
-                  help={error(problems.members, index, "duties")}
                 >
                   <Select
                     mode="multiple"
@@ -186,10 +181,10 @@ export function MembersStep({
                     aria-label={t("draft.members.approves")}
                     style={{ width: "100%" }}
                     onChange={(approves: number[]) =>
-                      change(index, { approves })
+                      changeMember(index, { approves })
                     }
                   />
-                </Form.Item>
+                </FieldError>
               ),
             },
             {
@@ -197,27 +192,18 @@ export function MembersStep({
               title: t("draft.members.eventTypes"),
               width: 240,
               render: (_, row, index) => (
-                <Form.Item
-                  style={{ margin: 0 }}
-                  validateStatus={
-                    error(problems.members, index, "eventTypes")
-                      ? "error"
-                      : undefined
-                  }
-                  help={error(problems.members, index, "eventTypes")}
-                >
+                <FieldError code={memberProblem(index, "eventTypes")}>
                   <Select
                     mode="multiple"
                     value={row.eventTypes}
                     aria-label={t("draft.members.eventTypes")}
                     style={{ width: "100%" }}
-                    options={EVENT_TYPES.map((value) => ({
-                      value,
-                      label: td(`eventType.${value}`),
-                    }))}
-                    onChange={(eventTypes) => change(index, { eventTypes })}
+                    options={eventOptions}
+                    onChange={(eventTypes) =>
+                      changeMember(index, { eventTypes })
+                    }
                   />
-                </Form.Item>
+                </FieldError>
               ),
             },
             {
@@ -251,14 +237,7 @@ export function MembersStep({
         <Typography.Paragraph type="secondary">
           {t("draft.members.signersHint")}
         </Typography.Paragraph>
-        {listError(problems.signers) ? (
-          <Alert
-            type="error"
-            showIcon
-            title={listError(problems.signers)}
-            style={{ marginBottom: 12 }}
-          />
-        ) : null}
+        {listAlert(problems.signers)}
         <Space orientation="vertical" style={{ width: "100%" }}>
           {order.map((signer, index) => (
             <Space key={index} wrap data-testid="signer-row">
@@ -269,47 +248,31 @@ export function MembersStep({
                 style={{ width: 160 }}
                 aria-label={t("draft.members.party")}
                 onChange={(party: Party) =>
-                  setOrder((current) =>
-                    current.map((s, i) =>
-                      i === index ? { party, userId: "" } : s,
-                    ),
-                  )
+                  changeSigner(index, { party, userId: "" })
                 }
               />
-              <Form.Item
-                style={{ margin: 0 }}
-                validateStatus={
-                  error(problems.signers, index, "userId") ? "error" : undefined
+              <FieldError
+                code={
+                  signerProblem(index, "userId") ??
+                  (signer.userId && !isMemberSigner(signer, rows)
+                    ? "INVALID_SIGNER"
+                    : undefined)
                 }
-                help={error(problems.signers, index, "userId")}
               >
                 <Select
                   value={signer.userId || undefined}
                   options={membersOf(signer.party)}
                   style={{ width: 220 }}
                   aria-label={t("draft.members.userId")}
-                  onChange={(userId: string) =>
-                    setOrder((current) =>
-                      current.map((s, i) =>
-                        i === index ? { ...s, userId } : s,
-                      ),
-                    )
-                  }
+                  onChange={(userId: string) => changeSigner(index, { userId })}
                 />
-              </Form.Item>
-              <Button
-                type="text"
-                icon={<ArrowUpOutlined />}
-                disabled={index === 0}
-                aria-label={t("draft.members.moveUp")}
-                onClick={() => setOrder((current) => moveUp(current, index))}
-              />
-              <Button
-                type="text"
-                danger
-                icon={<DeleteOutlined />}
-                aria-label={t("draft.members.remove")}
-                onClick={() =>
+              </FieldError>
+              <SignerOrderActions
+                first={index === 0}
+                last={index === order.length - 1}
+                onUp={() => setOrder((current) => move(current, index, -1))}
+                onDown={() => setOrder((current) => move(current, index, 1))}
+                onRemove={() =>
                   setOrder((current) => current.filter((_, i) => i !== index))
                 }
               />
