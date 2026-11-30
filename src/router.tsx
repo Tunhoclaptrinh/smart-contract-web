@@ -82,6 +82,11 @@ function pages() {
         import("@/features/contracts/pages/ContractListPage").then(asRoute),
     },
     {
+      path: "/contracts/new",
+      lazy: () =>
+        import("@/features/contracts/pages/ContractDraftPage").then(asRoute),
+    },
+    {
       path: "/account/password",
       lazy: () => import("@/shared/auth/ChangePasswordPage").then(asRoute),
     },
