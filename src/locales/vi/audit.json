@@ -317,5 +317,50 @@
   "scope": {
     "all": "Mọi người",
     "mine": "Do tôi ({{count}})"
+  },
+  "tv6": {
+    "group": "Ki?m to?n",
+    "entries": "Nh?t k?",
+    "integrity": "Ki?m tra to?n v?n",
+    "source": "Service ngu?n",
+    "sequence": "S? th? t?",
+    "action": "Thao t?c",
+    "record": "B?n ghi",
+    "time": "Th?i ?i?m",
+    "status": "Tr?ng th?i",
+    "sealed": "S? m?c ?? ni?m phong",
+    "head": "B?m ??u chu?i",
+    "anchor": "??i chi?u neo",
+    "problem": "L?i ??u ti?n",
+    "valid": "H?p l?",
+    "broken": "Sai l?ch",
+    "unknown": "Ch?a c? d? li?u",
+    "overview": "T?ng quan",
+    "dlq": "H?ng ??i l?i",
+    "queue": "H?ng ??i",
+    "event": "S? ki?n",
+    "attempts": "S? l?n th?",
+    "replay": "Ph?t l?i",
+    "confirmReplay": "Ph?t l?i v?o h?ng ??i g?c?",
+    "replayError": "Kh?ng th? ph?t l?i th? l?i.",
+    "notifications": "Th?ng b?o",
+    "unread": "Th?ng b?o ch?a ??c",
+    "read": "?? ??c",
+    "markRead": "??nh d?u ?? ??c",
+    "readError": "Kh?ng th? ??nh d?u th?ng b?o ?? ??c.",
+    "all": "T?t c?",
+    "empty": "Ch?a c? b?n ghi",
+    "error": "Kh?ng t?i ???c d? li?u. H?y th? l?i.",
+    "denied": "B?n kh?ng c? quy?n m? m?n h?nh n?y.",
+    "loading": "?ang t?i",
+    "refresh": "L?m m?i",
+    "anchorStatus": {
+      "MATCH": "Kh?p",
+      "MISMATCH": "Sai l?ch",
+      "NOT_FOUND": "Thi?u m?c ??i chi?u"
+    },
+    "eventNames": {
+      "signing_step_ready": "??n l??t b?n k?"
+    }
   }
 }

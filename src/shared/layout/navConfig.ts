@@ -1,5 +1,9 @@
 import type { ComponentType } from "react";
-import { HomeOutlined, SettingOutlined } from "@ant-design/icons";
+import {
+  AuditOutlined,
+  HomeOutlined,
+  SettingOutlined,
+} from "@ant-design/icons";
 import type { Role } from "../api/types";
 
 /**
@@ -7,7 +11,7 @@ import type { Role } from "../api/types";
  * adds its key here, its item to `byRole` and its route permission to `ROUTE_PERMISSIONS` when it
  * is moved in.
  */
-export type NavKey = "home" | "platform";
+export type NavKey = "home" | "platform" | "audit";
 
 export interface NavChild {
   /** Route path; also the menu key so the open route is highlighted. */
@@ -70,6 +74,28 @@ const platform: NavItem = {
   ],
 };
 
+function auditNav(role: Role): NavItem {
+  const child = (to: string, key: string): NavChild => ({
+    to: "/audit/" + to,
+    labelKey: "audit:tv6." + key,
+  });
+  const children = [
+    child("overview", "overview"),
+    child("notifications", "notifications"),
+  ];
+  if (role === "AUDITOR" || role === "ADMIN_AUDITOR")
+    children.push(child("entries", "entries"));
+  if (role === "AUDITOR") children.push(child("integrity", "integrity"));
+  if (role === "SYSTEM_ADMIN") children.push(child("dlq", "dlq"));
+  return {
+    key: "audit",
+    to: "/audit/overview",
+    labelKey: "audit:tv6.group",
+    icon: AuditOutlined,
+    children,
+  };
+}
+
 const base: NavSection[] = [
   { labelKey: "nav.groups.data", items: [home, platform] },
 ];
@@ -88,7 +114,13 @@ export const navByRole = Object.fromEntries(
       "SUPPLIER",
       "ORG_ADMIN",
     ] satisfies Role[]
-  ).map((role) => [role, base]),
+  ).map((role) => [
+    role,
+    base.map((section) => ({
+      ...section,
+      items: [...section.items, auditNav(role)],
+    })),
+  ]),
 ) as Record<Role, NavSection[]>;
 
 /**
