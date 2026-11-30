@@ -296,25 +296,25 @@ function ContractDraftPage() {
             />
           ) : null}
           {contract.data && !locked && step === 2 ? (
-            <>
-              <MembersStep
-                key={contract.data.version}
-                milestones={contract.data.milestones}
-                members={contract.data.members}
-                signers={contract.data.signers}
-                problems={{
-                  members: listProblems(errorsOf(problem), "members"),
-                  signers: listProblems(errorsOf(problem), "signers"),
-                }}
-                busy={saveMembers.isPending}
-                onSubmit={(rows, signers) =>
-                  saveMembers.mutate({ rows, signers })
-                }
-              />
-              <Button onClick={() => navigate("/contracts")}>
-                {t("draft.done")}
-              </Button>
-            </>
+            <MembersStep
+              key={contract.data.version}
+              milestones={contract.data.milestones}
+              members={contract.data.members}
+              signers={contract.data.signers}
+              problems={{
+                members: listProblems(errorsOf(problem), "members"),
+                signers: listProblems(errorsOf(problem), "signers"),
+              }}
+              busy={saveMembers.isPending}
+              onSubmit={(rows, signers) =>
+                saveMembers.mutate({ rows, signers })
+              }
+              footer={
+                <Button onClick={() => navigate("/contracts")}>
+                  {t("draft.done")}
+                </Button>
+              }
+            />
           ) : null}
         </Space>
       </PageContainer>

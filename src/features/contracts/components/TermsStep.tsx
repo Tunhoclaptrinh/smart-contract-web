@@ -11,7 +11,7 @@ import {
   Select,
   Switch,
 } from "antd";
-import { Section } from "@/shared/ui/Section";
+import { StepSection } from "./StepSection";
 import { LEGAL_PENALTY_CAP, toCents, type TermsForm } from "../lib/draftForm";
 import type { ContractTemplate, ContractType, ApprovalPolicy } from "../types";
 
@@ -98,7 +98,7 @@ export function TermsStep({
       requiredMark="optional"
       data-testid="terms-form"
     >
-      <Section title={t("draft.terms.parties")}>
+      <StepSection title={t("draft.terms.parties")}>
         <Row gutter={16}>
           <Col xs={24} md={12}>
             <Form.Item
@@ -158,9 +158,9 @@ export function TermsStep({
             </Form.Item>
           </Col>
         </Row>
-      </Section>
+      </StepSection>
 
-      <Section title={t("draft.terms.money")}>
+      <StepSection title={t("draft.terms.money")}>
         <Row gutter={16}>
           <Col xs={24} md={8}>
             <Form.Item
@@ -198,9 +198,9 @@ export function TermsStep({
             </Form.Item>
           </Col>
         </Row>
-      </Section>
+      </StepSection>
 
-      <Section title={t("draft.terms.penalty")}>
+      <StepSection title={t("draft.terms.penalty")}>
         <Row gutter={16}>
           <Col xs={24} md={6}>
             <Form.Item
@@ -248,9 +248,9 @@ export function TermsStep({
             </Form.Item>
           </Col>
         </Row>
-      </Section>
+      </StepSection>
 
-      <Section title={t("draft.terms.payment")}>
+      <StepSection title={t("draft.terms.payment")}>
         <Form.Item
           name="paymentTerms"
           label={t("draft.terms.paymentTerms")}
@@ -281,7 +281,7 @@ export function TermsStep({
             </Col>
           </Row>
         ) : null}
-      </Section>
+      </StepSection>
 
       <Button
         type="primary"

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -15,7 +15,7 @@ import {
   DeleteOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
-import { Section } from "@/shared/ui/Section";
+import { StepSection } from "./StepSection";
 import { moveUp, sodClash, toMemberRows, type MemberRow } from "../lib/members";
 import {
   EVENT_TYPES,
@@ -34,6 +34,8 @@ interface Props {
   problems: { members: Problems; signers: Problems };
   busy: boolean;
   onSubmit: (rows: MemberRow[], signers: Signer[]) => void;
+  /** More actions beside the save button (leaving the wizard). */
+  footer?: ReactNode;
 }
 
 const PARTIES: Party[] = ["BUYER", "SUPPLIER"];
@@ -58,6 +60,7 @@ export function MembersStep({
   problems,
   busy,
   onSubmit,
+  footer,
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
@@ -94,7 +97,7 @@ export function MembersStep({
     <Space orientation="vertical" size={24} style={{ width: "100%" }}>
       <Alert type="info" showIcon title={t("draft.members.intro")} />
 
-      <Section title={t("draft.members.membersTitle")}>
+      <StepSection title={t("draft.members.membersTitle")}>
         {listError(problems.members) ? (
           <Alert
             type="error"
@@ -242,9 +245,9 @@ export function MembersStep({
         >
           {t("draft.members.add")}
         </Button>
-      </Section>
+      </StepSection>
 
-      <Section title={t("draft.members.signersTitle")}>
+      <StepSection title={t("draft.members.signersTitle")}>
         <Typography.Paragraph type="secondary">
           {t("draft.members.signersHint")}
         </Typography.Paragraph>
@@ -326,16 +329,19 @@ export function MembersStep({
             {t("draft.members.addSigner")}
           </Button>
         </Space>
-      </Section>
+      </StepSection>
 
-      <Button
-        type="primary"
-        loading={busy}
-        onClick={() => onSubmit(rows, order)}
-        data-testid="members-submit"
-      >
-        {t("draft.members.save")}
-      </Button>
+      <Space wrap>
+        <Button
+          type="primary"
+          loading={busy}
+          onClick={() => onSubmit(rows, order)}
+          data-testid="members-submit"
+        >
+          {t("draft.members.save")}
+        </Button>
+        {footer}
+      </Space>
     </Space>
   );
 }
