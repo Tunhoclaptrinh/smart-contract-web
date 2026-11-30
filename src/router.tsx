@@ -63,6 +63,12 @@ function pages() {
       path: "/platform/:resource?",
       lazy: () => import("@/features/platform/ResourcePage").then(asRoute),
     },
+    // Contracts (TV2, contract service): the list, drafting and the review.
+    {
+      path: "/contracts",
+      lazy: () =>
+        import("@/features/contracts/pages/ContractListPage").then(asRoute),
+    },
     {
       path: "/account/password",
       lazy: () => import("@/shared/auth/ChangePasswordPage").then(asRoute),
