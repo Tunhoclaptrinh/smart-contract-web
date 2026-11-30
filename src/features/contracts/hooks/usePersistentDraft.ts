@@ -32,9 +32,9 @@ export function usePersistentDraft<T>(
     }
   });
 
+  // `draft` is what this visit opened with; saving only writes, so typing does not re-render.
   const save = useCallback(
     (value: T) => {
-      setDraft(value);
       try {
         localStorage.setItem(key, JSON.stringify(codec.write(value)));
       } catch {

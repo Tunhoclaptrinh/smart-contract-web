@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { Alert, App, Button, Space, Steps } from "antd";
 import { PageContainer } from "@scw/ui";
+import { ApiError } from "@scw/api-client";
 import { withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
@@ -30,6 +31,7 @@ import {
   type TermsForm,
 } from "../lib/draftForm";
 import { toMembers, toSigners, type MemberRow } from "../lib/members";
+import { useErrorText } from "../lib/errorText";
 import { toMilestoneInputs } from "../lib/milestones";
 import { isEditableDraft } from "../lib/states";
 import type { Contract, Milestone, Signer } from "../types";
@@ -45,14 +47,13 @@ const termsCodec = {
   }),
   read: (stored: unknown): Partial<TermsForm> | undefined => {
     if (!stored || typeof stored !== "object") return undefined;
-    const value = stored as Partial<TermsForm> & { period?: string[] };
-    return {
-      ...value,
-      period:
-        value.period?.length === 2
-          ? [dayjs(value.period[0]), dayjs(value.period[1])]
-          : undefined,
+    const { period, ...rest } = stored as Partial<TermsForm> & {
+      period?: string[] | null;
     };
+    // Without a valid period the template's default dates stay.
+    return period?.length === 2
+      ? { ...rest, period: [dayjs(period[0]), dayjs(period[1])] }
+      : rest;
   },
 };
 
@@ -65,15 +66,19 @@ const termsCodec = {
 function ContractDraftPage() {
   const { t } = useTranslation("contracts");
   const { message } = App.useApp();
+  const errorText = useErrorText();
   const user = useCurrentUser();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const draftId = params.get("draft");
-  const step = Math.min(
-    STEPS.length - 1,
-    Math.max(0, Number(params.get("step") ?? (draftId ? 1 : 0)) || 0),
-  );
+  // Only a saved draft has later steps.
+  const step = draftId
+    ? Math.min(
+        STEPS.length - 1,
+        Math.max(0, Number(params.get("step") ?? 1) || 0),
+      )
+    : 0;
   const [problem, setProblem] = useState<Problem>();
   const unsaved = usePersistentDraft(
     `scw.contractDraft.${user.id}`,
@@ -122,12 +127,15 @@ function ContractDraftPage() {
       if (contract.data)
         return patchContract(contract.data.id, contract.data.version, terms);
       const template = templates.data?.contractTemplates.find(
-        (item) => item.id === form.templateId,
+        (item) => item.active && item.id === form.templateId,
       );
+      // A restored draft may name a template retired since: never guess its version.
+      if (!template)
+        throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
       return createContract({
         ...terms,
-        templateId: form.templateId ?? "",
-        templateVersion: template?.version ?? 1,
+        templateId: template.id,
+        templateVersion: template.version,
       });
     },
     onSuccess: (saved) => {
@@ -169,10 +177,15 @@ function ContractDraftPage() {
         current.version,
         toMembers(rows),
       );
-      accept(withMembers);
-      return patchContract(current.id, withMembers.version, {
-        signers: toSigners(signers),
-      });
+      try {
+        return await patchContract(current.id, withMembers.version, {
+          signers: toSigners(signers),
+        });
+      } catch (error) {
+        // The members are saved: keep that version, and the signers the user chose on screen.
+        accept(withMembers);
+        throw error;
+      }
     },
     onSuccess: (saved) => {
       accept(saved);
@@ -185,7 +198,8 @@ function ContractDraftPage() {
   const loading = templates.isPending || (!!draftId && contract.isPending);
   const locked = contract.data && !isEditableDraft(contract.data.state);
   const fields = problem?.fields ?? {};
-  const errors = problem ? problemErrors(problem) : [];
+  const issues = problem?.issues ?? [];
+  const codes = [...new Set(issues.map((issue) => issue.code))];
   const newDraftDefaults = () => {
     const first = templates.data?.contractTemplates.find((item) => item.active);
     return { ...(first ? fromTemplate(first) : {}), ...unsaved.draft };
@@ -242,14 +256,10 @@ function ContractDraftPage() {
                     })
               }
               description={
-                errors.length > 1 ? (
+                codes.length > 1 ? (
                   <ul style={{ margin: 0, paddingInlineStart: 18 }}>
-                    {errors.map((code) => (
-                      <li key={code}>
-                        {t(`errors.${code}`, {
-                          defaultValue: t("errors.INVALID"),
-                        })}
-                      </li>
+                    {codes.map((code) => (
+                      <li key={code}>{errorText(code)}</li>
                     ))}
                   </ul>
                 ) : undefined
@@ -290,20 +300,20 @@ function ContractDraftPage() {
             <MilestonesPanel
               key={contract.data.version}
               contract={contract.data}
-              problems={listProblems(errorsOf(problem), "milestones")}
+              problems={listProblems(issues, "milestones")}
               busy={saveMilestones.isPending}
               onSubmit={(rows) => saveMilestones.mutate(rows)}
             />
           ) : null}
           {contract.data && !locked && step === 2 ? (
             <MembersStep
-              key={contract.data.version}
+              key={contract.data.id}
               milestones={contract.data.milestones}
               members={contract.data.members}
               signers={contract.data.signers}
               problems={{
-                members: listProblems(errorsOf(problem), "members"),
-                signers: listProblems(errorsOf(problem), "signers"),
+                members: listProblems(issues, "members"),
+                signers: listProblems(issues, "signers"),
               }}
               busy={saveMembers.isPending}
               onSubmit={(rows, signers) =>
@@ -353,16 +363,6 @@ function MilestonesPanel({
       </Button>
     </Space>
   );
-}
-
-/** The field list of a refusal, kept on the problem for the steps that read rows from it. */
-function errorsOf(problem: Problem | undefined) {
-  return problem?.issues ?? [];
-}
-
-/** Every distinct code of a refusal, for the banner. */
-function problemErrors(problem: Problem) {
-  return [...new Set(problem.issues.map((issue) => issue.code))];
 }
 
 export default withPermission(ContractDraftPage, "contracts:draft-write");

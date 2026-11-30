@@ -210,6 +210,35 @@ describe("drafting a contract", () => {
   });
 });
 
+describe("guards of a new draft", () => {
+  it("a step in the address without a draft opens the terms", async () => {
+    serveTemplates();
+    renderDraft("/contracts/new?step=2");
+    expect(await screen.findByTestId("terms-title")).toBeInTheDocument();
+  });
+
+  it("never sends a template that is no longer offered", async () => {
+    serveTemplates();
+    let posted = false;
+    server.use(
+      http.post("*/api/v1/contracts", () => {
+        posted = true;
+        return ok(contract());
+      }),
+    );
+    localStorage.setItem(
+      "scw.contractDraft.u-owner",
+      JSON.stringify({ templateId: "RETIRED", title: "X", supplierId: "S015" }),
+    );
+    renderDraft();
+    await userEvent.setup().click(await screen.findByTestId("terms-submit"));
+    expect(await screen.findByTestId("draft-error")).toHaveTextContent(
+      "Mẫu hợp đồng không còn dùng được",
+    );
+    expect(posted).toBe(false);
+  });
+});
+
 describe("editing a saved draft", () => {
   it("saves the milestones of the version read and shows the split", async () => {
     serveTemplates();

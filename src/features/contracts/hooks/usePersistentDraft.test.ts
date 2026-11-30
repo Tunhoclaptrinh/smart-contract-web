@@ -7,7 +7,8 @@ describe("usePersistentDraft", () => {
     const first = renderHook(() => usePersistentDraft<{ title: string }>("k"));
     expect(first.result.current.draft).toBeUndefined();
     act(() => first.result.current.save({ title: "Máy chủ" }));
-    expect(first.result.current.draft).toEqual({ title: "Máy chủ" });
+    // Saving writes the browser only: the open form already shows what was typed.
+    expect(first.result.current.draft).toBeUndefined();
 
     const reloaded = renderHook(() =>
       usePersistentDraft<{ title: string }>("k"),
@@ -51,8 +52,8 @@ describe("usePersistentDraft", () => {
         throw new Error("QuotaExceededError");
       });
     const { result } = renderHook(() => usePersistentDraft<string>("q"));
-    act(() => result.current.save("x"));
-    expect(result.current.draft).toBe("x");
+    expect(() => act(() => result.current.save("x"))).not.toThrow();
+    expect(result.current.draft).toBeUndefined();
     setItem.mockRestore();
   });
 });
