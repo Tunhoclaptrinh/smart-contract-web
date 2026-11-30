@@ -217,3 +217,25 @@ it("hides counters the overview endpoint reports as out of scope", async () => {
     screen.queryByRole("link", { name: "Dead-letter queue" }),
   ).not.toBeInTheDocument();
 });
+
+it("replays a delivery from the execution queue and reloads the list", async () => {
+  const delivery = {
+    ...dead,
+    queue: "execution.contracts",
+    parkedAt: null,
+    replayable: true,
+  };
+  let replayed = false;
+  server.use(
+    http.get("/api/v1/dlq", () => ok(page(replayed ? [] : [delivery]))),
+    http.post("/api/v1/dlq/dead1/replay", () => {
+      replayed = true;
+      return ok({ id: delivery.id, queue: delivery.queue });
+    }),
+  );
+  renderWithApp(<DlqPage />, { user: testUser({ role: "SYSTEM_ADMIN" }) });
+  await userEvent.click(await screen.findByRole("button", { name: "Replay" }));
+  await userEvent.click(await screen.findByRole("button", { name: "OK" }));
+  await expect.poll(() => replayed).toBe(true);
+  await screen.findByText("No records yet");
+});

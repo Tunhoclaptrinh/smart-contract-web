@@ -47,7 +47,7 @@ export interface DeadLetter {
   queue: string;
   eventType: string | null;
   attempts: number;
-  parkedAt: string;
+  parkedAt: string | null;
   replayable: boolean;
 }
 export interface Overview {
@@ -75,7 +75,9 @@ export const auditApi = {
       undefined,
     ),
   deadLetters: (page: number) =>
-    platform.get<Page<DeadLetter>>("/dlq?page=" + page),
+    platform.get<Page<DeadLetter> & { truncated?: boolean }>(
+      "/dlq?page=" + page,
+    ),
   replay: (id: string) =>
     platform.post<{ id: string; queue: string }>(
       "/dlq/" + encodeURIComponent(id) + "/replay",

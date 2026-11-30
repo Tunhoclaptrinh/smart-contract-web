@@ -20,6 +20,9 @@ function DlqPage() {
   });
   return (
     <Screen title={t("tv6.dlq")} refresh={() => void list.refetch()}>
+      {list.data?.truncated && (
+        <Alert type="warning" title={t("tv6.dlqTruncated")} />
+      )}
       {replay.isError && <Alert type="error" title={t("tv6.replayError")} />}
       <Result pending={list.isPending} failed={list.isError}>
         <Table<DeadLetter>
@@ -40,7 +43,8 @@ function DlqPage() {
             {
               title: t("tv6.time"),
               dataIndex: "parkedAt",
-              render: (value: string) => formatDateTime(value),
+              render: (value: string | null) =>
+                value ? formatDateTime(value) : "—",
             },
             {
               title: t("tv6.action"),
