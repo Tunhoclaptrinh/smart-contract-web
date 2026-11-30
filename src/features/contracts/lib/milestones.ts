@@ -1,6 +1,4 @@
-import type { FieldIssue } from "@scw/api-client";
 import { sumDecimalStrings } from "@/shared/lib/format";
-import { listProblems } from "./draftForm";
 import type { Milestone, MilestoneInput } from "../types";
 
 /** The editable terms of each milestone, in the body `PUT /contracts/{id}/milestones` takes. */
@@ -31,10 +29,3 @@ export function toMilestoneInputs(rows: Milestone[]): MilestoneInput[] {
 export function splitTotal(rows: Pick<Milestone, "paymentPercent">[]): string {
   return sumDecimalStrings(rows.map((row) => row.paymentPercent));
 }
-
-export const isSplitComplete = (rows: Pick<Milestone, "paymentPercent">[]) =>
-  splitTotal(rows) === "100.00";
-
-/** The service's problems with the milestone list, by row index and field (`listProblems`). */
-export const milestoneProblems = (errors: FieldIssue[]) =>
-  listProblems(errors, "milestones");

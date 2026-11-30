@@ -4,7 +4,6 @@ import dayjs from "dayjs";
 import {
   Alert,
   DatePicker,
-  Form,
   Input,
   Select,
   Space,
@@ -14,7 +13,9 @@ import {
   Typography,
 } from "antd";
 import { formatDecimalString } from "@/shared/lib/format";
-import { isSplitComplete, splitTotal } from "../lib/milestones";
+import { useErrorText } from "../lib/errorText";
+import { splitTotal } from "../lib/milestones";
+import { FieldError } from "./FieldError";
 import { EVENT_TYPES, type Milestone } from "../types";
 
 interface BuilderState {
@@ -72,15 +73,12 @@ function MilestoneTable() {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
   const { rows, problems, disabled, update } = useBuilder();
+  const errorText = useErrorText();
   const problem = (index: number, field: string) => problems[index]?.[field];
-  const status = (index: number, field: string) =>
-    problem(index, field) ? ("error" as const) : undefined;
-  const help = (index: number, field: string) => {
-    const code = problem(index, field);
-    return code
-      ? t(`errors.${code}`, { defaultValue: t("errors.INVALID") })
-      : null;
-  };
+  const eventOptions = EVENT_TYPES.map((value) => ({
+    value,
+    label: td(`eventType.${value}`),
+  }));
 
   return (
     <Table<Milestone>
@@ -108,9 +106,9 @@ function MilestoneTable() {
               {row.source === "EDITED" ? (
                 <Tag color="processing">{t("draft.milestones.edited")}</Tag>
               ) : null}
-              {help(index, "row") ? (
+              {problem(index, "row") ? (
                 <Typography.Text type="danger">
-                  {help(index, "row")}
+                  {errorText(problem(index, "row"))}
                 </Typography.Text>
               ) : null}
             </Space>
@@ -121,12 +119,7 @@ function MilestoneTable() {
           title: t("draft.milestones.paymentPercent"),
           width: 120,
           render: (_, row, index) => (
-            <Form.Item
-              noStyle={!problem(index, "paymentPercent")}
-              validateStatus={status(index, "paymentPercent")}
-              help={help(index, "paymentPercent")}
-              style={{ margin: 0 }}
-            >
+            <FieldError code={problem(index, "paymentPercent")}>
               <Input
                 value={row.paymentPercent}
                 disabled={disabled}
@@ -136,7 +129,7 @@ function MilestoneTable() {
                   update(index, { paymentPercent: e.target.value })
                 }
               />
-            </Form.Item>
+            </FieldError>
           ),
         },
         {
@@ -152,14 +145,10 @@ function MilestoneTable() {
           title: t("draft.milestones.dueDate"),
           width: 160,
           render: (_, row, index) => (
-            <Form.Item
-              noStyle={!problem(index, "dueDate")}
-              validateStatus={status(index, "dueDate")}
-              help={help(index, "dueDate")}
-              style={{ margin: 0 }}
-            >
+            <FieldError code={problem(index, "dueDate")}>
               <DatePicker
-                value={dayjs(row.dueDate)}
+                // A missing date stays empty instead of reading as today.
+                value={row.dueDate ? dayjs(row.dueDate) : null}
                 format="DD/MM/YYYY"
                 allowClear={false}
                 disabled={disabled}
@@ -168,7 +157,7 @@ function MilestoneTable() {
                   date && update(index, { dueDate: date.format("YYYY-MM-DD") })
                 }
               />
-            </Form.Item>
+            </FieldError>
           ),
         },
         {
@@ -176,18 +165,17 @@ function MilestoneTable() {
           title: t("draft.milestones.eventTypes"),
           width: 260,
           render: (_, row, index) => (
-            <Select
-              mode="multiple"
-              value={row.eventTypes}
-              disabled={disabled}
-              style={{ width: "100%" }}
-              aria-label={`${t("draft.milestones.eventTypes")} ${row.sequence}`}
-              options={EVENT_TYPES.map((value) => ({
-                value,
-                label: td(`eventType.${value}`),
-              }))}
-              onChange={(eventTypes) => update(index, { eventTypes })}
-            />
+            <FieldError code={problem(index, "eventTypes")}>
+              <Select
+                mode="multiple"
+                value={row.eventTypes}
+                disabled={disabled}
+                style={{ width: "100%" }}
+                aria-label={`${t("draft.milestones.eventTypes")} ${row.sequence}`}
+                options={eventOptions}
+                onChange={(eventTypes) => update(index, { eventTypes })}
+              />
+            </FieldError>
           ),
         },
         {
@@ -223,12 +211,17 @@ function MilestoneTable() {
   );
 }
 
-/** The shares added up, and the service's problem with the whole list if it named one. */
+/**
+ * The shares added up, a hint for the drafter before saving (the service decides, BR-A03), and the
+ * service's problem with the whole list if it named one.
+ */
 function MilestoneTotal() {
   const { t } = useTranslation("contracts");
+  const errorText = useErrorText();
   const { rows, problems } = useBuilder();
   const listProblem = problems[-1]?.row;
-  const complete = isSplitComplete(rows);
+  const total = splitTotal(rows);
+  const complete = total === "100.00";
   return (
     <Space orientation="vertical" size={8} style={{ width: "100%" }}>
       <Typography.Text
@@ -237,18 +230,12 @@ function MilestoneTotal() {
         data-testid="milestone-total"
       >
         {t("draft.milestones.total", {
-          total: formatDecimalString(splitTotal(rows)),
+          total: formatDecimalString(total),
         })}
         {complete ? null : ` · ${t("draft.milestones.totalHint")}`}
       </Typography.Text>
       {listProblem ? (
-        <Alert
-          type="error"
-          showIcon
-          title={t(`errors.${listProblem}`, {
-            defaultValue: t("errors.INVALID"),
-          })}
-        />
+        <Alert type="error" showIcon title={errorText(listProblem)} />
       ) : null}
     </Space>
   );
