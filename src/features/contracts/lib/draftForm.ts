@@ -122,6 +122,26 @@ export function fieldProblems(errors: FieldIssue[]): Record<string, string> {
 }
 
 /**
+ * The service's problems with one list of the body by row and field: `milestones.1.dueDate` is
+ * the due date of the second milestone. A problem of the whole list (`signers`) is keyed `-1`, a
+ * problem of a row without a field (`milestones.0`) is under `row`.
+ */
+export function listProblems(
+  errors: FieldIssue[],
+  list: string,
+): Record<number, Record<string, string>> {
+  const problems: Record<number, Record<string, string>> = {};
+  const pattern = new RegExp(`^${list}(?:\\.(\\d+)(?:\\.(\\w+))?)?$`);
+  for (const { field, code } of errors) {
+    const match = pattern.exec(field);
+    if (!match) continue;
+    const row = match[1] === undefined ? -1 : Number(match[1]);
+    (problems[row] ??= {})[match[2] ?? "row"] ??= code;
+  }
+  return problems;
+}
+
+/**
  * What a failed save tells the form: the business code for the banner and the refused fields.
  * Anything that is not an API answer (network down) has no fields and a generic code.
  */
