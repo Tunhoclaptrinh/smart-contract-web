@@ -1,9 +1,7 @@
 {
   "breadcrumb": {
     "contracts": "Hợp đồng",
-    "upload": "Tải hợp đồng lên",
-    "new": "Soạn hợp đồng",
-    "review": "Rà soát"
+    "upload": "Tải hợp đồng lên"
   },
   "contractList": {
     "upload": "Tải hợp đồng lên",
@@ -60,9 +58,7 @@
       "detail": "Xem nhanh",
       "verify": "Kiểm tra chữ ký",
       "activity": "Xem nhật ký",
-      "more": "Thao tác khác",
-      "continueDraft": "Tiếp tục soạn",
-      "review": "Rà soát"
+      "more": "Thao tác khác"
     },
     "tabs": {
       "ALL": "Tất cả"
@@ -99,7 +95,6 @@
       "paymentTerms": "Thời hạn thanh toán",
       "paymentValue": "{{days}} ngày sau khi hoàn thành · lãi chậm trả {{rate}}%/năm"
     },
-    "newDraft": "Soạn hợp đồng",
     "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát."
   },
   "contractUpload": {

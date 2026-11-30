@@ -111,7 +111,6 @@ export const navByRole = Object.fromEntries(
 const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/platform/permissions", "permissions:read"],
   ["/account/invite", "users:create"],
-  ["/contracts/new", "contracts:draft-write"],
   ["/contracts", "contracts:read"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [
     `/platform/${name}`,

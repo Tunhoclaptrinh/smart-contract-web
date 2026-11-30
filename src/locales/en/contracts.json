@@ -1,9 +1,7 @@
 {
   "breadcrumb": {
     "contracts": "Contracts",
-    "upload": "Upload contract",
-    "new": "Draft a contract",
-    "review": "Review"
+    "upload": "Upload contract"
   },
   "contractList": {
     "upload": "Upload a contract",
@@ -60,9 +58,7 @@
       "detail": "Quick view",
       "verify": "Verify signatures",
       "activity": "View activity",
-      "more": "More actions",
-      "continueDraft": "Continue drafting",
-      "review": "Review"
+      "more": "More actions"
     },
     "tabs": {
       "ALL": "All"
@@ -99,7 +95,6 @@
       "paymentTerms": "Payment term",
       "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year"
     },
-    "newDraft": "Draft a contract",
     "supplierNotice": "You only see the contracts the buyer sent you for review."
   },
   "contractUpload": {

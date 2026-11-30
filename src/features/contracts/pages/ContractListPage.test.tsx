@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes } from "react-router-dom";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import type { ContractSummary } from "../types";
 import ContractListPage from "./ContractListPage";
 
 const READ = ["contracts:read"];
-const DRAFT = [...READ, "contracts:draft-write"];
 
 const row = (overrides: Partial<ContractSummary> = {}): ContractSummary => ({
   id: "c-1",
@@ -38,28 +36,24 @@ function serve(items: ContractSummary[]) {
   return queries;
 }
 
-function renderList(permissions = DRAFT, user = {}) {
-  return renderWithApp(
-    <Routes>
-      <Route path="/contracts" element={<ContractListPage />} />
-      <Route path="/contracts/new" element={<div data-testid="new-page" />} />
-      <Route
-        path="/contracts/:id/review"
-        element={<div data-testid="review-page" />}
-      />
-    </Routes>,
-    { path: "/contracts", user: testUser({ permissions, ...user }) },
-  );
+function renderList(permissions = READ, user = {}, path = "/contracts") {
+  return renderWithApp(<ContractListPage />, {
+    path,
+    user: testUser({ permissions, ...user }),
+  });
 }
 
 describe("contract list", () => {
-  it("shows the contracts the service returns, with state and value", async () => {
+  it("shows the contracts the service returns: state, value and term", async () => {
     serve([row(), row({ id: "c-2", code: "B010-2026-0002", state: "AGREED" })]);
     renderList();
     expect(await screen.findByText("B010-2026-0001")).toBeInTheDocument();
     expect(screen.getByText("B010-2026-0002")).toBeInTheDocument();
     expect(screen.getAllByText("Đã thống nhất").length).toBeGreaterThan(0);
     expect(screen.getAllByText("1.250,50").length).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("01/12/2026 – 30/06/2027").length,
+    ).toBeGreaterThan(0);
   });
 
   it("a state tab asks the service for that state only", async () => {
@@ -72,42 +66,45 @@ describe("contract list", () => {
     expect(queries[0].has("status")).toBe(false);
   });
 
-  it("the buyer drafter continues a draft, and may start a new one", async () => {
-    serve([row()]);
-    renderList();
-    const user = userEvent.setup();
+  it("an unknown state in a link lists everything under the All tab", async () => {
+    const queries = serve([row()]);
+    renderList(READ, {}, "/contracts?f.state=PAID");
     await screen.findByText("B010-2026-0001");
-    expect(screen.getByTestId("new-contract-link")).toBeInTheDocument();
-    await user.click(
-      screen.getAllByRole("button", { name: "Tiếp tục soạn" })[0],
+    expect(queries[0].has("status")).toBe(false);
+    expect(screen.getByRole("tab", { name: "Tất cả" })).toHaveAttribute(
+      "aria-selected",
+      "true",
     );
-    expect(await screen.findByTestId("new-page")).toBeInTheDocument();
   });
 
-  it("the supplier only reviews, and is told what it sees (BR-A01)", async () => {
+  it("the supplier sees the buyer as the other party and is told why (BR-A01)", async () => {
     serve([row({ state: "IN_REVIEW" })]);
     renderList(READ, { role: "SUPPLIER", organizationId: "S015" });
     await screen.findByText("B010-2026-0001");
-    expect(screen.queryByTestId("new-contract-link")).not.toBeInTheDocument();
     expect(
       screen.getByText(/bên mua đã gửi cho bạn rà soát/),
     ).toBeInTheDocument();
-    // The other party is the buyer.
     expect(screen.getAllByText("B010").length).toBeGreaterThan(0);
-    await userEvent
-      .setup()
-      .click(screen.getAllByRole("button", { name: "Rà soát" })[0]);
-    expect(await screen.findByTestId("review-page")).toBeInTheDocument();
   });
 
-  it("says so when the list cannot be loaded", async () => {
+  it("a reader of neither company sees both companies", async () => {
+    serve([row()]);
+    renderList(READ, { role: "AUDITOR", organizationId: "OPS" });
+    expect((await screen.findAllByText("B010 / S015")).length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it("a rejected query shows the error with a retry, not stale rows", async () => {
     server.use(
-      http.get("*/api/v1/contracts", () => fail(500, "INTERNAL_ERROR")),
+      http.get("*/api/v1/contracts", () => fail(400, "VALIDATION_FAILED")),
     );
     renderList();
     expect(
       await screen.findByTestId("contract-list-error"),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Thử lại" })).toBeInTheDocument();
+    expect(screen.queryByText("B010-2026-0001")).not.toBeInTheDocument();
   });
 
   it("a user without contracts:read gets the forbidden page", () => {

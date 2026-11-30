@@ -9,7 +9,8 @@ import {
 /** The longest search the service accepts (`search`, openapi.yaml). */
 const MAX_SEARCH = 100;
 
-const isState = (value: unknown): value is ContractState =>
+/** A known contract state (a link may carry anything in `f.state`). */
+export const isState = (value: unknown): value is ContractState =>
   CONTRACT_STATES.includes(value as ContractState);
 
 /**
@@ -37,7 +38,7 @@ export function toListPage(page: ContractPage): ListPage<ContractSummary> {
     total: page.total,
     page: page.page,
     limit: page.pageSize,
-    totalPages: Math.max(1, Math.ceil(page.total / page.pageSize)),
+    totalPages: Math.max(1, Math.ceil(page.total / (page.pageSize || 1))),
     scopeTotal: page.total,
     facets: {},
   };
