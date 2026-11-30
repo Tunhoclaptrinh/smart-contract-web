@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Route, Routes } from "react-router-dom";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import type { ContractSummary } from "../types";
@@ -37,10 +38,13 @@ function serve(items: ContractSummary[]) {
 }
 
 function renderList(permissions = READ, user = {}, path = "/contracts") {
-  return renderWithApp(<ContractListPage />, {
-    path,
-    user: testUser({ permissions, ...user }),
-  });
+  return renderWithApp(
+    <Routes>
+      <Route path="/contracts" element={<ContractListPage />} />
+      <Route path="/contracts/new" element={<div data-testid="new-page" />} />
+    </Routes>,
+    { path, user: testUser({ permissions, ...user }) },
+  );
 }
 
 describe("contract list", () => {
@@ -105,6 +109,28 @@ describe("contract list", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Thử lại" })).toBeInTheDocument();
     expect(screen.queryByText("B010-2026-0001")).not.toBeInTheDocument();
+  });
+
+  it("the buyer drafter continues a draft, and may start a new one", async () => {
+    serve([row(), row({ id: "c-2", code: "B010-2026-0002", state: "AGREED" })]);
+    renderList([...READ, "contracts:draft-write"]);
+    await screen.findByText("B010-2026-0001");
+    expect(screen.getByTestId("new-contract-link")).toBeInTheDocument();
+    // Only the open draft offers it; the agreed contract is past drafting.
+    const buttons = screen.getAllByRole("button", { name: "Tiếp tục soạn" });
+    expect(buttons).toHaveLength(1);
+    await userEvent.setup().click(buttons[0]);
+    expect(await screen.findByTestId("new-page")).toBeInTheDocument();
+  });
+
+  it("a reader without drafting rights gets neither", async () => {
+    serve([row()]);
+    renderList();
+    await screen.findByText("B010-2026-0001");
+    expect(screen.queryByTestId("new-contract-link")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Tiếp tục soạn" }),
+    ).not.toBeInTheDocument();
   });
 
   it("a user without contracts:read gets the forbidden page", () => {

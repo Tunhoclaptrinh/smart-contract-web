@@ -1,17 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { Alert, Space, Typography } from "antd";
+import { useNavigate } from "react-router-dom";
+import { Alert, Button, Space, Typography } from "antd";
+import { ArrowRightOutlined, EditOutlined } from "@ant-design/icons";
 import { DataTable, PageContainer } from "@scw/ui";
-import { withPermission } from "@/shared/auth/Can";
+import { usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
 import { formatDate, formatDecimalString } from "@/shared/lib/format";
 import { useListQuery } from "@/shared/lib/useListQuery";
 import { PageState } from "@/shared/ui/PageState";
+import { TableRowActions } from "@/shared/ui/TableRowActions";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { listContracts } from "../api";
 import { formatDay } from "../lib/dates";
 import { isState } from "../lib/listing";
-import { STATE_TONE, partyOf } from "../lib/states";
+import { STATE_TONE, isEditableDraft, partyOf } from "../lib/states";
 import {
   CONTRACT_STATES,
   type ContractState,
@@ -38,6 +41,13 @@ function ContractListPage() {
   const party = (c: ContractSummary) => partyOf(user.organizationId, c);
   // Supplier-side accounts are told why the list is shorter than the buyer's.
   const supplierView = user.role === "SUPPLIER";
+  const navigate = useNavigate();
+  const canDraft = usePermission("contracts:draft-write");
+  /** The buyer drafter goes on with a draft, or one the supplier sent back. */
+  const draftPath = (c: ContractSummary) =>
+    canDraft && party(c) === "BUYER" && isEditableDraft(c.state)
+      ? `/contracts/new?draft=${encodeURIComponent(c.id)}`
+      : null;
 
   const columns = [
     {
@@ -140,7 +150,33 @@ function ContractListPage() {
               setFilter("state", key === "ALL" ? undefined : [key])
             }
             searchPlaceholder={t("contractList.filters.searchCode")}
-            showActions={false}
+            showActions={canDraft}
+            actionsWidth={72}
+            customActions={(c) => {
+              const path = draftPath(c);
+              return path ? (
+                <TableRowActions
+                  primary={{
+                    label: t("contractList.actions.continueDraft"),
+                    icon: <EditOutlined />,
+                    onClick: () => navigate(path),
+                  }}
+                />
+              ) : null;
+            }}
+            extra={
+              canDraft ? (
+                <Button
+                  type="link"
+                  icon={<ArrowRightOutlined />}
+                  iconPlacement="end"
+                  onClick={() => navigate("/contracts/new")}
+                  data-testid="new-contract-link"
+                >
+                  {t("contractList.newDraft")}
+                </Button>
+              ) : null
+            }
           />
         </Space>
       </PageContainer>
