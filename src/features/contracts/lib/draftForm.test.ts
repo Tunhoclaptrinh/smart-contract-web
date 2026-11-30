@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import dayjs from "dayjs";
+import { ApiError } from "@scw/api-client";
 import type { Contract, ContractTemplate } from "../types";
 import {
   fieldProblems,
   fromContract,
   fromTemplate,
+  problemOf,
   toCents,
   toTerms,
   type TermsForm,
@@ -113,6 +115,25 @@ describe("fieldProblems", () => {
       period: "INVALID_DATES",
       maxPenaltyPct: "PENALTY_CAP_EXCEEDS_LEGAL_LIMIT",
       supplierId: "REQUIRED",
+    });
+  });
+});
+
+describe("problemOf", () => {
+  it("reads the code and the fields of an API refusal", () => {
+    const error = new ApiError(400, "REQUIRED:title", "", undefined, [
+      { field: "title", code: "REQUIRED" },
+    ]);
+    expect(problemOf(error)).toEqual({
+      code: "REQUIRED",
+      fields: { title: "REQUIRED" },
+    });
+  });
+
+  it("anything else is unknown, with no fields", () => {
+    expect(problemOf(new TypeError("Failed to fetch"))).toEqual({
+      code: "UNKNOWN",
+      fields: {},
     });
   });
 });

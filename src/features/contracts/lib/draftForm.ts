@@ -1,5 +1,5 @@
 import dayjs, { type Dayjs } from "dayjs";
-import type { FieldIssue } from "@scw/api-client";
+import { ApiError, type FieldIssue } from "@scw/api-client";
 import type {
   ApprovalPolicy,
   Contract,
@@ -119,4 +119,20 @@ export function fieldProblems(errors: FieldIssue[]): Record<string, string> {
   const problems: Record<string, string> = {};
   for (const { field, code } of errors) problems[formField(field)] ??= code;
   return problems;
+}
+
+/**
+ * What a failed save tells the form: the business code for the banner and the refused fields.
+ * Anything that is not an API answer (network down) has no fields and a generic code.
+ */
+export function problemOf(error: unknown): {
+  code: string;
+  fields: Record<string, string>;
+} {
+  if (!(error instanceof ApiError)) return { code: "UNKNOWN", fields: {} };
+  // A 400 carries `REQUIRED:title`; the field list says the same per field.
+  return {
+    code: error.code.split(":")[0],
+    fields: fieldProblems(error.errors),
+  };
 }
