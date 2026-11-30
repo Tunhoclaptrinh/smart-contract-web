@@ -35,7 +35,8 @@
         "waiting": "Waiting for",
         "actions": "Actions",
         "term": "Term",
-        "updated": "Updated"
+        "updated": "Updated",
+        "counterparty": "Counterparty"
       }
     },
     "progress": {
@@ -99,8 +100,7 @@
       "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year"
     },
     "newDraft": "Draft a contract",
-    "supplierNotice": "You only see the contracts the buyer sent you for review.",
-    "error": "The contracts could not be loaded. Try again later."
+    "supplierNotice": "You only see the contracts the buyer sent you for review."
   },
   "contractUpload": {
     "form": {

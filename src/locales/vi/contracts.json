@@ -35,7 +35,8 @@
         "waiting": "Đang chờ",
         "actions": "Thao tác",
         "term": "Thời hạn",
-        "updated": "Cập nhật"
+        "updated": "Cập nhật",
+        "counterparty": "Bên kia"
       }
     },
     "progress": {
@@ -99,8 +100,7 @@
       "paymentValue": "{{days}} ngày sau khi hoàn thành · lãi chậm trả {{rate}}%/năm"
     },
     "newDraft": "Soạn hợp đồng",
-    "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát.",
-    "error": "Không tải được danh sách hợp đồng. Thử lại sau."
+    "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát."
   },
   "contractUpload": {
     "form": {

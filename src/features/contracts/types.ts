@@ -1,3 +1,5 @@
+import type { Side } from "@scw/contracts";
+
 /**
  * Shapes of the contract service (`../btl-backend-contract/service/openapi.yaml`). Money and
  * percentages are decimal strings, never floats; dates are ISO `YYYY-MM-DD`.
@@ -14,23 +16,11 @@ export const CONTRACT_STATES = [
 ] as const;
 export type ContractState = (typeof CONTRACT_STATES)[number];
 
-export const CONTRACT_TYPES = [
-  "GOODS_SUPPLY",
-  "SERVICES",
-  "SOFTWARE_IMPLEMENTATION",
-  "MAINTENANCE",
-] as const;
-export type ContractType = (typeof CONTRACT_TYPES)[number];
+export type ContractType =
+  "GOODS_SUPPLY" | "SERVICES" | "SOFTWARE_IMPLEMENTATION" | "MAINTENANCE";
 
-export const APPROVAL_POLICIES = [
-  "AUTO_IF_ALL_CONDITIONS",
-  "SINGLE_BUYER_APPROVAL",
-  "DUAL_APPROVAL",
-  "FINANCE_PLUS_OWNER",
-] as const;
-export type ApprovalPolicy = (typeof APPROVAL_POLICIES)[number];
-
-export type Party = "BUYER" | "SUPPLIER";
+/** A party of the contract: the buyer's company or the supplier's. */
+export type Party = Side;
 
 /** One row of `GET /contracts`. */
 export interface ContractSummary {

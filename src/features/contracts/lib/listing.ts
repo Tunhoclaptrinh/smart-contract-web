@@ -1,12 +1,13 @@
-import type { ListPage, ListQuery } from "@scw/contracts";
+import { MAX_PAGE_SIZE, type ListPage, type ListQuery } from "@scw/contracts";
 import {
   CONTRACT_STATES,
   type ContractPage,
   type ContractState,
+  type ContractSummary,
 } from "../types";
 
-/** The service pages at most 100 rows (`pageSize`, openapi.yaml). */
-const MAX_PAGE_SIZE = 100;
+/** The longest search the service accepts (`search`, openapi.yaml). */
+const MAX_SEARCH = 100;
 
 const isState = (value: unknown): value is ContractState =>
   CONTRACT_STATES.includes(value as ContractState);
@@ -19,7 +20,7 @@ export function listParams(query: ListQuery): URLSearchParams {
   const params = new URLSearchParams();
   const states = (query.filters?.state ?? []).filter(isState);
   if (states.length === 1) params.set("status", states[0]);
-  const search = query.search?.trim().slice(0, 100);
+  const search = query.search?.trim().slice(0, MAX_SEARCH);
   if (search) params.set("search", search);
   params.set("page", String(Math.max(1, query.page ?? 1)));
   params.set(
@@ -30,9 +31,7 @@ export function listParams(query: ListQuery): URLSearchParams {
 }
 
 /** The service page in the shape of the shared table (no facets: the service counts none). */
-export function toListPage<T>(
-  page: Omit<ContractPage, "items"> & { items: T[] },
-): ListPage<T> {
+export function toListPage(page: ContractPage): ListPage<ContractSummary> {
   return {
     items: page.items,
     total: page.total,

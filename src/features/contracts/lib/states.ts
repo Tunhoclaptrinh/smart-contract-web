@@ -25,6 +25,10 @@ export function partyOf(
   return null;
 }
 
+/** The buyer may still change the terms: a draft, or one the supplier sent back. */
+export const isEditableDraft = (state: ContractState) =>
+  state === "DRAFT" || state === "CHANGES_REQUESTED";
+
 /** The terms are still being drafted or discussed: the screen to open is the review. */
 export const isOpenForReview = (state: ContractState) =>
-  state === "DRAFT" || state === "IN_REVIEW" || state === "CHANGES_REQUESTED";
+  isEditableDraft(state) || state === "IN_REVIEW";

@@ -13,11 +13,21 @@ import { AppPage } from "@/shared/layout/AppPage";
 import { formatDate, formatDecimalString } from "@/shared/lib/format";
 import { useListQuery } from "@/shared/lib/useListQuery";
 import { ClickableCell } from "@/shared/ui/ClickableCell";
+import { PageState } from "@/shared/ui/PageState";
 import { TableRowActions } from "@/shared/ui/TableRowActions";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { listContracts } from "../api";
-import { STATE_TONE, isOpenForReview, partyOf } from "../lib/states";
-import { CONTRACT_STATES, type ContractSummary } from "../types";
+import {
+  STATE_TONE,
+  isEditableDraft,
+  isOpenForReview,
+  partyOf,
+} from "../lib/states";
+import {
+  CONTRACT_STATES,
+  type ContractState,
+  type ContractSummary,
+} from "../types";
 
 /**
  * Contracts the user is a member of (`GET /contracts`). A supplier sees a contract only once the
@@ -37,31 +47,28 @@ function ContractListPage() {
     sort: { by: "updatedAt", order: "desc" },
   });
   const { filters, setFilter } = list;
+  // The service's own rule: the party is the user's company, never the role (BR-A01).
+  const party = (c: ContractSummary) => partyOf(user.organizationId, c);
   const supplierView = user.role === "SUPPLIER";
 
-  /** The row's next screen: the buyer continues a draft, everyone else reviews it. */
+  /** The row's next screen: the buyer drafter continues a draft, everyone else reviews it. */
+  const nextPath = (c: ContractSummary) =>
+    canDraft && party(c) === "BUYER" && isEditableDraft(c.state)
+      ? `/contracts/new?draft=${encodeURIComponent(c.id)}`
+      : `/contracts/${encodeURIComponent(c.id)}/review`;
   const primaryAction = (c: ContractSummary) => {
-    const buyer = partyOf(user.organizationId, c) === "BUYER";
-    if (
-      canDraft &&
-      buyer &&
-      (c.state === "DRAFT" || c.state === "CHANGES_REQUESTED")
-    )
-      return {
-        label: t("contractList.actions.continueDraft"),
-        icon: <EditOutlined />,
-        to: `/contracts/new?draft=${encodeURIComponent(c.id)}`,
-        tone: "primary" as const,
-      };
+    const draft = nextPath(c).startsWith("/contracts/new");
     return {
       label: t(
-        isOpenForReview(c.state)
-          ? "contractList.actions.review"
-          : "contractList.actions.open",
+        draft
+          ? "contractList.actions.continueDraft"
+          : isOpenForReview(c.state)
+            ? "contractList.actions.review"
+            : "contractList.actions.open",
       ),
-      icon: <FileSearchOutlined />,
-      to: `/contracts/${encodeURIComponent(c.id)}/review`,
-      tone: "neutral" as const,
+      icon: draft ? <EditOutlined /> : <FileSearchOutlined />,
+      tone: draft ? ("primary" as const) : ("neutral" as const),
+      onClick: () => navigate(nextPath(c)),
     };
   };
 
@@ -70,7 +77,7 @@ function ContractListPage() {
       key: "contract",
       title: t("contractList.table.columns.contract"),
       render: (_: unknown, c: ContractSummary) => (
-        <ClickableCell onOpen={() => navigate(primaryAction(c).to)}>
+        <ClickableCell onOpen={() => navigate(nextPath(c))}>
           <Typography.Text strong style={{ whiteSpace: "nowrap" }}>
             {c.code}
           </Typography.Text>
@@ -82,14 +89,11 @@ function ContractListPage() {
       ),
     },
     {
-      key: "party",
-      title: t(
-        supplierView
-          ? "contractList.table.columns.buyer"
-          : "contractList.table.columns.supplier",
-      ),
+      key: "counterparty",
+      title: t("contractList.table.columns.counterparty"),
+      // The other company: the buyer for the supplier's people, the supplier for everyone else.
       render: (_: unknown, c: ContractSummary) =>
-        supplierView ? c.organizationId : c.supplierId,
+        party(c) === "SUPPLIER" ? c.organizationId : c.supplierId,
     },
     {
       key: "valueMillion",
@@ -108,8 +112,8 @@ function ContractListPage() {
       key: "state",
       dataIndex: "state",
       title: t("contractList.table.columns.status"),
-      render: (_: unknown, c: ContractSummary) => (
-        <ToneTag tone={STATE_TONE[c.state]}>{t(`status.${c.state}`)}</ToneTag>
+      render: (state: ContractState) => (
+        <ToneTag tone={STATE_TONE[state]}>{t(`status.${state}`)}</ToneTag>
       ),
     },
     {
@@ -137,12 +141,12 @@ function ContractListPage() {
             />
           ) : null}
           {list.result.isError ? (
-            <Alert
-              type="error"
-              showIcon
-              title={t("contractList.error")}
-              data-testid="contract-list-error"
-            />
+            <div data-testid="contract-list-error">
+              <PageState
+                kind="error"
+                onRetry={() => void list.result.refetch()}
+              />
+            </div>
           ) : null}
           <DataTable<ContractSummary>
             mobileCards
@@ -177,19 +181,9 @@ function ContractListPage() {
               ) : null
             }
             actionsWidth={104}
-            customActions={(c) => {
-              const action = primaryAction(c);
-              return (
-                <TableRowActions
-                  primary={{
-                    label: action.label,
-                    icon: action.icon,
-                    tone: action.tone,
-                    onClick: () => navigate(action.to),
-                  }}
-                />
-              );
-            }}
+            customActions={(c) => (
+              <TableRowActions primary={primaryAction(c)} />
+            )}
           />
         </Space>
       </PageContainer>

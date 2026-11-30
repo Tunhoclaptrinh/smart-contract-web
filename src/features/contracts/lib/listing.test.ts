@@ -37,7 +37,7 @@ describe("listParams", () => {
 
 describe("toListPage", () => {
   it("counts the pages from the total", () => {
-    const page = toListPage({ items: ["a"], total: 21, page: 1, pageSize: 10 });
+    const page = toListPage({ items: [], total: 21, page: 1, pageSize: 10 });
     expect(page).toMatchObject({
       total: 21,
       limit: 10,

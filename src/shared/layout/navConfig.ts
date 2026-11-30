@@ -105,7 +105,7 @@ export const navByRole = Object.fromEntries(
 ) as Record<Role, NavSection[]>;
 
 /**
- * The read permission each screen needs (packages/contracts/permissions.json). A path with no entry
+ * The permission each screen needs (packages/contracts/permissions.json). A path with no entry
  * is open to every signed-in user; the API still checks every call.
  */
 const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
