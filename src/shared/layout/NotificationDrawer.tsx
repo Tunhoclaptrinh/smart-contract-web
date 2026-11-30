@@ -24,7 +24,8 @@ import { getDashboard } from "../api/domain";
 import {
   formatDate,
   formatDateTime,
-  formatDecimalString,
+  formatMoney,
+  formatMoneyFromMillion,
   formatTime,
 } from "../lib/format";
 import { routeAllowed } from "./navConfig";
@@ -191,9 +192,12 @@ export function NotificationDrawer({
               subject={`${alert.contractId} · ${td("milestoneNo", { no: alert.sequence })}`}
               meta={
                 <span>
-                  {tdash("million", {
-                    value: formatDecimalString(alert.amountMillion),
-                  })}
+                  {(alert as Alert & { amountVnd?: string }).amountVnd
+                    ? formatMoney(
+                        (alert as Alert & { amountVnd?: string }).amountVnd!,
+                        "compact",
+                      )
+                    : formatMoneyFromMillion(alert.amountMillion, "compact")}
                   {alert.dueDate
                     ? ` · ${tdash("attention.due", { date: formatDate(alert.dueDate) })}`
                     : ""}

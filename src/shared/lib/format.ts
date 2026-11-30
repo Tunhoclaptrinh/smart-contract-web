@@ -1,6 +1,31 @@
+import {
+  formatVnd,
+  millionToVnd,
+  tryFormatVnd,
+  type MoneyFormatContext,
+} from "@scw/contracts";
 import i18n from "@/i18n";
 
 const locale = () => (i18n.language?.startsWith("vi") ? "vi-VN" : "en-US");
+const shortLocale = () => (i18n.language?.startsWith("en") ? "en" : "vi");
+
+export function formatMoney(
+  value: string | bigint,
+  context: MoneyFormatContext = "full",
+): string {
+  return tryFormatVnd(value, { context, locale: shortLocale() });
+}
+
+export function formatMoneyFromMillion(
+  value: string,
+  context: MoneyFormatContext = "compact",
+): string {
+  try {
+    return formatVnd(millionToVnd(value), { context, locale: shortLocale() });
+  } catch {
+    return formatDecimalString(value);
+  }
+}
 
 export function formatNumber(value: number, maximumFractionDigits = 0): string {
   return new Intl.NumberFormat(locale(), { maximumFractionDigits }).format(

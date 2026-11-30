@@ -50,7 +50,7 @@ export interface KeyFigure {
   label: ReactNode;
   value: ReactNode;
   tone?: "warning" | "success" | "danger";
-  /** Short unit after the value, in small type ("triệu"). */
+  /** Short unit after the value, in small type ("₫", "tỷ", "triệu"). */
   unit?: ReactNode;
   /** One small line under the value. */
   description?: ReactNode;

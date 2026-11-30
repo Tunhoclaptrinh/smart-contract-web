@@ -2,6 +2,7 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **feat(contracts,shared): add whole-VND BigInt/display util and format alerts with it** — thêm `packages/contracts/src/money.ts` (`parseVnd`, `compareVnd`, `addVnd`, `subtractVnd`, `multiplyVndByRate`, `multiplyVndByPercent`, `millionToVnd`, `formatVnd`) đồng bộ với chassis, cập nhật `field-validation.ts` (`valueVnd`/`amountVnd` chuẩn kèm chuyển tiếp `valueMillion`/`amountMillion`), thêm `formatMoney`/`formatMoneyFromMillion` ở `src/shared/lib/format.ts` và dùng trong `NotificationDrawer.tsx` kèm test
 - **feat(contracts)!: rename draft penalty cap error code to PENALTY_CAP_EXCEEDS_LEGAL_LIMIT** — **BREAKING CHANGE**: `draftProblems()` trong `packages/contracts/src/field-validation.ts` trả `PENALTY_CAP_EXCEEDS_LEGAL_LIMIT` thay `PENALTY_OVER_LEGAL_CAP` theo bộ mã lỗi mới
 - **test: tables render in tests** — `src/test/setup.ts` thêm `ResizeObserver` rỗng (jsdom không có bố cục), để test được màn có `DataTable`
 - **chore: clean the code of the old project's names** — gói `@codecash/*` đổi thành `@scw/*`; khoá localStorage, sự kiện, class CSS đổi tiền tố `scw`; thương hiệu "Smart Contract Workflow"; chữ hiển thị "BTC", "Data Pack của ban tổ chức" thành "dữ liệu mẫu", màn kết quả thành "Kiểm chứng bộ luật"; chú thích không còn trỏ đường dẫn mã cũ; ESLint áp đúng `src/`. Người dùng đang đăng nhập phải đăng nhập lại một lần (khoá token đổi tên)
