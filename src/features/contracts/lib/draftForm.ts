@@ -1,5 +1,6 @@
 import dayjs, { type Dayjs } from "dayjs";
 import { ApiError, type FieldIssue } from "@scw/api-client";
+import { draftProblems } from "@scw/contracts";
 import type {
   ApprovalPolicy,
   Contract,
@@ -26,26 +27,16 @@ export interface TermsForm {
 }
 
 /**
- * The legal profile of a contract type, as the service keeps it (P1, BR-A05): every type drafted
- * here is commerce between traders, capped at 8% by Luật Thương mại 2005, Điều 301. The screen only
- * warns early; the service decides (422 PENALTY_CAP_EXCEEDS_LEGAL_LIMIT).
+ * What a new draft proposes for late payment (P2, Luật Thương mại 2005, Điều 306): the same values
+ * the service fills in when POST leaves both out (openapi.yaml `latePaymentRatePct`), shown so the
+ * drafter sees and may change them.
  */
-export const LEGAL_PENALTY_CAP = "8.00";
-
-/** What a new draft proposes for late payment (P2, Điều 306) until the parties change it. */
 export const DEFAULT_PAYMENT_TERMS = {
   paymentTermDays: 30,
   latePaymentRatePct: "10.00",
 };
 
 const DAY = "YYYY-MM-DD";
-
-/** A decimal string in hundredths, without floats; null when it is not a decimal. */
-export function toCents(value: string | undefined): bigint | null {
-  const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec((value ?? "").trim());
-  if (!match) return null;
-  return BigInt(match[1]) * 100n + BigInt((match[2] ?? "").padEnd(2, "0"));
-}
 
 /** The form a new draft opens with: the template's defaults and the proposed payment terms. */
 export function fromTemplate(
@@ -87,7 +78,9 @@ export function fromContract(contract: Contract): TermsForm {
 }
 
 /** The body the service takes; payment terms switched off are sent as null (no terms). */
-export function toTerms(form: TermsForm): ContractTerms {
+export function toTerms(
+  form: TermsForm,
+): Required<Omit<ContractTerms, "signers">> {
   return {
     title: form.title.trim(),
     type: form.type,
@@ -104,6 +97,18 @@ export function toTerms(form: TermsForm): ContractTerms {
       ? (form.latePaymentRatePct?.trim() ?? null)
       : null,
   };
+}
+
+/**
+ * The rules the web and the service share (`draftProblems` of @scw/contracts: value, dates, the
+ * penalty and its legal cap, payment terms), by form field, checked before sending. The service
+ * checks them again with the cap of the type's legal profile (BR-A05, P1).
+ */
+export function termProblems(form: TermsForm): Record<string, string> {
+  const problems: Record<string, string> = {};
+  for (const [field, code] of Object.entries(draftProblems(toTerms(form))))
+    problems[formField(field)] ??= code;
+  return problems;
 }
 
 /** Form field of a service field: the two dates are one period picker. */
@@ -131,7 +136,8 @@ export function listProblems(
   list: string,
 ): Record<number, Record<string, string>> {
   const problems: Record<number, Record<string, string>> = {};
-  const pattern = new RegExp(`^${list}(?:\\.(\\d+)(?:\\.(\\w+))?)?$`);
+  // `members.2.duties.0.sequence` marks the duties of the third member.
+  const pattern = new RegExp(`^${list}(?:\\.(\\d+)(?:\\.(\\w+)(?:\\..*)?)?)?$`);
   for (const { field, code } of errors) {
     const match = pattern.exec(field);
     if (!match) continue;

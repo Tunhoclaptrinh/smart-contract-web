@@ -353,7 +353,6 @@
       "add": "Thêm thành viên",
       "addSigner": "Thêm người ký",
       "remove": "Xoá",
-      "moveUp": "Lên trên",
       "milestoneNo": "Mốc {{no}}",
       "save": "Lưu thành viên & người ký"
     }
@@ -383,10 +382,14 @@
     "INVALID_MEMBER": "Danh sách thành viên không hợp lệ (trùng người, mốc không có, hoặc thiếu chính bạn).",
     "CONTRACT_LOCKED": "Hợp đồng đã khoá, không sửa được nữa.",
     "VERSION_CONFLICT": "Hợp đồng vừa được người khác sửa. Tải lại rồi thử lại.",
-    "CONTRACT_TEMPLATE_UNAVAILABLE": "Mẫu hợp đồng không còn dùng được.",
+    "CONTRACT_TEMPLATE_UNAVAILABLE": "Mẫu hợp đồng không còn dùng được. Chọn mẫu khác.",
     "WORKFLOW_UNAVAILABLE": "Chưa có quy trình mốc cho loại hợp đồng này.",
     "PERMISSION_DENIED": "Bạn không có quyền làm thao tác này.",
     "RECORD_NOT_FOUND": "Không tìm thấy hợp đồng, hoặc bạn không phải thành viên.",
-    "UNKNOWN": "Không lưu được. Thử lại sau."
+    "UNKNOWN": "Không lưu được. Thử lại sau.",
+    "PENALTY_OVER_LEGAL_CAP": "Trần phạt vượt mức luật định cho loại hợp đồng này (BR-A05).",
+    "TITLE_REQUIRED": "Nhập tên hợp đồng.",
+    "INVALID_TITLE": "Tên hợp đồng tối đa 250 ký tự.",
+    "TOO_LONG": "Tối đa {{max}} ký tự."
   }
 }

@@ -7,7 +7,7 @@ import {
   fromContract,
   fromTemplate,
   problemOf,
-  toCents,
+  termProblems,
   toTerms,
   type TermsForm,
 } from "./draftForm";
@@ -40,20 +40,6 @@ const form = (overrides: Partial<TermsForm> = {}): TermsForm => ({
   paymentTermDays: 30,
   latePaymentRatePct: "10.00",
   ...overrides,
-});
-
-describe("toCents", () => {
-  it("reads decimal strings exactly, never as floats", () => {
-    expect(toCents("8")).toBe(800n);
-    expect(toCents("8.01")).toBe(801n);
-    expect(toCents(" 0.1 ")).toBe(10n);
-  });
-
-  it("is null for anything that is not a decimal", () => {
-    expect(toCents("8,5")).toBeNull();
-    expect(toCents("1.234")).toBeNull();
-    expect(toCents(undefined)).toBeNull();
-  });
 });
 
 describe("the terms form", () => {
@@ -99,6 +85,30 @@ describe("the terms form", () => {
     } as unknown as Contract);
     expect(values.paymentTerms).toBe(false);
     expect(values.period[0].format("YYYY-MM-DD")).toBe("2026-12-01");
+  });
+});
+
+describe("termProblems", () => {
+  it("checks the shared rules before sending, the dates on the period", () => {
+    expect(termProblems(form())).toEqual({});
+    expect(
+      termProblems(
+        form({
+          maxPenaltyPct: "8.01",
+          period: [dayjs("2027-01-01"), dayjs("2026-01-01")],
+        }),
+      ),
+    ).toEqual({
+      maxPenaltyPct: "PENALTY_OVER_LEGAL_CAP",
+      period: "INVALID_DATES",
+    });
+  });
+
+  it("asks for both payment terms or none", () => {
+    expect(termProblems(form({ latePaymentRatePct: undefined }))).toEqual({
+      latePaymentRatePct: "PAYMENT_TERMS_INCOMPLETE",
+    });
+    expect(termProblems(form({ paymentTerms: false }))).toEqual({});
   });
 });
 

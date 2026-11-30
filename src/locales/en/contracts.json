@@ -353,7 +353,6 @@
       "add": "Add member",
       "addSigner": "Add signer",
       "remove": "Remove",
-      "moveUp": "Move up",
       "milestoneNo": "Milestone {{no}}",
       "save": "Save members & signers"
     }
@@ -383,10 +382,14 @@
     "INVALID_MEMBER": "The member list is not valid (a person twice, an unknown milestone, or you left out).",
     "CONTRACT_LOCKED": "The contract is locked and can no longer be changed.",
     "VERSION_CONFLICT": "Someone else just changed the contract. Reload and try again.",
-    "CONTRACT_TEMPLATE_UNAVAILABLE": "The contract template is no longer available.",
+    "CONTRACT_TEMPLATE_UNAVAILABLE": "The contract template is no longer available. Pick another one.",
     "WORKFLOW_UNAVAILABLE": "There is no milestone workflow for this contract type yet.",
     "PERMISSION_DENIED": "You are not allowed to do this.",
     "RECORD_NOT_FOUND": "Contract not found, or you are not a member.",
-    "UNKNOWN": "Could not save. Try again later."
+    "UNKNOWN": "Could not save. Try again later.",
+    "PENALTY_OVER_LEGAL_CAP": "The penalty cap is above the legal cap for this contract type (BR-A05).",
+    "TITLE_REQUIRED": "Enter the contract title.",
+    "INVALID_TITLE": "The title has at most 250 characters.",
+    "TOO_LONG": "At most {{max}} characters."
   }
 }

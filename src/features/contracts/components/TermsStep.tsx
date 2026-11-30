@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Button,
@@ -12,7 +12,9 @@ import {
   Switch,
 } from "antd";
 import { StepSection } from "./StepSection";
-import { LEGAL_PENALTY_CAP, toCents, type TermsForm } from "../lib/draftForm";
+import { LEGAL_PENALTY_CAP_PCT } from "@scw/contracts";
+import { termProblems, type TermsForm } from "../lib/draftForm";
+import { useErrorText } from "../lib/errorText";
 import type { ContractTemplate, ContractType, ApprovalPolicy } from "../types";
 
 const TYPES: ContractType[] = [
@@ -27,7 +29,6 @@ const POLICIES: ApprovalPolicy[] = [
   "DUAL_APPROVAL",
   "FINANCE_PLUS_OWNER",
 ];
-const DECIMAL = /^\d{1,7}(\.\d{1,2})?$/;
 
 interface Props {
   /** Active templates; the picker shows only while the draft is new. */
@@ -61,21 +62,30 @@ export function TermsStep({
   const [form] = Form.useForm<TermsForm>();
   const paymentTerms = Form.useWatch("paymentTerms", form);
 
-  // The service's answer marks every refused field at once.
-  useEffect(() => {
-    form.setFields(
-      Object.entries(problems).map(([name, code]) => ({
-        name: name as keyof TermsForm,
-        errors: [t(`errors.${code}`, { defaultValue: t("errors.INVALID") })],
-      })),
-    );
-  }, [form, problems, t]);
+  const errorText = useErrorText();
+  /** Marks every listed field at once: the shared rules before sending, the service's after. */
+  const mark = useCallback(
+    (found: Record<string, string>) =>
+      form.setFields(
+        Object.entries(found).map(([name, code]) => ({
+          name: name as keyof TermsForm,
+          errors: [errorText(code) ?? ""],
+        })),
+      ),
+    [form, errorText],
+  );
+  useEffect(() => mark(problems), [mark, problems]);
+  const submit = (values: TermsForm) => {
+    const found = termProblems(values);
+    if (Object.keys(found).length) mark(found);
+    else onSubmit(values);
+  };
 
   const required = { required: true, message: t("errors.REQUIRED") };
-  const decimal = {
-    pattern: DECIMAL,
-    message: t("errors.INVALID_DECIMAL"),
-  };
+  const tooLong = (max: number) => ({
+    max,
+    message: t("errors.TOO_LONG", { max }),
+  });
   const pickTemplate = (id: string) => {
     const template = templates.find((item) => item.id === id);
     if (template)
@@ -94,7 +104,7 @@ export function TermsStep({
       layout="vertical"
       initialValues={initial}
       onValuesChange={(_, values) => onChange?.(values)}
-      onFinish={onSubmit}
+      onFinish={submit}
       requiredMark="optional"
       data-testid="terms-form"
     >
@@ -137,7 +147,7 @@ export function TermsStep({
             <Form.Item
               name="title"
               label={t("draft.terms.title")}
-              rules={[required, { max: 250 }]}
+              rules={[required, tooLong(250)]}
             >
               <Input
                 placeholder={t("draft.terms.titlePlaceholder")}
@@ -149,7 +159,7 @@ export function TermsStep({
             <Form.Item
               name="supplierId"
               label={t("draft.terms.supplierId")}
-              rules={[required, { max: 60 }]}
+              rules={[required, tooLong(60)]}
             >
               <Input
                 placeholder={t("draft.terms.supplierPlaceholder")}
@@ -166,7 +176,7 @@ export function TermsStep({
             <Form.Item
               name="valueMillion"
               label={t("draft.terms.valueMillion")}
-              rules={[required, decimal]}
+              rules={[required]}
             >
               <Input inputMode="decimal" data-testid="terms-value" />
             </Form.Item>
@@ -215,7 +225,7 @@ export function TermsStep({
             <Form.Item
               name="penaltyRatePct"
               label={t("draft.terms.penaltyRatePct")}
-              rules={[required, decimal]}
+              rules={[required]}
             >
               <Input inputMode="decimal" />
             </Form.Item>
@@ -224,25 +234,8 @@ export function TermsStep({
             <Form.Item
               name="maxPenaltyPct"
               label={t("draft.terms.maxPenaltyPct")}
-              extra={t("draft.terms.legalCap", { cap: "8" })}
-              rules={[
-                required,
-                decimal,
-                {
-                  // Early warning only: the service holds the cap of each type (BR-A05).
-                  validator: (_, value?: string) => {
-                    const cents = toCents(value);
-                    return cents !== null &&
-                      cents > (toCents(LEGAL_PENALTY_CAP) ?? 0n)
-                      ? Promise.reject(
-                          new Error(
-                            t("errors.PENALTY_CAP_EXCEEDS_LEGAL_LIMIT"),
-                          ),
-                        )
-                      : Promise.resolve();
-                  },
-                },
-              ]}
+              extra={t("draft.terms.legalCap", { cap: LEGAL_PENALTY_CAP_PCT })}
+              rules={[required]}
             >
               <Input inputMode="decimal" data-testid="terms-max-penalty" />
             </Form.Item>
@@ -274,7 +267,7 @@ export function TermsStep({
               <Form.Item
                 name="latePaymentRatePct"
                 label={t("draft.terms.latePaymentRatePct")}
-                rules={[required, decimal]}
+                rules={[required]}
               >
                 <Input inputMode="decimal" />
               </Form.Item>
