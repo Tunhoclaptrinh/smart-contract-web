@@ -67,8 +67,8 @@ function ContractListPage() {
       },
     },
     {
-      key: "valueMillion",
-      dataIndex: "valueMillion",
+      key: "valueVnd",
+      dataIndex: "valueVnd",
       title: t("contractList.table.columns.value"),
       align: "right" as const,
       render: (value: string) => formatDecimalString(value),

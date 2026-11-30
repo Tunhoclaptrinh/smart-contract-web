@@ -25,7 +25,7 @@
         "contract": "Hợp đồng",
         "buyer": "Bên mua",
         "supplier": "Nhà cung cấp",
-        "value": "Giá trị (triệu VND)",
+        "value": "Giá trị (VND)",
         "payable": "Đủ điều kiện chi (triệu VND)",
         "penalty": "Tiền phạt (triệu VND)",
         "progress": "Tiến độ các mốc",

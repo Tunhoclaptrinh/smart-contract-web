@@ -25,7 +25,7 @@
         "contract": "Contract",
         "buyer": "Buyer",
         "supplier": "Supplier",
-        "value": "Value (million VND)",
+        "value": "Value (VND)",
         "payable": "Eligible (million VND)",
         "penalty": "Penalty (million VND)",
         "progress": "Milestones",

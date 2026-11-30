@@ -32,7 +32,8 @@ export interface ContractSummary {
   /** The buyer organization. */
   organizationId: string;
   supplierId: string;
-  valueMillion: string;
+  /** Whole VND, e.g. "1250500000" (money-vnd.v1). */
+  valueVnd: string;
   startDate: string;
   endDate: string;
   version: number;

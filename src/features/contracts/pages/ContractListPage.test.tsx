@@ -16,7 +16,7 @@ const row = (overrides: Partial<ContractSummary> = {}): ContractSummary => ({
   type: "GOODS_SUPPLY",
   organizationId: "B010",
   supplierId: "S015",
-  valueMillion: "1250.50",
+  valueVnd: "1250500000",
   startDate: "2026-12-01",
   endDate: "2027-06-30",
   version: 1,
@@ -50,7 +50,7 @@ describe("contract list", () => {
     expect(await screen.findByText("B010-2026-0001")).toBeInTheDocument();
     expect(screen.getByText("B010-2026-0002")).toBeInTheDocument();
     expect(screen.getAllByText("Đã thống nhất").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("1.250,50").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("1.250.500.000").length).toBeGreaterThan(0);
     expect(
       screen.getAllByText("01/12/2026 – 30/06/2027").length,
     ).toBeGreaterThan(0);
