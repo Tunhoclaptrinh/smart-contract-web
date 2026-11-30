@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { CONTRACT_STATES } from "../types";
+import { STATE_TONE, isOpenForReview, partyOf } from "./states";
+
+const contract = { organizationId: "B010", supplierId: "S015" };
+
+describe("partyOf", () => {
+  it("the buyer's company is the buyer, the supplier's the supplier", () => {
+    expect(partyOf("B010", contract)).toBe("BUYER");
+    expect(partyOf("S015", contract)).toBe("SUPPLIER");
+  });
+
+  it("anyone else has no party", () => {
+    expect(partyOf("OPS", contract)).toBeNull();
+  });
+});
+
+describe("states", () => {
+  it("every state has a tone", () => {
+    for (const state of CONTRACT_STATES) expect(STATE_TONE[state]).toBeTruthy();
+  });
+
+  it("the review is open until both parties agree", () => {
+    expect(CONTRACT_STATES.filter(isOpenForReview)).toEqual([
+      "DRAFT",
+      "IN_REVIEW",
+      "CHANGES_REQUESTED",
+    ]);
+  });
+});
