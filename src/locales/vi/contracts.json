@@ -387,7 +387,6 @@
     "PERMISSION_DENIED": "Bạn không có quyền làm thao tác này.",
     "RECORD_NOT_FOUND": "Không tìm thấy hợp đồng, hoặc bạn không phải thành viên.",
     "UNKNOWN": "Không lưu được. Thử lại sau.",
-    "PENALTY_OVER_LEGAL_CAP": "Trần phạt vượt mức luật định cho loại hợp đồng này (BR-A05).",
     "TITLE_REQUIRED": "Nhập tên hợp đồng.",
     "INVALID_TITLE": "Tên hợp đồng tối đa 250 ký tự.",
     "TOO_LONG": "Tối đa {{max}} ký tự."

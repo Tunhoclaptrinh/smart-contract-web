@@ -387,7 +387,6 @@
     "PERMISSION_DENIED": "You are not allowed to do this.",
     "RECORD_NOT_FOUND": "Contract not found, or you are not a member.",
     "UNKNOWN": "Could not save. Try again later.",
-    "PENALTY_OVER_LEGAL_CAP": "The penalty cap is above the legal cap for this contract type (BR-A05).",
     "TITLE_REQUIRED": "Enter the contract title.",
     "INVALID_TITLE": "The title has at most 250 characters.",
     "TOO_LONG": "At most {{max}} characters."

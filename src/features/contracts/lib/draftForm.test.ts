@@ -99,7 +99,7 @@ describe("termProblems", () => {
         }),
       ),
     ).toEqual({
-      maxPenaltyPct: "PENALTY_OVER_LEGAL_CAP",
+      maxPenaltyPct: "PENALTY_CAP_EXCEEDS_LEGAL_LIMIT",
       period: "INVALID_DATES",
     });
   });
