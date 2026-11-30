@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import dayjs from "dayjs";
+import type { Contract, ContractTemplate } from "../types";
+import {
+  fieldProblems,
+  fromContract,
+  fromTemplate,
+  toCents,
+  toTerms,
+  type TermsForm,
+} from "./draftForm";
+
+const template: ContractTemplate = {
+  id: "BUYER_FIRST",
+  version: 1,
+  name: "Bên mua ký trước",
+  signerRoles: "CONTRACT_OWNER;SUPPLIER",
+  contractType: "GOODS_SUPPLY",
+  approvalPolicy: "SINGLE_BUYER_APPROVAL",
+  valueMillion: "1000.00",
+  graceDays: 5,
+  penaltyRatePct: "0.10",
+  maxPenaltyPct: "8.00",
+  active: true,
+};
+
+const form = (overrides: Partial<TermsForm> = {}): TermsForm => ({
+  title: "  Cung cấp máy chủ ",
+  type: "GOODS_SUPPLY",
+  supplierId: "S015",
+  valueMillion: "1250.50",
+  period: [dayjs("2026-12-01"), dayjs("2027-06-30")],
+  approvalPolicy: "SINGLE_BUYER_APPROVAL",
+  graceDays: 5,
+  penaltyRatePct: "0.10",
+  maxPenaltyPct: "8.00",
+  paymentTerms: true,
+  paymentTermDays: 30,
+  latePaymentRatePct: "10.00",
+  ...overrides,
+});
+
+describe("toCents", () => {
+  it("reads decimal strings exactly, never as floats", () => {
+    expect(toCents("8")).toBe(800n);
+    expect(toCents("8.01")).toBe(801n);
+    expect(toCents(" 0.1 ")).toBe(10n);
+  });
+
+  it("is null for anything that is not a decimal", () => {
+    expect(toCents("8,5")).toBeNull();
+    expect(toCents("1.234")).toBeNull();
+    expect(toCents(undefined)).toBeNull();
+  });
+});
+
+describe("the terms form", () => {
+  it("a new draft takes the template's terms and proposes payment terms (P2)", () => {
+    const start = dayjs("2027-01-01");
+    const values = fromTemplate(template, start);
+    expect(values).toMatchObject({
+      templateId: "BUYER_FIRST",
+      type: "GOODS_SUPPLY",
+      maxPenaltyPct: "8.00",
+      paymentTerms: true,
+      paymentTermDays: 30,
+      latePaymentRatePct: "10.00",
+    });
+    expect(values.period?.map((d) => d.format("YYYY-MM-DD"))).toEqual([
+      "2027-01-01",
+      "2027-06-30",
+    ]);
+  });
+
+  it("sends calendar dates and trimmed text", () => {
+    expect(toTerms(form())).toMatchObject({
+      title: "Cung cấp máy chủ",
+      startDate: "2026-12-01",
+      endDate: "2027-06-30",
+      paymentTermDays: 30,
+      latePaymentRatePct: "10.00",
+    });
+  });
+
+  it("payment terms switched off are sent as no terms", () => {
+    const terms = toTerms(form({ paymentTerms: false }));
+    expect(terms.paymentTermDays).toBeNull();
+    expect(terms.latePaymentRatePct).toBeNull();
+  });
+
+  it("a saved draft without payment terms opens with the switch off", () => {
+    const values = fromContract({
+      ...toTerms(form()),
+      templateId: "BUYER_FIRST",
+      paymentTermDays: null,
+      latePaymentRatePct: null,
+    } as unknown as Contract);
+    expect(values.paymentTerms).toBe(false);
+    expect(values.period[0].format("YYYY-MM-DD")).toBe("2026-12-01");
+  });
+});
+
+describe("fieldProblems", () => {
+  it("marks each refused field once, the dates on the period", () => {
+    expect(
+      fieldProblems([
+        { field: "endDate", code: "INVALID_DATES" },
+        { field: "maxPenaltyPct", code: "PENALTY_CAP_EXCEEDS_LEGAL_LIMIT" },
+        { field: "supplierId", code: "REQUIRED" },
+        { field: "supplierId", code: "INVALID_STRING" },
+      ]),
+    ).toEqual({
+      period: "INVALID_DATES",
+      maxPenaltyPct: "PENALTY_CAP_EXCEEDS_LEGAL_LIMIT",
+      supplierId: "REQUIRED",
+    });
+  });
+});
