@@ -2,6 +2,7 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **feat(contracts)!: rename draft penalty cap error code to PENALTY_CAP_EXCEEDS_LEGAL_LIMIT** — **BREAKING CHANGE**: `draftProblems()` trong `packages/contracts/src/field-validation.ts` trả `PENALTY_CAP_EXCEEDS_LEGAL_LIMIT` thay `PENALTY_OVER_LEGAL_CAP` theo bộ mã lỗi mới
 - **test: tables render in tests** — `src/test/setup.ts` thêm `ResizeObserver` rỗng (jsdom không có bố cục), để test được màn có `DataTable`
 - **chore: clean the code of the old project's names** — gói `@codecash/*` đổi thành `@scw/*`; khoá localStorage, sự kiện, class CSS đổi tiền tố `scw`; thương hiệu "Smart Contract Workflow"; chữ hiển thị "BTC", "Data Pack của ban tổ chức" thành "dữ liệu mẫu", màn kết quả thành "Kiểm chứng bộ luật"; chú thích không còn trỏ đường dẫn mã cũ; ESLint áp đúng `src/`. Người dùng đang đăng nhập phải đăng nhập lại một lần (khoá token đổi tên)
 - **feat(auth): refresh tokens, password reset, invitations, change password** — `ApiClient` gặp 401 thì làm mới token một lần (một lượt làm mới dùng chung cho các request cùng lỗi) bằng cookie HttpOnly `sc_refresh`, lặp lại request; không làm mới cho đăng nhập sai; `ApiError.errors` giữ lỗi theo trường (RFC 9457); màn `/forgot-password`, `/reset-password`, `/accept-invitation` (ngoài phiên), `/account/password`, `/account/invite` (quyền `users:create`, vai trò được cấp theo SoD, hộp thư đi khi demo); đăng nhập có liên kết "Quên mật khẩu?", báo khoá tài khoản và giới hạn; menu tài khoản thêm hai mục; chữ vi/en (`auth.*`); 14 test mới
