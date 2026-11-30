@@ -47,3 +47,126 @@ export interface ContractPage {
   page: number;
   pageSize: number;
 }
+
+export type ApprovalPolicy =
+  | "AUTO_IF_ALL_CONDITIONS"
+  | "SINGLE_BUYER_APPROVAL"
+  | "DUAL_APPROVAL"
+  | "FINANCE_PLUS_OWNER";
+
+/** A document a milestone needs (`EventType`, openapi.yaml). */
+export const EVENT_TYPES = [
+  "CONTRACT_SIGNED",
+  "KICKOFF_CONFIRMED",
+  "REQUIREMENTS_APPROVED",
+  "UAT_PASSED",
+  "ACCEPTANCE",
+  "DELIVERY",
+  "INVOICE",
+  "GO_LIVE",
+  "SERVICE_ACTIVATED",
+  "SERVICE_COMPLETED",
+  "WARRANTY_COMPLETED",
+] as const;
+export type EventType = (typeof EVENT_TYPES)[number];
+
+/** An active template: signing order and default terms of a new draft. */
+export interface ContractTemplate {
+  id: string;
+  version: number;
+  name: string;
+  description?: string;
+  signerRoles: string;
+  contractType: ContractType;
+  approvalPolicy: ApprovalPolicy;
+  valueMillion: string;
+  graceDays: number;
+  penaltyRatePct: string;
+  maxPenaltyPct: string;
+  active: boolean;
+}
+
+export interface Signer {
+  party: Party;
+  userId: string;
+}
+
+/** What a member does on one milestone (BR-A07: never both on the same one). */
+export interface MilestoneDuty {
+  sequence: number;
+  duty: "EXECUTOR" | "APPROVER";
+}
+
+export interface Member {
+  userId: string;
+  party: Party;
+  role?: string;
+  duties?: MilestoneDuty[];
+  /** Documents this member submits; each belongs to one party (BR-A06). */
+  eventTypes?: EventType[];
+}
+
+/** The editable terms of a milestone (`MilestoneInput`). */
+export interface MilestoneInput {
+  sequence: number;
+  paymentPercent: string;
+  dueDate: string;
+  eventTypes?: EventType[];
+  latePenalty?: boolean;
+  approval?: "CONTRACT" | "NONE";
+}
+
+export interface Milestone extends MilestoneInput {
+  type: string;
+  name: string;
+  valueMillion: string;
+  source: "WORKFLOW" | "EDITED";
+}
+
+export interface Confirmation {
+  party: Party;
+  organizationId: string;
+  userId: string;
+  contractVersion: number;
+  confirmedAt: string;
+}
+
+/** The terms a drafter writes (`ContractPatch`); POST adds the template. */
+export interface ContractTerms {
+  title: string;
+  type: ContractType;
+  supplierId: string;
+  valueMillion: string;
+  startDate: string;
+  endDate: string;
+  approvalPolicy?: ApprovalPolicy;
+  graceDays?: number;
+  penaltyRatePct?: string;
+  maxPenaltyPct?: string;
+  paymentTermDays?: number | null;
+  latePaymentRatePct?: string | null;
+  signers?: Signer[];
+}
+
+/** One contract with everything the drafting and the review show (`Contract`). */
+export interface Contract extends ContractSummary {
+  templateId: string;
+  templateVersion: number;
+  workflowTemplate: string;
+  reviewerId: string | null;
+  approvalPolicy: ApprovalPolicy;
+  legalProfile: "COMMERCIAL";
+  graceDays: number;
+  penaltyRatePct: string;
+  maxPenaltyPct: string;
+  paymentTermDays: number | null;
+  latePaymentRatePct: string | null;
+  signers: Signer[];
+  milestones: Milestone[];
+  members: Member[];
+  confirmations: Confirmation[];
+  changeRequest: { userId: string; reason: string; requestedAt: string } | null;
+  cancelReason: string | null;
+  activatedAt: string | null;
+  createdAt: string;
+}
