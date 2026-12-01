@@ -15,7 +15,7 @@ export function ContractTerms({ contract }: { contract: Contract }) {
     <StepSection title={t("review.terms.title")}>
       <Descriptions
         size="small"
-        column={{ xs: 1, md: 2 }}
+        column={{ xs: 1, md: 2, lg: 1, xl: 2 }}
         items={[
           {
             key: "buyer",

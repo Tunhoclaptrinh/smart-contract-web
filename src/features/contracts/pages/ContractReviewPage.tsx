@@ -186,19 +186,12 @@ function ContractReviewPage() {
               <AgreementStrip contract={data} />
             )}
 
+            {/* The terms and the thread side by side; the wide tables below. */}
             <Row gutter={[24, 24]}>
-              <Col xs={24} lg={15}>
-                <Space
-                  orientation="vertical"
-                  size={24}
-                  style={{ width: "100%" }}
-                >
-                  <ContractTerms contract={data} />
-                  <ContractMilestones contract={data} />
-                  <ContractPeople contract={data} />
-                </Space>
+              <Col xs={24} lg={14}>
+                <ContractTerms contract={data} />
               </Col>
-              <Col xs={24} lg={9}>
+              <Col xs={24} lg={10}>
                 <CommentThread
                   contractId={data.id}
                   open={!!party && canComment(data.state)}
@@ -206,6 +199,8 @@ function ContractReviewPage() {
                 />
               </Col>
             </Row>
+            <ContractMilestones contract={data} />
+            <ContractPeople contract={data} />
           </Space>
         )}
       </PageContainer>
