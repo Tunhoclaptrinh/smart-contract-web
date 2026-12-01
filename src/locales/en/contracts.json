@@ -1,7 +1,8 @@
 {
   "breadcrumb": {
     "contracts": "Contracts",
-    "upload": "Upload contract"
+    "upload": "Upload contract",
+    "new": "Draft a contract"
   },
   "contractList": {
     "upload": "Upload a contract",
@@ -58,7 +59,8 @@
       "detail": "Quick view",
       "verify": "Verify signatures",
       "activity": "View activity",
-      "more": "More actions"
+      "more": "More actions",
+      "continueDraft": "Continue drafting"
     },
     "tabs": {
       "ALL": "All"
@@ -95,7 +97,8 @@
       "paymentTerms": "Payment term",
       "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year"
     },
-    "supplierNotice": "You only see the contracts the buyer sent you for review."
+    "supplierNotice": "You only see the contracts the buyer sent you for review.",
+    "newDraft": "Draft a contract"
   },
   "contractUpload": {
     "form": {
@@ -182,7 +185,7 @@
         "TITLE_REQUIRED": "Enter the contract title.",
         "INVALID_TYPE": "Invalid contract type.",
         "INVALID_POLICY": "Invalid approval policy.",
-        "INVALID_VALUE": "The value must be positive with at most two decimals.",
+        "INVALID_VALUE": "The value is whole VND, above zero and at most 1,000 billion.",
         "INVALID_DATES": "The end date must come after the start date.",
         "INVALID_PENALTY": "Invalid penalty terms (grace 0–60 days, 0–5%/day, cap 0–8%).",
         "PENALTY_INCONSISTENT": "The daily rate and the cap must both be 0 (no penalty) or both above 0.",
@@ -278,5 +281,114 @@
     "SIGNING": "Signing",
     "ACTIVE": "Active",
     "CANCELLED": "Cancelled"
+  },
+  "draft": {
+    "steps": {
+      "terms": "Details & terms",
+      "milestones": "Payment milestones",
+      "members": "Members & signers"
+    },
+    "notEditable": "Contract {{code}} is “{{state}}”; its terms can no longer be changed.",
+    "conflict": "Someone else just changed this draft. The latest version is loaded; check it and save again.",
+    "saved": "Saved",
+    "created": "Draft {{code}} created",
+    "restored": "Restored what you were typing last time.",
+    "discard": "Discard unsaved input",
+    "back": "Back",
+    "next": "Continue",
+    "done": "Done, back to the list",
+    "terms": {
+      "parties": "Parties",
+      "money": "Value & term",
+      "penalty": "Late delivery penalty",
+      "payment": "Payment",
+      "template": "Contract template",
+      "templateHint": "The template sets the signing order and default terms. It cannot change after the draft is created.",
+      "title": "Contract title",
+      "titlePlaceholder": "e.g. Supply of servers and network equipment",
+      "type": "Contract type",
+      "typeHint": "The type decides which payment milestones are prepared.",
+      "supplierId": "Supplier code",
+      "supplierPlaceholder": "e.g. S015",
+      "valueVnd": "Value (VND)",
+      "period": "Contract term",
+      "approvalPolicy": "Payment approval policy",
+      "graceDays": "Grace period (days)",
+      "penaltyRatePct": "Penalty per day late (%)",
+      "maxPenaltyPct": "Penalty cap (% of milestone value)",
+      "legalCap": "Legal cap {{cap}}% · Commercial Law 2005, Article 301",
+      "paymentTerms": "Late payment terms",
+      "paymentTermDays": "Payment term (days)",
+      "latePaymentRatePct": "Late payment interest (%/year)",
+      "latePaymentBasis": "Proposed under Commercial Law 2005, Article 306; the parties may change it.",
+      "create": "Create draft",
+      "save": "Save terms"
+    },
+    "milestones": {
+      "intro": "Milestones are prepared from the contract type. Change the share, due date and documents; the number of milestones stays.",
+      "sequence": "No.",
+      "name": "Milestone",
+      "paymentPercent": "Share (%)",
+      "plannedVnd": "Amount (VND)",
+      "dueDate": "Due",
+      "eventTypes": "Documents required",
+      "latePenalty": "Late penalty",
+      "approval": "Needs approval",
+      "total": "Total share: {{total}}%",
+      "totalHint": "Must total exactly 100.00%",
+      "edited": "Edited",
+      "save": "Save milestones"
+    },
+    "members": {
+      "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone.",
+      "membersTitle": "Members",
+      "signersTitle": "Signers (in order)",
+      "signersHint": "One to four people; with more than one, both parties sign. A signer must be a member of their party.",
+      "userId": "User ID",
+      "party": "Party",
+      "role": "Role",
+      "executes": "Executes",
+      "approves": "Approves",
+      "eventTypes": "Submits",
+      "add": "Add member",
+      "addSigner": "Add signer",
+      "remove": "Remove",
+      "milestoneNo": "Milestone {{no}}",
+      "save": "Save members & signers"
+    }
+  },
+  "errors": {
+    "REQUIRED": "Required.",
+    "INVALID": "Invalid value.",
+    "INVALID_DECIMAL": "Enter a decimal with at most two digits after the point.",
+    "INVALID_MATCHES": "Wrong format.",
+    "INVALID_DATES": "The end date must be after the start date.",
+    "INVALID_VALUE": "The contract value is not valid.",
+    "INVALID_PENALTY": "The penalty is not valid.",
+    "PENALTY_CAP_EXCEEDS_LEGAL_LIMIT": "The penalty cap is above the legal cap for this contract type (BR-A05).",
+    "PENALTY_INCONSISTENT": "The daily penalty and the cap are both zero or both above zero.",
+    "INVALID_PAYMENT_TERMS": "Payment term 1–180 days, late interest 0–100% a year.",
+    "PAYMENT_TERMS_INCOMPLETE": "Enter both the payment term and the late interest.",
+    "INVALID_SUPPLIER": "The supplier must be another company than the buyer.",
+    "INVALID_SIGNER": "A signer must be a member of their party.",
+    "SIGNERS_BOTH_SIDES": "With more than one signer, both parties must sign.",
+    "SIGNER_COUNT": "One to four signers are needed.",
+    "PAYMENT_SPLIT_INVALID": "Milestone shares must be positive and total exactly 100.00% (BR-A03).",
+    "MILESTONE_DATES_INVALID": "Due dates must fall within the contract term and never go back (BR-A04).",
+    "MILESTONE_EDIT_INVALID": "The milestones do not match the contract type's workflow.",
+    "EXECUTOR_MISSING": "This milestone has no executor yet (BR-A06).",
+    "EVENT_WRONG_SIDE": "This document is submitted by the other party (BR-A06).",
+    "SOD_CONFLICT": "Nobody may both execute and approve the same milestone (BR-A07).",
+    "INVALID_MEMBER": "The member list is not valid (a person twice, an unknown milestone, or you left out).",
+    "CONTRACT_LOCKED": "The contract is locked and can no longer be changed.",
+    "VERSION_CONFLICT": "Someone else just changed the contract. Reload and try again.",
+    "CONTRACT_TEMPLATE_UNAVAILABLE": "The contract template is no longer available. Pick another one.",
+    "WORKFLOW_UNAVAILABLE": "There is no milestone workflow for this contract type yet.",
+    "PERMISSION_DENIED": "You are not allowed to do this.",
+    "RECORD_NOT_FOUND": "Contract not found, or you are not a member.",
+    "UNKNOWN": "Could not save. Try again later.",
+    "TITLE_REQUIRED": "Enter the contract title.",
+    "INVALID_TITLE": "The title has at most 250 characters.",
+    "TOO_LONG": "At most {{max}} characters."
   }
 }

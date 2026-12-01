@@ -1,0 +1,369 @@
+import { describe, expect, it } from "vitest";
+import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { App } from "antd";
+import { HttpResponse } from "msw";
+import { Route, Routes } from "react-router-dom";
+import { renderWithApp, testUser } from "@/test/render";
+import { fail, http, ok, server } from "@/test/server";
+import type { Contract, ContractTemplate } from "../types";
+import ContractDraftPage from "./ContractDraftPage";
+
+const DRAFTER = ["contracts:read", "contracts:draft-write"];
+
+const template: ContractTemplate = {
+  id: "BUYER_FIRST",
+  version: 3,
+  name: "Bên mua ký trước",
+  signerRoles: "CONTRACT_OWNER;SUPPLIER",
+  contractType: "GOODS_SUPPLY",
+  approvalPolicy: "SINGLE_BUYER_APPROVAL",
+  valueVnd: "1000000000",
+  graceDays: 5,
+  penaltyRatePct: "0.10",
+  maxPenaltyPct: "8.00",
+  active: true,
+};
+
+const contract = (overrides: Partial<Contract> = {}): Contract => ({
+  id: "B010-2026-0001",
+  code: "B010-2026-0001",
+  title: "Cung cấp máy chủ",
+  state: "DRAFT",
+  type: "GOODS_SUPPLY",
+  organizationId: "B010",
+  supplierId: "S015",
+  valueVnd: "1000000000",
+  startDate: "2026-12-01",
+  endDate: "2027-06-30",
+  version: 2,
+  updatedAt: "2026-11-29T10:00:00.000Z",
+  templateId: "BUYER_FIRST",
+  templateVersion: 3,
+  workflowTemplate: "WF_GOODS_4STAGE",
+  reviewerId: null,
+  approvalPolicy: "SINGLE_BUYER_APPROVAL",
+  legalProfile: "COMMERCIAL",
+  graceDays: 5,
+  penaltyRatePct: "0.10",
+  maxPenaltyPct: "8.00",
+  paymentTermDays: 30,
+  latePaymentRatePct: "10.00",
+  signers: [],
+  milestones: [
+    {
+      sequence: 1,
+      type: "SIGNING",
+      name: "Contract Signing",
+      paymentPercent: "40.00",
+      plannedVnd: "400000000",
+      dueDate: "2026-12-12",
+      eventTypes: ["CONTRACT_SIGNED"],
+      latePenalty: false,
+      approval: "CONTRACT",
+      source: "WORKFLOW",
+    },
+    {
+      sequence: 2,
+      type: "DELIVERY",
+      name: "Goods Delivery",
+      paymentPercent: "60.00",
+      plannedVnd: "600000000",
+      dueDate: "2027-03-12",
+      eventTypes: ["DELIVERY"],
+      latePenalty: true,
+      approval: "CONTRACT",
+      source: "WORKFLOW",
+    },
+  ],
+  members: [{ userId: "u-owner", party: "BUYER", role: "CONTRACT_OWNER" }],
+  confirmations: [],
+  changeRequest: null,
+  cancelReason: null,
+  activatedAt: null,
+  createdAt: "2026-11-29T10:00:00.000Z",
+  ...overrides,
+});
+
+function serveTemplates() {
+  server.use(
+    http.get("*/api/v1/templates", () =>
+      ok({ contractTemplates: [template], workflows: [] }),
+    ),
+  );
+}
+
+function serveContract(data: Contract) {
+  server.use(http.get("*/api/v1/contracts/:id", () => ok(data)));
+}
+
+function renderDraft(path = "/contracts/new", permissions = DRAFTER) {
+  // The app's antd <App> gives the page its message API.
+  return renderWithApp(
+    <App>
+      <Routes>
+        <Route path="/contracts/new" element={<ContractDraftPage />} />
+        <Route path="/contracts" element={<div data-testid="list-page" />} />
+      </Routes>
+    </App>,
+    { path, user: testUser({ permissions }) },
+  );
+}
+
+describe("drafting a contract", () => {
+  it("creates the draft from the template's terms and moves to the milestones", async () => {
+    serveTemplates();
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.post("*/api/v1/contracts", async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        serveContract(contract());
+        return ok(contract(), { status: 201 });
+      }),
+    );
+    renderDraft();
+    const user = userEvent.setup();
+    await user.type(
+      await screen.findByTestId("terms-title"),
+      "Cung cấp máy chủ",
+    );
+    await user.type(screen.getByTestId("terms-supplier"), "S015");
+    await user.click(screen.getByTestId("terms-submit"));
+    expect(await screen.findByTestId("milestones-submit")).toBeInTheDocument();
+    expect(body).toMatchObject({
+      templateId: "BUYER_FIRST",
+      templateVersion: 3,
+      title: "Cung cấp máy chủ",
+      supplierId: "S015",
+      type: "GOODS_SUPPLY",
+      valueVnd: "1000000000",
+      maxPenaltyPct: "8.00",
+      paymentTermDays: 30,
+      latePaymentRatePct: "10.00",
+    });
+    expect(String(body.startDate)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("shows the value grouped and sends the digits as whole VND", async () => {
+    serveTemplates();
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.post("*/api/v1/contracts", async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return ok(contract(), { status: 201 });
+      }),
+    );
+    renderDraft();
+    const user = userEvent.setup();
+    const value = await screen.findByTestId("terms-value");
+    expect(value).toHaveValue("1.000.000.000");
+    await user.clear(value);
+    await user.type(value, "1250500000");
+    expect(value).toHaveValue("1.250.500.000");
+    await user.type(screen.getByTestId("terms-title"), "X");
+    await user.type(screen.getByTestId("terms-supplier"), "S015");
+    await user.click(screen.getByTestId("terms-submit"));
+    await waitFor(() => expect(body.valueVnd).toBe("1250500000"));
+  });
+
+  it("warns before sending a penalty cap above the legal 8% (BR-A05)", async () => {
+    serveTemplates();
+    let posted = false;
+    server.use(
+      http.post("*/api/v1/contracts", () => {
+        posted = true;
+        return ok(contract());
+      }),
+    );
+    renderDraft();
+    const user = userEvent.setup();
+    await user.type(await screen.findByTestId("terms-title"), "X");
+    await user.type(screen.getByTestId("terms-supplier"), "S015");
+    const cap = screen.getByTestId("terms-max-penalty");
+    await user.clear(cap);
+    await user.type(cap, "9");
+    await user.click(screen.getByTestId("terms-submit"));
+    expect(await screen.findByText(/vượt mức luật định/)).toBeInTheDocument();
+    expect(screen.getByText(/Điều 301/)).toBeInTheDocument();
+    expect(posted).toBe(false);
+  });
+
+  it("marks every field the service refused", async () => {
+    serveTemplates();
+    server.use(
+      http.post("*/api/v1/contracts", () =>
+        HttpResponse.json(
+          {
+            status: 422,
+            code: "INVALID_SUPPLIER",
+            errors: [{ field: "supplierId", code: "INVALID_SUPPLIER" }],
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    renderDraft();
+    const user = userEvent.setup();
+    await user.type(await screen.findByTestId("terms-title"), "X");
+    await user.type(screen.getByTestId("terms-supplier"), "B010");
+    await user.click(screen.getByTestId("terms-submit"));
+    expect(await screen.findByTestId("draft-error")).toHaveTextContent(
+      "công ty khác với bên mua",
+    );
+    expect(
+      screen.getAllByText(/công ty khác với bên mua/).length,
+    ).toBeGreaterThan(1);
+  });
+
+  it("keeps unsaved input across a reload and can discard it", async () => {
+    serveTemplates();
+    localStorage.setItem(
+      "scw.contractDraft.u-owner",
+      JSON.stringify({ title: "Nhập dở", supplierId: "S015" }),
+    );
+    renderDraft();
+    expect(await screen.findByTestId("terms-title")).toHaveValue("Nhập dở");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Bỏ nội dung nhập dở" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("terms-title")).toHaveValue(""),
+    );
+    expect(localStorage.getItem("scw.contractDraft.u-owner")).toBeNull();
+  });
+});
+
+describe("guards of a new draft", () => {
+  it("a step in the address without a draft opens the terms", async () => {
+    serveTemplates();
+    renderDraft("/contracts/new?step=2");
+    expect(await screen.findByTestId("terms-title")).toBeInTheDocument();
+  });
+
+  it("never sends a template that is no longer offered", async () => {
+    serveTemplates();
+    let posted = false;
+    server.use(
+      http.post("*/api/v1/contracts", () => {
+        posted = true;
+        return ok(contract());
+      }),
+    );
+    localStorage.setItem(
+      "scw.contractDraft.u-owner",
+      JSON.stringify({ templateId: "RETIRED", title: "X", supplierId: "S015" }),
+    );
+    renderDraft();
+    await userEvent.setup().click(await screen.findByTestId("terms-submit"));
+    expect(await screen.findByTestId("draft-error")).toHaveTextContent(
+      "Mẫu hợp đồng không còn dùng được",
+    );
+    expect(posted).toBe(false);
+  });
+});
+
+describe("editing a saved draft", () => {
+  it("saves the milestones of the version read and shows the split", async () => {
+    serveTemplates();
+    serveContract(contract());
+    let body: { version?: number; milestones?: { paymentPercent: string }[] } =
+      {};
+    server.use(
+      http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return ok(contract({ version: 3 }));
+      }),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+    const user = userEvent.setup();
+    const share = await screen.findByLabelText("Tỷ lệ (%) 1");
+    await user.clear(share);
+    await user.type(share, "30");
+    expect(screen.getByTestId("milestone-total")).toHaveTextContent("90");
+    await user.click(screen.getByTestId("milestones-submit"));
+    await screen.findByTestId("members-submit");
+    expect(body.version).toBe(2);
+    expect(body.milestones?.[0].paymentPercent).toBe("30");
+  });
+
+  it("shows the split problem the service found (BR-A03)", async () => {
+    serveTemplates();
+    serveContract(contract());
+    server.use(
+      http.put("*/api/v1/contracts/:id/milestones", () =>
+        HttpResponse.json(
+          {
+            status: 422,
+            code: "PAYMENT_SPLIT_INVALID",
+            errors: [{ field: "milestones", code: "PAYMENT_SPLIT_INVALID" }],
+          },
+          { status: 422 },
+        ),
+      ),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+    await userEvent
+      .setup()
+      .click(await screen.findByTestId("milestones-submit"));
+    expect(
+      (await screen.findAllByText(/tổng đúng 100,00%/)).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("saves the members, then the signers on the new version", async () => {
+    serveTemplates();
+    serveContract(contract());
+    const calls: { method: string; version: number }[] = [];
+    server.use(
+      http.put("*/api/v1/contracts/:id/members", async ({ request }) => {
+        const body = (await request.json()) as { version: number };
+        calls.push({ method: "PUT", version: body.version });
+        return ok(contract({ version: 3 }));
+      }),
+      http.patch("*/api/v1/contracts/:id", async ({ request }) => {
+        const body = (await request.json()) as { version: number };
+        calls.push({ method: "PATCH", version: body.version });
+        return ok(contract({ version: 4 }));
+      }),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
+    await userEvent.setup().click(await screen.findByTestId("members-submit"));
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls).toEqual([
+      { method: "PUT", version: 2 },
+      { method: "PATCH", version: 3 },
+    ]);
+  });
+
+  it("explains a version conflict instead of overwriting", async () => {
+    serveTemplates();
+    serveContract(contract());
+    server.use(
+      http.put("*/api/v1/contracts/:id/milestones", () =>
+        fail(409, "VERSION_CONFLICT"),
+      ),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+    await userEvent
+      .setup()
+      .click(await screen.findByTestId("milestones-submit"));
+    expect(await screen.findByTestId("draft-error")).toHaveTextContent(
+      "người khác sửa",
+    );
+  });
+
+  it("a contract past drafting cannot be edited here", async () => {
+    serveTemplates();
+    serveContract(contract({ state: "AGREED" }));
+    renderDraft("/contracts/new?draft=B010-2026-0001");
+    expect(
+      await screen.findByText(/không sửa điều khoản được nữa/),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("milestones-submit")).not.toBeInTheDocument();
+  });
+
+  it("a user without drafting rights gets the forbidden page", () => {
+    renderDraft("/contracts/new", ["contracts:read"]);
+    expect(screen.getByTestId("forbidden")).toBeInTheDocument();
+  });
+});
