@@ -64,21 +64,18 @@ function MilestoneActionPage() {
   });
   const milestone = result.data;
   const [note, setNote] = useState("");
-  const [selectedEvent, setSelectedEvent] = useState<string>();
 
   const refresh = async () => {
     await queryClient.invalidateQueries({
       queryKey: ["execution-milestone", milestoneId],
     });
   };
+  const errorText = (error: unknown) =>
+    error instanceof ApiError
+      ? t(`errors.${error.code}`, { defaultValue: error.message })
+      : t("actionUnexpectedError");
   const fail = (error: unknown) => {
-    setFeedback({
-      type: "error",
-      text:
-        error instanceof ApiError
-          ? t(`errors.${error.code}`, { defaultValue: error.message })
-          : t("actionUnexpectedError"),
-    });
+    setFeedback({ type: "error", text: errorText(error) });
   };
   const submit = useMutation({
     mutationFn: (values: EvidenceFormValue) => {
@@ -102,11 +99,12 @@ function MilestoneActionPage() {
       }
       return submitEvidence(milestoneId, input);
     },
-    onSuccess: async () => {
-      setFeedback({ type: "success", text: t("actionSubmitted") });
-      await refresh();
+    onSuccess: refresh,
+    onError: async (error) => {
+      if (error instanceof ApiError && error.code === "DUPLICATE_EVIDENCE") {
+        await refresh();
+      }
     },
-    onError: fail,
   });
   const approve = useMutation({
     mutationFn: () => approveMilestone(milestoneId, note),
@@ -138,6 +136,10 @@ function MilestoneActionPage() {
       (item) => item.kind === kind && item.state === "BLOCKING",
     );
   const evidenceItems = evidenceOptions(milestone);
+  const invoiceMoneyRules = [
+    { required: true },
+    { pattern: /^(?:0|[1-9]\d*)$/, message: t("invoiceMoneyFormat") },
+  ];
 
   return (
     <AppPage
@@ -189,19 +191,17 @@ function MilestoneActionPage() {
             )}
           </Card>
           <Card title={t("submitEvidence")}>
-            {blocking("EVIDENCE").length ? (
+            {evidenceItems.length ? (
               <Form<EvidenceFormValue>
+                key={[milestone.id, ...evidenceItems].join("|")}
                 layout="vertical"
+                initialValues={{ eventType: evidenceItems[0] }}
                 onFinish={(values) => submit.mutate(values)}
-                onValuesChange={(_, values) =>
-                  setSelectedEvent(values.eventType)
-                }
               >
                 <Form.Item
                   name="eventType"
                   label={t("evidenceType")}
                   rules={[{ required: true }]}
-                  initialValue={evidenceItems[0]}
                 >
                   <Select
                     options={evidenceItems.map((value) => ({
@@ -227,54 +227,59 @@ function MilestoneActionPage() {
                 >
                   <Input />
                 </Form.Item>
-                {(selectedEvent ?? evidenceItems[0]) === "INVOICE" && (
-                  <>
-                    <Form.Item
-                      name="symbol"
-                      label={t("invoiceSymbol")}
-                      rules={[{ required: true }]}
-                    >
-                      <Input />
-                    </Form.Item>
-                    <Form.Item
-                      name="number"
-                      label={t("invoiceNumber")}
-                      rules={[{ required: true }]}
-                    >
-                      <Input />
-                    </Form.Item>
-                    <Form.Item
-                      name="issueDate"
-                      label={t("issueDate")}
-                      initialValue="2026-10-12"
-                      rules={[{ required: true }]}
-                    >
-                      <Input type="date" />
-                    </Form.Item>
-                    <Form.Item
-                      name="netVnd"
-                      label={t("netVnd")}
-                      rules={[{ required: true }]}
-                    >
-                      <Input />
-                    </Form.Item>
-                    <Form.Item
-                      name="vatVnd"
-                      label={t("vatVnd")}
-                      rules={[{ required: true }]}
-                    >
-                      <Input />
-                    </Form.Item>
-                    <Form.Item
-                      name="amountVnd"
-                      label={t("amountVnd")}
-                      initialValue={milestone.plannedVnd}
-                      rules={[{ required: true }]}
-                    >
-                      <Input />
-                    </Form.Item>
-                  </>
-                )}
+                <Form.Item noStyle dependencies={["eventType"]}>
+                  {({ getFieldValue }) =>
+                    getFieldValue("eventType") === "INVOICE" ? (
+                      <>
+                        <Form.Item
+                          name="symbol"
+                          label={t("invoiceSymbol")}
+                          rules={[{ required: true }]}
+                        >
+                          <Input />
+                        </Form.Item>
+                        <Form.Item
+                          name="number"
+                          label={t("invoiceNumber")}
+                          rules={[{ required: true }]}
+                        >
+                          <Input />
+                        </Form.Item>
+                        <Form.Item
+                          name="issueDate"
+                          label={t("issueDate")}
+                          initialValue="2026-10-12"
+                          rules={[{ required: true }]}
+                        >
+                          <Input type="date" />
+                        </Form.Item>
+                        <Form.Item
+                          name="netVnd"
+                          label={t("netVnd")}
+                          rules={invoiceMoneyRules}
+                        >
+                          <Input inputMode="numeric" />
+                        </Form.Item>
+                        <Form.Item
+                          name="vatVnd"
+                          label={t("vatVnd")}
+                          rules={invoiceMoneyRules}
+                        >
+                          <Input inputMode="numeric" />
+                        </Form.Item>
+                        <Form.Item
+                          name="amountVnd"
+                          label={t("amountVnd")}
+                          initialValue={milestone.plannedVnd}
+                          extra={t("invoiceAmountHint")}
+                          rules={invoiceMoneyRules}
+                        >
+                          <Input inputMode="numeric" />
+                        </Form.Item>
+                      </>
+                    ) : null
+                  }
+                </Form.Item>
                 <Button
                   type="primary"
                   htmlType="submit"
@@ -282,6 +287,18 @@ function MilestoneActionPage() {
                 >
                   {t("submitEvidence")}
                 </Button>
+                {(submit.isSuccess || submit.isError) && (
+                  <Alert
+                    style={{ marginTop: 12 }}
+                    type={submit.isError ? "error" : "success"}
+                    showIcon
+                    title={
+                      submit.isError
+                        ? errorText(submit.error)
+                        : t("actionSubmitted")
+                    }
+                  />
+                )}
               </Form>
             ) : (
               <Alert type="success" showIcon title={t("evidenceComplete")} />

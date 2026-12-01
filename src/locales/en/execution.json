@@ -30,6 +30,8 @@
   "netVnd": "Net amount (VND)",
   "vatVnd": "VAT amount (VND)",
   "amountVnd": "Total amount (VND)",
+  "invoiceMoneyFormat": "Enter whole dong using digits only.",
+  "invoiceAmountHint": "The total must equal the net amount plus VAT and match the milestone amount.",
   "decisionAndDispute": "Approval and dispute",
   "note": "Note",
   "approve": "Approve",
@@ -40,6 +42,11 @@
   "actionRejected": "Milestone rejected",
   "disputeOpened": "Dispute opened",
   "actionUnexpectedError": "Could not record the action",
+  "errors": {
+    "INVOICE_INVALID": "The net amount plus VAT must equal the invoice total.",
+    "INVOICE_AMOUNT_MISMATCH": "The invoice total must match the milestone amount.",
+    "DUPLICATE_EVIDENCE": "This evidence or file hash has already been recorded for this milestone. Check the remaining evidence type and the file hash before submitting."
+  },
   "status": {
     "title": "Status",
     "WAITING_EVIDENCE": "Waiting for evidence",

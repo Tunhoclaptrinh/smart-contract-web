@@ -312,6 +312,56 @@ describe("milestone action workspace", () => {
     await waitFor(() => expect(submitted).toBe(true));
   });
 
+  it("selects the remaining invoice after submitting the service proof", async () => {
+    let proofState = "BLOCKING";
+    let submitted: unknown;
+    server.use(
+      http.get("*/api/v1/milestones/MS0412", () =>
+        ok({
+          ...actionMilestone,
+          pending: [
+            {
+              key: "EVIDENCE:SERVICE_COMPLETED",
+              kind: "EVIDENCE",
+              state: proofState,
+              side: "SUPPLIER",
+              subject: "SERVICE_COMPLETED",
+            },
+            ...actionMilestone.pending,
+          ],
+        }),
+      ),
+      http.post("*/api/v1/milestones/MS0412/evidence", async ({ request }) => {
+        submitted = await request.json();
+        proofState = "DONE";
+        return ok({ id: "EV1", milestoneId: "MS0412" }, { status: 201 });
+      }),
+    );
+    openWorkspace();
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: "Tên tệp" }),
+      "bien-ban.pdf",
+    );
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Mã băm SHA-256" }),
+      "a".repeat(64),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Nộp chứng từ" }));
+    expect(
+      await screen.findByRole("textbox", { name: "Ký hiệu hóa đơn" }),
+    ).toBeVisible();
+    expect(screen.getByRole("textbox", { name: "Tên tệp" })).toHaveValue("");
+    expect(screen.getByRole("textbox", { name: "Mã băm SHA-256" })).toHaveValue(
+      "",
+    );
+    expect(await screen.findByText("Đã ghi chứng từ")).toBeVisible();
+    expect(submitted).toEqual({
+      eventType: "SERVICE_COMPLETED",
+      fileName: "bien-ban.pdf",
+      sha256: "a".repeat(64),
+    });
+  });
+
   it("shows the business error when invoice amount mismatches", async () => {
     let mismatchCalled = false;
     server.use(
@@ -351,7 +401,10 @@ describe("milestone action workspace", () => {
       "b".repeat(64),
     );
     await userEvent.click(screen.getByRole("button", { name: "Nộp chứng từ" }));
-    await waitFor(() => expect(mismatchCalled).toBe(true));
+    expect(
+      await screen.findByText("Tổng tiền hóa đơn phải bằng giá trị của mốc."),
+    ).toBeVisible();
+    expect(mismatchCalled).toBe(true);
   });
 
   it("approves and opens a dispute from the action workspace", async () => {
