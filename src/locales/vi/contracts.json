@@ -49,8 +49,16 @@
     },
     "waiting": {
       "you": "Bạn:",
-      "draft": "Hoàn tất hồ sơ và số hoá điều khoản",
-      "signing": "Chờ {{name}} ký ({{signed}}/{{total}})"
+      "BUYER": "Bên mua soạn, sửa điều khoản",
+      "BOTH": "Hai bên xác nhận điều khoản",
+      "SIGNERS": "Các bên ký hợp đồng",
+      "EXECUTION": "Thực hiện các mốc",
+      "mine": {
+        "BUYER": "soạn tiếp điều khoản",
+        "BOTH": "xác nhận hoặc yêu cầu sửa",
+        "SIGNERS": "ký hợp đồng",
+        "EXECUTION": "thực hiện các mốc"
+      }
     },
     "actions": {
       "signNow": "Ký ngay",

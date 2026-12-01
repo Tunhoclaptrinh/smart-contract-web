@@ -49,8 +49,16 @@
     },
     "waiting": {
       "you": "You:",
-      "draft": "Complete the file and digitise the terms",
-      "signing": "Waiting for {{name}} to sign ({{signed}}/{{total}})"
+      "BUYER": "Buyer drafts the terms",
+      "BOTH": "Both parties confirm the terms",
+      "SIGNERS": "The parties sign",
+      "EXECUTION": "Milestones under way",
+      "mine": {
+        "BUYER": "finish the terms",
+        "BOTH": "confirm or ask for changes",
+        "SIGNERS": "sign the contract",
+        "EXECUTION": "carry out the milestones"
+      }
     },
     "actions": {
       "signNow": "Sign now",
