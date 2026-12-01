@@ -337,7 +337,9 @@
       "total": "Tổng tỷ lệ: {{total}}%",
       "totalHint": "Tổng phải đúng 100,00%",
       "edited": "Đã sửa",
-      "save": "Lưu các mốc"
+      "save": "Lưu các mốc",
+      "yes": "Có",
+      "no": "Không"
     },
     "members": {
       "intro": "Thành viên xem và trao đổi về hợp đồng. Mỗi mốc cần ít nhất một người thực hiện; không ai vừa thực hiện vừa duyệt cùng một mốc.",

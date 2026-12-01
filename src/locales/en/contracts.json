@@ -337,7 +337,9 @@
       "total": "Total share: {{total}}%",
       "totalHint": "Must total exactly 100.00%",
       "edited": "Edited",
-      "save": "Save milestones"
+      "save": "Save milestones",
+      "yes": "Yes",
+      "no": "No"
     },
     "members": {
       "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone.",
