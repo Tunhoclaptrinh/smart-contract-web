@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
-import { formatDecimalString } from "@/shared/lib/format";
+import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
 import { executionPath, listExecutions, type Execution } from "../api";
 import styles from "./ExecutionsPage.module.css";
@@ -52,7 +52,7 @@ function ExecutionsPage() {
       {
         key: "value",
         title: t("value"),
-        render: (_, row) => formatDecimalString(row.valueVnd),
+        render: (_, row) => <Money value={row.valueVnd} context="full" />,
       },
     ],
     [t],

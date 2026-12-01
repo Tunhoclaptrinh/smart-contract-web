@@ -1,0 +1,36 @@
+{
+  "name": "execution-detail",
+  "login": "owner@novaan.vn",
+  "steps": [
+    {
+      "goto": "/execution/contracts/CT0104"
+    },
+    {
+      "expectText": "Maintenance"
+    },
+    {
+      "expectText": "Bên mua"
+    },
+    {
+      "screenshot": "tong-quan"
+    },
+    {
+      "click": "css=.ant-tabs-tab:nth-child(2) [role=tab]"
+    },
+    {
+      "expectText": "Vòng đời hợp đồng"
+    },
+    {
+      "screenshot": "lich-su"
+    },
+    {
+      "click": "css=.ant-tabs-tab:nth-child(3) [role=tab]"
+    },
+    {
+      "expectText": "Gói hợp đồng đã ký"
+    },
+    {
+      "screenshot": "hop-dong-thong-minh"
+    }
+  ]
+}

@@ -45,13 +45,62 @@ const FIXTURE_USER = {
     "execution:read",
     "milestones:read",
     "tasks:read",
-    "audit:read",
+    "evidence:submit",
+    "disputes:read",
+    "disputes:open",
+    "audit-entries:read",
     "notifications:read",
+  ],
+};
+
+const EXECUTION = {
+  id: "c-1",
+  code: "B010-2026-0001",
+  title: "Cung cấp hệ thống máy chủ",
+  valueVnd: "1250500000",
+  buyer: { name: "Nova An Business JSC" },
+  supplier: { name: "Công ty TNHH Hạ tầng Số" },
+  lifecycle: "ACTIVE",
+};
+const MILESTONE = {
+  id: "m-1",
+  contractId: EXECUTION.id,
+  sequence: 1,
+  name: "Bàn giao máy chủ",
+  dueDate: "2026-12-15",
+  plannedVnd: "1250500000",
+  status: "WAITING_EVIDENCE",
+  pending: [
+    {
+      key: "EVIDENCE:DELIVERY",
+      kind: "EVIDENCE",
+      state: "BLOCKING",
+      side: "SUPPLIER",
+      subject: "DELIVERY",
+    },
   ],
 };
 
 function apiStub(urlPath) {
   const path = urlPath.replace(/^\/api\/v1/, "").split("?")[0];
+  if (path === "/permissions/effective")
+    return {
+      success: true,
+      data: {
+        version: 0,
+        roles: [FIXTURE_USER.role],
+        maxScope: { [FIXTURE_USER.role]: "org" },
+        modules: [
+          {
+            key: "mobile",
+            permissions: FIXTURE_USER.permissions.map((key) => ({
+              key,
+              grants: { [FIXTURE_USER.role]: "org" },
+            })),
+          },
+        ],
+      },
+    };
   if (path === "/auth/me") return { success: true, data: FIXTURE_USER };
   if (path === "/auth/providers")
     return { success: true, data: { providers: ["github", "google"] } };
@@ -119,6 +168,18 @@ function apiStub(urlPath) {
         limit: 10,
       },
     };
+  if (path === "/executions/c-1")
+    return {
+      success: true,
+      data: { contract: EXECUTION, milestones: [MILESTONE] },
+    };
+  if (path === "/milestones/m-1") return { success: true, data: MILESTONE };
+  if (
+    path === "/milestones/m-1/evidence" ||
+    path === "/milestones/m-1/disputes"
+  )
+    return { success: true, data: [] };
+
   if (path === "/audit/overview")
     return {
       success: true,
@@ -293,6 +354,21 @@ try {
     { path: "/home", file: "home-390.png", auth: true },
     { path: "/contracts", file: "contracts-390.png", auth: true },
     { path: "/execution/contracts", file: "executions-390.png", auth: true },
+    {
+      path: "/execution/contracts/c-1",
+      file: "execution-detail-390.png",
+      auth: true,
+    },
+    {
+      path: "/submissions/m-1",
+      file: "execution-evidence-390.png",
+      auth: true,
+    },
+    {
+      path: "/contracts/c-1/milestones/1/dispute",
+      file: "execution-dispute-390.png",
+      auth: true,
+    },
     { path: "/tasks", file: "tasks-390.png", auth: true },
     { path: "/audit/overview", file: "audit-390.png", auth: true },
     { path: "/account", file: "account-390.png", auth: true },

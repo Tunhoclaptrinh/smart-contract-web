@@ -46,7 +46,24 @@
   "errors": {
     "INVOICE_INVALID": "Tiền trước thuế cộng VAT phải bằng tổng tiền hóa đơn.",
     "INVOICE_AMOUNT_MISMATCH": "Tổng tiền hóa đơn phải bằng giá trị của mốc.",
-    "DUPLICATE_EVIDENCE": "Chứng từ này hoặc mã băm đã được ghi nhận cho mốc. Kiểm tra loại chứng từ còn thiếu và mã băm trước khi gửi."
+    "DUPLICATE_EVIDENCE": "Chứng từ này hoặc mã băm đã được ghi nhận cho mốc. Kiểm tra loại chứng từ còn thiếu và mã băm trước khi gửi.",
+    "INVOICE_DUPLICATE": "Hóa đơn này đã được ghi nhận.",
+    "INVOICE_SELLER_MISMATCH": "Mã số thuế bên bán phải trùng với thông tin trong hợp đồng.",
+    "INVOICE_BEFORE_SIGNING": "Ngày hóa đơn không được sớm hơn ngày ký hợp đồng.",
+    "INVOICE_DATE_FUTURE": "Ngày hóa đơn không được ở tương lai.",
+    "MILESTONE_LOCKED": "Mốc đã khóa và không tiếp nhận thao tác mới.",
+    "CONTRACT_ACCESS_DENIED": "Bạn không thuộc phạm vi của hợp đồng này.",
+    "PERMISSION_DENIED": "Bạn không có quyền thực hiện thao tác này.",
+    "NOT_AUTHORIZED_PARTY": "Tài khoản của bạn không được nộp chứng từ này.",
+    "ALREADY_APPROVED_BY_ROLE": "Vai trò này đã phê duyệt mốc.",
+    "ROLE_NOT_REQUIRED": "Vai trò của bạn không được duyệt mốc này.",
+    "MILESTONE_NOT_READY": "Mốc chưa đến lượt phê duyệt.",
+    "ALREADY_VOTED": "Bạn đã ghi quyết định từ chối cho mốc này.",
+    "DISPUTE_ALREADY_OPEN": "Mốc đã có tranh chấp đang mở.",
+    "DISPUTE_NOT_OPEN": "Tranh chấp này đã được giải quyết.",
+    "DISPUTE_NOT_FOUND": "Không tìm thấy tranh chấp.",
+    "CANNOT_OPEN_DISPUTE": "Bạn không có thẩm quyền mở tranh chấp.",
+    "CANNOT_RESOLVE_DISPUTE": "Bạn không có thẩm quyền giải quyết tranh chấp."
   },
   "status": {
     "title": "Trạng thái",
@@ -86,6 +103,94 @@
     "WARRANTY_COMPLETED": "Hoàn thành bảo hành",
     "SERVICE_COMPLETED": "Hoàn thành dịch vụ",
     "SERVICE_ACTIVATED": "Kích hoạt dịch vụ",
-    "PAYMENT": "Lệnh chi"
+    "PAYMENT": "Lệnh chi",
+    "unknown": "Điều kiện khác",
+    "DISPUTE": "Tranh chấp",
+    "REJECTION": "Từ chối",
+    "UNAUTHORIZED": "Sai thẩm quyền",
+    "DATA_ISSUE": "Cần rà soát dữ liệu",
+    "LEGAL_REVIEWER": "Cán bộ hợp đồng"
+  },
+  "amounts": "Số tiền",
+  "planned": "Giá trị dự kiến",
+  "conditions": "Điều kiện",
+  "conditionState": {
+    "DONE": "Hoàn tất",
+    "BLOCKING": "Đang chặn",
+    "WAITING": "Đang chờ"
+  },
+  "history": "Lịch sử",
+  "noHistory": "Chưa có sự kiện được lưu cho mốc này.",
+  "historyKind": {
+    "EVIDENCE": "Đã ghi chứng từ",
+    "APPROVAL": "Phê duyệt",
+    "REJECTION": "Từ chối",
+    "DISPUTE_OPENED": "Mở tranh chấp",
+    "DISPUTE_RESOLVED": "Giải quyết tranh chấp",
+    "REQUEST_INFO": "Yêu cầu bổ sung thông tin"
+  },
+  "overview": "Tổng quan",
+  "smartContract": "Hợp đồng thông minh",
+  "signedPackage": "Gói hợp đồng đã ký",
+  "noSignedPackage": "Chưa có gói đã ký được lưu cho hợp đồng này.",
+  "ruleSet": "Bộ luật",
+  "sealedAt": "Thời điểm niêm phong",
+  "lifecycle": {
+    "title": "Vòng đời hợp đồng",
+    "draft": "Soạn thảo",
+    "signed": "Đã ký",
+    "active": "Thực hiện",
+    "closed": "Đã đóng"
+  },
+  "filter": {
+    "all": "Tất cả",
+    "open": "Đang mở",
+    "done": "Đã xong"
+  },
+  "expandAll": "Mở tất cả",
+  "collapseAll": "Thu gọn tất cả",
+  "journey": {
+    "label": "Tiến trình thực hiện mốc",
+    "evidence": "Chứng từ",
+    "approval": "Phê duyệt",
+    "dispute": "Tranh chấp",
+    "decision": "Quyết định",
+    "payment": "Chi trả"
+  },
+  "journeyState": {
+    "done": "Hoàn tất",
+    "blocking": "Đang chặn",
+    "waiting": "Đang chờ",
+    "none": "Chưa có dữ liệu"
+  },
+  "pdf": "PDF",
+  "invoiceDetails": "Nhập chi tiết hóa đơn",
+  "sellerTaxCode": "Mã số thuế bên bán",
+  "buyerTaxCode": "Mã số thuế bên mua",
+  "vatRatePct": "Thuế suất VAT (%)",
+  "choosePdf": "Chọn hoặc kéo thả tệp PDF",
+  "invalidPdf": "Chọn một tệp PDF có nội dung.",
+  "removeFile": "Bỏ tệp",
+  "evidenceMetadataOnly": "Hệ thống ghi tên tệp, mã băm và dữ liệu hóa đơn. Tệp gốc chưa được lưu trên hệ thống.",
+  "noEvidenceToSubmit": "Bạn không có chứng từ đang chờ nộp cho mốc này.",
+  "recordedEvidence": "Chứng từ đã ghi nhận",
+  "noEvidence": "Chưa có thông tin tệp chứng từ được lưu.",
+  "evidenceStatus": {
+    "UNVERIFIED": "Chưa xác minh",
+    "VERIFIED": "Đã xác minh"
+  },
+  "approvalTitle": "Duyệt mốc",
+  "disputes": {
+    "title": "Tranh chấp mốc",
+    "submission": "Nội dung tranh chấp",
+    "empty": "Chưa có tranh chấp được ghi nhận",
+    "reason": "Lý do mở tranh chấp",
+    "OPEN": "Đang mở",
+    "RESOLVED": "Đã giải quyết",
+    "resolution": "Xử lý tranh chấp",
+    "RESOLVE": "Giải quyết",
+    "REQUEST_INFO": "Yêu cầu bổ sung thông tin",
+    "resolved": "Đã giải quyết tranh chấp",
+    "infoRequested": "Đã ghi yêu cầu bổ sung thông tin"
   }
 }
