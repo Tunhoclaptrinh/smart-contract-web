@@ -15,7 +15,8 @@ The API is `btl-backend` (`pnpm dev` there, port 3000). Tests never call it: the
 
 ## State and access
 
-- Global client state: Redux Toolkit (`src/shared/state`), the session slice behind `useSession()`. Server data: TanStack Query.
+- Global client state: Redux Toolkit (`src/shared/state`), the session slice (`signInWithPassword`, `completeOAuthLogin`, `refreshSessionThunk`, `signOutSession`, selectors) behind `useSession()`, with cross-tab sign-out sync (`BroadcastChannel` + `storage` event) and single-flight 401 token refresh. Server data: TanStack Query.
+- Authentication screens: `/login`, `/register`, `/auth/callback` (OAuth one-time code exchange / fragment cleanup + relative `returnTo` check), `/account` (active session & linked GitHub/Google providers).
 - Access: route guard (`navConfig` route permissions), `withPermission` for screens, `<Can>` for parts of a screen; the API checks every call again.
 
 ## Layout

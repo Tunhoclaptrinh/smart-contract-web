@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
-import { Alert, Space, Typography } from "antd";
+import { Alert, Space, Tooltip, Typography } from "antd";
 import { DataTable, PageContainer } from "@scw/ui";
 import { withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
-import { formatDate, formatDecimalString } from "@/shared/lib/format";
+import { formatDate, formatMoney } from "@/shared/lib/format";
 import { useListQuery } from "@/shared/lib/useListQuery";
 import { PageState } from "@/shared/ui/PageState";
 import { ToneTag } from "@/shared/ui/ToneTag";
@@ -71,7 +71,19 @@ function ContractListPage() {
       dataIndex: "valueVnd",
       title: t("contractList.table.columns.value"),
       align: "right" as const,
-      render: (value: string) => formatDecimalString(value),
+      render: (value: string) => {
+        const full = formatMoney(value, "full");
+        return (
+          <Tooltip title={full}>
+            <span
+              style={{ fontVariantNumeric: "tabular-nums" }}
+              aria-label={full}
+            >
+              {formatMoney(value, "compact")}
+            </span>
+          </Tooltip>
+        );
+      },
     },
     {
       key: "term",

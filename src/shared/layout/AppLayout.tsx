@@ -19,6 +19,7 @@ import {
   KeyOutlined,
   LogoutOutlined,
   UserAddOutlined,
+  UserOutlined,
   MenuOutlined,
   RightOutlined,
   UndoOutlined,
@@ -192,6 +193,12 @@ export function AppLayout() {
       ),
     },
     { type: "divider" },
+    {
+      key: "account",
+      icon: <UserOutlined />,
+      label: t("auth.accountPage.menu"),
+      onClick: () => navigate("/account"),
+    },
     {
       key: "password",
       icon: <KeyOutlined />,

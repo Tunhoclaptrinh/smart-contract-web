@@ -143,8 +143,8 @@
       },
       "value": {
         "label": "Contract value (VAT included)",
-        "unit": "million VND",
-        "hint": "The total payable, value added tax included. Each milestone invoice must state exactly the milestone amount cut from this value."
+        "unit": "VND",
+        "hint": "Total payable in whole VND, value added tax included. Each milestone invoice must state exactly the milestone amount cut from this value."
       },
       "start": {
         "label": "Start date"
@@ -182,7 +182,7 @@
         "TITLE_REQUIRED": "Enter the contract title.",
         "INVALID_TYPE": "Invalid contract type.",
         "INVALID_POLICY": "Invalid approval policy.",
-        "INVALID_VALUE": "The value must be positive with at most two decimals.",
+        "INVALID_VALUE": "The value must be a positive whole VND integer (up to 1,000,000,000,000 ₫).",
         "INVALID_DATES": "The end date must come after the start date.",
         "INVALID_PENALTY": "Invalid penalty terms (grace 0–60 days, 0–5%/day, cap 0–8%).",
         "PENALTY_INCONSISTENT": "The daily rate and the cap must both be 0 (no penalty) or both above 0.",
@@ -203,7 +203,7 @@
         "title": "e.g. Supply equipment for the practice lab",
         "supplier": "Find and choose a supplier",
         "reviewer": "Choose the buyer's contract officer",
-        "value": "0.01–1000000.00",
+        "value": "1–1,000,000,000,000",
         "date": "YYYY-MM-DD",
         "policy": "Choose approval policy",
         "grace": "0–60",
@@ -245,7 +245,7 @@
       "choose": "Choose a contract template",
       "notice": "Administrators manage templates. Adjust signers and terms for this draft without changing the source template.",
       "body": "Contract content override",
-      "bodyHint": "Variables: title, buyer, supplier, valueMillion, startDate, endDate; enclose in double braces. Leave blank for default content."
+      "bodyHint": "Variables: title, buyer, supplier, valueVnd, startDate, endDate; enclose in double braces. Leave blank for default content."
     },
     "demo": {
       "title": "Equipment supply agreement — demo",
