@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import {
   AuditOutlined,
+  CheckSquareOutlined,
   FileTextOutlined,
   HomeOutlined,
   SettingOutlined,
@@ -12,7 +13,8 @@ import type { Role } from "../api/types";
  * adds its key here, its item to `byRole` and its route permission to `ROUTE_PERMISSIONS` when it
  * is moved in.
  */
-export type NavKey = "home" | "platform" | "contracts" | "audit";
+export type NavKey =
+  "home" | "platform" | "contracts" | "audit" | "execution" | "executionTasks";
 
 export interface NavChild {
   /** Route path; also the menu key so the open route is highlighted. */
@@ -105,8 +107,24 @@ function auditNav(role: Role): NavItem {
   };
 }
 
+const execution: NavItem = {
+  key: "execution",
+  to: "/execution/contracts",
+  icon: FileTextOutlined,
+  labelKey: "nav.contracts",
+};
+const executionTasks: NavItem = {
+  key: "executionTasks",
+  to: "/tasks",
+  icon: CheckSquareOutlined,
+  labelKey: "nav.tasks",
+};
+
 const base: NavSection[] = [
-  { labelKey: "nav.groups.workflow", items: [contracts] },
+  {
+    labelKey: "nav.groups.workflow",
+    items: [contracts, execution, executionTasks],
+  },
   { labelKey: "nav.groups.data", items: [home, platform] },
 ];
 
@@ -140,6 +158,9 @@ export const navByRole = Object.fromEntries(
  * is open to every signed-in user; the API still checks every call.
  */
 const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
+  ["/execution/contracts", "contracts:read"],
+  ["/submissions", "contracts:read"],
+  ["/tasks", "tasks:read"],
   ["/platform/permissions", "permissions:read"],
   ["/account/invite", "users:create"],
   ["/contracts", "contracts:read"],
