@@ -360,7 +360,8 @@
   },
   "access": {
     "forbiddenTitle": "You may not open this screen",
-    "forbiddenBody": "Your role has not been given this permission. Ask an administrator if you need it."
+    "forbiddenBody": "Your role has not been given this permission. Ask an administrator if you need it.",
+    "retry": "Try again"
   },
   "auth": {
     "account": "Account",

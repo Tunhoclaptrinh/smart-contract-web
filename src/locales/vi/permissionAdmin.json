@@ -1,0 +1,39 @@
+{
+  "title": "Quản trị phân quyền",
+  "permission": "Quyền",
+  "module": "Phân hệ",
+  "allModules": "Tất cả phân hệ",
+  "version": "Phiên bản {{version}}",
+  "history": "Lịch sử thay đổi",
+  "revision": "Phiên bản",
+  "time": "Thời gian",
+  "actor": "Người thay đổi",
+  "changes": "Thay đổi",
+  "reason": "Lý do (bắt buộc)",
+  "editLabel": "{{role}} · {{permission}}",
+  "reset": "Khôi phục mặc định",
+  "confirmEdit": "Xác nhận thay đổi phạm vi",
+  "confirmReset": "Khôi phục ma trận mặc định?",
+  "confirmResetFinal": "Xác nhận lần cuối và nhập lý do",
+  "resetWarning": "Toàn bộ quyền sẽ trở về mặc định. Mọi thay đổi được ghi vào nhật ký kiểm toán.",
+  "save": "Lưu thay đổi",
+  "continue": "Tiếp tục xác nhận",
+  "cancel": "Huỷ",
+  "loading": "Đang tải ma trận",
+  "scope": {
+    "none": "Không cấp",
+    "own": "Của mình",
+    "assigned": "Được giao",
+    "org": "Trong tổ chức",
+    "all": "Toàn hệ thống"
+  },
+  "errors": {
+    "LAST_SYSTEM_ADMIN_PROTECTED": "Không thể tước quyền quản trị của SYSTEM_ADMIN cuối cùng.",
+    "SELF_ESCALATION_FORBIDDEN": "Không thể tự nâng quyền của vai trò đang đăng nhập.",
+    "MAX_SCOPE_EXCEEDED": "Phạm vi vượt giới hạn của vai trò.",
+    "VERSION_CONFLICT": "Ma trận đã thay đổi. Hãy đóng hộp thoại và chọn lại ô từ phiên bản mới.",
+    "REASON_REQUIRED": "Cần nhập lý do thay đổi.",
+    "PERMISSION_DENIED": "Bạn không có quyền thực hiện thao tác này.",
+    "REQUEST_FAILED": "Không tải hoặc lưu được phân quyền. Vui lòng thử lại."
+  }
+}

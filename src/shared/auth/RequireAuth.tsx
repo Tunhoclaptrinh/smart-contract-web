@@ -1,8 +1,9 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
+import { Forbidden } from "./Forbidden";
 import { homeByRole, routeAllowed } from "../layout/navConfig";
 import { useSession } from "./session";
 
-/** Gate for every route except the sign-in page; a screen the role may not open leads home, which says why. */
+/** Gate for signed-in routes; denied screens show the shared forbidden block. */
 export function RequireAuth() {
   const { user, restoring } = useSession();
   const location = useLocation();
@@ -10,14 +11,7 @@ export function RequireAuth() {
   if (restoring) return null;
   if (!user)
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
-  if (!routeAllowed(location.pathname, user.permissions))
-    return (
-      <Navigate
-        to={homeByRole[user.role]}
-        replace
-        state={{ forbidden: location.pathname }}
-      />
-    );
+  if (!routeAllowed(location.pathname, user.permissions)) return <Forbidden />;
   return <Outlet />;
 }
 
