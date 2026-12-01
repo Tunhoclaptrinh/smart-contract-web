@@ -233,7 +233,7 @@ async function run() {
   async function prepare({ login, lang }) {
     await cdp("Page.navigate", { url: `${BASE}/login` });
     await wait(700);
-    await evaluate(`localStorage.setItem("scw.onboarding","done"); localStorage.setItem("i18nextLng", ${JSON.stringify(lang)});`);
+    await evaluate(`localStorage.setItem("scw.onboarding","done"); localStorage.setItem("scw.language", ${JSON.stringify(lang)});`);
     if (login) {
       const { token, userId } = await demoLogin(login);
       await evaluate(
