@@ -147,8 +147,8 @@
       },
       "value": {
         "label": "Giá trị hợp đồng (đã gồm VAT)",
-        "unit": "triệu VND",
-        "hint": "Tổng tiền phải trả, đã gồm thuế GTGT. Hoá đơn của mỗi mốc phải ghi đúng số tiền của mốc tính từ giá trị này."
+        "unit": "VND",
+        "hint": "Tổng tiền phải trả bằng đồng nguyên, đã gồm thuế GTGT. Hoá đơn của mỗi mốc phải ghi đúng số tiền của mốc tính từ giá trị này."
       },
       "start": {
         "label": "Ngày bắt đầu"
@@ -207,7 +207,7 @@
         "title": "VD: Cung cấp thiết bị phòng thực hành",
         "supplier": "Tìm và chọn nhà cung cấp",
         "reviewer": "Chọn cán bộ hợp đồng bên mua",
-        "value": "0.01–1000000.00",
+        "value": "1–1.000.000.000.000",
         "date": "YYYY-MM-DD",
         "policy": "Chọn chính sách phê duyệt",
         "grace": "0–60",
@@ -249,7 +249,7 @@
       "choose": "Chọn mẫu hợp đồng",
       "notice": "Mẫu do quản trị cấu hình. Bạn có thể thêm/bớt người ký và chỉnh điều khoản riêng; thay đổi ở đây không sửa mẫu gốc.",
       "body": "Nội dung riêng của hợp đồng",
-      "bodyHint": "Tên biến: title, buyer, supplier, valueMillion, startDate, endDate; đặt trong hai cặp ngoặc nhọn. Để trống dùng nội dung mặc định."
+      "bodyHint": "Tên biến: title, buyer, supplier, valueVnd, startDate, endDate; đặt trong hai cặp ngoặc nhọn. Để trống dùng nội dung mặc định."
     },
     "demo": {
       "title": "Hợp đồng cung cấp thiết bị — dùng thử",
