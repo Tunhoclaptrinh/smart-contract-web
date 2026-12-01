@@ -96,6 +96,8 @@ export const navByRole = Object.fromEntries(
  * is open to every signed-in user; the API still checks every call.
  */
 const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
+  ["/tasks", "tasks:read"],
+  ["/activity-log", "audit-entries:read"],
   ["/platform/permissions", "permissions:read"],
   ["/account/invite", "users:create"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [

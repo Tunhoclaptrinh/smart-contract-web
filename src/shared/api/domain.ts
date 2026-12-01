@@ -96,14 +96,143 @@ export const getMilestoneTimeline = (contractId: string, sequence: number) =>
 
 /* -------------------------------- tasks -------------------------------- */
 
-export const getTaskInbox = () =>
-  workflowCall<TaskRow[]>("tasks", "getTaskInbox", []);
-export const listTasks = (query: ListQuery) =>
-  workflowCall<ListPage<TaskRow & { rank: number }>>("tasks", "listTasks", [
-    query,
-  ]);
-export const getPendingTaskCount = () =>
-  workflowCall<number>("tasks", "getPendingTaskCount", []);
+interface ExecutionTaskCondition {
+  key: string;
+  kind:
+    | "EVIDENCE"
+    | "APPROVAL"
+    | "DISPUTE"
+    | "REJECTION"
+    | "UNAUTHORIZED"
+    | "DATA_ISSUE"
+    | "PAYMENT";
+  state: "DONE" | "WAITING" | "BLOCKING";
+  side: "BUYER" | "SUPPLIER";
+  subject: string | null;
+}
+
+interface ExecutionTaskDto {
+  id: string;
+  kind: string;
+  group: "MINE" | "UPCOMING" | "WAITING";
+  contractId: string;
+  contractTitle: string;
+  milestoneId: string;
+  sequence: number;
+  dueDate: string | null;
+  conditions: ExecutionTaskCondition[];
+}
+
+interface ExecutionTaskPageDto {
+  items: ExecutionTaskDto[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+const KNOWN_TASK_KINDS = new Set<string>([
+  "SUBMIT_EVIDENCE",
+  "RESUBMIT_EVIDENCE",
+  "APPROVE_PAYMENT",
+  "RESOLVE_DISPUTE",
+  "SIGN_CONTRACT",
+  "REVIEW_EXCEPTION",
+  "DECIDE_EXCEPTION",
+  "COMPLETE_DRAFT",
+  "TRANSFER_PAYMENT",
+  "FOLLOW_UP",
+  "REVIEW_AMENDMENT",
+  "LIQUIDATE_CONTRACT",
+  "REVIEW_LIQUIDATION",
+  "ACCEPTANCE_OVERDUE",
+]);
+
+function computeOverdueDays(dueDate: string | null): number {
+  if (!dueDate) return 0;
+  const dueMs = Date.parse(`${dueDate.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(dueMs)) return 0;
+  const now = new Date();
+  const todayMs = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+  );
+  return Math.max(0, Math.floor((todayMs - dueMs) / 86_400_000));
+}
+
+function mapExecutionTask(task: ExecutionTaskDto): TaskRow {
+  const overdueDays = computeOverdueDays(task.dueDate);
+  const kind = (
+    KNOWN_TASK_KINDS.has(task.kind) ? task.kind : "FOLLOW_UP"
+  ) as TaskRow["kind"];
+  return {
+    id: task.id,
+    kind,
+    contractId: task.contractId,
+    contractTitle: task.contractTitle,
+    milestoneId: task.milestoneId,
+    sequence: task.sequence,
+    milestoneType: null,
+    dueDate: task.dueDate,
+    overdueDays,
+    eventTypes: [],
+    roles: [],
+    amountMillion: null,
+    reasonCode: null,
+    badge:
+      overdueDays > 0
+        ? "LATE_PENALTY_RISK"
+        : task.group === "MINE"
+          ? "YOUR_TURN"
+          : "ON_TIME",
+    href: `/submissions/${encodeURIComponent(task.milestoneId)}`,
+    origin: "APP",
+    group: task.group,
+    waitingFor: null,
+    waitingDays: null,
+  };
+}
+
+export const getTaskInbox = async (
+  query: { page?: number; limit?: number } = {},
+): Promise<TaskRow[]> => {
+  const params = new URLSearchParams({
+    page: String(query.page ?? 1),
+    limit: String(query.limit ?? 20),
+  });
+  const res = await platform.get<ExecutionTaskPageDto>(`/tasks?${params}`);
+  return res.items.map(mapExecutionTask);
+};
+
+export const listTasks = async (
+  query: ListQuery,
+): Promise<ListPage<TaskRow & { rank: number }>> => {
+  const params = new URLSearchParams({
+    page: String(query.page ?? 1),
+    limit: String(query.limit ?? 20),
+  });
+  const res = await platform.get<ExecutionTaskPageDto>(`/tasks?${params}`);
+  return {
+    items: res.items.map((item, idx) => ({
+      ...mapExecutionTask(item),
+      rank: (res.page - 1) * res.limit + idx + 1,
+    })),
+    total: res.total,
+    page: res.page,
+    limit: res.limit,
+    totalPages: res.totalPages,
+    scopeTotal: res.total,
+    facets: {},
+  };
+};
+
+export const getPendingTaskCount = async (): Promise<number> => {
+  const res = await platform.get<ExecutionTaskPageDto>(
+    "/tasks?page=1&limit=100",
+  );
+  return res.items.filter((item) => item.group === "MINE").length;
+};
 
 /* ------------------------------- evidence ------------------------------- */
 
@@ -374,12 +503,96 @@ export const confirmDigitization = (
 
 /* ------------------------------- activity ------------------------------- */
 
-export const listActivityEntries = () =>
-  workflowCall<ActivityEntry[]>("activity", "listActivityEntries", []);
-export const listActivity = (query: ListQuery) =>
-  workflowCall<
-    ListPage<ActivityEntry> & { actorNames: Record<string, string> }
-  >("activity", "listActivity", [query]);
+interface AuditEntryDto {
+  id: string;
+  source:
+    | "identity"
+    | "contract"
+    | "signing"
+    | "execution"
+    | "decision"
+    | "payment"
+    | "audit";
+  seq: number;
+  prevHash: string;
+  hash: string;
+  action: string;
+  resource: string;
+  recordId: string;
+  createdAt: string;
+  requestId?: string | null;
+}
+
+interface AuditEntryPageDto {
+  items: AuditEntryDto[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+function categoryOfAudit(entry: AuditEntryDto): ActivityEntry["category"] {
+  if (entry.source === "signing") return "SIGN";
+  if (entry.action.toLowerCase().includes("approv")) return "APPROVAL";
+  if (entry.action.toLowerCase().includes("disput")) return "DISPUTE";
+  if (entry.action.toLowerCase().includes("evidenc")) return "EVIDENCE";
+  return "SYSTEM";
+}
+
+function mapAuditEntry(entry: AuditEntryDto): ActivityEntry {
+  return {
+    id: entry.id,
+    at: entry.createdAt,
+    actor: {
+      id: entry.source,
+      displayName: entry.source,
+      role: "SYSTEM",
+    },
+    category: categoryOfAudit(entry),
+    action: { kind: entry.action } as unknown as ActivityEntry["action"],
+    contractCode: entry.recordId,
+    milestoneId: null,
+    milestoneNo: null,
+    origin: "APP",
+    links: {
+      contract: entry.resource === "contract",
+      milestone: entry.resource === "milestone",
+      eventId: null,
+      document: null,
+    },
+    mine: false,
+  };
+}
+
+export const listActivityEntries = async (): Promise<ActivityEntry[]> => {
+  const page = await listActivity({ page: 1, limit: 20 });
+  return page.items;
+};
+
+export const listActivity = async (
+  query: ListQuery = {},
+): Promise<
+  ListPage<ActivityEntry> & { actorNames: Record<string, string> }
+> => {
+  const params = new URLSearchParams({
+    page: String(query.page ?? 1),
+    limit: String(query.limit ?? 20),
+  });
+  const source = query.filters?.source?.[0];
+  if (typeof source === "string" && source) params.set("source", source);
+  const res = await platform.get<AuditEntryPageDto>(`/audit-entries?${params}`);
+  return {
+    items: res.items.map(mapAuditEntry),
+    total: res.total,
+    page: res.page,
+    limit: res.limit,
+    totalPages: res.totalPages,
+    scopeTotal: res.total,
+    facets: {},
+    actorNames: {},
+  };
+};
+
 export const getDefaultActivityRange = () =>
   workflowCall<{ from: string; to: string }>(
     "activity",

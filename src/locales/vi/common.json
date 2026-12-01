@@ -282,6 +282,7 @@
   "notifications": {
     "tabs": {
       "tasks": "Việc của tôi",
+      "notifications": "Thông báo",
       "alerts": "Cảnh báo",
       "updates": "Cập nhật"
     },
@@ -291,6 +292,7 @@
     },
     "empty": {
       "tasks": "Không có việc nào đang chờ bạn",
+      "notifications": "Chưa có thông báo mới",
       "alerts": "Không có cảnh báo nào trong phạm vi của bạn",
       "updates": "Chưa có cập nhật nào từ người khác"
     },
