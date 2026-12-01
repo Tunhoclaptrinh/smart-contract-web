@@ -1,4 +1,4 @@
-import { ACCESS_TOKEN_KEY, platform } from "../api/platform";
+import { ACCESS_TOKEN_KEY } from "../api/platform";
 import { WORKFLOW_KEYS } from "../api/domain";
 import {
   createContext,
@@ -9,36 +9,57 @@ import {
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  signIn as signInRequest,
-  signInDemo as signInDemoRequest,
-  signUp as signUpRequest,
-  type SignUpInput,
-} from "../api/auth.api";
+import type { SignUpInput } from "../api/auth.api";
 import type { User } from "../api/types";
 import { useAppDispatch, useAppSelector } from "../state/hooks";
-import { restoreSession, signedIn, signedOut } from "../state/sessionSlice";
+import {
+  completeOAuthLogin,
+  refreshSessionThunk,
+  restoreSession,
+  selectSession,
+  signInWithDemo,
+  signInWithPassword,
+  signOutSession,
+  signUpOrganization,
+  signedIn,
+  signedOut,
+  type OAuthCallbackInput,
+  type SessionStatus,
+} from "../state/sessionSlice";
 
 const STORAGE_KEY = "scw.session.userId";
+export const AUTH_BROADCAST_CHANNEL = "scw.auth";
 
 interface SessionValue {
   user: User | null;
   /** True while a stored session is being restored on first load. */
   restoring: boolean;
+  status: SessionStatus;
+  error: string | null;
   signIn: (email: string, password: string) => Promise<User>;
   /** One-click sign-in with a sample account (only when the API allows demo sign-in). */
   signInDemo: (email: string) => Promise<User>;
   /** Signs up a company with its account administrator and signs in as that administrator. */
   signUp: (input: SignUpInput) => Promise<User>;
+  /** Exchanges an OAuth callback code or fragment access token into a Redux session. */
+  completeOAuth: (input: OAuthCallbackInput) => Promise<User>;
+  /** Refreshes the access token cookie session and hydrates the active user. */
+  refresh: () => Promise<User | null>;
   signOut: () => void;
   /** Starts the session of a user signed in some other way (invitation accepted, password changed). */
   adopt: (user: User) => User;
 }
 
-/** The actions; the state itself (user, restoring) lives in the Redux store. */
+/** The actions; the state itself lives in the Redux store. */
 type SessionActions = Pick<
   SessionValue,
-  "signIn" | "signInDemo" | "signUp" | "signOut" | "adopt"
+  | "signIn"
+  | "signInDemo"
+  | "signUp"
+  | "completeOAuth"
+  | "refresh"
+  | "signOut"
+  | "adopt"
 >;
 const SessionContext = createContext<SessionActions | null>(null);
 
@@ -59,6 +80,26 @@ function writeStoredUserId(userId: string | null): void {
   }
 }
 
+function clearStoredTokens(): void {
+  try {
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+  } catch {
+    /* ignore storage failures */
+  }
+  writeStoredUserId(null);
+}
+
+function broadcastLogout(): void {
+  if (typeof BroadcastChannel === "undefined") return;
+  try {
+    const channel = new BroadcastChannel(AUTH_BROADCAST_CHANNEL);
+    channel.postMessage({ type: "logout" });
+    channel.close();
+  } catch {
+    /* BroadcastChannel may be blocked in restricted contexts; storage event covers fallback */
+  }
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
@@ -73,14 +114,35 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       });
   }, [dispatch]);
 
+  const clearLocalSession = useCallback(() => {
+    clearStoredTokens();
+    queryClient.clear();
+    dispatch(signedOut());
+  }, [queryClient, dispatch]);
+
   useEffect(() => {
-    const clear = () => {
-      writeStoredUserId(null);
-      queryClient.clear();
-      dispatch(signedOut());
+    const onStorage = (event: StorageEvent) => {
+      if (
+        (event.key === STORAGE_KEY || event.key === ACCESS_TOKEN_KEY) &&
+        event.newValue === null
+      ) {
+        clearLocalSession();
+      }
     };
-    window.addEventListener("scw:unauthorized", clear);
-    const refresh = () =>
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        channel = new BroadcastChannel(AUTH_BROADCAST_CHANNEL);
+        channel.onmessage = (event: MessageEvent<{ type?: string }>) => {
+          if (event.data?.type === "logout") clearLocalSession();
+        };
+      } catch {
+        channel = null;
+      }
+    }
+    window.addEventListener("scw:unauthorized", clearLocalSession);
+    window.addEventListener("storage", onStorage);
+    const refreshQueries = () =>
       void queryClient.invalidateQueries({
         predicate: (query) =>
           WORKFLOW_KEYS.includes(String(query.queryKey[0])) ||
@@ -92,47 +154,84 @@ export function SessionProvider({ children }: { children: ReactNode }) {
               "milestone-templates",
             ].includes(String(query.queryKey[1]))),
       });
-    window.addEventListener("scw:workflow-changed", refresh);
+    window.addEventListener("scw:workflow-changed", refreshQueries);
     return () => {
-      window.removeEventListener("scw:unauthorized", clear);
-      window.removeEventListener("scw:workflow-changed", refresh);
+      window.removeEventListener("scw:unauthorized", clearLocalSession);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("scw:workflow-changed", refreshQueries);
+      channel?.close();
     };
-  }, [queryClient, dispatch]);
-  const start = useCallback(
+  }, [queryClient, clearLocalSession]);
+
+  const finalizeAuthenticated = useCallback(
     (user: User) => {
       writeStoredUserId(user.id);
       queryClient.clear();
-      dispatch(signedIn(user));
       return user;
     },
-    [queryClient, dispatch],
+    [queryClient],
   );
+
+  const start = useCallback(
+    (user: User) => {
+      dispatch(signedIn(user));
+      return finalizeAuthenticated(user);
+    },
+    [dispatch, finalizeAuthenticated],
+  );
+
   const signIn = useCallback(
     async (email: string, password: string) =>
-      start(await signInRequest(email, password)),
-    [start],
+      finalizeAuthenticated(
+        await dispatch(signInWithPassword({ email, password })).unwrap(),
+      ),
+    [dispatch, finalizeAuthenticated],
   );
+
   const signInDemo = useCallback(
-    async (email: string) => start(await signInDemoRequest(email)),
-    [start],
+    async (email: string) =>
+      finalizeAuthenticated(await dispatch(signInWithDemo(email)).unwrap()),
+    [dispatch, finalizeAuthenticated],
   );
 
   const signUp = useCallback(
-    async (input: SignUpInput) => start(await signUpRequest(input)),
-    [start],
+    async (input: SignUpInput) =>
+      finalizeAuthenticated(await dispatch(signUpOrganization(input)).unwrap()),
+    [dispatch, finalizeAuthenticated],
   );
 
-  const signOut = useCallback(() => {
-    void platform.post("/auth/logout", {}).catch(() => {});
-    localStorage.removeItem(ACCESS_TOKEN_KEY);
-    writeStoredUserId(null);
+  const completeOAuth = useCallback(
+    async (input: OAuthCallbackInput) =>
+      finalizeAuthenticated(await dispatch(completeOAuthLogin(input)).unwrap()),
+    [dispatch, finalizeAuthenticated],
+  );
+
+  const refresh = useCallback(async () => {
+    const user = await dispatch(refreshSessionThunk()).unwrap();
+    if (user) return finalizeAuthenticated(user);
+    clearStoredTokens();
     queryClient.clear();
-    dispatch(signedOut());
-  }, [queryClient, dispatch]);
+    return null;
+  }, [dispatch, finalizeAuthenticated, queryClient]);
+
+  const signOut = useCallback(() => {
+    void dispatch(signOutSession());
+    clearStoredTokens();
+    queryClient.clear();
+    broadcastLogout();
+  }, [dispatch, queryClient]);
 
   const value = useMemo(
-    () => ({ signIn, signInDemo, signUp, signOut, adopt: start }),
-    [signIn, signInDemo, signUp, signOut, start],
+    () => ({
+      signIn,
+      signInDemo,
+      signUp,
+      completeOAuth,
+      refresh,
+      signOut,
+      adopt: start,
+    }),
+    [signIn, signInDemo, signUp, completeOAuth, refresh, signOut, start],
   );
 
   return (
@@ -143,10 +242,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 /** Same shape as before the Redux store: screens keep calling useSession() unchanged. */
 export function useSession(): SessionValue {
   const actions = useContext(SessionContext);
-  const { user, restoring } = useAppSelector((state) => state.session);
+  const { user, restoring, status, error } = useAppSelector(selectSession);
   if (!actions)
     throw new Error("useSession must be used inside <SessionProvider>");
-  return { user, restoring, ...actions };
+  return { user, restoring, status, error, ...actions };
 }
 
 /** For screens that only render for a signed-in user. */

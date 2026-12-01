@@ -17,9 +17,10 @@ export const router = createBrowserRouter([
     lazy: () => import("@/shared/auth/RegisterPage").then(asRoute),
     errorElement: <RouteErrorPage />,
   },
-  // Signed-out account pages: forgotten password, reset link, invitation link.
+  // Signed-out account pages: OAuth callback, forgotten password, reset link, invitation link.
   ...(
     [
+      ["/auth/callback", () => import("@/shared/auth/OAuthCallbackPage")],
       ["/forgot-password", () => import("@/shared/auth/ForgotPasswordPage")],
       ["/reset-password", () => import("@/shared/auth/ResetPasswordPage")],
       [
@@ -100,6 +101,10 @@ function pages() {
       path: "/contracts",
       lazy: () =>
         import("@/features/contracts/pages/ContractListPage").then(asRoute),
+    },
+    {
+      path: "/account",
+      lazy: () => import("@/shared/auth/AccountPage").then(asRoute),
     },
     {
       path: "/account/password",

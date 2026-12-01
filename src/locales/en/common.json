@@ -412,6 +412,40 @@
         "INVITATION": "Invitation"
       }
     },
+    "sso": {
+      "or": "Or",
+      "loadingProviders": "Loading sign-in providers",
+      "continueWith": "Continue with {{provider}}",
+      "providers": {
+        "github": "GitHub",
+        "google": "Google"
+      },
+      "callbackTitle": "Completing sign-in",
+      "completing": "Verifying your sign-in session…"
+    },
+    "accountPage": {
+      "menu": "Account & linked sign-ins",
+      "title": "Account",
+      "sessionTitle": "Active session",
+      "name": "Full name",
+      "email": "Email",
+      "sessionStatus": "Session status",
+      "sessionActive": "Active",
+      "linkedTitle": "Linked sign-in accounts",
+      "linkedBadge": "Linked",
+      "notLinkedBadge": "Not linked",
+      "link": "Link account",
+      "unlink": "Unlink",
+      "linkAria": "Link {{provider}} account",
+      "unlinkAria": "Unlink {{provider}} account",
+      "lastAuthNote": "This account has no password set yet, so at least one linked provider must remain active.",
+      "noProviders": "No external sign-in providers are configured.",
+      "linkedSuccess": "Linked {{provider}} account.",
+      "unlinkConfirmTitle": "Unlink {{provider}}?",
+      "unlinkConfirmBody": "Remove {{provider}} ({{email}}) as a sign-in method for this account?",
+      "unlinkConfirmOk": "Unlink",
+      "cancel": "Cancel"
+    },
     "errors": {
       "INVALID_CREDENTIALS": "Wrong email or password.",
       "ACCOUNT_TEMPORARILY_LOCKED": "The account is locked for 15 minutes after too many wrong passwords.",
@@ -428,6 +462,17 @@
       "OTHER_ORGANIZATION": "The account belongs to another organisation.",
       "ORGANIZATION_NOT_FOUND": "Organisation not found.",
       "PERMISSION_DENIED": "You do not have permission for this.",
+      "PROVIDER_DISABLED": "This sign-in provider is currently disabled.",
+      "OAUTH_EMAIL_UNVERIFIED": "The email on this provider account is not verified and cannot sign in.",
+      "INVALID_OAUTH_STATE": "The sign-in state is invalid or expired. Please try again.",
+      "INVALID_OAUTH_CODE": "The authorization code from the provider is invalid or already used.",
+      "OAUTH_EXCHANGE_FAILED": "Failed to exchange the authorization code with the provider.",
+      "OAUTH_PROFILE_FAILED": "Could not load your profile details from the provider.",
+      "OAUTH_ALREADY_LINKED": "This external account is already linked to another user.",
+      "OAUTH_LINK_NOT_FOUND": "No linked account found for this provider.",
+      "CANNOT_UNLINK_LAST_AUTH": "Cannot remove your last sign-in method while no password is set.",
+      "INVALID_RETURN_TO": "The redirect destination is not allowed.",
+      "SIGNUP_DISABLED": "Self-signup is disabled for this portal.",
       "UNKNOWN": "That did not work. Try again later."
     }
   }

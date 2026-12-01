@@ -29,9 +29,9 @@ export interface ClientOptions {
   onUnauthorized?: () => void;
   fetch?: typeof fetch;
 }
-/** Requests whose 401 means "wrong credentials", not "session expired": never refreshed. */
+/** Requests whose 401 means "wrong credentials" or invalid exchange code, not "session expired": never refreshed. */
 const NO_REFRESH =
-  /^\/auth\/(login|register|refresh|demo-login|reset-password|forgot-password|invitations\/accept)\b/;
+  /^\/auth\/(login|register|refresh|demo-login|reset-password|forgot-password|invitations\/accept|oauth\/exchange)\b/;
 
 export class ApiClient {
   /** One refresh at a time: requests failing together wait for the same new token. */
