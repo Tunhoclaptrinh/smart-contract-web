@@ -205,6 +205,20 @@ describe("the steps of each party (BR-A02)", () => {
     );
   });
 
+  it("a refused change request keeps what the supplier wrote", async () => {
+    serve(contract());
+    serveTransitions(() => fail(409, "VERSION_CONFLICT"));
+    renderReview(supplier);
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("review-REQUEST_CHANGES"));
+    await user.type(screen.getByTestId("reason-text"), "Lùi hạn giao hàng");
+    await user.click(screen.getByTestId("reason-submit"));
+    expect(await screen.findByTestId("review-error")).toHaveTextContent(
+      "người khác sửa",
+    );
+    expect(screen.getByTestId("reason-text")).toHaveValue("Lùi hạn giao hàng");
+  });
+
   it("a reader of neither party sees the contract but takes no step", async () => {
     serve(contract());
     renderReview(
@@ -213,6 +227,7 @@ describe("the steps of each party (BR-A02)", () => {
     expect(await screen.findByText("Cung cấp máy chủ")).toBeInTheDocument();
     expect(screen.queryByTestId("review-CONFIRM")).not.toBeInTheDocument();
     expect(screen.queryByTestId("comment-text")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Trao đổi đã đóng/)).not.toBeInTheDocument();
   });
 });
 
@@ -286,6 +301,26 @@ describe("the review thread", () => {
     expect(await screen.findByText("Bên mua cũng đồng ý")).toBeInTheDocument();
     expect(screen.getAllByTestId("comment")).toHaveLength(2);
     expect(screen.getByText("Bạn")).toBeInTheDocument();
+  });
+
+  it("a thread closed meanwhile reloads the contract", async () => {
+    let reads = 0;
+    server.use(
+      http.get("*/api/v1/contracts/:id", () => {
+        reads += 1;
+        return ok(contract({ state: reads > 1 ? "AGREED" : "IN_REVIEW" }));
+      }),
+      http.get("*/api/v1/contracts/:id/comments", () => ok([])),
+      http.post("*/api/v1/contracts/:id/comments", () =>
+        fail(409, "CONTRACT_LOCKED"),
+      ),
+    );
+    renderReview();
+    const user = userEvent.setup();
+    await user.type(await screen.findByTestId("comment-text"), "Còn kịp không");
+    await user.click(screen.getByTestId("comment-send"));
+    expect(await screen.findByText(/Trao đổi đã đóng/)).toBeInTheDocument();
+    expect(screen.queryByTestId("review-CONFIRM")).not.toBeInTheDocument();
   });
 
   it("closes once the parties agreed", async () => {
