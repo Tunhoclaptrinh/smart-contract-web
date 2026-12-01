@@ -452,7 +452,8 @@
       "payment": "Payment",
       "paymentValue": "{{days}} days after completion, late interest {{rate}}%/year",
       "noPayment": "No late payment terms",
-      "version": "Terms version"
+      "version": "Terms version",
+      "valueVnd": "{{value}} VND"
     },
     "milestones": {
       "title": "Payment milestones"

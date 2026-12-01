@@ -35,7 +35,9 @@ export function ContractTerms({ contract }: { contract: Contract }) {
           {
             key: "value",
             label: t("review.terms.value"),
-            children: `${formatDecimalString(contract.valueVnd)} VND`,
+            children: t("review.terms.valueVnd", {
+              value: formatDecimalString(contract.valueVnd),
+            }),
           },
           {
             key: "period",

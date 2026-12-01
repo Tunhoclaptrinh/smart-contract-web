@@ -452,7 +452,8 @@
       "payment": "Thanh toán",
       "paymentValue": "{{days}} ngày sau khi hoàn thành, lãi chậm trả {{rate}}%/năm",
       "noPayment": "Không có điều khoản trả chậm",
-      "version": "Bản điều khoản"
+      "version": "Bản điều khoản",
+      "valueVnd": "{{value}} VND"
     },
     "milestones": {
       "title": "Mốc thanh toán"
