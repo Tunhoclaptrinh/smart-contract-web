@@ -4,17 +4,24 @@ import {
   Button,
   Col,
   DatePicker,
+  Flex,
   Form,
   Input,
   InputNumber,
   Row,
   Select,
   Switch,
+  Typography,
 } from "antd";
-import { formatDecimalString } from "@/shared/lib/format";
+import { useCurrentUser } from "@/shared/auth/session";
+import { DemoFillButton, fillEmptyInputs } from "@/shared/ui/DemoFillButton";
+import { MoneyInput } from "@/shared/ui/MoneyInput";
+import { SplitView } from "@/shared/ui/SplitView";
+import { useOrganizations } from "../hooks/useOrganizationNames";
+import { ContractPreview } from "./ContractPreview";
 import { StepSection } from "./StepSection";
 import { LEGAL_PENALTY_CAP_PCT } from "@scw/contracts";
-import { termProblems, type TermsForm } from "../lib/draftForm";
+import { DEMO_TERMS, termProblems, type TermsForm } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
 import type { ContractTemplate, ContractType, ApprovalPolicy } from "../types";
 
@@ -31,7 +38,11 @@ const POLICIES: ApprovalPolicy[] = [
   "FINANCE_PLUS_OWNER",
 ];
 
+const DAY = "YYYY-MM-DD";
+
 interface Props {
+  /** The saved draft's code, shown on the preview. */
+  code?: string;
   /** Active templates; the picker shows only while the draft is new. */
   templates: ContractTemplate[];
   initial: Partial<TermsForm>;
@@ -50,6 +61,7 @@ interface Props {
  * checks every rule again (BR-A05, P1, P2).
  */
 export function TermsStep({
+  code,
   templates,
   initial,
   saved,
@@ -62,6 +74,13 @@ export function TermsStep({
   const { t: td } = useTranslation("domain");
   const [form] = Form.useForm<TermsForm>();
   const paymentTerms = Form.useWatch("paymentTerms", form);
+  // Everything typed so far, for the document preview beside the form.
+  const values = Form.useWatch([], form) as Partial<TermsForm> | undefined;
+  const user = useCurrentUser();
+  const { items: organizations, nameOf } = useOrganizations();
+  const suppliers = organizations.filter(
+    (org) => org.kind === "SUPPLIER" && org.id !== user.organizationId,
+  );
 
   const errorText = useErrorText();
   /** Marks every listed field at once: the shared rules before sending, the service's after. */
@@ -87,6 +106,16 @@ export function TermsStep({
     max,
     message: t("errors.TOO_LONG", { max }),
   });
+  // Demo data only fills what is still empty, never saves (DemoFillButton).
+  const fillDemo = () => {
+    const current = form.getFieldsValue(true) as TermsForm;
+    const next = fillEmptyInputs(current, {
+      ...DEMO_TERMS(t("draft.terms.demoTitle")),
+      ...(suppliers[0] && { supplierId: suppliers[0].id }),
+    });
+    form.setFieldsValue(next);
+    onChange?.(next);
+  };
   const pickTemplate = (id: string) => {
     const template = templates.find((item) => item.id === id);
     if (template)
@@ -99,114 +128,127 @@ export function TermsStep({
       });
   };
 
-  return (
+  const half = { xs: 24, md: 12 };
+  const third = { xs: 24, md: 8 };
+  const formPanel = (
     <Form<TermsForm>
       form={form}
       layout="vertical"
       initialValues={initial}
-      onValuesChange={(_, values) => onChange?.(values)}
+      onValuesChange={(_, all) => onChange?.(all)}
       onFinish={submit}
-      requiredMark="optional"
       data-testid="terms-form"
     >
-      <StepSection title={t("draft.terms.parties")}>
-        <Row gutter={16}>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name="templateId"
-              label={t("draft.terms.template")}
-              extra={t("draft.terms.templateHint")}
-              rules={[required]}
-            >
+      <Flex justify="space-between" align="center" style={{ marginBottom: 12 }}>
+        <Typography.Title level={5} style={{ margin: 0 }}>
+          {t("draft.terms.info")}
+        </Typography.Title>
+        <DemoFillButton onClick={fillDemo} />
+      </Flex>
+      <Row gutter={16}>
+        <Col {...half}>
+          <Form.Item
+            name="type"
+            label={t("draft.terms.type")}
+            tooltip={t("draft.terms.typeHint")}
+            rules={[required]}
+          >
+            <Select
+              options={TYPES.map((value) => ({
+                value,
+                label: td(`contractType.${value}`),
+              }))}
+            />
+          </Form.Item>
+        </Col>
+        <Col {...half}>
+          <Form.Item
+            name="templateId"
+            label={t("draft.terms.template")}
+            tooltip={t("draft.terms.templateHint")}
+            rules={[required]}
+          >
+            <Select
+              disabled={saved}
+              onChange={pickTemplate}
+              options={templates.map((item) => ({
+                value: item.id,
+                label: item.name,
+              }))}
+              data-testid="terms-template"
+            />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item
+            name="title"
+            label={t("draft.terms.title")}
+            rules={[required, tooLong(250)]}
+          >
+            <Input
+              showCount
+              maxLength={250}
+              placeholder={t("draft.terms.titlePlaceholder")}
+              data-testid="terms-title"
+            />
+          </Form.Item>
+        </Col>
+        <Col span={24}>
+          <Form.Item
+            name="supplierId"
+            label={t("draft.terms.supplierId")}
+            rules={[required, tooLong(60)]}
+          >
+            {/* Pick by name when companies may be read; otherwise type the supplier's code. */}
+            {suppliers.length ? (
               <Select
-                disabled={saved}
-                onChange={pickTemplate}
-                options={templates.map((item) => ({
-                  value: item.id,
-                  label: item.name,
+                showSearch
+                optionFilterProp="label"
+                placeholder={t("draft.terms.supplierPick")}
+                options={suppliers.map((org) => ({
+                  value: org.id,
+                  label: nameOf(org.id),
                 }))}
-                data-testid="terms-template"
+                data-testid="terms-supplier"
               />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={12}>
-            <Form.Item
-              name="type"
-              label={t("draft.terms.type")}
-              extra={t("draft.terms.typeHint")}
-              rules={[required]}
-            >
-              <Select
-                options={TYPES.map((value) => ({
-                  value,
-                  label: td(`contractType.${value}`),
-                }))}
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={16}>
-            <Form.Item
-              name="title"
-              label={t("draft.terms.title")}
-              rules={[required, tooLong(250)]}
-            >
-              <Input
-                placeholder={t("draft.terms.titlePlaceholder")}
-                data-testid="terms-title"
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={8}>
-            <Form.Item
-              name="supplierId"
-              label={t("draft.terms.supplierId")}
-              rules={[required, tooLong(60)]}
-            >
+            ) : (
               <Input
                 placeholder={t("draft.terms.supplierPlaceholder")}
                 data-testid="terms-supplier"
               />
-            </Form.Item>
-          </Col>
-        </Row>
-      </StepSection>
+            )}
+          </Form.Item>
+        </Col>
+        <Col {...half}>
+          <Form.Item
+            name="valueVnd"
+            label={t("draft.terms.valueVnd")}
+            rules={[required]}
+          >
+            {/* Whole VND kept as a string (no float), grouped as the user reads it. */}
+            <MoneyInput
+              aria-label={t("draft.terms.valueVnd")}
+              data-testid="terms-value"
+            />
+          </Form.Item>
+        </Col>
+        <Col {...half}>
+          <Form.Item
+            name="period"
+            label={t("draft.terms.period")}
+            rules={[required]}
+          >
+            <DatePicker.RangePicker
+              format="DD/MM/YYYY"
+              style={{ width: "100%" }}
+            />
+          </Form.Item>
+        </Col>
+      </Row>
 
-      <StepSection title={t("draft.terms.money")}>
+      <StepSection title={t("draft.terms.penalty")}>
         <Row gutter={16}>
-          <Col xs={24} md={8}>
-            <Form.Item
-              name="valueVnd"
-              label={t("draft.terms.valueVnd")}
-              rules={[required]}
-            >
-              {/* Whole VND kept as a string (no float), grouped as the user reads it. */}
-              <InputNumber<string>
-                stringMode
-                min="1"
-                precision={0}
-                controls={false}
-                formatter={(value) =>
-                  value ? formatDecimalString(String(value)) : ""
-                }
-                parser={(text) => (text ?? "").replace(/\D/g, "")}
-                style={{ width: "100%" }}
-                data-testid="terms-value"
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={10}>
-            <Form.Item
-              name="period"
-              label={t("draft.terms.period")}
-              rules={[required]}
-            >
-              <DatePicker.RangePicker
-                format="DD/MM/YYYY"
-                style={{ width: "100%" }}
-              />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={6}>
+          <Col span={24}>
             <Form.Item
               name="approvalPolicy"
               label={t("draft.terms.approvalPolicy")}
@@ -220,37 +262,41 @@ export function TermsStep({
               />
             </Form.Item>
           </Col>
-        </Row>
-      </StepSection>
-
-      <StepSection title={t("draft.terms.penalty")}>
-        <Row gutter={16}>
-          <Col xs={24} md={6}>
+          <Col {...third}>
             <Form.Item
               name="graceDays"
               label={t("draft.terms.graceDays")}
               rules={[required]}
             >
-              <InputNumber min={0} max={60} style={{ width: "100%" }} />
+              <InputNumber
+                min={0}
+                max={60}
+                suffix={t("draft.terms.unitDays")}
+                style={{ width: "100%" }}
+              />
             </Form.Item>
           </Col>
-          <Col xs={24} md={8}>
+          <Col {...third}>
             <Form.Item
               name="penaltyRatePct"
               label={t("draft.terms.penaltyRatePct")}
               rules={[required]}
             >
-              <Input inputMode="decimal" />
+              <Input inputMode="decimal" suffix="%" />
             </Form.Item>
           </Col>
-          <Col xs={24} md={10}>
+          <Col {...third}>
             <Form.Item
               name="maxPenaltyPct"
               label={t("draft.terms.maxPenaltyPct")}
               extra={t("draft.terms.legalCap", { cap: LEGAL_PENALTY_CAP_PCT })}
               rules={[required]}
             >
-              <Input inputMode="decimal" data-testid="terms-max-penalty" />
+              <Input
+                inputMode="decimal"
+                suffix="%"
+                data-testid="terms-max-penalty"
+              />
             </Form.Item>
           </Col>
         </Row>
@@ -267,36 +313,75 @@ export function TermsStep({
         </Form.Item>
         {paymentTerms ? (
           <Row gutter={16}>
-            <Col xs={24} md={8}>
+            <Col {...half}>
               <Form.Item
                 name="paymentTermDays"
                 label={t("draft.terms.paymentTermDays")}
                 rules={[required]}
               >
-                <InputNumber min={1} max={180} style={{ width: "100%" }} />
+                <InputNumber
+                  min={1}
+                  max={180}
+                  suffix={t("draft.terms.unitDays")}
+                  style={{ width: "100%" }}
+                />
               </Form.Item>
             </Col>
-            <Col xs={24} md={8}>
+            <Col {...half}>
               <Form.Item
                 name="latePaymentRatePct"
                 label={t("draft.terms.latePaymentRatePct")}
                 rules={[required]}
               >
-                <Input inputMode="decimal" />
+                <Input inputMode="decimal" suffix={t("draft.terms.unitYear")} />
               </Form.Item>
             </Col>
           </Row>
         ) : null}
       </StepSection>
 
-      <Button
-        type="primary"
-        htmlType="submit"
-        loading={busy}
-        data-testid="terms-submit"
-      >
-        {t(saved ? "draft.terms.save" : "draft.terms.create")}
-      </Button>
+      <Flex justify="flex-end">
+        <Button
+          type="primary"
+          htmlType="submit"
+          loading={busy}
+          data-testid="terms-submit"
+        >
+          {t(saved ? "draft.terms.save" : "draft.terms.create")}
+        </Button>
+      </Flex>
     </Form>
+  );
+
+  const [start, end] = values?.period ?? [];
+  return (
+    <SplitView
+      storageKey="contract-draft-terms"
+      defaultStart="46%"
+      start={
+        <ContractPreview
+          terms={{
+            code,
+            title: values?.title,
+            type: values?.type,
+            buyer: user.roleChipOrganization || user.organizationId,
+            supplier: values?.supplierId
+              ? nameOf(values.supplierId)
+              : undefined,
+            valueVnd: values?.valueVnd,
+            startDate: start?.format(DAY),
+            endDate: end?.format(DAY),
+            graceDays: values?.graceDays,
+            penaltyRatePct: values?.penaltyRatePct,
+            maxPenaltyPct: values?.maxPenaltyPct,
+            paymentTermDays: values?.paymentTerms
+              ? values.paymentTermDays
+              : null,
+            latePaymentRatePct: values?.latePaymentRatePct,
+          }}
+        />
+      }
+      end={formPanel}
+    />
   );
 }

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Alert, App, Button, Space, Steps } from "antd";
+import { Alert, App, Button, Flex, Space, Steps } from "antd";
 import { PageContainer } from "@scw/ui";
 import { ApiError } from "@scw/api-client";
 import { withPermission } from "@/shared/auth/Can";
@@ -281,6 +281,7 @@ function ContractDraftPage() {
 
           {!loading && !failure && !locked && step === 0 ? (
             <TermsStep
+              code={contract.data?.code}
               // A new version, or discarded input, opens the form afresh.
               key={contract.data?.version ?? `new-${formRound}`}
               templates={(templates.data?.contractTemplates ?? []).filter(
@@ -359,15 +360,21 @@ function MilestonesPanel({
       <MilestoneBuilder value={rows} onChange={setRows} problems={problems}>
         <MilestoneBuilder.Table />
         <MilestoneBuilder.Total />
+        <MilestoneBuilder.Summary
+          approvalPolicy={contract.approvalPolicy}
+          valueVnd={contract.valueVnd}
+        />
       </MilestoneBuilder>
-      <Button
-        type="primary"
-        loading={busy}
-        onClick={() => onSubmit(rows)}
-        data-testid="milestones-submit"
-      >
-        {t("draft.milestones.save")}
-      </Button>
+      <Flex justify="flex-end">
+        <Button
+          type="primary"
+          loading={busy}
+          onClick={() => onSubmit(rows)}
+          data-testid="milestones-submit"
+        >
+          {t("draft.milestones.save")}
+        </Button>
+      </Flex>
     </Space>
   );
 }

@@ -321,16 +321,21 @@
       "valueVnd": "Giá trị (VND)",
       "period": "Thời hạn hợp đồng",
       "approvalPolicy": "Chính sách phê duyệt chi",
-      "graceDays": "Ân hạn (ngày)",
-      "penaltyRatePct": "Phạt mỗi ngày trễ (%)",
-      "maxPenaltyPct": "Trần phạt (% giá trị mốc)",
+      "graceDays": "Ân hạn",
+      "penaltyRatePct": "Phạt mỗi ngày trễ",
+      "maxPenaltyPct": "Trần phạt (giá trị mốc)",
       "legalCap": "Trần luật định {{cap}}% · Luật Thương mại 2005, Điều 301",
       "paymentTerms": "Có điều khoản trả chậm",
-      "paymentTermDays": "Hạn thanh toán (ngày)",
-      "latePaymentRatePct": "Lãi chậm trả (%/năm)",
+      "paymentTermDays": "Hạn thanh toán",
+      "latePaymentRatePct": "Lãi chậm trả",
       "latePaymentBasis": "Đề xuất theo Luật Thương mại 2005, Điều 306; hai bên có thể đổi.",
       "create": "Tạo bản nháp",
-      "save": "Lưu điều khoản"
+      "save": "Lưu điều khoản",
+      "info": "Thông tin hợp đồng",
+      "supplierPick": "Chọn nhà cung cấp",
+      "unitDays": "ngày",
+      "unitYear": "%/năm",
+      "demoTitle": "Cung cấp máy chủ và thiết bị mạng"
     },
     "milestones": {
       "intro": "Các mốc được cắt sẵn theo loại hợp đồng. Sửa tỷ lệ, hạn và chứng từ cần nộp; số mốc giữ nguyên.",
@@ -347,7 +352,11 @@
       "edited": "Đã sửa",
       "save": "Lưu các mốc",
       "yes": "Có",
-      "no": "Không"
+      "no": "Không",
+      "approverTitle": "Người phê duyệt theo hợp đồng",
+      "sumTitle": "Tổng các mốc",
+      "matches": "Khớp giá trị hợp đồng",
+      "recomputed": "Số tiền tính lại khi lưu"
     },
     "members": {
       "intro": "Thành viên xem và trao đổi về hợp đồng. Mỗi mốc cần ít nhất một người thực hiện; không ai vừa thực hiện vừa duyệt cùng một mốc.",
@@ -485,5 +494,40 @@
       "you": "Bạn"
     },
     "notFound": "Không tìm thấy hợp đồng này, hoặc bạn không thuộc hợp đồng."
+  },
+  "preview": {
+    "title": "Văn bản hợp đồng",
+    "illustrative": "Xem trước, minh hoạ",
+    "nation": "Cộng hoà xã hội chủ nghĩa Việt Nam",
+    "motto": "Độc lập - Tự do - Hạnh phúc",
+    "heading": "HỢP ĐỒNG {{type}}",
+    "headingAny": "HỢP ĐỒNG",
+    "number": "Số:",
+    "codeLater": "(cấp khi lưu nháp)",
+    "grounds": {
+      "civil": "Căn cứ Bộ luật Dân sự số 91/2015/QH13;",
+      "commercial": "Căn cứ Luật Thương mại số 36/2005/QH11;",
+      "needs": "Căn cứ nhu cầu và khả năng của các bên,"
+    },
+    "buyer": "BÊN MUA (Bên A):",
+    "supplier": "NHÀ CUNG CẤP (Bên B):",
+    "agree": "Các bên thống nhất nội dung hợp đồng và cơ chế xác nhận dưới đây.",
+    "rows": {
+      "value": "Giá trị hợp đồng",
+      "start": "Ngày bắt đầu",
+      "end": "Ngày kết thúc",
+      "grace": "Ân hạn",
+      "penalty": "Phạt trễ hạn mỗi ngày",
+      "cap": "Trần phạt",
+      "payment": "Thanh toán"
+    },
+    "vnd": "{{value}} đồng",
+    "days": "{{count}} ngày",
+    "payment": "Trong {{days}} ngày sau khi mốc hoàn thành; lãi chậm trả {{rate}}%/năm",
+    "noPayment": "Theo từng mốc",
+    "article1": "Điều 1. Đối tượng và mục đích",
+    "article1Body": "Bên B thực hiện công việc theo tên hợp đồng và từng mốc thanh toán. Chỉ chứng từ thuộc đúng hợp đồng và đúng loại sự kiện mới được đánh giá.",
+    "article2": "Điều 2. Phạt chậm tiến độ",
+    "article2Body": "Quá {{grace}} ngày ân hạn, Bên B chịu phạt {{rate}}% giá trị mốc cho mỗi ngày chậm, tổng không quá {{cap}}% giá trị mốc (Luật Thương mại 2005, Điều 301)."
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "antd";
 import { HttpResponse } from "msw";
@@ -188,7 +188,9 @@ describe("drafting a contract", () => {
     await user.type(cap, "9");
     await user.click(screen.getByTestId("terms-submit"));
     expect(await screen.findByText(/vượt mức luật định/)).toBeInTheDocument();
-    expect(screen.getByText(/Điều 301/)).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("terms-form")).getByText(/Điều 301/),
+    ).toBeInTheDocument();
     expect(posted).toBe(false);
   });
 
