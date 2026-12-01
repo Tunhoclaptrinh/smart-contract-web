@@ -48,9 +48,68 @@ export interface EvidenceInput {
 
 export interface ActionReceipt {
   id: string;
-  milestoneId: string;
-  status: string;
-  mock: boolean;
+}
+
+export interface SignedContractPackage {
+  schema: "SCW_CONTRACT_PACKAGE_V1";
+  contract: {
+    id: string;
+    code: string;
+    title: string;
+    type: string;
+    valueVnd: string;
+    start: string;
+    end: string;
+    approvalPolicy: string;
+    legalProfile?: string;
+  };
+  parties: {
+    buyer: ContractPackageParty;
+    supplier: ContractPackageParty;
+  };
+  milestones: SignedContractMilestone[];
+  members: SignedContractMember[];
+  document: {
+    id: string;
+    sha256: string;
+    sealedAt: string;
+  };
+  signatures: {
+    step: number;
+    signerId: string;
+    signedAt: string;
+    level: "SIMULATED" | "DIGITAL";
+  }[];
+  ruleSet: { id: string; version: string; sha256?: string };
+}
+
+interface ContractPackageParty {
+  id: string;
+  name: string;
+  taxCode?: string;
+  approvalLimitVnd?: string;
+}
+
+interface SignedContractMilestone {
+  sequence: number;
+  type: string;
+  due: string;
+  percent: string;
+  plannedVnd: string;
+  requiredEvents: string[];
+  approvalRoles: string[];
+  graceDays?: number;
+  penaltyRatePct?: string;
+  maxPenaltyPct?: string;
+  latePenalty?: boolean;
+}
+
+interface SignedContractMember {
+  userId: string;
+  side: "BUYER" | "SUPPLIER";
+  duty: string;
+  milestones?: number[];
+  eventTypes?: string[];
 }
 
 export interface ExecutionTask {
@@ -74,9 +133,14 @@ interface Page<T> {
 export function listExecutions(
   page: number,
   search: string,
+  limit = 20,
   signal?: AbortSignal,
 ) {
-  const query = new URLSearchParams({ page: String(page), search });
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    search,
+  });
   return platform.get<Page<Execution>>(`/executions?${query}`, signal);
 }
 
@@ -87,8 +151,12 @@ export function getExecution(id: string, signal?: AbortSignal) {
   );
 }
 
-export function listTasks(page: number, signal?: AbortSignal) {
-  return platform.get<Page<ExecutionTask>>(`/tasks?page=${page}`, signal);
+export function listTasks(page: number, limit = 20, signal?: AbortSignal) {
+  const query = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  return platform.get<Page<ExecutionTask>>(`/tasks?${query}`, signal);
 }
 
 export const executionPath = (id: string) =>
@@ -117,6 +185,32 @@ export const openDispute = (id: string, note: string) =>
     `/milestones/${encodeURIComponent(id)}/disputes`,
     { note },
   );
+export const resolveDispute = (
+  id: string,
+  data: { option: "RESOLVE" | "REQUEST_INFO"; note: string },
+) =>
+  platform.post<ActionReceipt>(
+    `/disputes/${encodeURIComponent(id)}/resolution`,
+    data,
+  );
+export const proposeException = (
+  id: string,
+  data: { eventId: string; reason: string },
+) =>
+  platform.post<ActionReceipt>(
+    `/milestones/${encodeURIComponent(id)}/exceptions`,
+    data,
+  );
+export const decideException = (
+  id: string,
+  data: { approve: boolean; note?: string },
+) =>
+  platform.post<ActionReceipt>(
+    `/exceptions/${encodeURIComponent(id)}/decision`,
+    data,
+  );
+export const importSignedContract = (data: SignedContractPackage) =>
+  platform.post<ActionReceipt>("/contract-imports", data);
 export const blockingConditions = (items: PendingItem[]) =>
   items.filter((item) => item.state === "BLOCKING");
 export const shouldVirtualizeMilestoneTable = (count: number) => count >= 200;

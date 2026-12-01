@@ -16,7 +16,7 @@ function ExecutionsPage() {
   const [search, setSearch] = useState("");
   const result = useQuery({
     queryKey: ["executions", page, search],
-    queryFn: ({ signal }) => listExecutions(page, search, signal),
+    queryFn: ({ signal }) => listExecutions(page, search, 20, signal),
   });
   return (
     <AppPage active="execution" breadcrumb={[{ label: t("contracts") }]}>

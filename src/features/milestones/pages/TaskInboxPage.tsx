@@ -15,7 +15,7 @@ function TaskInboxPage() {
   const [page, setPage] = useState(1);
   const result = useQuery({
     queryKey: ["execution-tasks", page],
-    queryFn: ({ signal }) => listTasks(page, signal),
+    queryFn: ({ signal }) => listTasks(page, 20, signal),
   });
   return (
     <AppPage active="executionTasks" breadcrumb={[{ label: t("tasks") }]}>

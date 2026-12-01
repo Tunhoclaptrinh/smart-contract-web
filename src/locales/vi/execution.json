@@ -30,6 +30,8 @@
   "netVnd": "Tiền trước thuế (₫)",
   "vatVnd": "Thuế VAT (₫)",
   "amountVnd": "Tổng tiền (₫)",
+  "invoiceMoneyFormat": "Nhập số đồng nguyên, chỉ dùng chữ số.",
+  "invoiceAmountHint": "Tổng tiền bằng tiền trước thuế cộng VAT và phải khớp giá trị mốc.",
   "decisionAndDispute": "Phê duyệt và tranh chấp",
   "note": "Ghi chú",
   "approve": "Phê duyệt",
@@ -40,6 +42,11 @@
   "actionRejected": "Đã từ chối mốc",
   "disputeOpened": "Đã mở tranh chấp",
   "actionUnexpectedError": "Không thể ghi hành động",
+  "errors": {
+    "INVOICE_INVALID": "Tiền trước thuế cộng VAT phải bằng tổng tiền hóa đơn.",
+    "INVOICE_AMOUNT_MISMATCH": "Tổng tiền hóa đơn phải bằng giá trị của mốc.",
+    "DUPLICATE_EVIDENCE": "Chứng từ này hoặc mã băm đã được ghi nhận cho mốc. Kiểm tra loại chứng từ còn thiếu và mã băm trước khi gửi."
+  },
   "status": {
     "title": "Trạng thái",
     "WAITING_EVIDENCE": "Chờ chứng từ",
