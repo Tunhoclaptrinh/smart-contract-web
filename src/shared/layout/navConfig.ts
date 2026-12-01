@@ -3,6 +3,7 @@ import {
   AuditOutlined,
   CheckSquareOutlined,
   FileTextOutlined,
+  ScheduleOutlined,
   HomeOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
@@ -110,8 +111,8 @@ function auditNav(role: Role): NavItem {
 const execution: NavItem = {
   key: "execution",
   to: "/execution/contracts",
-  icon: FileTextOutlined,
-  labelKey: "nav.contracts",
+  icon: ScheduleOutlined,
+  labelKey: "nav.execution",
 };
 const executionTasks: NavItem = {
   key: "executionTasks",
