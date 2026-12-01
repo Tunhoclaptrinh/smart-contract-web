@@ -1,4 +1,8 @@
 import { platform } from "@/shared/api/platform";
+import {
+  listNotifications,
+  markNotificationRead,
+} from "@/shared/api/notifications.api";
 
 export const sources = [
   "identity",
@@ -26,6 +30,8 @@ export interface Entry {
   recordId: string;
   createdAt: string;
   hash: string;
+  prevHash: string;
+  requestId: string | null;
 }
 export interface Chain {
   source: Source;
@@ -35,17 +41,11 @@ export interface Chain {
   firstBroken: { seq: number; problem: string } | null;
   anchor: string | null;
 }
-export interface Notification {
-  id: string;
-  type: string;
-  subject: { resource: string; id: string };
-  createdAt: string;
-  readAt: string | null;
-}
 export interface DeadLetter {
   id: string;
   queue: string;
   eventType: string | null;
+  eventId: string | null;
   attempts: number;
   parkedAt: string | null;
   replayable: boolean;
@@ -67,13 +67,8 @@ export const auditApi = {
     ),
   verify: () => platform.get<{ chains: Chain[] }>("/audit/verify"),
   overview: () => platform.get<Overview>("/audit/overview"),
-  notifications: (page: number) =>
-    platform.get<Page<Notification>>("/notifications?page=" + page),
-  read: (id: string) =>
-    platform.patch<Notification>(
-      "/notifications/" + encodeURIComponent(id) + "/read",
-      undefined,
-    ),
+  notifications: listNotifications,
+  read: markNotificationRead,
   deadLetters: (page: number) =>
     platform.get<Page<DeadLetter> & { truncated?: boolean }>(
       "/dlq?page=" + page,

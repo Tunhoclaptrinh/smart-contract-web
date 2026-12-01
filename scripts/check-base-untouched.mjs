@@ -18,6 +18,7 @@ const ALLOWED = [
   "README.md",
   "CHANGELOG.md",
   "docs/bao-cao/",
+  "docs/kich-ban/", // click-through scenarios, routes and screenshots of each feature
 ];
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();

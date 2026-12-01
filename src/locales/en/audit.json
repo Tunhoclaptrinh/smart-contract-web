@@ -354,13 +354,41 @@
     "denied": "You do not have access to this screen.",
     "loading": "Loading",
     "refresh": "Reload",
+    "retry": "Try again",
+    "entryDetails": "Audit record details",
+    "previousHash": "Previous record hash",
+    "chainDetails": "Chain details",
+    "validChains": "Valid chains",
+    "brokenChains": "Chains with discrepancies",
+    "emptyChains": "Chains without records",
+    "inspectBroken": "Open the chain details to inspect the first discrepancy.",
+    "eventId": "Event ID",
+    "replaySuccess": "Delivery replayed into {{queue}}.",
+    "replayUnavailable": "Replay unavailable",
+    "unreadBadge": "Unread",
+    "emptyNotifications": "You have no notifications yet",
+    "actions": {
+      "DECISION": "Evaluate milestone",
+      "IMPORT_SIGNED_CONTRACT": "Import signed contract",
+      "ACTIVATE_SIGNED_CONTRACT": "Activate signed contract"
+    },
     "anchorStatus": {
       "MATCH": "Match",
       "MISMATCH": "Mismatch",
       "NOT_FOUND": "Missing entry"
     },
     "eventNames": {
-      "signing_step_ready": "Ready for your signature"
+      "signing_step_ready": "Ready for your signature",
+      "contract_review_requested": "Contract ready for review",
+      "contract_agreed": "Contract terms agreed",
+      "contract_activated": "Contract activated",
+      "evidence_verified": "Evidence verified",
+      "evidence_rejected": "Evidence rejected",
+      "dispute_opened": "Dispute opened",
+      "dispute_resolved": "Dispute resolved",
+      "decision_made": "Milestone evaluated",
+      "payment_settled": "Payment settled",
+      "payment_failed": "Payment failed"
     },
     "dlqTruncated": "A queue exceeds the 1,000-entry display limit."
   }

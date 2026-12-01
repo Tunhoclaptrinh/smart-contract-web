@@ -348,19 +348,47 @@
     "read": "Đã đọc",
     "markRead": "Đánh dấu đã đọc",
     "readError": "Không thể đánh dấu thông báo đã đọc.",
-    "all": "Tất cả",
+    "all": "Tất cả dịch vụ",
     "empty": "Chưa có bản ghi",
     "error": "Không tải được dữ liệu. Hãy thử lại.",
     "denied": "Bạn không có quyền mở màn hình này.",
     "loading": "Đang tải",
     "refresh": "Làm mới",
+    "retry": "Thử lại",
+    "entryDetails": "Chi tiết bản ghi kiểm toán",
+    "previousHash": "Mã băm bản ghi trước",
+    "chainDetails": "Chi tiết chuỗi kiểm toán",
+    "validChains": "Chuỗi hợp lệ",
+    "brokenChains": "Chuỗi có sai lệch",
+    "emptyChains": "Chuỗi chưa có bản ghi",
+    "inspectBroken": "Mở chi tiết chuỗi để xem sai lệch đầu tiên.",
+    "eventId": "Mã sự kiện",
+    "replaySuccess": "Đã phát lại vào {{queue}}.",
+    "replayUnavailable": "Không thể phát lại",
+    "unreadBadge": "Chưa đọc",
+    "emptyNotifications": "Bạn chưa có thông báo",
+    "actions": {
+      "DECISION": "Đánh giá mốc",
+      "IMPORT_SIGNED_CONTRACT": "Nhập hợp đồng đã ký",
+      "ACTIVATE_SIGNED_CONTRACT": "Kích hoạt hợp đồng đã ký"
+    },
     "anchorStatus": {
       "MATCH": "Khớp",
       "MISMATCH": "Sai lệch",
       "NOT_FOUND": "Thiếu mục đối chiếu"
     },
     "eventNames": {
-      "signing_step_ready": "Đến lượt bạn ký"
+      "signing_step_ready": "Đến lượt bạn ký",
+      "contract_review_requested": "Hợp đồng chờ rà soát",
+      "contract_agreed": "Hai bên đã thống nhất điều khoản",
+      "contract_activated": "Hợp đồng đã có hiệu lực",
+      "evidence_verified": "Chứng từ đã được xác minh",
+      "evidence_rejected": "Chứng từ bị từ chối",
+      "dispute_opened": "Có tranh chấp mới",
+      "dispute_resolved": "Tranh chấp đã được giải quyết",
+      "decision_made": "Mốc đã được đánh giá",
+      "payment_settled": "Thanh toán đã hoàn tất",
+      "payment_failed": "Thanh toán thất bại"
     },
     "dlqTruncated": "Có hàng đợi vượt giới hạn 1.000 mục hiển thị."
   }
