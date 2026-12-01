@@ -133,6 +133,7 @@ export function StackedColumns({
   onSelect,
   label,
   legend = true,
+  formatAxis = formatNumber,
   testId,
 }: {
   data: ColumnDatum[];
@@ -143,6 +144,7 @@ export function StackedColumns({
   label: string;
   /** False when the caller places the series legend itself (e.g. in a header). */
   legend?: boolean;
+  formatAxis?: (tick: number) => string;
   testId?: string;
 }) {
   const totals = data.map((d) => d.parts.reduce((s, p) => s + p.value, 0));
@@ -161,7 +163,7 @@ export function StackedColumns({
         <div className={styles.yAxis} aria-hidden>
           {ticks.map((tick) => (
             <span key={tick} style={{ bottom: `${(tick / max) * 100}%` }}>
-              {formatNumber(tick)}
+              {formatAxis(tick)}
             </span>
           ))}
         </div>

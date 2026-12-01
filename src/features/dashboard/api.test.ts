@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Execution, Milestone } from "@/features/milestones/api";
-import { chartShare, summarize } from "./api";
+import { chartShare, chartTickVnd, summarize } from "./api";
 
 const execution: Execution = {
   id: "c-1",
@@ -55,5 +55,6 @@ describe("dashboard summaries", () => {
   it("converts only the chart ratio to a number", () => {
     expect(chartShare("9007199254740993", "18014398509481986")).toBe(500_000);
     expect(chartShare("0", "0")).toBe(0);
+    expect(chartTickVnd(500_000, "18014398509481986")).toBe("9007199254740993");
   });
 });

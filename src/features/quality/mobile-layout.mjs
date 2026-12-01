@@ -15,6 +15,7 @@ import { setTimeout as wait } from "node:timers/promises";
 
 const ROOT = process.cwd();
 const DIST_DIR = resolve(ROOT, "dist");
+const CDP_TIMEOUT_MS = 45_000;
 const OUT_DIR = resolve(
   ROOT,
   process.env.MOBILE_SCREENSHOT_DIR || "docs/bao-cao/anh-giao-dien",
@@ -311,7 +312,7 @@ try {
       const timer = setTimeout(() => {
         ws.removeEventListener("message", onMsg);
         rejectCall(new Error(`CDP timeout: ${method}`));
-      }, 10000);
+      }, CDP_TIMEOUT_MS);
       function onMsg(msg) {
         const reply = JSON.parse(msg.data);
         if (reply.id !== id) return;

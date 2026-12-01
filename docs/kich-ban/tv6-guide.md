@@ -7,3 +7,5 @@ Dùng `owner@novaan.vn` trên stack local có tài khoản demo. Chủ đề tro
 3. Mở `/guide/no-topic`. Mong đợi màn mở nội dung Bắt đầu khi chủ đề không tồn tại.
 
 Chạy `pnpm screenshots --scenario docs/kich-ban/tv6-guide.scenario.json` để chụp chủ đề Bắt đầu và chủ đề Toàn vẹn.
+
+Ảnh [Hướng dẫn 1280 px](anh/tv6-guide-1280-03-bat-dau.png) · [390 px](anh/tv6-guide-390-03-bat-dau.png).

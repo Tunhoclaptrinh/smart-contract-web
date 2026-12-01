@@ -18,7 +18,7 @@ import { STAT_TONE } from "@/shared/ui/statTone";
 import { SegmentedBar, StackedColumns } from "../components/charts";
 import { DueCalendar } from "../components/DueCalendar";
 import { WelcomeBanner } from "../components/WelcomeBanner";
-import { chartShare, getDashboard } from "../api";
+import { chartShare, chartTickVnd, getDashboard } from "../api";
 import { fillMonths } from "../lib/months";
 import styles from "./DashboardPage.module.css";
 
@@ -215,6 +215,9 @@ function ExecutionTiles({
             <StackedColumns
               data={months}
               series={monthlySeries}
+              formatAxis={(tick) =>
+                formatMoney(chartTickVnd(tick, total), "compact")
+              }
               label={t("months.label")}
               height={322}
               testId="dashboard-months"

@@ -1,4 +1,4 @@
-import { addVnd, parseVnd } from "@scw/contracts";
+import { addVnd, multiplyVndByRate, parseVnd } from "@scw/contracts";
 import { auditApi } from "@/features/audit/api";
 import {
   getExecution,
@@ -8,6 +8,7 @@ import {
 } from "@/features/milestones/api";
 
 const MAX_CONTRACTS = 200;
+const CHART_SCALE = 1_000_000;
 
 export type DueItem = {
   contractId: string;
@@ -70,8 +71,15 @@ export function summarize(
 export function chartShare(part: string, total: string): number {
   const denominator = parseVnd(total);
   return denominator
-    ? parseInt(((parseVnd(part) * 1_000_000n) / denominator).toString(), 10)
+    ? parseInt(
+        ((parseVnd(part) * BigInt(CHART_SCALE)) / denominator).toString(),
+        10,
+      )
     : 0;
+}
+
+export function chartTickVnd(tick: number, total: string): string {
+  return multiplyVndByRate(total, (tick / CHART_SCALE).toFixed(9));
 }
 
 export async function getDashboard(

@@ -8,3 +8,7 @@ Dùng `owner@novaan.vn` trên stack local có tài khoản demo. Để có số 
 4. Mở `/dashboard` trong cửa sổ chưa đăng nhập. Mong đợi chuyển về trang đăng nhập.
 
 Tự động chụp hai bước đầu với `pnpm screenshots --scenario docs/kich-ban/tv6-dashboard.scenario.json`.
+
+Luồng chưa đăng nhập có kịch bản `pnpm screenshots --scenario docs/kich-ban/tv6-dashboard-guest.scenario.json`.
+
+Ảnh [Tổng quan 1280 px](anh/tv6-dashboard-1280-04-tong-quan.png) · [390 px](anh/tv6-dashboard-390-04-tong-quan.png).
