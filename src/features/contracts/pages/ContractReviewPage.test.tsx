@@ -224,7 +224,9 @@ describe("the steps of each party (BR-A02)", () => {
     renderReview(
       testUser({ organizationId: "OPS", role: "AUDITOR", permissions: READ }),
     );
-    expect(await screen.findByText("Cung cấp máy chủ")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /Cung cấp máy chủ/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByTestId("review-CONFIRM")).not.toBeInTheDocument();
     expect(screen.queryByTestId("comment-text")).not.toBeInTheDocument();
     expect(screen.queryByText(/Trao đổi đã đóng/)).not.toBeInTheDocument();

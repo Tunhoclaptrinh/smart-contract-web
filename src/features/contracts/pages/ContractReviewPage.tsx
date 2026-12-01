@@ -2,7 +2,17 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Col, Flex, Row, Space, Typography } from "antd";
+import {
+  Alert,
+  App,
+  Button,
+  Col,
+  Flex,
+  Row,
+  Space,
+  Tabs,
+  Typography,
+} from "antd";
 import { EditOutlined } from "@ant-design/icons";
 import { PageContainer } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
@@ -14,11 +24,10 @@ import { ToneTag } from "@/shared/ui/ToneTag";
 import { getContract, transitionContract } from "../api";
 import { AgreementStrip } from "../components/AgreementStrip";
 import { CommentThread } from "../components/CommentThread";
-import {
-  ContractMilestones,
-  ContractPeople,
-  ContractTerms,
-} from "../components/ContractTerms";
+import { ContractPeople } from "../components/ContractPeople";
+import { ContractPreview } from "../components/ContractPreview";
+import { MilestoneTimeline, ReviewSummary } from "../components/ReviewOverview";
+import { useOrganizationNames } from "../hooks/useOrganizationNames";
 import { ReviewActions } from "../components/ReviewActions";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
@@ -48,6 +57,7 @@ function ContractReviewPage() {
   const user = useCurrentUser();
   const canDraft = usePermission("contracts:draft-write");
   const queryClient = useQueryClient();
+  const nameOf = useOrganizationNames();
   const [problem, setProblem] = useState<Problem>();
   const key = ["contract", id];
   const contract = useQuery({ queryKey: key, queryFn: () => getContract(id) });
@@ -108,13 +118,18 @@ function ContractReviewPage() {
               <Space orientation="vertical" size={4}>
                 <Space size={12} wrap>
                   <Typography.Title level={4} style={{ margin: 0 }}>
-                    {data.title}
+                    {data.code} · {data.title}
                   </Typography.Title>
                   <ToneTag tone={STATE_TONE[data.state]}>
                     {t(`status.${data.state}`)}
                   </ToneTag>
                 </Space>
-                <Typography.Text type="secondary">{data.code}</Typography.Text>
+                <Typography.Text type="secondary">
+                  {t("review.parties", {
+                    buyer: nameOf(data.organizationId),
+                    supplier: nameOf(data.supplierId),
+                  })}
+                </Typography.Text>
               </Space>
               <Space wrap>
                 {editable ? (
@@ -191,25 +206,73 @@ function ContractReviewPage() {
               <AgreementStrip contract={data} />
             )}
 
-            {/* The terms and the thread side by side; the wide tables below. */}
-            <Row gutter={[24, 24]}>
-              <Col xs={24} lg={14}>
-                <ContractTerms contract={data} />
-              </Col>
-              <Col xs={24} lg={10}>
-                <CommentThread
-                  contractId={data.id}
-                  member={!!party}
-                  open={canComment(data.state)}
-                  userId={user.id}
-                  onLocked={() =>
-                    void queryClient.invalidateQueries({ queryKey: key })
-                  }
-                />
-              </Col>
-            </Row>
-            <ContractMilestones contract={data} />
-            <ContractPeople contract={data} />
+            <Tabs
+              defaultActiveKey="overview"
+              items={[
+                {
+                  key: "overview",
+                  label: t("review.tabs.overview"),
+                  children: (
+                    // The terms and the milestones on the left, the thread beside them.
+                    <Row gutter={[24, 24]}>
+                      <Col xs={24} xl={15}>
+                        <Space
+                          orientation="vertical"
+                          size={20}
+                          style={{ width: "100%" }}
+                        >
+                          <ReviewSummary contract={data} />
+                          <MilestoneTimeline contract={data} />
+                        </Space>
+                      </Col>
+                      <Col xs={24} xl={9}>
+                        <CommentThread
+                          contractId={data.id}
+                          member={!!party}
+                          open={canComment(data.state)}
+                          userId={user.id}
+                          onLocked={() =>
+                            void queryClient.invalidateQueries({
+                              queryKey: key,
+                            })
+                          }
+                        />
+                      </Col>
+                    </Row>
+                  ),
+                },
+                {
+                  key: "document",
+                  label: t("review.tabs.document"),
+                  children: (
+                    <div style={{ maxWidth: 820 }}>
+                      <ContractPreview
+                        terms={{
+                          code: data.code,
+                          title: data.title,
+                          type: data.type,
+                          buyer: nameOf(data.organizationId),
+                          supplier: nameOf(data.supplierId),
+                          valueVnd: data.valueVnd,
+                          startDate: data.startDate,
+                          endDate: data.endDate,
+                          graceDays: data.graceDays,
+                          penaltyRatePct: data.penaltyRatePct,
+                          maxPenaltyPct: data.maxPenaltyPct,
+                          paymentTermDays: data.paymentTermDays,
+                          latePaymentRatePct: data.latePaymentRatePct,
+                        }}
+                      />
+                    </div>
+                  ),
+                },
+                {
+                  key: "people",
+                  label: t("review.tabs.people"),
+                  children: <ContractPeople contract={data} />,
+                },
+              ]}
+            />
           </Space>
         )}
       </PageContainer>

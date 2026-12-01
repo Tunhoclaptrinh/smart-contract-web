@@ -476,7 +476,13 @@
       "valueVnd": "{{value}} VND"
     },
     "milestones": {
-      "title": "Mốc thanh toán"
+      "title": "Mốc thanh toán",
+      "label": "Mốc {{sequence}} · {{name}}",
+      "due": "Hạn {{date}}",
+      "needsApproval": "Cần duyệt",
+      "noApproval": "Không cần duyệt",
+      "penalty": "Tính phạt chậm",
+      "noPenalty": "Không phạt chậm"
     },
     "people": {
       "title": "Thành viên và người ký",
@@ -496,7 +502,20 @@
       "closed": "Trao đổi đã đóng vì hợp đồng không còn ở giai đoạn thương lượng.",
       "you": "Bạn"
     },
-    "notFound": "Không tìm thấy hợp đồng này, hoặc bạn không thuộc hợp đồng."
+    "notFound": "Không tìm thấy hợp đồng này, hoặc bạn không thuộc hợp đồng.",
+    "overview": {
+      "money": "Tổng quan thanh toán",
+      "value": "Giá trị hợp đồng",
+      "milestones": "Số mốc",
+      "withPenalty": "Mốc có phạt chậm",
+      "confirmed": "Bên đã xác nhận bản này"
+    },
+    "tabs": {
+      "overview": "Tổng quan",
+      "document": "Văn bản hợp đồng",
+      "people": "Người tham gia"
+    },
+    "parties": "Bên mua {{buyer}} · Bên bán {{supplier}}"
   },
   "preview": {
     "title": "Văn bản hợp đồng",
@@ -525,12 +544,13 @@
       "payment": "Thanh toán"
     },
     "vnd": "{{value}} đồng",
-    "days": "{{count}} ngày",
     "payment": "Trong {{days}} ngày sau khi mốc hoàn thành; lãi chậm trả {{rate}}%/năm",
     "noPayment": "Theo từng mốc",
     "article1": "Điều 1. Đối tượng và mục đích",
     "article1Body": "Bên B thực hiện công việc theo tên hợp đồng và từng mốc thanh toán. Chỉ chứng từ thuộc đúng hợp đồng và đúng loại sự kiện mới được đánh giá.",
     "article2": "Điều 2. Phạt chậm tiến độ",
-    "article2Body": "Quá {{grace}} ngày ân hạn, Bên B chịu phạt {{rate}}% giá trị mốc cho mỗi ngày chậm, tổng không quá {{cap}}% giá trị mốc (Luật Thương mại 2005, Điều 301)."
+    "article2Body": "Quá {{grace}} ngày ân hạn, Bên B chịu phạt {{rate}}% giá trị mốc cho mỗi ngày chậm, tổng không quá {{cap}}% giá trị mốc (Luật Thương mại 2005, Điều 301).",
+    "days_one": "{{count}} ngày",
+    "days_other": "{{count}} ngày"
   }
 }

@@ -476,7 +476,13 @@
       "valueVnd": "{{value}} VND"
     },
     "milestones": {
-      "title": "Payment milestones"
+      "title": "Payment milestones",
+      "label": "Milestone {{sequence}} · {{name}}",
+      "due": "Due {{date}}",
+      "needsApproval": "Needs approval",
+      "noApproval": "No approval",
+      "penalty": "Late penalty",
+      "noPenalty": "No late penalty"
     },
     "people": {
       "title": "Members and signers",
@@ -496,7 +502,20 @@
       "closed": "The discussion is closed: the contract is no longer being negotiated.",
       "you": "You"
     },
-    "notFound": "This contract was not found, or you are not one of its members."
+    "notFound": "This contract was not found, or you are not one of its members.",
+    "overview": {
+      "money": "Payment overview",
+      "value": "Contract value",
+      "milestones": "Milestones",
+      "withPenalty": "Milestones with late penalty",
+      "confirmed": "Parties confirmed this version"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "document": "Contract document",
+      "people": "People"
+    },
+    "parties": "Buyer {{buyer}} · Supplier {{supplier}}"
   },
   "preview": {
     "title": "Contract document",
