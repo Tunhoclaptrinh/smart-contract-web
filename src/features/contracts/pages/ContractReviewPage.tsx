@@ -1,0 +1,211 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Alert, App, Button, Col, Flex, Row, Space, Typography } from "antd";
+import { EditOutlined } from "@ant-design/icons";
+import { PageContainer } from "@scw/ui";
+import { usePermission, withPermission } from "@/shared/auth/Can";
+import { useCurrentUser } from "@/shared/auth/session";
+import { AppPage } from "@/shared/layout/AppPage";
+import { formatDate } from "@/shared/lib/format";
+import { PageState } from "@/shared/ui/PageState";
+import { ToneTag } from "@/shared/ui/ToneTag";
+import { getContract, transitionContract } from "../api";
+import { AgreementStrip } from "../components/AgreementStrip";
+import { CommentThread } from "../components/CommentThread";
+import {
+  ContractMilestones,
+  ContractPeople,
+  ContractTerms,
+} from "../components/ContractTerms";
+import { ReviewActions } from "../components/ReviewActions";
+import { problemOf } from "../lib/draftForm";
+import { useErrorText } from "../lib/errorText";
+import { canComment, reviewActions } from "../lib/review";
+import { STATE_TONE, isEditableDraft, partyOf } from "../lib/states";
+import type { Contract, ReviewAction } from "../types";
+
+type Problem = ReturnType<typeof problemOf>;
+/** A step refused because the contract moved on: the screen reloads it. */
+const STALE = new Set([
+  "VERSION_CONFLICT",
+  "CONFIRMATION_RESET",
+  "INVALID_TRANSITION",
+]);
+
+/**
+ * The review of one contract (`contracts:read`, members only, BR-A01): the terms read-only, both
+ * parties' confirmations, the steps the caller may take (BR-A02) and the thread. Every step sends
+ * the version shown, so a member never confirms terms they did not see (BR-A08).
+ */
+function ContractReviewPage() {
+  const { t } = useTranslation("contracts");
+  const { message } = App.useApp();
+  const errorText = useErrorText();
+  const { id = "" } = useParams();
+  const navigate = useNavigate();
+  const user = useCurrentUser();
+  const canDraft = usePermission("contracts:draft-write");
+  const queryClient = useQueryClient();
+  const [problem, setProblem] = useState<Problem>();
+  const key = ["contract", id];
+  const contract = useQuery({ queryKey: key, queryFn: () => getContract(id) });
+
+  const step = useMutation({
+    mutationFn: ({
+      action,
+      reason,
+    }: {
+      action: ReviewAction;
+      reason?: string;
+    }) => transitionContract(id, contract.data!.version, action, reason),
+    onMutate: () => setProblem(undefined),
+    onSuccess: (saved: Contract, { action }) => {
+      queryClient.setQueryData(key, saved);
+      void queryClient.invalidateQueries({ queryKey: ["contracts"] });
+      void message.success(t(`review.done.${action}`));
+    },
+    onError: (error) => {
+      const found = problemOf(error);
+      setProblem(found);
+      if (STALE.has(found.code))
+        void queryClient.invalidateQueries({ queryKey: key });
+    },
+  });
+
+  const data = contract.data;
+  const party = data ? partyOf(user.organizationId, data) : null;
+  const actions = data ? reviewActions(data, party, canDraft) : [];
+  const editable =
+    !!data && party === "BUYER" && canDraft && isEditableDraft(data.state);
+  const codes = [...new Set((problem?.issues ?? []).map((item) => item.code))];
+
+  return (
+    <AppPage
+      active="contracts"
+      breadcrumb={[
+        { label: t("breadcrumb.contracts"), to: "/contracts" },
+        { label: data?.code ?? t("breadcrumb.review") },
+      ]}
+    >
+      <PageContainer>
+        {contract.isError ? (
+          <PageState kind="error" onRetry={() => void contract.refetch()} />
+        ) : !data ? (
+          <PageState kind="loading" />
+        ) : (
+          <Space orientation="vertical" size={20} style={{ width: "100%" }}>
+            <Flex justify="space-between" align="flex-start" gap={16} wrap>
+              <Space orientation="vertical" size={4}>
+                <Space size={12} wrap>
+                  <Typography.Title level={4} style={{ margin: 0 }}>
+                    {data.title}
+                  </Typography.Title>
+                  <ToneTag tone={STATE_TONE[data.state]}>
+                    {t(`status.${data.state}`)}
+                  </ToneTag>
+                </Space>
+                <Typography.Text type="secondary">{data.code}</Typography.Text>
+              </Space>
+              <Space wrap>
+                {editable ? (
+                  <Button
+                    icon={<EditOutlined />}
+                    onClick={() =>
+                      navigate(
+                        `/contracts/new?draft=${encodeURIComponent(data.id)}&step=0`,
+                      )
+                    }
+                    data-testid="review-edit"
+                  >
+                    {t("review.actions.edit")}
+                  </Button>
+                ) : null}
+                <ReviewActions
+                  actions={actions}
+                  version={data.version}
+                  busy={step.isPending ? step.variables?.action : undefined}
+                  onAct={(action, reason) => step.mutate({ action, reason })}
+                />
+              </Space>
+            </Flex>
+
+            {problem ? (
+              <Alert
+                type="error"
+                showIcon
+                data-testid="review-error"
+                title={
+                  codes.length
+                    ? t("review.notReady")
+                    : problem.code === "VERSION_CONFLICT"
+                      ? t("review.conflict")
+                      : errorText(problem.code)
+                }
+                description={
+                  codes.length ? (
+                    <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+                      {codes.map((code) => (
+                        <li key={code}>{errorText(code)}</li>
+                      ))}
+                    </ul>
+                  ) : undefined
+                }
+              />
+            ) : null}
+            {data.state === "CHANGES_REQUESTED" && data.changeRequest ? (
+              <Alert
+                type="warning"
+                showIcon
+                data-testid="change-request"
+                title={t("review.changeRequest", {
+                  date: formatDate(data.changeRequest.requestedAt),
+                  reason: data.changeRequest.reason,
+                })}
+              />
+            ) : null}
+            {data.state === "CANCELLED" ? (
+              <Alert
+                type="error"
+                showIcon
+                title={
+                  data.cancelReason
+                    ? t("review.cancelledBecause", {
+                        reason: data.cancelReason,
+                      })
+                    : t("review.cancelled")
+                }
+              />
+            ) : (
+              <AgreementStrip contract={data} />
+            )}
+
+            <Row gutter={[24, 24]}>
+              <Col xs={24} lg={15}>
+                <Space
+                  orientation="vertical"
+                  size={24}
+                  style={{ width: "100%" }}
+                >
+                  <ContractTerms contract={data} />
+                  <ContractMilestones contract={data} />
+                  <ContractPeople contract={data} />
+                </Space>
+              </Col>
+              <Col xs={24} lg={9}>
+                <CommentThread
+                  contractId={data.id}
+                  open={!!party && canComment(data.state)}
+                  userId={user.id}
+                />
+              </Col>
+            </Row>
+          </Space>
+        )}
+      </PageContainer>
+    </AppPage>
+  );
+}
+
+export default withPermission(ContractReviewPage, "contracts:read");
