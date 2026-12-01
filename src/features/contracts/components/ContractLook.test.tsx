@@ -146,6 +146,25 @@ describe("review overview", () => {
     );
   });
 
+  it("shows the rule set pinned to the contract, with its version", () => {
+    renderWithApp(
+      <ReviewSummary
+        contract={contract({
+          ruleSetId: "R_GOODS_STD",
+          ruleSetVersion: "1.0.0",
+        })}
+      />,
+    );
+    expect(screen.getByTestId("review-rule-set")).toHaveTextContent(
+      "R_GOODS_STD · 1.0.0",
+    );
+  });
+
+  it("an older contract without a rule set shows no such line", () => {
+    renderWithApp(<ReviewSummary contract={contract()} />);
+    expect(screen.queryByTestId("review-rule-set")).not.toBeInTheDocument();
+  });
+
   it("an older confirmation does not count for the version shown", () => {
     renderWithApp(<ReviewSummary contract={contract({ version: 3 })} />);
     expect(screen.getByTestId("review-summary")).toHaveTextContent("0/2");

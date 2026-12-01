@@ -352,3 +352,28 @@ describe("access", () => {
     expect(screen.getByTestId("forbidden")).toBeInTheDocument();
   });
 });
+
+describe("the parties' names", () => {
+  it("shows the names stored with the contract, even to a supplier who reads no companies", async () => {
+    serve(
+      contract({
+        buyerName: "Nova An Business JSC",
+        supplierName: "Phú Minh Technology JSC",
+      }),
+    );
+    renderReview(supplier);
+    expect(
+      await screen.findByText(
+        "Bên mua Nova An Business JSC · Bên bán Phú Minh Technology JSC",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("an older contract without names falls back to the company codes", async () => {
+    serve(contract());
+    renderReview(supplier);
+    expect(
+      await screen.findByText("Bên mua B010 · Bên bán S015"),
+    ).toBeInTheDocument();
+  });
+});

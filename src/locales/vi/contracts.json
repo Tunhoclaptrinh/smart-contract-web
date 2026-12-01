@@ -323,7 +323,7 @@
       "approvalPolicy": "Chính sách phê duyệt chi",
       "graceDays": "Ân hạn",
       "penaltyRatePct": "Phạt mỗi ngày trễ",
-      "maxPenaltyPct": "Trần phạt (giá trị mốc)",
+      "maxPenaltyPct": "Trần phạt",
       "legalCap": "Trần luật định {{cap}}% · Luật Thương mại 2005, Điều 301",
       "paymentTerms": "Có điều khoản trả chậm",
       "paymentTermDays": "Hạn thanh toán",
@@ -473,7 +473,8 @@
       "paymentValue": "{{days}} ngày sau khi hoàn thành, lãi chậm trả {{rate}}%/năm",
       "noPayment": "Không có điều khoản trả chậm",
       "version": "Bản điều khoản",
-      "valueVnd": "{{value}} VND"
+      "valueVnd": "{{value}} VND",
+      "ruleSet": "Bộ luật"
     },
     "milestones": {
       "title": "Mốc thanh toán",

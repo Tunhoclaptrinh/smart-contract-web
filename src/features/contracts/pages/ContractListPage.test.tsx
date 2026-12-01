@@ -53,15 +53,15 @@ function renderList(permissions = READ, user = {}, path = "/contracts") {
 }
 
 describe("contract list", () => {
-  it("shows the contracts the service returns: state, compact VND value with full tooltip, and term", async () => {
+  it("shows the contracts the service returns: state, the full VND value and term", async () => {
     serve([row(), row({ id: "c-2", code: "B010-2026-0002", state: "AGREED" })]);
     renderList();
     expect(await screen.findByText("B010-2026-0001")).toBeInTheDocument();
     expect(screen.getByText("B010-2026-0002")).toBeInTheDocument();
     expect(screen.getAllByText("Đã thống nhất").length).toBeGreaterThan(0);
-    const valueNodes = screen.getAllByText("1,25 tỷ");
-    expect(valueNodes.length).toBeGreaterThan(0);
-    expect(valueNodes[0]).toHaveAttribute("aria-label", "1.250.500.000 ₫");
+    // The whole amount, never "1,25 tỷ".
+    expect(screen.getAllByText("1.250.500.000 ₫").length).toBeGreaterThan(0);
+    expect(screen.queryByText("1,25 tỷ")).not.toBeInTheDocument();
     expect(
       screen.getAllByText("01/12/2026 – 30/06/2027").length,
     ).toBeGreaterThan(0);

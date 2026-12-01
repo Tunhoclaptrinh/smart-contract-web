@@ -153,6 +153,12 @@ export interface ContractTerms {
 
 /** One contract with everything the drafting and the review show (`Contract`). */
 export interface Contract extends ContractSummary {
+  /** Company names stored with the terms (openapi.yaml): the buyer's from its token, the supplier's stated or confirmed. */
+  buyerName?: string | null;
+  supplierName?: string | null;
+  /** The rule set pinned from the template (or chosen), used by decision when the contract runs. */
+  ruleSetId?: string;
+  ruleSetVersion?: string;
   templateId: string;
   templateVersion: number;
   workflowTemplate: string;

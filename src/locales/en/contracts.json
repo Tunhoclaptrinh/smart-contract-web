@@ -323,7 +323,7 @@
       "approvalPolicy": "Payment approval policy",
       "graceDays": "Grace period",
       "penaltyRatePct": "Penalty per day late",
-      "maxPenaltyPct": "Penalty cap (of milestone value)",
+      "maxPenaltyPct": "Penalty cap",
       "legalCap": "Legal cap {{cap}}% · Commercial Law 2005, Article 301",
       "paymentTerms": "Late payment terms",
       "paymentTermDays": "Payment term",
@@ -473,7 +473,8 @@
       "paymentValue": "{{days}} days after completion, late interest {{rate}}%/year",
       "noPayment": "No late payment terms",
       "version": "Terms version",
-      "valueVnd": "{{value}} VND"
+      "valueVnd": "{{value}} VND",
+      "ruleSet": "Rule set"
     },
     "milestones": {
       "title": "Payment milestones",

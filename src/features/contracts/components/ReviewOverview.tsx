@@ -58,6 +58,15 @@ export function ReviewSummary({ contract }: { contract: Contract }) {
             <Term label={t("review.terms.policy")}>
               {td(`policy.${contract.approvalPolicy}`)}
             </Term>
+            {contract.ruleSetId ? (
+              <Term label={t("review.terms.ruleSet")}>
+                <span data-testid="review-rule-set">
+                  {contract.ruleSetVersion
+                    ? `${contract.ruleSetId} · ${contract.ruleSetVersion}`
+                    : contract.ruleSetId}
+                </span>
+              </Term>
+            ) : null}
             <Term label={t("review.terms.period")}>
               {`${formatDay(contract.startDate)} – ${formatDay(contract.endDate)}`}
             </Term>

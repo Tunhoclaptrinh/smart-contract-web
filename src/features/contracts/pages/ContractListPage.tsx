@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Alert, Button, Space, Tooltip, Typography } from "antd";
+import { Alert, Button, Space, Typography } from "antd";
 import {
   ArrowRightOutlined,
   EditOutlined,
@@ -12,9 +12,10 @@ import { DataTable, PageContainer, type StatisticsItem } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
-import { formatDate, formatMoney } from "@/shared/lib/format";
+import { formatDate } from "@/shared/lib/format";
 import { useListQuery } from "@/shared/lib/useListQuery";
 import { statSpan } from "@/shared/lib/statLayout";
+import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
 import { STAT_TONE, type StatTone } from "@/shared/ui/statTone";
 import { TableRowActions } from "@/shared/ui/TableRowActions";
@@ -118,19 +119,8 @@ function ContractListPage() {
         dataIndex: "valueVnd",
         title: t("contractList.table.columns.value"),
         align: "right" as const,
-        render: (value: string) => {
-          const full = formatMoney(value, "full");
-          return (
-            <Tooltip title={full}>
-              <span
-                style={{ fontVariantNumeric: "tabular-nums" }}
-                aria-label={full}
-              >
-                {formatMoney(value, "compact")}
-              </span>
-            </Tooltip>
-          );
-        },
+        // The full amount in đồng, never shortened to "1 tỷ" (the hover shows it too).
+        render: (value: string) => <Money value={value} context="full" />,
       },
       {
         key: "term",

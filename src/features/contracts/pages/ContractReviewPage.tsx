@@ -87,6 +87,11 @@ function ContractReviewPage() {
   });
 
   const data = contract.data;
+  // The names stored with the contract first; the lookup for older contracts without them.
+  const buyer = data ? (data.buyerName ?? nameOf(data.organizationId)) : "";
+  const supplierLabel = data
+    ? (data.supplierName ?? nameOf(data.supplierId))
+    : "";
   const party = data ? partyOf(user.organizationId, data) : null;
   const actions = data ? reviewActions(data, party, canDraft) : [];
   const editable =
@@ -126,8 +131,8 @@ function ContractReviewPage() {
                 </Space>
                 <Typography.Text type="secondary">
                   {t("review.parties", {
-                    buyer: nameOf(data.organizationId),
-                    supplier: nameOf(data.supplierId),
+                    buyer,
+                    supplier: supplierLabel,
                   })}
                 </Typography.Text>
               </Space>
@@ -251,8 +256,8 @@ function ContractReviewPage() {
                           code: data.code,
                           title: data.title,
                           type: data.type,
-                          buyer: nameOf(data.organizationId),
-                          supplier: nameOf(data.supplierId),
+                          buyer,
+                          supplier: supplierLabel,
                           valueVnd: data.valueVnd,
                           startDate: data.startDate,
                           endDate: data.endDate,
