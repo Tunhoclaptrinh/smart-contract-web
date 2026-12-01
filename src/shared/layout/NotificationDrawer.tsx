@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Badge, Button, Drawer, Empty, Segmented, Skeleton, Tag } from "antd";
 import {
   AuditOutlined,
+  BellOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
   EditOutlined,
@@ -21,6 +22,7 @@ import type {
   TaskRow,
 } from "@scw/contracts";
 import { getDashboard } from "../api/domain";
+import type { NotificationRecord } from "../api/notifications.api";
 import {
   formatDate,
   formatDateTime,
@@ -28,12 +30,11 @@ import {
   formatMoneyFromMillion,
   formatTime,
 } from "../lib/format";
-import { routeAllowed } from "./navConfig";
 import type { Notifications } from "./useNotifications";
 import type { LiveStatus } from "./useLiveUpdates";
 import styles from "./NotificationDrawer.module.css";
 
-type Tab = "tasks" | "alerts" | "updates";
+type Tab = "tasks" | "notifications" | "alerts" | "updates";
 type Alert = DashboardView["attention"][number];
 type Tone = "danger" | "warning" | "primary" | "success" | "neutral";
 
@@ -73,7 +74,7 @@ const sameDay = (iso: string) =>
 export function NotificationDrawer({
   open,
   userId,
-  permissions,
+  permissions: _permissions,
   inboxPath,
   feed,
   live,
@@ -87,13 +88,14 @@ export function NotificationDrawer({
   live: LiveStatus;
   onClose: () => void;
 }) {
+  void _permissions;
   const { t } = useTranslation("common");
   const { t: td } = useTranslation("domain");
   const { t: ta } = useTranslation("audit");
   const { t: tdash } = useTranslation("dashboard");
   const navigate = useNavigate();
-  const canAlerts = routeAllowed("/dashboard", permissions);
-  // Shares the overview's query: opening the drawer on the overview costs nothing.
+  // Backend has no /dashboard attention endpoint yet; keep alerts hidden until implemented.
+  const canAlerts = false;
   const overview = useQuery({
     queryKey: ["dashboard", userId],
     queryFn: getDashboard,
@@ -102,19 +104,20 @@ export function NotificationDrawer({
   const alerts = overview.data?.attention ?? [];
   const tabs: Tab[] = [
     ...(feed.canTasks ? (["tasks"] as const) : []),
+    ...(feed.canNotifications ? (["notifications"] as const) : []),
     ...(canAlerts ? (["alerts"] as const) : []),
     ...(feed.canUpdates ? (["updates"] as const) : []),
   ];
   const [chosen, setChosen] = useState<Tab | null>(null);
-  // Open on what needs the user most: tasks, then unread updates, then warnings.
+  // Open on what needs the user most: tasks, then unread notifications, then updates/alerts.
   const tab: Tab =
     chosen && tabs.includes(chosen)
       ? chosen
       : feed.tasks.length && tabs.includes("tasks")
         ? "tasks"
-        : feed.unread.size && tabs.includes("updates")
-          ? "updates"
-          : (tabs[0] ?? "tasks");
+        : feed.unread.size && tabs.includes("notifications")
+          ? "notifications"
+          : (tabs[0] ?? "notifications");
 
   const go = (path: string) => {
     onClose();
@@ -216,6 +219,32 @@ export function NotificationDrawer({
         </Group>
       );
     }
+    if (tab === "notifications") {
+      if (feed.notificationsLoading)
+        return <Skeleton active paragraph={{ rows: 4 }} />;
+      if (!feed.notifications.length)
+        return <Calm text={t("notifications.empty.notifications")} />;
+      const renderBellItem = (item: NotificationRecord) => (
+        <Item
+          key={item.id}
+          unread={item.readAt === null}
+          tone="primary"
+          icon={<BellOutlined />}
+          title={item.type}
+          subject={`${item.subject.resource} · ${item.subject.id}`}
+          meta={
+            <span>
+              {sameDay(item.createdAt)
+                ? formatTime(item.createdAt)
+                : formatDateTime(item.createdAt)}
+            </span>
+          }
+          onClick={() => feed.markNotificationRead(item.id)}
+          testId="notification-bell-item"
+        />
+      );
+      return <Group>{feed.notifications.map(renderBellItem)}</Group>;
+    }
     if (feed.updatesLoading) return <Skeleton active paragraph={{ rows: 4 }} />;
     if (!feed.updates.length)
       return <Calm text={t("notifications.empty.updates")} />;
@@ -224,7 +253,7 @@ export function NotificationDrawer({
         {feed.updates.map((entry) => (
           <Item
             key={entry.id}
-            unread={feed.unread.has(entry.id)}
+            unread={false}
             tone={CATEGORY[entry.category].tone}
             icon={CATEGORY[entry.category].icon}
             title={entry.actor.displayName ?? ta("actorNames.SYSTEM")}
@@ -251,11 +280,13 @@ export function NotificationDrawer({
   })();
 
   const footer =
-    tab === "updates"
-      ? { label: t("notifications.openActivity"), to: "/activity-log" }
-      : tab === "alerts"
-        ? { label: t("notifications.openOverview"), to: "/dashboard" }
-        : { label: t("topbar.openInbox"), to: inboxPath };
+    tab === "notifications"
+      ? null
+      : tab === "updates"
+        ? { label: t("notifications.openActivity"), to: "/activity-log" }
+        : tab === "alerts"
+          ? { label: t("notifications.openOverview"), to: "/dashboard" }
+          : { label: t("topbar.openInbox"), to: inboxPath };
 
   return (
     <Drawer
@@ -267,21 +298,23 @@ export function NotificationDrawer({
         <span className={styles.head}>
           <span className={styles.title}>
             {t("topbar.notifications")}
-            <span
-              className={styles.live}
-              data-status={live}
-              title={t(`notifications.live.${live}Hint`)}
-              data-testid="notifications-live"
-            >
-              <i aria-hidden />
-              {t(`notifications.live.${live}`)}
-            </span>
+            {live === "live" ? (
+              <span
+                className={styles.live}
+                data-status={live}
+                title={t(`notifications.live.${live}Hint`)}
+                data-testid="notifications-live"
+              >
+                <i aria-hidden />
+                {t(`notifications.live.${live}`)}
+              </span>
+            ) : null}
           </span>
-          {feed.canUpdates ? (
+          {feed.canNotifications ? (
             <Button
               type="link"
               size="small"
-              disabled={!feed.unread.size}
+              disabled={!feed.hasUnread}
               onClick={feed.markAllRead}
               data-testid="notifications-read-all"
             >
@@ -291,9 +324,11 @@ export function NotificationDrawer({
         </span>
       }
       footer={
-        <Button block onClick={() => go(footer.to)}>
-          {footer.label}
-        </Button>
+        footer ? (
+          <Button block onClick={() => go(footer.to)}>
+            {footer.label}
+          </Button>
+        ) : null
       }
     >
       {tabs.length > 1 ? (
@@ -312,13 +347,15 @@ export function NotificationDrawer({
                   count={
                     key === "tasks"
                       ? feed.tasks.length
-                      : key === "updates"
+                      : key === "notifications"
                         ? feed.unread.size
-                        : alerts.length
+                        : key === "updates"
+                          ? feed.updates.length
+                          : alerts.length
                   }
                   size="small"
                   color={
-                    key === "updates"
+                    key === "notifications" || key === "updates"
                       ? "blue"
                       : key === "alerts"
                         ? "orange"

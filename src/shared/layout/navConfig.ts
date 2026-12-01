@@ -161,6 +161,7 @@ const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/execution/contracts", "contracts:read"],
   ["/submissions", "contracts:read"],
   ["/tasks", "tasks:read"],
+  ["/activity-log", "audit-entries:read"],
   ["/platform/permissions", "permissions:read"],
   ["/account/invite", "users:create"],
   ["/contracts/new", "contracts:draft-write"],
