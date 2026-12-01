@@ -91,7 +91,12 @@ function ContractReviewPage() {
     >
       <PageContainer>
         {contract.isError ? (
-          <PageState kind="error" onRetry={() => void contract.refetch()} />
+          // BR-A01: a contract the caller may not see is not found, never "forbidden".
+          problemOf(contract.error).code === "RECORD_NOT_FOUND" ? (
+            <PageState kind="empty" title={t("review.notFound")} />
+          ) : (
+            <PageState kind="error" onRetry={() => void contract.refetch()} />
+          )
         ) : !data ? (
           <PageState kind="loading" />
         ) : (

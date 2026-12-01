@@ -472,6 +472,7 @@
       "send": "Gửi",
       "closed": "Trao đổi đã đóng vì hợp đồng không còn ở giai đoạn thương lượng.",
       "you": "Bạn"
-    }
+    },
+    "notFound": "Không tìm thấy hợp đồng này, hoặc bạn không thuộc hợp đồng."
   }
 }

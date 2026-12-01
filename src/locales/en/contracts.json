@@ -472,6 +472,7 @@
       "send": "Send",
       "closed": "The discussion is closed: the contract is no longer being negotiated.",
       "you": "You"
-    }
+    },
+    "notFound": "This contract was not found, or you are not one of its members."
   }
 }
