@@ -173,3 +173,22 @@ export interface Contract extends ContractSummary {
   activatedAt: string | null;
   createdAt: string;
 }
+
+/** A step of the contract's life a member takes (`POST /contracts/{id}/transitions`). */
+export const REVIEW_ACTIONS = [
+  "SUBMIT_REVIEW",
+  "REQUEST_CHANGES",
+  "CONFIRM",
+  "CANCEL",
+] as const;
+export type ReviewAction = (typeof REVIEW_ACTIONS)[number];
+
+/** One comment of the review thread; never edited or removed. */
+export interface ContractComment {
+  id: string;
+  contractId: string;
+  userId: string;
+  party: Party;
+  text: string;
+  createdAt: string;
+}

@@ -2,7 +2,8 @@
   "breadcrumb": {
     "contracts": "Contracts",
     "upload": "Upload contract",
-    "new": "Draft a contract"
+    "new": "Draft a contract",
+    "review": "Review"
   },
   "contractList": {
     "upload": "Upload a contract",
@@ -296,7 +297,6 @@
     "discard": "Discard unsaved input",
     "back": "Back",
     "next": "Continue",
-    "done": "Done, back to the list",
     "terms": {
       "parties": "Parties",
       "money": "Value & term",
@@ -337,7 +337,9 @@
       "total": "Total share: {{total}}%",
       "totalHint": "Must total exactly 100.00%",
       "edited": "Edited",
-      "save": "Save milestones"
+      "save": "Save milestones",
+      "yes": "Yes",
+      "no": "No"
     },
     "members": {
       "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone.",
@@ -355,7 +357,8 @@
       "remove": "Remove",
       "milestoneNo": "Milestone {{no}}",
       "save": "Save members & signers"
-    }
+    },
+    "toReview": "View and send for review"
   },
   "errors": {
     "REQUIRED": "Required.",
@@ -389,6 +392,90 @@
     "UNKNOWN": "Could not save. Try again later.",
     "TITLE_REQUIRED": "Enter the contract title.",
     "INVALID_TITLE": "The title has at most 250 characters.",
-    "TOO_LONG": "At most {{max}} characters."
+    "TOO_LONG": "At most {{max}} characters.",
+    "INVALID_TRANSITION": "The contract is no longer at a step that allows this. The latest state is loaded.",
+    "CONFIRMATION_RESET": "The terms just changed to a new version. Read them again, then confirm.",
+    "REASON_REQUIRED": "Say what needs to change."
+  },
+  "review": {
+    "agreement": {
+      "title": "Agreement of both parties",
+      "BUYER": "Buyer",
+      "SUPPLIER": "Supplier",
+      "confirmed": "Confirmed version {{version}}",
+      "waiting": "Not confirmed yet",
+      "notSent": "Not sent for review",
+      "agreed": "Both parties agreed on the terms of version {{version}}.",
+      "hint": "Any change to the terms voids the confirmations; both parties confirm again."
+    },
+    "actions": {
+      "SUBMIT_REVIEW": "Send to the supplier for review",
+      "REQUEST_CHANGES": "Request changes",
+      "CONFIRM": "Confirm the terms",
+      "CANCEL": "Cancel the contract",
+      "edit": "Edit the draft"
+    },
+    "confirm": {
+      "SUBMIT_REVIEW": "Send the contract to the supplier for review? The terms are locked while it is reviewed.",
+      "CONFIRM": "Confirm that you agree with the terms of version {{version}}?",
+      "ok": "Yes",
+      "cancel": "No"
+    },
+    "reason": {
+      "REQUEST_CHANGES": "What needs to change",
+      "REQUEST_CHANGESPlaceholder": "For example: move the delivery date to April",
+      "CANCEL": "Reason for cancelling (optional)",
+      "CANCELPlaceholder": "For example: the buyer stopped the project",
+      "required": "Say what needs to change so the buyer knows."
+    },
+    "done": {
+      "SUBMIT_REVIEW": "Sent to the supplier for review.",
+      "REQUEST_CHANGES": "Change request sent to the buyer.",
+      "CONFIRM": "Terms confirmed.",
+      "CANCEL": "Contract cancelled."
+    },
+    "changeRequest": "The supplier requested changes ({{date}}): {{reason}}",
+    "cancelled": "The contract is cancelled.",
+    "cancelledBecause": "The contract is cancelled: {{reason}}",
+    "notReady": "Cannot send for review yet. Fix these in the draft:",
+    "conflict": "Someone else just changed the contract. The latest version is loaded; check it and try again.",
+    "terms": {
+      "title": "Terms",
+      "buyer": "Buyer",
+      "supplier": "Supplier",
+      "type": "Contract type",
+      "value": "Value",
+      "period": "Term",
+      "policy": "Payment approval",
+      "penalty": "Late penalty",
+      "penaltyValue": "{{grace}} days grace, {{rate}}%/day, capped at {{cap}}%",
+      "payment": "Payment",
+      "paymentValue": "{{days}} days after completion, late interest {{rate}}%/year",
+      "noPayment": "No late payment terms",
+      "version": "Terms version",
+      "valueVnd": "{{value}} VND"
+    },
+    "milestones": {
+      "title": "Payment milestones"
+    },
+    "people": {
+      "title": "Members and signers",
+      "members": "Members",
+      "signers": "Signing order",
+      "noSigners": "No signers chosen yet",
+      "duties": "Executes milestones {{executes}}; approves milestones {{approves}}",
+      "executes": "Executes milestones {{list}}",
+      "approves": "Approves milestones {{list}}",
+      "noDuty": "No milestone assigned"
+    },
+    "comments": {
+      "title": "Discussion",
+      "empty": "No discussion yet. Ask a question or suggest a change to the terms here.",
+      "placeholder": "Write to the other party",
+      "send": "Send",
+      "closed": "The discussion is closed: the contract is no longer being negotiated.",
+      "you": "You"
+    },
+    "notFound": "This contract was not found, or you are not one of its members."
   }
 }

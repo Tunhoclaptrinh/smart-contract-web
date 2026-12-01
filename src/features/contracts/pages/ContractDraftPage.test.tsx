@@ -104,6 +104,10 @@ function renderDraft(path = "/contracts/new", permissions = DRAFTER) {
       <Routes>
         <Route path="/contracts/new" element={<ContractDraftPage />} />
         <Route path="/contracts" element={<div data-testid="list-page" />} />
+        <Route
+          path="/contracts/:id"
+          element={<div data-testid="review-page" />}
+        />
       </Routes>
     </App>,
     { path, user: testUser({ permissions }) },
@@ -333,6 +337,14 @@ describe("editing a saved draft", () => {
       { method: "PUT", version: 2 },
       { method: "PATCH", version: 3 },
     ]);
+  });
+
+  it("the last step leads to the review, where the draft is sent", async () => {
+    serveTemplates();
+    serveContract(contract());
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
+    await userEvent.setup().click(await screen.findByTestId("draft-to-review"));
+    expect(await screen.findByTestId("review-page")).toBeInTheDocument();
   });
 
   it("explains a version conflict instead of overwriting", async () => {

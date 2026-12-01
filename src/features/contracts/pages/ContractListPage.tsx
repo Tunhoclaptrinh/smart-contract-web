@@ -1,7 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Alert, Button, Space, Typography } from "antd";
-import { ArrowRightOutlined, EditOutlined } from "@ant-design/icons";
+import {
+  ArrowRightOutlined,
+  EditOutlined,
+  EyeOutlined,
+} from "@ant-design/icons";
 import { DataTable, PageContainer } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
@@ -150,19 +154,34 @@ function ContractListPage() {
               setFilter("state", key === "ALL" ? undefined : [key])
             }
             searchPlaceholder={t("contractList.filters.searchCode")}
-            showActions={canDraft}
-            actionsWidth={72}
+            showActions
+            actionsWidth={88}
             customActions={(c) => {
               const path = draftPath(c);
-              return path ? (
+              return (
                 <TableRowActions
                   primary={{
-                    label: t("contractList.actions.continueDraft"),
-                    icon: <EditOutlined />,
-                    onClick: () => navigate(path),
+                    label: t("contractList.actions.open"),
+                    icon: <EyeOutlined />,
+                    tone: "neutral",
+                    onClick: () =>
+                      navigate(`/contracts/${encodeURIComponent(c.id)}`),
                   }}
+                  menu={
+                    path
+                      ? [
+                          {
+                            key: "continueDraft",
+                            label: t("contractList.actions.continueDraft"),
+                            icon: <EditOutlined />,
+                            onClick: () => navigate(path),
+                          },
+                        ]
+                      : undefined
+                  }
+                  moreLabel={t("contractList.actions.more")}
                 />
-              ) : null;
+              );
             }}
             extra={
               canDraft ? (
