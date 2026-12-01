@@ -10,6 +10,7 @@
   "tasks": "Việc cần làm",
   "task": "Việc",
   "search": "Tìm hợp đồng",
+  "searchMilestones": "Tìm mốc theo tên hoặc số thứ tự",
   "noContracts": "Không có hợp đồng trong phạm vi",
   "noMilestones": "Chưa có mốc",
   "noTasks": "Không có việc cần làm",

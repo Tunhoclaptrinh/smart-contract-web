@@ -10,6 +10,7 @@
   "tasks": "Task inbox",
   "task": "Task",
   "search": "Search contracts",
+  "searchMilestones": "Search milestones by name or sequence",
   "noContracts": "No contracts in your scope",
   "noMilestones": "No milestones yet",
   "noTasks": "No tasks",
