@@ -19,6 +19,12 @@ if (!auditor || !admin)
 const output = resolve(
   process.env.SCREENSHOT_DIR || "node_modules/.cache/audit-screenshots",
 );
+const width = Number(process.env.SCREENSHOT_WIDTH || 1440);
+if (!Number.isInteger(width) || width < 320 || width > 2560)
+  throw new Error("Set SCREENSHOT_WIDTH to a whole number from 320 to 2560.");
+const language = process.env.SCREENSHOT_LANGUAGE;
+if (language && !["en", "vi"].includes(language))
+  throw new Error("Set SCREENSHOT_LANGUAGE to en or vi.");
 const profile = await mkdtemp(join(tmpdir(), "scw-audit-screens-"));
 const child = spawn(
   process.env.CHROME_BIN || "google-chrome",
@@ -98,6 +104,12 @@ try {
   });
   await devtools("Runtime.enable");
   await devtools("Page.enable");
+  await devtools("Emulation.setDeviceMetricsOverride", {
+    width,
+    height: width < 576 ? 844 : 1000,
+    deviceScaleFactor: 1,
+    mobile: width < 576,
+  });
   await mkdir(output, { recursive: true });
   let installed;
   for (const [name, token] of [
@@ -122,7 +134,11 @@ try {
       ");" +
       "localStorage.setItem('scw.session.userId'," +
       JSON.stringify(claims.sub) +
-      "); localStorage.setItem('scw.onboarding','done'); }";
+      "); localStorage.setItem('scw.onboarding','done');" +
+      (language
+        ? `localStorage.setItem('scw.language',${JSON.stringify(language)});`
+        : "") +
+      "}";
     installed = (
       await devtools("Page.addScriptToEvaluateOnNewDocument", {
         source: script,
@@ -130,7 +146,11 @@ try {
     ).identifier;
     const path = "/audit/" + name;
     await devtools("Page.navigate", { url: new URL(path, web).href });
-    const contentSelector = name === "overview" ? ".ant-statistic" : "table";
+    const contentSelector =
+      {
+        overview: ".statistic-item",
+        notifications: "ul[aria-label] li",
+      }[name] ?? 'table, [data-testid="mobile-cards"]';
     let pageState;
     try {
       await until(async () => {
@@ -144,7 +164,8 @@ try {
               heading: !!document.querySelector("h1"),
               content: !!body,
               dataShown: !!body?.querySelector(${JSON.stringify(contentSelector)}),
-              failed: !!body?.querySelector(".ant-alert-error")
+              failed: !!body?.querySelector(".ant-alert-error"),
+              overflow: document.documentElement.scrollWidth - window.innerWidth
             };
           })()`,
           returnByValue: true,
@@ -168,6 +189,8 @@ try {
         },
       );
     }
+    if (width < 576 && pageState.overflow > 1)
+      throw new Error(`Audit screen overflows at ${width}px: ${name}`);
     const screenshot = await devtools("Page.captureScreenshot", {
       format: "png",
       captureBeyondViewport: false,
