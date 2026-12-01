@@ -15,6 +15,7 @@ import {
 import { formatDecimalString } from "@/shared/lib/format";
 import { useErrorText } from "../lib/errorText";
 import { splitTotal } from "../lib/milestones";
+import { formatDay } from "../lib/dates";
 import { FieldError } from "./FieldError";
 import { EVENT_TYPES, type Milestone } from "../types";
 
@@ -75,6 +76,8 @@ function MilestoneTable() {
   const { rows, problems, disabled, update } = useBuilder();
   const errorText = useErrorText();
   const problem = (index: number, field: string) => problems[index]?.[field];
+  const yesNo = (on: boolean) =>
+    t(on ? "draft.milestones.yes" : "draft.milestones.no");
   const eventOptions = EVENT_TYPES.map((value) => ({
     value,
     label: td(`eventType.${value}`),
@@ -86,7 +89,8 @@ function MilestoneTable() {
       dataSource={rows}
       pagination={false}
       size="middle"
-      scroll={{ x: 980 }}
+      // Read-only rows are plain text and fit; inputs need the room.
+      scroll={disabled ? undefined : { x: 980 }}
       data-testid="milestone-table"
       columns={[
         {
@@ -118,19 +122,22 @@ function MilestoneTable() {
           key: "paymentPercent",
           title: t("draft.milestones.paymentPercent"),
           width: 120,
-          render: (_, row, index) => (
-            <FieldError code={problem(index, "paymentPercent")}>
-              <Input
-                value={row.paymentPercent}
-                disabled={disabled}
-                inputMode="decimal"
-                aria-label={`${t("draft.milestones.paymentPercent")} ${row.sequence}`}
-                onChange={(e) =>
-                  update(index, { paymentPercent: e.target.value })
-                }
-              />
-            </FieldError>
-          ),
+          render: (_, row, index) =>
+            disabled ? (
+              formatDecimalString(row.paymentPercent)
+            ) : (
+              <FieldError code={problem(index, "paymentPercent")}>
+                <Input
+                  value={row.paymentPercent}
+                  disabled={disabled}
+                  inputMode="decimal"
+                  aria-label={`${t("draft.milestones.paymentPercent")} ${row.sequence}`}
+                  onChange={(e) =>
+                    update(index, { paymentPercent: e.target.value })
+                  }
+                />
+              </FieldError>
+            ),
         },
         {
           key: "plannedVnd",
@@ -144,67 +151,84 @@ function MilestoneTable() {
           key: "dueDate",
           title: t("draft.milestones.dueDate"),
           width: 160,
-          render: (_, row, index) => (
-            <FieldError code={problem(index, "dueDate")}>
-              <DatePicker
-                // A missing date stays empty instead of reading as today.
-                value={row.dueDate ? dayjs(row.dueDate) : null}
-                format="DD/MM/YYYY"
-                allowClear={false}
-                disabled={disabled}
-                aria-label={`${t("draft.milestones.dueDate")} ${row.sequence}`}
-                onChange={(date) =>
-                  date && update(index, { dueDate: date.format("YYYY-MM-DD") })
-                }
-              />
-            </FieldError>
-          ),
+          render: (_, row, index) =>
+            disabled ? (
+              formatDay(row.dueDate)
+            ) : (
+              <FieldError code={problem(index, "dueDate")}>
+                <DatePicker
+                  // A missing date stays empty instead of reading as today.
+                  value={row.dueDate ? dayjs(row.dueDate) : null}
+                  format="DD/MM/YYYY"
+                  allowClear={false}
+                  disabled={disabled}
+                  aria-label={`${t("draft.milestones.dueDate")} ${row.sequence}`}
+                  onChange={(date) =>
+                    date &&
+                    update(index, { dueDate: date.format("YYYY-MM-DD") })
+                  }
+                />
+              </FieldError>
+            ),
         },
         {
           key: "eventTypes",
           title: t("draft.milestones.eventTypes"),
           width: 260,
-          render: (_, row, index) => (
-            <FieldError code={problem(index, "eventTypes")}>
-              <Select
-                mode="multiple"
-                value={row.eventTypes}
-                disabled={disabled}
-                style={{ width: "100%" }}
-                aria-label={`${t("draft.milestones.eventTypes")} ${row.sequence}`}
-                options={eventOptions}
-                onChange={(eventTypes) => update(index, { eventTypes })}
-              />
-            </FieldError>
-          ),
+          render: (_, row, index) =>
+            disabled ? (
+              <Space size={[4, 4]} wrap>
+                {(row.eventTypes ?? []).map((type) => (
+                  <Tag key={type}>{td(`eventType.${type}`)}</Tag>
+                ))}
+              </Space>
+            ) : (
+              <FieldError code={problem(index, "eventTypes")}>
+                <Select
+                  mode="multiple"
+                  value={row.eventTypes}
+                  disabled={disabled}
+                  style={{ width: "100%" }}
+                  aria-label={`${t("draft.milestones.eventTypes")} ${row.sequence}`}
+                  options={eventOptions}
+                  onChange={(eventTypes) => update(index, { eventTypes })}
+                />
+              </FieldError>
+            ),
         },
         {
           key: "latePenalty",
           title: t("draft.milestones.latePenalty"),
           width: 110,
-          render: (_, row, index) => (
-            <Switch
-              checked={row.latePenalty}
-              disabled={disabled}
-              aria-label={`${t("draft.milestones.latePenalty")} ${row.sequence}`}
-              onChange={(latePenalty) => update(index, { latePenalty })}
-            />
-          ),
+          render: (_, row, index) =>
+            disabled ? (
+              yesNo(!!row.latePenalty)
+            ) : (
+              <Switch
+                checked={row.latePenalty}
+                disabled={disabled}
+                aria-label={`${t("draft.milestones.latePenalty")} ${row.sequence}`}
+                onChange={(latePenalty) => update(index, { latePenalty })}
+              />
+            ),
         },
         {
           key: "approval",
           title: t("draft.milestones.approval"),
           width: 100,
-          render: (_, row, index) => (
-            <Switch
-              checked={row.approval === "CONTRACT"}
-              disabled={disabled}
-              aria-label={`${t("draft.milestones.approval")} ${row.sequence}`}
-              onChange={(on) =>
-                update(index, { approval: on ? "CONTRACT" : "NONE" })
-              }
-            />
-          ),
+          render: (_, row, index) =>
+            disabled ? (
+              yesNo(row.approval === "CONTRACT")
+            ) : (
+              <Switch
+                checked={row.approval === "CONTRACT"}
+                disabled={disabled}
+                aria-label={`${t("draft.milestones.approval")} ${row.sequence}`}
+                onChange={(on) =>
+                  update(index, { approval: on ? "CONTRACT" : "NONE" })
+                }
+              />
+            ),
         },
       ]}
     />
