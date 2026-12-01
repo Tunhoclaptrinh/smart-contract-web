@@ -1,3 +1,4 @@
+import { permissionMatrixKey } from "@/shared/api/permissions.api";
 import type { ReactElement, ReactNode } from "react";
 import { render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -38,6 +39,21 @@ export function renderWithApp(
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+  if (user)
+    client.setQueryData(permissionMatrixKey(user.id), {
+      version: 0,
+      roles: [user.role],
+      maxScope: { [user.role]: "all" },
+      modules: [
+        {
+          key: "test",
+          permissions: user.permissions.map((key) => ({
+            key,
+            grants: { [user.role]: "all" },
+          })),
+        },
+      ],
+    });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <StoreProvider store={store}>
       <QueryClientProvider client={client}>
@@ -47,5 +63,5 @@ export function renderWithApp(
       </QueryClientProvider>
     </StoreProvider>
   );
-  return { store, ...render(ui, { wrapper }) };
+  return { store, client, ...render(ui, { wrapper }) };
 }

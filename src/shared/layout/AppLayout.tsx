@@ -1,3 +1,4 @@
+import { ApiForbiddenBoundary } from "@/shared/auth/Forbidden";
 import { useCallback, useEffect, useState } from "react";
 import {
   App,
@@ -379,7 +380,9 @@ export function AppLayout() {
         )}
         <Layout.Content className={styles.content}>
           <PageChromeContext.Provider value={publish}>
-            <Outlet />
+            <ApiForbiddenBoundary>
+              <Outlet />
+            </ApiForbiddenBoundary>
           </PageChromeContext.Provider>
         </Layout.Content>
       </Layout>

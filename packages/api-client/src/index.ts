@@ -27,6 +27,7 @@ export interface ClientOptions {
    */
   refresh?: () => Promise<string | null>;
   onUnauthorized?: () => void;
+  onForbidden?: () => void;
   fetch?: typeof fetch;
 }
 /** Requests whose 401 means "wrong credentials" or invalid exchange code, not "session expired": never refreshed. */
@@ -74,6 +75,7 @@ export class ApiClient {
           ? await response.json()
           : await response.text();
     if (!response.ok) {
+      if (response.status === 403) this.options.onForbidden?.();
       if (response.status === 401 && !NO_REFRESH.test(path))
         this.options.onUnauthorized?.();
       throw new ApiError(
@@ -100,12 +102,14 @@ export class ApiClient {
       this.options.baseUrl + path,
       { ...init, headers },
     );
-    if (!response.ok)
+    if (!response.ok) {
+      if (response.status === 403) this.options.onForbidden?.();
       throw new ApiError(
         response.status,
         "DOWNLOAD_FAILED",
         response.statusText,
       );
+    }
     return response.blob();
   }
   get<T>(path: string, signal?: AbortSignal) {
@@ -150,6 +154,7 @@ export class ApiClient {
       { headers, signal },
     );
     if (!response.ok || !response.body) {
+      if (response.status === 403) this.options.onForbidden?.();
       if (response.status === 401) this.options.onUnauthorized?.();
       throw new ApiError(response.status, "STREAM_FAILED", response.statusText);
     }

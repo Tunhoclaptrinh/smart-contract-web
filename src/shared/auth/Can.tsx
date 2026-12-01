@@ -1,6 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import { Result } from "antd";
-import { useTranslation } from "react-i18next";
+import { Forbidden } from "./Forbidden";
 import { useSession } from "./session";
 
 /** One permission, or a list (all of them by default, any of them with `mode: "any"`). */
@@ -18,8 +17,8 @@ export function hasPermissions(
 }
 
 /** Whether the signed-in user holds the permission(s); false when nobody is signed in. */
-export function usePermission(
-  rule: PermissionRule,
+export function usePermission<T extends string = string>(
+  rule: T | readonly T[],
   mode: "all" | "any" = "all",
 ): boolean {
   const { user } = useSession();
@@ -46,18 +45,6 @@ export function Can({ permission, mode, children, fallback = null }: CanProps) {
   const allowed = usePermission(permission, mode);
   if (typeof children === "function") return <>{children(allowed)}</>;
   return <>{allowed ? children : fallback}</>;
-}
-
-function Forbidden() {
-  const { t } = useTranslation("common");
-  return (
-    <Result
-      status="403"
-      title={t("access.forbiddenTitle")}
-      subTitle={t("access.forbiddenBody")}
-      data-testid="forbidden"
-    />
-  );
 }
 
 /**

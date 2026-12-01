@@ -360,7 +360,8 @@
   },
   "access": {
     "forbiddenTitle": "Bạn không có quyền mở màn này",
-    "forbiddenBody": "Vai trò của bạn không được cấp quyền này. Liên hệ quản trị nếu cần."
+    "forbiddenBody": "Vai trò của bạn không được cấp quyền này. Liên hệ quản trị nếu cần.",
+    "retry": "Thử lại"
   },
   "auth": {
     "account": "Tài khoản",

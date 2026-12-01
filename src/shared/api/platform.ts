@@ -45,6 +45,7 @@ export const platform = new ApiClient({
   baseUrl: "/api/v1",
   getToken: () => localStorage.getItem(ACCESS_TOKEN_KEY),
   refresh: refreshAccessToken,
+  onForbidden: () => window.dispatchEvent(new Event("scw:forbidden")),
   onUnauthorized: () => {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     window.dispatchEvent(new Event("scw:unauthorized"));

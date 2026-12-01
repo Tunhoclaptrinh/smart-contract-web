@@ -35,3 +35,10 @@ Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 - **chore: add ESLint and Prettier** — luật lint và định dạng dùng chung (lấy từ CodeCash)
 - **chore: scaffold the web app with Vite, React and TypeScript** — Vite 8, React 19, TypeScript `strict`, alias `@/`
 - **docs: plan the frontend base** — phân tích phần nền, nguồn lấy từ CodeCash và thứ tự dựng (`docs/PHAN_TICH.md`)
+
+## Unreleased — permission administration
+
+- Add editable permission scopes, module filtering, per-cell reason/confirmation, version conflict handling, history and two-step reset.
+- Derive every UI grant from the live identity matrix and update permission checks immediately after writes.
+- Share forbidden feedback across route guards, HOCs and API 403 failures; make usePermission generic.
+- Add fourteen MSW-backed interaction, authorization and type-level tests with matching Vietnamese/English strings.

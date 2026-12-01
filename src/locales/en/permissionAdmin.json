@@ -1,0 +1,39 @@
+{
+  "title": "Permission administration",
+  "permission": "Permission",
+  "module": "Module",
+  "allModules": "All modules",
+  "version": "Version {{version}}",
+  "history": "Change history",
+  "revision": "Version",
+  "time": "Time",
+  "actor": "Changed by",
+  "changes": "Changes",
+  "reason": "Reason (required)",
+  "editLabel": "{{role}} · {{permission}}",
+  "reset": "Restore defaults",
+  "confirmEdit": "Confirm scope change",
+  "confirmReset": "Restore the default matrix?",
+  "confirmResetFinal": "Final confirmation and reason",
+  "resetWarning": "All grants will return to their defaults. Every change is recorded in the audit log.",
+  "save": "Save change",
+  "continue": "Continue confirmation",
+  "cancel": "Cancel",
+  "loading": "Loading matrix",
+  "scope": {
+    "none": "No access",
+    "own": "Own records",
+    "assigned": "Assigned records",
+    "org": "Organization",
+    "all": "All organizations"
+  },
+  "errors": {
+    "LAST_SYSTEM_ADMIN_PROTECTED": "The last SYSTEM_ADMIN administration grant cannot be revoked.",
+    "SELF_ESCALATION_FORBIDDEN": "You cannot increase the grants of your own role.",
+    "MAX_SCOPE_EXCEEDED": "The scope exceeds the role limit.",
+    "VERSION_CONFLICT": "The matrix has changed. Close the dialog and select the cell again from the latest version.",
+    "REASON_REQUIRED": "A reason is required.",
+    "PERMISSION_DENIED": "You do not have permission to perform this action.",
+    "REQUEST_FAILED": "Permissions could not be loaded or saved. Please try again."
+  }
+}

@@ -118,8 +118,10 @@ export function pageResult<T>(
 
 /** all = every organization, org = own organization, own = records the user is party to, assigned = steps assigned to the user. */
 export type PermissionScope = "all" | "org" | "own" | "assigned";
-/** Shape of packages/contracts/permissions.json, served read-only by GET /permissions. */
+/** Runtime matrix served by the permissions API. */
 export interface PermissionMatrix {
+  version: number;
+  maxScope: Record<Role, PermissionScope>;
   roles: Role[];
   modules: {
     key: string;
