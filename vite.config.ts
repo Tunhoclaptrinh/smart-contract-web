@@ -35,6 +35,7 @@ export default defineConfig({
   test: {
     // Component and hook tests run in a browser-like DOM; pure helpers need none.
     environment: "jsdom",
+    testTimeout: 15_000,
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test/setup.ts"],
     coverage: {

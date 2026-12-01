@@ -477,5 +477,14 @@
       "SIGNUP_DISABLED": "Hệ thống không cho phép tự tạo tài khoản mới qua cổng này.",
       "UNKNOWN": "Không thực hiện được. Thử lại sau."
     }
+  },
+  "money": {
+    "input": {
+      "placeholder": "Nhập số nguyên đồng (VD: 1000000000)",
+      "equivalent": "= {{compact}} đồng",
+      "negativeBlocked": "Chỉ nhận số tiền không âm.",
+      "decimalBlocked": "Chỉ nhận số nguyên đồng, không nhập số thập phân.",
+      "maxExceeded": "Số tiền vượt giới hạn tối đa ({{max}})."
+    }
   }
 }

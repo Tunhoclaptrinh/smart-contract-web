@@ -477,5 +477,14 @@
       "SIGNUP_DISABLED": "Self-signup is disabled for this portal.",
       "UNKNOWN": "That did not work. Try again later."
     }
+  },
+  "money": {
+    "input": {
+      "placeholder": "Enter whole VND amount (e.g. 1000000000)",
+      "equivalent": "= {{compact}}",
+      "negativeBlocked": "Only non-negative amounts are allowed.",
+      "decimalBlocked": "Whole VND integers only; decimals are not allowed.",
+      "maxExceeded": "Amount exceeds maximum limit ({{max}})."
+    }
   }
 }

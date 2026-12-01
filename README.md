@@ -24,7 +24,7 @@ The API is `btl-backend` (`pnpm dev` there, port 3000). Tests never call it: the
 ```
 src/
   features/<area>/   one folder per business area (pages, components, hooks, lib, api)
-  shared/            app shell: api client, auth, layout, ui helpers, lib
+  shared/            app shell: api client, auth, layout, ui helpers (<Money>, <MoneyInput>), lib
   i18n/, locales/    vi and en, one JSON per namespace
 packages/
   ui/                base components, hooks and theme (ported from UniFlow via CodeCash)
