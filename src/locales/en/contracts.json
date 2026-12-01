@@ -297,7 +297,6 @@
     "discard": "Discard unsaved input",
     "back": "Back",
     "next": "Continue",
-    "done": "Done, back to the list",
     "terms": {
       "parties": "Parties",
       "money": "Value & term",
@@ -356,7 +355,8 @@
       "remove": "Remove",
       "milestoneNo": "Milestone {{no}}",
       "save": "Save members & signers"
-    }
+    },
+    "toReview": "View and send for review"
   },
   "errors": {
     "REQUIRED": "Required.",

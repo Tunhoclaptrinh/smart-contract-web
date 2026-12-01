@@ -320,8 +320,15 @@ function ContractDraftPage() {
                 saveMembers.mutate({ rows, signers })
               }
               footer={
-                <Button onClick={() => navigate("/contracts")}>
-                  {t("draft.done")}
+                <Button
+                  onClick={() =>
+                    navigate(
+                      `/contracts/${encodeURIComponent(contract.data!.id)}`,
+                    )
+                  }
+                  data-testid="draft-to-review"
+                >
+                  {t("draft.toReview")}
                 </Button>
               }
             />

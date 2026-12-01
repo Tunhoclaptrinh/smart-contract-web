@@ -297,7 +297,6 @@
     "discard": "Bỏ nội dung nhập dở",
     "back": "Quay lại",
     "next": "Tiếp tục",
-    "done": "Xong, về danh sách",
     "terms": {
       "parties": "Các bên",
       "money": "Giá trị & thời hạn",
@@ -356,7 +355,8 @@
       "remove": "Xoá",
       "milestoneNo": "Mốc {{no}}",
       "save": "Lưu thành viên & người ký"
-    }
+    },
+    "toReview": "Xem và gửi rà soát"
   },
   "errors": {
     "REQUIRED": "Bắt buộc nhập.",
