@@ -1,7 +1,9 @@
 {
   "breadcrumb": {
     "contracts": "Contracts",
-    "upload": "Upload contract"
+    "upload": "Upload contract",
+    "new": "Draft a contract",
+    "review": "Review"
   },
   "contractList": {
     "upload": "Upload a contract",
@@ -58,7 +60,8 @@
       "detail": "Quick view",
       "verify": "Verify signatures",
       "activity": "View activity",
-      "more": "More actions"
+      "more": "More actions",
+      "continueDraft": "Continue drafting"
     },
     "tabs": {
       "ALL": "All"
@@ -95,7 +98,8 @@
       "paymentTerms": "Payment term",
       "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year"
     },
-    "supplierNotice": "You only see the contracts the buyer sent you for review."
+    "supplierNotice": "You only see the contracts the buyer sent you for review.",
+    "newDraft": "Draft a contract"
   },
   "contractUpload": {
     "form": {
@@ -182,7 +186,7 @@
         "TITLE_REQUIRED": "Enter the contract title.",
         "INVALID_TYPE": "Invalid contract type.",
         "INVALID_POLICY": "Invalid approval policy.",
-        "INVALID_VALUE": "The value must be positive with at most two decimals.",
+        "INVALID_VALUE": "The value is whole VND, above zero and at most 1,000 billion.",
         "INVALID_DATES": "The end date must come after the start date.",
         "INVALID_PENALTY": "Invalid penalty terms (grace 0–60 days, 0–5%/day, cap 0–8%).",
         "PENALTY_INCONSISTENT": "The daily rate and the cap must both be 0 (no penalty) or both above 0.",
@@ -278,5 +282,200 @@
     "SIGNING": "Signing",
     "ACTIVE": "Active",
     "CANCELLED": "Cancelled"
+  },
+  "draft": {
+    "steps": {
+      "terms": "Details & terms",
+      "milestones": "Payment milestones",
+      "members": "Members & signers"
+    },
+    "notEditable": "Contract {{code}} is “{{state}}”; its terms can no longer be changed.",
+    "conflict": "Someone else just changed this draft. The latest version is loaded; check it and save again.",
+    "saved": "Saved",
+    "created": "Draft {{code}} created",
+    "restored": "Restored what you were typing last time.",
+    "discard": "Discard unsaved input",
+    "back": "Back",
+    "next": "Continue",
+    "terms": {
+      "parties": "Parties",
+      "money": "Value & term",
+      "penalty": "Late delivery penalty",
+      "payment": "Payment",
+      "template": "Contract template",
+      "templateHint": "The template sets the signing order and default terms. It cannot change after the draft is created.",
+      "title": "Contract title",
+      "titlePlaceholder": "e.g. Supply of servers and network equipment",
+      "type": "Contract type",
+      "typeHint": "The type decides which payment milestones are prepared.",
+      "supplierId": "Supplier code",
+      "supplierPlaceholder": "e.g. S015",
+      "valueVnd": "Value (VND)",
+      "period": "Contract term",
+      "approvalPolicy": "Payment approval policy",
+      "graceDays": "Grace period (days)",
+      "penaltyRatePct": "Penalty per day late (%)",
+      "maxPenaltyPct": "Penalty cap (% of milestone value)",
+      "legalCap": "Legal cap {{cap}}% · Commercial Law 2005, Article 301",
+      "paymentTerms": "Late payment terms",
+      "paymentTermDays": "Payment term (days)",
+      "latePaymentRatePct": "Late payment interest (%/year)",
+      "latePaymentBasis": "Proposed under Commercial Law 2005, Article 306; the parties may change it.",
+      "create": "Create draft",
+      "save": "Save terms"
+    },
+    "milestones": {
+      "intro": "Milestones are prepared from the contract type. Change the share, due date and documents; the number of milestones stays.",
+      "sequence": "No.",
+      "name": "Milestone",
+      "paymentPercent": "Share (%)",
+      "plannedVnd": "Amount (VND)",
+      "dueDate": "Due",
+      "eventTypes": "Documents required",
+      "latePenalty": "Late penalty",
+      "approval": "Needs approval",
+      "total": "Total share: {{total}}%",
+      "totalHint": "Must total exactly 100.00%",
+      "edited": "Edited",
+      "save": "Save milestones",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "members": {
+      "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone.",
+      "membersTitle": "Members",
+      "signersTitle": "Signers (in order)",
+      "signersHint": "One to four people; with more than one, both parties sign. A signer must be a member of their party.",
+      "userId": "User ID",
+      "party": "Party",
+      "role": "Role",
+      "executes": "Executes",
+      "approves": "Approves",
+      "eventTypes": "Submits",
+      "add": "Add member",
+      "addSigner": "Add signer",
+      "remove": "Remove",
+      "milestoneNo": "Milestone {{no}}",
+      "save": "Save members & signers"
+    },
+    "toReview": "View and send for review"
+  },
+  "errors": {
+    "REQUIRED": "Required.",
+    "INVALID": "Invalid value.",
+    "INVALID_DECIMAL": "Enter a decimal with at most two digits after the point.",
+    "INVALID_MATCHES": "Wrong format.",
+    "INVALID_DATES": "The end date must be after the start date.",
+    "INVALID_VALUE": "The contract value is not valid.",
+    "INVALID_PENALTY": "The penalty is not valid.",
+    "PENALTY_CAP_EXCEEDS_LEGAL_LIMIT": "The penalty cap is above the legal cap for this contract type (BR-A05).",
+    "PENALTY_INCONSISTENT": "The daily penalty and the cap are both zero or both above zero.",
+    "INVALID_PAYMENT_TERMS": "Payment term 1–180 days, late interest 0–100% a year.",
+    "PAYMENT_TERMS_INCOMPLETE": "Enter both the payment term and the late interest.",
+    "INVALID_SUPPLIER": "The supplier must be another company than the buyer.",
+    "INVALID_SIGNER": "A signer must be a member of their party.",
+    "SIGNERS_BOTH_SIDES": "With more than one signer, both parties must sign.",
+    "SIGNER_COUNT": "One to four signers are needed.",
+    "PAYMENT_SPLIT_INVALID": "Milestone shares must be positive and total exactly 100.00% (BR-A03).",
+    "MILESTONE_DATES_INVALID": "Due dates must fall within the contract term and never go back (BR-A04).",
+    "MILESTONE_EDIT_INVALID": "The milestones do not match the contract type's workflow.",
+    "EXECUTOR_MISSING": "This milestone has no executor yet (BR-A06).",
+    "EVENT_WRONG_SIDE": "This document is submitted by the other party (BR-A06).",
+    "SOD_CONFLICT": "Nobody may both execute and approve the same milestone (BR-A07).",
+    "INVALID_MEMBER": "The member list is not valid (a person twice, an unknown milestone, or you left out).",
+    "CONTRACT_LOCKED": "The contract is locked and can no longer be changed.",
+    "VERSION_CONFLICT": "Someone else just changed the contract. Reload and try again.",
+    "CONTRACT_TEMPLATE_UNAVAILABLE": "The contract template is no longer available. Pick another one.",
+    "WORKFLOW_UNAVAILABLE": "There is no milestone workflow for this contract type yet.",
+    "PERMISSION_DENIED": "You are not allowed to do this.",
+    "RECORD_NOT_FOUND": "Contract not found, or you are not a member.",
+    "UNKNOWN": "Could not save. Try again later.",
+    "TITLE_REQUIRED": "Enter the contract title.",
+    "INVALID_TITLE": "The title has at most 250 characters.",
+    "TOO_LONG": "At most {{max}} characters.",
+    "INVALID_TRANSITION": "The contract is no longer at a step that allows this. The latest state is loaded.",
+    "CONFIRMATION_RESET": "The terms just changed to a new version. Read them again, then confirm.",
+    "REASON_REQUIRED": "Say what needs to change."
+  },
+  "review": {
+    "agreement": {
+      "title": "Agreement of both parties",
+      "BUYER": "Buyer",
+      "SUPPLIER": "Supplier",
+      "confirmed": "Confirmed version {{version}}",
+      "waiting": "Not confirmed yet",
+      "notSent": "Not sent for review",
+      "agreed": "Both parties agreed on the terms of version {{version}}.",
+      "hint": "Any change to the terms voids the confirmations; both parties confirm again."
+    },
+    "actions": {
+      "SUBMIT_REVIEW": "Send to the supplier for review",
+      "REQUEST_CHANGES": "Request changes",
+      "CONFIRM": "Confirm the terms",
+      "CANCEL": "Cancel the contract",
+      "edit": "Edit the draft"
+    },
+    "confirm": {
+      "SUBMIT_REVIEW": "Send the contract to the supplier for review? The terms are locked while it is reviewed.",
+      "CONFIRM": "Confirm that you agree with the terms of version {{version}}?",
+      "ok": "Yes",
+      "cancel": "No"
+    },
+    "reason": {
+      "REQUEST_CHANGES": "What needs to change",
+      "REQUEST_CHANGESPlaceholder": "For example: move the delivery date to April",
+      "CANCEL": "Reason for cancelling (optional)",
+      "CANCELPlaceholder": "For example: the buyer stopped the project",
+      "required": "Say what needs to change so the buyer knows."
+    },
+    "done": {
+      "SUBMIT_REVIEW": "Sent to the supplier for review.",
+      "REQUEST_CHANGES": "Change request sent to the buyer.",
+      "CONFIRM": "Terms confirmed.",
+      "CANCEL": "Contract cancelled."
+    },
+    "changeRequest": "The supplier requested changes ({{date}}): {{reason}}",
+    "cancelled": "The contract is cancelled.",
+    "cancelledBecause": "The contract is cancelled: {{reason}}",
+    "notReady": "Cannot send for review yet. Fix these in the draft:",
+    "conflict": "Someone else just changed the contract. The latest version is loaded; check it and try again.",
+    "terms": {
+      "title": "Terms",
+      "buyer": "Buyer",
+      "supplier": "Supplier",
+      "type": "Contract type",
+      "value": "Value",
+      "period": "Term",
+      "policy": "Payment approval",
+      "penalty": "Late penalty",
+      "penaltyValue": "{{grace}} days grace, {{rate}}%/day, capped at {{cap}}%",
+      "payment": "Payment",
+      "paymentValue": "{{days}} days after completion, late interest {{rate}}%/year",
+      "noPayment": "No late payment terms",
+      "version": "Terms version",
+      "valueVnd": "{{value}} VND"
+    },
+    "milestones": {
+      "title": "Payment milestones"
+    },
+    "people": {
+      "title": "Members and signers",
+      "members": "Members",
+      "signers": "Signing order",
+      "noSigners": "No signers chosen yet",
+      "duties": "Executes milestones {{executes}}; approves milestones {{approves}}",
+      "executes": "Executes milestones {{list}}",
+      "approves": "Approves milestones {{list}}",
+      "noDuty": "No milestone assigned"
+    },
+    "comments": {
+      "title": "Discussion",
+      "empty": "No discussion yet. Ask a question or suggest a change to the terms here.",
+      "placeholder": "Write to the other party",
+      "send": "Send",
+      "closed": "The discussion is closed: the contract is no longer being negotiated.",
+      "you": "You"
+    },
+    "notFound": "This contract was not found, or you are not one of its members."
   }
 }

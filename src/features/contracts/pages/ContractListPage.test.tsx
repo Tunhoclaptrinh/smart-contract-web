@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Route, Routes, useParams } from "react-router-dom";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import type { ContractSummary } from "../types";
@@ -36,11 +37,19 @@ function serve(items: ContractSummary[]) {
   return queries;
 }
 
+function ReviewStub() {
+  return <div data-testid="review-page">{useParams().id}</div>;
+}
+
 function renderList(permissions = READ, user = {}, path = "/contracts") {
-  return renderWithApp(<ContractListPage />, {
-    path,
-    user: testUser({ permissions, ...user }),
-  });
+  return renderWithApp(
+    <Routes>
+      <Route path="/contracts" element={<ContractListPage />} />
+      <Route path="/contracts/new" element={<div data-testid="new-page" />} />
+      <Route path="/contracts/:id" element={<ReviewStub />} />
+    </Routes>,
+    { path, user: testUser({ permissions, ...user }) },
+  );
 }
 
 describe("contract list", () => {
@@ -105,6 +114,40 @@ describe("contract list", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Thử lại" })).toBeInTheDocument();
     expect(screen.queryByText("B010-2026-0001")).not.toBeInTheDocument();
+  });
+
+  it("the buyer drafter continues a draft, and may start a new one", async () => {
+    serve([row(), row({ id: "c-2", code: "B010-2026-0002", state: "AGREED" })]);
+    renderList([...READ, "contracts:draft-write"]);
+    await screen.findByText("B010-2026-0001");
+    expect(screen.getByTestId("new-contract-link")).toBeInTheDocument();
+    // Only the open draft offers it; the agreed contract is past drafting.
+    const more = screen.getAllByRole("button", { name: "Thao tác khác" });
+    expect(more).toHaveLength(1);
+    const user = userEvent.setup();
+    await user.click(more[0]);
+    await user.click(await screen.findByText("Tiếp tục soạn"));
+    expect(await screen.findByTestId("new-page")).toBeInTheDocument();
+  });
+
+  it("every row opens the review of its contract", async () => {
+    serve([row(), row({ id: "c-2", code: "B010-2026-0002", state: "AGREED" })]);
+    renderList();
+    await screen.findByText("B010-2026-0001");
+    const open = screen.getAllByRole("button", { name: "Mở hợp đồng" });
+    expect(open).toHaveLength(2);
+    await userEvent.setup().click(open[1]);
+    expect(await screen.findByTestId("review-page")).toHaveTextContent("c-2");
+  });
+
+  it("a reader without drafting rights gets neither", async () => {
+    serve([row()]);
+    renderList();
+    await screen.findByText("B010-2026-0001");
+    expect(screen.queryByTestId("new-contract-link")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Tiếp tục soạn" }),
+    ).not.toBeInTheDocument();
   });
 
   it("a user without contracts:read gets the forbidden page", () => {
