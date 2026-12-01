@@ -1,0 +1,36 @@
+.toolbar {
+  margin-bottom: 20px;
+}
+.moduleSelect {
+  min-width: 200px;
+  max-width: 100%;
+}
+.scopeSelect {
+  width: 100%;
+}
+.none,
+.own,
+.assigned,
+.org,
+.all {
+  border-radius: 6px;
+  padding: 4px;
+}
+.none {
+  background: var(--ant-color-fill-quaternary, #f5f5f5);
+}
+.own {
+  background: var(--ant-color-cyan-bg, #e6fffb);
+}
+.assigned {
+  background: var(--ant-color-gold-bg, #fffbe6);
+}
+.org {
+  background: var(--ant-color-blue-bg, #e6f4ff);
+}
+.all {
+  background: var(--ant-color-purple-bg, #f9f0ff);
+}
+.error {
+  margin-top: 12px;
+}

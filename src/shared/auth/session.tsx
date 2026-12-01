@@ -1,3 +1,8 @@
+import {
+  permissionMatrixKey,
+  getEffectiveMatrix,
+  grantsFor,
+} from "../api/permissions.api";
 import { ACCESS_TOKEN_KEY } from "../api/platform";
 import { WORKFLOW_KEYS } from "../api/domain";
 import {
@@ -8,7 +13,7 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { SignUpInput } from "../api/auth.api";
 import type { User } from "../api/types";
 import { useAppDispatch, useAppSelector } from "../state/hooks";
@@ -245,7 +250,34 @@ export function useSession(): SessionValue {
   const { user, restoring, status, error } = useAppSelector(selectSession);
   if (!actions)
     throw new Error("useSession must be used inside <SessionProvider>");
-  return { user, restoring, status, error, ...actions };
+  const matrix = useQuery({
+    queryKey: permissionMatrixKey(user?.id),
+    queryFn: getEffectiveMatrix,
+    enabled: !!user,
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+    retry: false,
+  });
+  const effectiveUser = useMemo(
+    () =>
+      user
+        ? {
+            ...user,
+            permissions: grantsFor(
+              matrix.isError ? undefined : matrix.data,
+              user.role,
+            ),
+          }
+        : null,
+    [user, matrix.data, matrix.isError],
+  );
+  return {
+    user: effectiveUser,
+    restoring: restoring || (!!user && matrix.isPending),
+    status,
+    error,
+    ...actions,
+  };
 }
 
 /** For screens that only render for a signed-in user. */
