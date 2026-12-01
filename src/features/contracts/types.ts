@@ -78,6 +78,9 @@ export interface ContractTemplate {
   description?: string;
   signerRoles: string;
   contractType: ContractType;
+  /** The rule set a contract of this template follows (decision, TV5). */
+  ruleSetId?: string;
+  ruleSetVersion?: string;
   approvalPolicy: ApprovalPolicy;
   /** Default contract value, whole VND. */
   valueVnd: string;
@@ -149,6 +152,8 @@ export interface ContractTerms {
   paymentTermDays?: number | null;
   latePaymentRatePct?: string | null;
   signers?: Signer[];
+  /** A rule set of a template of the same type (PATCH only); the service pins its version. */
+  ruleSetId?: string;
 }
 
 /** One contract with everything the drafting and the review show (`Contract`). */
