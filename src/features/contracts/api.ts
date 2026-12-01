@@ -113,5 +113,5 @@ export async function listAllContracts(
  */
 export const listOrganizations = () =>
   platform
-    .resource<Entity & { name?: string }>("organizations")
+    .resource<Entity & { name?: string; kind?: string }>("organizations")
     .list({ page: 1, limit: MAX_PAGE_SIZE });
