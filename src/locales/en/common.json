@@ -282,6 +282,7 @@
   "notifications": {
     "tabs": {
       "tasks": "My tasks",
+      "notifications": "Notifications",
       "alerts": "Alerts",
       "updates": "Updates"
     },
@@ -291,6 +292,7 @@
     },
     "empty": {
       "tasks": "Nothing is waiting for you",
+      "notifications": "No notifications yet",
       "alerts": "No alerts in your scope",
       "updates": "No updates from others yet"
     },

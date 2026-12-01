@@ -127,6 +127,8 @@ export function AppLayout() {
   const sections = navFor(user.role, user.permissions);
   const navItems = sections.flatMap((section) => section.items);
   const inbox = navItems.find((item) => item.badge);
+  const showNotifications =
+    Boolean(inbox) || feed.canTasks || feed.canNotifications || feed.canUpdates;
 
   const label = (item: { labelKey: string; ns?: string }) =>
     item.ns === "platform" ? tp(item.labelKey) : t(item.labelKey);
@@ -280,7 +282,7 @@ export function AppLayout() {
         </div>
         <div className={styles.actions}>
           <PreferenceControls compact={!desktop} />
-          {inbox ? (
+          {showNotifications ? (
             <Tooltip title={t("topbar.notifications")}>
               <Badge
                 count={feed.badge}
@@ -382,14 +384,14 @@ export function AppLayout() {
         </Layout.Content>
       </Layout>
 
-      {inbox ? (
+      {showNotifications ? (
         <NotificationDrawer
           open={notificationsOpen}
           userId={user.id}
           permissions={user.permissions}
           feed={feed}
           live={live}
-          inboxPath={inbox.to}
+          inboxPath={inbox?.to ?? "/tasks"}
           onClose={() => setNotificationsOpen(false)}
         />
       ) : null}
