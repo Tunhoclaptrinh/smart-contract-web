@@ -1,10 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import RegisterPage from "./RegisterPage";
+
+beforeEach(() => {
+  server.use(http.get("*/api/v1/auth/providers", () => ok({ providers: [] })));
+});
 
 const page = () =>
   renderWithApp(

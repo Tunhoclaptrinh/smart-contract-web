@@ -21,13 +21,24 @@ import {
 } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Link, Navigate, useNavigate } from "react-router-dom";
-import { listDemoAccounts, type DemoAccount } from "../api/auth.api";
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+import {
+  listDemoAccounts,
+  sanitizeReturnTo,
+  type DemoAccount,
+} from "../api/auth.api";
 import { homeByRole } from "../layout/navConfig";
 import { initialsOf } from "../lib/initials";
 import { PreferenceControls } from "../layout/PreferenceControls";
 import { useOnboarding } from "../onboarding/OnboardingContext";
 import { BrandMark } from "../ui/BrandMark";
+import { OAuthProviderButtons } from "./OAuthProviderButtons";
 import { useSession } from "./session";
 import { authErrorText, errorCode } from "./AuthShell";
 import styles from "./LoginPage.module.css";
@@ -43,6 +54,13 @@ export default function LoginPage() {
   const { phase } = useOnboarding();
   const { user, signIn, signInDemo } = useSession();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const returnTo = sanitizeReturnTo(
+    (location.state as { from?: string } | null)?.from ??
+      searchParams.get("returnTo"),
+    "/",
+  );
   const [form] = Form.useForm<{ email: string; password: string }>();
   const [demoSearch, setDemoSearch] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -335,6 +353,7 @@ export default function LoginPage() {
               {t("login.submit")}
             </Button>
           </Form>
+          <OAuthProviderButtons returnTo={returnTo} disabled={busy} />
           <Typography.Paragraph style={{ marginTop: 16, textAlign: "center" }}>
             {t("register.noAccount")}{" "}
             <Link to="/register" data-testid="register-link">

@@ -11,12 +11,13 @@ import {
 } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { ApiError } from "@scw/api-client";
 import type { SignUpInput } from "../api/auth.api";
 import { homeByRole } from "../layout/navConfig";
 import { PreferenceControls } from "../layout/PreferenceControls";
 import { BrandMark } from "../ui/BrandMark";
 import { useDocumentTitle } from "../layout/useDocumentTitle";
+import { errorCode } from "./AuthShell";
+import { OAuthProviderButtons } from "./OAuthProviderButtons";
 import { useSession } from "./session";
 
 interface Values {
@@ -108,6 +109,7 @@ export default function RegisterPage() {
             data-testid="register-error"
           />
         ) : null}
+        <OAuthProviderButtons returnTo="/" disabled={busy} />
         <Form<Values>
           form={form}
           layout="vertical"
@@ -120,7 +122,7 @@ export default function RegisterPage() {
               const actor = await signUp(toSignUpInput(values));
               navigate(homeByRole[actor.role], { replace: true });
             } catch (failure) {
-              setError(failure instanceof ApiError ? failure.code : "UNKNOWN");
+              setError(errorCode(failure));
             } finally {
               setBusy(false);
             }

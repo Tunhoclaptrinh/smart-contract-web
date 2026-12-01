@@ -61,9 +61,19 @@ export function AuthShell(props: {
   );
 }
 
-/** The business code of a failure, for `auth.errors.<CODE>`. */
-export const errorCode = (failure: unknown) =>
-  failure instanceof ApiError ? failure.code : "UNKNOWN";
+/** The business code of a failure (ApiError instance or serialized thunk error), for `auth.errors.<CODE>`. */
+export function errorCode(failure: unknown): string {
+  if (failure instanceof ApiError) return failure.code;
+  if (
+    failure &&
+    typeof failure === "object" &&
+    "code" in failure &&
+    typeof (failure as { code?: unknown }).code === "string"
+  ) {
+    return (failure as { code: string }).code;
+  }
+  return "UNKNOWN";
+}
 
 export function authErrorText(
   t: (key: string, options?: Record<string, unknown>) => string,
