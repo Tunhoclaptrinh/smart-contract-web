@@ -16,7 +16,8 @@
     "format:check": "prettier --check src packages",
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm coverage && pnpm build",
     "check:base": "node scripts/check-base-untouched.mjs",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage --coverage.thresholds.lines=65 --coverage.thresholds.statements=65 --coverage.thresholds.functions=65 --coverage.thresholds.branches=65",
+    "test:mobile": "node src/features/quality/mobile-layout.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.0.0",

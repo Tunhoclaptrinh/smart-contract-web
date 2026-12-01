@@ -8,6 +8,7 @@ import { AppPage } from "@/shared/layout/AppPage";
 import { formatDate } from "@/shared/lib/format";
 import { PageState } from "@/shared/ui/PageState";
 import { executionPath, listTasks, type ExecutionTask } from "../api";
+import styles from "./ExecutionsPage.module.css";
 
 function TaskInboxPage() {
   const { t } = useTranslation("execution");
@@ -18,51 +19,54 @@ function TaskInboxPage() {
   });
   return (
     <AppPage active="executionTasks" breadcrumb={[{ label: t("tasks") }]}>
-      {result.isError ? (
-        <PageState kind="error" onRetry={() => void result.refetch()} />
-      ) : (
-        <Table<ExecutionTask>
-          rowKey="id"
-          loading={result.isPending}
-          dataSource={result.data?.items ?? []}
-          locale={{ emptyText: t("noTasks") }}
-          pagination={{
-            current: result.data?.page ?? page,
-            pageSize: result.data?.limit ?? 20,
-            total: result.data?.total ?? 0,
-            showSizeChanger: false,
-            onChange: setPage,
-          }}
-          columns={[
-            {
-              key: "type",
-              title: t("task"),
-              render: (_, row) =>
-                t(`taskKind.${row.kind}`, { defaultValue: row.kind }),
-            },
-            {
-              key: "group",
-              title: t("group.title"),
-              render: (_, row) => <Tag>{t(`group.${row.group}`)}</Tag>,
-            },
-            {
-              key: "contract",
-              title: t("contract"),
-              render: (_, row) => (
-                <Link to={executionPath(row.contractId)}>
-                  {row.contractTitle}
-                </Link>
-              ),
-            },
-            { key: "sequence", title: t("milestone"), dataIndex: "sequence" },
-            {
-              key: "due",
-              title: t("due"),
-              render: (_, row) => (row.dueDate ? formatDate(row.dueDate) : "—"),
-            },
-          ]}
-        />
-      )}
+      <div className={styles.page}>
+        {result.isError ? (
+          <PageState kind="error" onRetry={() => void result.refetch()} />
+        ) : (
+          <Table<ExecutionTask>
+            rowKey="id"
+            loading={result.isPending}
+            dataSource={result.data?.items ?? []}
+            locale={{ emptyText: t("noTasks") }}
+            pagination={{
+              current: result.data?.page ?? page,
+              pageSize: result.data?.limit ?? 20,
+              total: result.data?.total ?? 0,
+              showSizeChanger: false,
+              onChange: setPage,
+            }}
+            columns={[
+              {
+                key: "type",
+                title: t("task"),
+                render: (_, row) =>
+                  t(`taskKind.${row.kind}`, { defaultValue: row.kind }),
+              },
+              {
+                key: "group",
+                title: t("group.title"),
+                render: (_, row) => <Tag>{t(`group.${row.group}`)}</Tag>,
+              },
+              {
+                key: "contract",
+                title: t("contract"),
+                render: (_, row) => (
+                  <Link to={executionPath(row.contractId)}>
+                    {row.contractTitle}
+                  </Link>
+                ),
+              },
+              { key: "sequence", title: t("milestone"), dataIndex: "sequence" },
+              {
+                key: "due",
+                title: t("due"),
+                render: (_, row) =>
+                  row.dueDate ? formatDate(row.dueDate) : "—",
+              },
+            ]}
+          />
+        )}
+      </div>
     </AppPage>
   );
 }

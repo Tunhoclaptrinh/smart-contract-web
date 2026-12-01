@@ -1,0 +1,383 @@
+/**
+ * Headless Chrome 390x844 mobile viewport check + screenshot capture.
+ *
+ * Serves `dist/` alongside an in-process mock `/api/v1` stub so all routes render realistic
+ * data without external backends, verifies `scrollWidth <= clientWidth` (no horizontal
+ * overflow), checks mobile navigation collapse and button sizing, and saves screenshots to
+ * `docs/bao-cao/anh-giao-dien/`.
+ */
+import { spawn } from "node:child_process";
+import { createServer } from "node:http";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { extname, join, resolve } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+
+const ROOT = process.cwd();
+const DIST_DIR = resolve(ROOT, "dist");
+const OUT_DIR = resolve(
+  ROOT,
+  process.env.MOBILE_SCREENSHOT_DIR || "docs/bao-cao/anh-giao-dien",
+);
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".woff2": "font/woff2",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+};
+
+const FIXTURE_USER = {
+  id: "u-owner",
+  email: "owner@novaan.vn",
+  displayName: "Nguyễn Văn An",
+  role: "CONTRACT_OWNER",
+  organizationId: "B010",
+  roleChipOrganization: "Nova An Business JSC",
+  partyId: "B010",
+  title: "Giám đốc dự án",
+  permissions: [
+    "organizations:read",
+    "contracts:read",
+    "execution:read",
+    "milestones:read",
+    "tasks:read",
+    "audit:read",
+    "notifications:read",
+  ],
+};
+
+function apiStub(urlPath) {
+  const path = urlPath.replace(/^\/api\/v1/, "").split("?")[0];
+  if (path === "/auth/me") return { success: true, data: FIXTURE_USER };
+  if (path === "/auth/providers")
+    return { success: true, data: { providers: ["github", "google"] } };
+  if (path === "/auth/demo-accounts")
+    return {
+      success: true,
+      data: { enabled: false, accounts: [], organizations: [] },
+    };
+  if (path === "/auth/oauth/links")
+    return {
+      success: true,
+      data: {
+        hasPassword: true,
+        links: [
+          {
+            provider: "github",
+            email: "owner@github.test",
+            displayName: "An Owner",
+            linkedAt: "2026-12-01T00:00:00Z",
+          },
+        ],
+      },
+    };
+  if (path === "/contracts")
+    return {
+      success: true,
+      data: {
+        items: [
+          {
+            id: "c-1",
+            code: "B010-2026-0001",
+            title: "Cung cấp hệ thống máy chủ và thiết bị mạng",
+            state: "DRAFT",
+            type: "GOODS_SUPPLY",
+            organizationId: "B010",
+            supplierId: "S015",
+            valueVnd: "1250500000",
+            startDate: "2026-12-01",
+            endDate: "2027-06-30",
+            version: 1,
+            updatedAt: "2026-11-28T10:00:00.000Z",
+          },
+        ],
+        total: 1,
+        page: 1,
+        pageSize: 10,
+      },
+    };
+  if (path === "/executions")
+    return {
+      success: true,
+      data: {
+        items: [
+          {
+            id: "c-1",
+            code: "B010-2026-0001",
+            title: "Cung cấp hệ thống máy chủ",
+            valueVnd: "1250500000",
+            buyer: { name: "Nova An Business JSC" },
+            supplier: { name: "Công ty TNHH Hạ tầng Số" },
+          },
+        ],
+        total: 1,
+        page: 1,
+        limit: 10,
+      },
+    };
+  if (path === "/audit/overview")
+    return {
+      success: true,
+      data: { unreadNotifications: 2, auditEntries: 12, deadLetters: 0 },
+    };
+  if (path === "/tasks")
+    return {
+      success: true,
+      data: {
+        items: [
+          {
+            id: "t-1",
+            kind: "EVIDENCE",
+            group: "MINE",
+            contractId: "c-1",
+            contractTitle: "Cung cấp hệ thống máy chủ",
+            milestoneId: "m-1",
+            sequence: 1,
+            dueDate: "2026-12-15",
+          },
+        ],
+        total: 1,
+        page: 1,
+        limit: 10,
+      },
+    };
+  if (path === "/notifications")
+    return {
+      success: true,
+      data: { items: [], total: 0, page: 1, limit: 20, totalPages: 0 },
+    };
+  if (path === "/workflow/tasks/getTaskInbox")
+    return { success: true, data: [] };
+  if (path === "/workflow/tasks/getPendingTaskCount")
+    return { success: true, data: 0 };
+  if (path.startsWith("/workflow/")) return { success: true, data: [] };
+  return { success: true, data: { items: [], total: 0 } };
+}
+
+const server = createServer(async (req, res) => {
+  const reqUrl = req.url || "/";
+  if (reqUrl.startsWith("/api/v1")) {
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(apiStub(reqUrl)));
+    return;
+  }
+  const clean = reqUrl.split("?")[0];
+  const candidate = resolve(
+    DIST_DIR,
+    clean === "/" ? "index.html" : `.${clean}`,
+  );
+  try {
+    const file = await readFile(candidate);
+    res.writeHead(200, {
+      "Content-Type": MIME[extname(candidate)] || "application/octet-stream",
+    });
+    res.end(file);
+  } catch {
+    const html = await readFile(join(DIST_DIR, "index.html"));
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(html);
+  }
+});
+
+await new Promise((done) => server.listen(0, "127.0.0.1", done));
+const { port: httpPort } = server.address();
+const baseUrl = `http://127.0.0.1:${httpPort}`;
+
+await mkdir(OUT_DIR, { recursive: true });
+const profile = await mkdtemp(join(tmpdir(), "scw-mobile-"));
+const chrome = spawn(
+  process.env.CHROME_BIN || "google-chrome",
+  [
+    "--headless",
+    "--no-sandbox",
+    "--no-first-run",
+    "--window-size=390,844",
+    "--remote-debugging-port=0",
+    `--user-data-dir=${profile}`,
+    "about:blank",
+  ],
+  { stdio: "ignore", windowsHide: true },
+);
+
+let childError;
+chrome.once("error", (err) => {
+  childError = err;
+});
+
+async function until(read, detail) {
+  for (let i = 0; i < 100; i++) {
+    if (childError) throw childError;
+    const val = await read();
+    if (val) return val;
+    await wait(150);
+  }
+  throw new Error(detail);
+}
+
+let ws;
+try {
+  const cdpPort = await until(async () => {
+    const txt = await readFile(
+      join(profile, "DevToolsActivePort"),
+      "utf8",
+    ).catch(() => "");
+    return txt.split("\n")[0];
+  }, "Chrome DevTools port did not appear");
+
+  const tabs = await fetch(`http://127.0.0.1:${cdpPort}/json/list`).then((r) =>
+    r.json(),
+  );
+  const tab = tabs.find((t) => t.type === "page");
+  if (!tab) throw new Error("No Chrome page target");
+
+  ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((resolveOpen, rejectOpen) => {
+    ws.addEventListener("open", resolveOpen, { once: true });
+    ws.addEventListener("error", rejectOpen, { once: true });
+  });
+
+  let nextId = 0;
+  const cdp = (method, params = {}) =>
+    new Promise((resolveCall, rejectCall) => {
+      const id = ++nextId;
+      const timer = setTimeout(() => {
+        ws.removeEventListener("message", onMsg);
+        rejectCall(new Error(`CDP timeout: ${method}`));
+      }, 10000);
+      function onMsg(msg) {
+        const reply = JSON.parse(msg.data);
+        if (reply.id !== id) return;
+        clearTimeout(timer);
+        ws.removeEventListener("message", onMsg);
+        if (reply.error) rejectCall(new Error(reply.error.message));
+        else resolveCall(reply.result);
+      }
+      ws.addEventListener("message", onMsg);
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+
+  const pageErrors = [];
+  ws.addEventListener("message", (msg) => {
+    const evt = JSON.parse(msg.data);
+    if (evt.method === "Runtime.exceptionThrown") {
+      pageErrors.push(
+        evt.params?.exceptionDetails?.exception?.description ||
+          evt.params?.exceptionDetails?.text,
+      );
+    } else if (
+      evt.method === "Runtime.consoleAPICalled" &&
+      evt.params?.type === "error"
+    ) {
+      pageErrors.push(
+        evt.params.args?.map((a) => a.value ?? a.description).join(" "),
+      );
+    }
+  });
+
+  await cdp("Page.enable");
+  await cdp("Runtime.enable");
+  await cdp("Emulation.setDeviceMetricsOverride", {
+    width: 390,
+    height: 844,
+    deviceScaleFactor: 2,
+    mobile: true,
+  });
+
+  const routes = [
+    { path: "/login", file: "login-390.png", auth: false },
+    { path: "/register", file: "register-390.png", auth: false },
+    { path: "/home", file: "home-390.png", auth: true },
+    { path: "/contracts", file: "contracts-390.png", auth: true },
+    { path: "/execution/contracts", file: "executions-390.png", auth: true },
+    { path: "/tasks", file: "tasks-390.png", auth: true },
+    { path: "/audit/overview", file: "audit-390.png", auth: true },
+    { path: "/account", file: "account-390.png", auth: true },
+  ];
+
+  // Seed localStorage once before authenticated routes; mark onboarding done so real screens show.
+  await cdp("Page.navigate", { url: `${baseUrl}/login` });
+  await wait(800);
+  await cdp("Runtime.evaluate", {
+    expression: `
+      localStorage.setItem("scw.onboarding", "done");
+    `,
+  });
+
+  const report = [];
+  for (const route of routes) {
+    await cdp("Runtime.evaluate", {
+      expression: route.auth
+        ? `
+          localStorage.setItem("scw.onboarding", "done");
+          localStorage.setItem("scw.session.userId", "u-owner");
+          localStorage.setItem("scw.accessToken", "mock-token");
+        `
+        : `
+          localStorage.setItem("scw.onboarding", "done");
+          localStorage.removeItem("scw.session.userId");
+          localStorage.removeItem("scw.accessToken");
+        `,
+    });
+    await cdp("Page.navigate", { url: `${baseUrl}${route.path}` });
+    await wait(1200);
+
+    const evalRes = await cdp("Runtime.evaluate", {
+      returnByValue: true,
+      expression: `(() => {
+        const doc = document.documentElement;
+        const buttons = [...document.querySelectorAll("button, a[role='button']")].filter((b) => {
+          if (b.closest(".ant-input-affix-wrapper")) return false;
+          const r = b.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
+        const tinyButtons = buttons
+          .map((b) => {
+            const r = b.getBoundingClientRect();
+            return { text: (b.innerText || b.getAttribute("aria-label") || "").trim().slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) };
+          })
+          .filter((b) => b.h < 32 && b.w < 32);
+        const sider = document.querySelector(".ant-layout-sider");
+        const siderHidden = !sider || getComputedStyle(sider).display === "none";
+        const errorBoundary = document.body.innerText.includes("Unable to display this page");
+        return {
+          path: location.pathname,
+          clientWidth: doc.clientWidth,
+          scrollWidth: doc.scrollWidth,
+          overflowPx: doc.scrollWidth - doc.clientWidth,
+          buttonCount: buttons.length,
+          tinyButtons,
+          siderHidden,
+          errorBoundary,
+        };
+      })()`,
+    });
+    const metrics = evalRes.result.value;
+    report.push(metrics);
+
+    const shot = await cdp("Page.captureScreenshot", { format: "png" });
+    await writeFile(
+      join(OUT_DIR, route.file),
+      Buffer.from(shot.data, "base64"),
+    );
+  }
+
+  if (pageErrors.length > 0) {
+    console.error("Page console/runtime errors:", pageErrors.slice(0, 10));
+  }
+  console.log(JSON.stringify(report, null, 2));
+  const broken = report.filter((r) => r.overflowPx > 0 || r.errorBoundary);
+  if (broken.length > 0) {
+    console.error("Layout/render failure at 390px:", broken);
+    process.exitCode = 1;
+  }
+} finally {
+  ws?.close();
+  chrome.kill();
+  server.close();
+  await wait(250);
+  await rm(profile, { recursive: true, force: true }).catch(() => {});
+}

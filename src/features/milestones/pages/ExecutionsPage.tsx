@@ -8,6 +8,7 @@ import { AppPage } from "@/shared/layout/AppPage";
 import { formatDecimalString } from "@/shared/lib/format";
 import { PageState } from "@/shared/ui/PageState";
 import { executionPath, listExecutions, type Execution } from "../api";
+import styles from "./ExecutionsPage.module.css";
 
 function ExecutionsPage() {
   const { t } = useTranslation("execution");
@@ -19,56 +20,58 @@ function ExecutionsPage() {
   });
   return (
     <AppPage active="execution" breadcrumb={[{ label: t("contracts") }]}>
-      <Input.Search
-        aria-label={t("search")}
-        placeholder={t("search")}
-        allowClear
-        onSearch={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
-      />
-      {result.isError ? (
-        <PageState kind="error" onRetry={() => void result.refetch()} />
-      ) : (
-        <Table<Execution>
-          rowKey="id"
-          loading={result.isPending}
-          dataSource={result.data?.items ?? []}
-          locale={{ emptyText: t("noContracts") }}
-          pagination={{
-            current: result.data?.page ?? page,
-            pageSize: result.data?.limit ?? 20,
-            total: result.data?.total ?? 0,
-            showSizeChanger: false,
-            onChange: setPage,
+      <div className={styles.page}>
+        <Input.Search
+          aria-label={t("search")}
+          placeholder={t("search")}
+          allowClear
+          onSearch={(value) => {
+            setSearch(value);
+            setPage(1);
           }}
-          columns={[
-            {
-              key: "contract",
-              title: t("contract"),
-              render: (_, row) => (
-                <Link to={executionPath(row.id)}>{row.title}</Link>
-              ),
-            },
-            {
-              key: "buyer",
-              title: t("buyer"),
-              render: (_, row) => row.buyer.name,
-            },
-            {
-              key: "supplier",
-              title: t("supplier"),
-              render: (_, row) => row.supplier.name,
-            },
-            {
-              key: "value",
-              title: t("value"),
-              render: (_, row) => formatDecimalString(row.valueVnd),
-            },
-          ]}
         />
-      )}
+        {result.isError ? (
+          <PageState kind="error" onRetry={() => void result.refetch()} />
+        ) : (
+          <Table<Execution>
+            rowKey="id"
+            loading={result.isPending}
+            dataSource={result.data?.items ?? []}
+            locale={{ emptyText: t("noContracts") }}
+            pagination={{
+              current: result.data?.page ?? page,
+              pageSize: result.data?.limit ?? 20,
+              total: result.data?.total ?? 0,
+              showSizeChanger: false,
+              onChange: setPage,
+            }}
+            columns={[
+              {
+                key: "contract",
+                title: t("contract"),
+                render: (_, row) => (
+                  <Link to={executionPath(row.id)}>{row.title}</Link>
+                ),
+              },
+              {
+                key: "buyer",
+                title: t("buyer"),
+                render: (_, row) => row.buyer.name,
+              },
+              {
+                key: "supplier",
+                title: t("supplier"),
+                render: (_, row) => row.supplier.name,
+              },
+              {
+                key: "value",
+                title: t("value"),
+                render: (_, row) => formatDecimalString(row.valueVnd),
+              },
+            ]}
+          />
+        )}
+      </div>
     </AppPage>
   );
 }
