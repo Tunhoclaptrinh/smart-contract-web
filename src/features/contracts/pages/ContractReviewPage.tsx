@@ -55,11 +55,13 @@ function ContractReviewPage() {
   const step = useMutation({
     mutationFn: ({
       action,
+      version,
       reason,
     }: {
       action: ReviewAction;
+      version: number;
       reason?: string;
-    }) => transitionContract(id, contract.data!.version, action, reason),
+    }) => transitionContract(id, version, action, reason),
     onMutate: () => setProblem(undefined),
     onSuccess: (saved: Contract, { action }) => {
       queryClient.setQueryData(key, saved);
@@ -90,7 +92,8 @@ function ContractReviewPage() {
       ]}
     >
       <PageContainer>
-        {contract.isError ? (
+        {/* A failed reload keeps the page shown; only a first load that failed replaces it. */}
+        {contract.isError && !contract.data ? (
           // BR-A01: a contract the caller may not see is not found, never "forbidden".
           problemOf(contract.error).code === "RECORD_NOT_FOUND" ? (
             <PageState kind="empty" title={t("review.notFound")} />
@@ -131,7 +134,9 @@ function ContractReviewPage() {
                   actions={actions}
                   version={data.version}
                   busy={step.isPending ? step.variables?.action : undefined}
-                  onAct={(action, reason) => step.mutate({ action, reason })}
+                  onAct={(action, version, reason) =>
+                    step.mutateAsync({ action, version, reason })
+                  }
                 />
               </Space>
             </Flex>
@@ -142,7 +147,7 @@ function ContractReviewPage() {
                 showIcon
                 data-testid="review-error"
                 title={
-                  codes.length
+                  codes.length && step.variables?.action === "SUBMIT_REVIEW"
                     ? t("review.notReady")
                     : problem.code === "VERSION_CONFLICT"
                       ? t("review.conflict")
@@ -194,8 +199,12 @@ function ContractReviewPage() {
               <Col xs={24} lg={10}>
                 <CommentThread
                   contractId={data.id}
-                  open={!!party && canComment(data.state)}
+                  member={!!party}
+                  open={canComment(data.state)}
                   userId={user.id}
+                  onLocked={() =>
+                    void queryClient.invalidateQueries({ queryKey: key })
+                  }
                 />
               </Col>
             </Row>

@@ -19,13 +19,19 @@ const MAX_LENGTH = 2000;
  */
 export function CommentThread({
   contractId,
+  member,
   open,
   userId,
+  onLocked,
 }: {
   contractId: string;
+  /** The caller is of one of the parties; a reader of neither only reads. */
+  member: boolean;
   /** Whether new comments are taken (`canComment`). */
   open: boolean;
   userId: string;
+  /** The thread closed meanwhile (409 CONTRACT_LOCKED): the page reloads the contract. */
+  onLocked: () => void;
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
@@ -42,6 +48,9 @@ export function CommentThread({
     onSuccess: () => {
       setText("");
       void queryClient.invalidateQueries({ queryKey: key });
+    },
+    onError: (error) => {
+      if (problemOf(error).code === "CONTRACT_LOCKED") onLocked();
     },
   });
   const failed = send.isError ? errorText(problemOf(send.error).code) : null;
@@ -85,7 +94,7 @@ export function CommentThread({
           )}
         />
       )}
-      {open ? (
+      {!member ? null : open ? (
         <Space orientation="vertical" style={{ width: "100%", marginTop: 12 }}>
           {failed ? <Alert type="error" showIcon title={failed} /> : null}
           <Input.TextArea

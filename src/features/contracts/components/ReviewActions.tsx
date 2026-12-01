@@ -26,32 +26,53 @@ export function ReviewActions({
   actions: ReviewAction[];
   version: number;
   busy?: ReviewAction;
-  onAct: (action: ReviewAction, reason?: string) => void;
+  /** Sends the step for the version shown when it was started; settles when the service answered. */
+  onAct: (
+    action: ReviewAction,
+    version: number,
+    reason?: string,
+  ) => Promise<unknown>;
 }) {
   const { t } = useTranslation("contracts");
   const { modal } = App.useApp();
-  const [asking, setAsking] = useState<ReviewAction>();
+  // The step asking for a reason, and the version shown when it was opened.
+  const [asking, setAsking] = useState<{
+    action: ReviewAction;
+    version: number;
+  }>();
+  const [sending, setSending] = useState(false);
   const [form] = Form.useForm<{ reason: string }>();
 
   const start = (action: ReviewAction) => {
     if (REASON[action]) {
       form.resetFields();
-      setAsking(action);
+      setAsking({ action, version });
       return;
     }
+    const shown = version;
     modal.confirm({
       title: t(`review.actions.${action}`),
       content: t(`review.confirm.${action}`, { version }),
       okText: t("review.confirm.ok"),
       cancelText: t("review.confirm.cancel"),
-      onOk: () => onAct(action),
+      // An error is shown on the page; the dialog closes either way.
+      onOk: () => onAct(action, shown).catch(() => undefined),
     });
   };
-  const submit = ({ reason }: { reason?: string }) => {
+  // The form stays open, with what was typed, until the step succeeds.
+  const submit = async ({ reason }: { reason?: string }) => {
     if (!asking) return;
-    onAct(asking, reason?.trim() || undefined);
-    setAsking(undefined);
+    setSending(true);
+    try {
+      await onAct(asking.action, asking.version, reason?.trim() || undefined);
+      setAsking(undefined);
+    } catch {
+      // The page shows why.
+    } finally {
+      setSending(false);
+    }
   };
+  const action = asking?.action;
 
   return (
     <>
@@ -71,12 +92,13 @@ export function ReviewActions({
       </Space>
       <Modal
         open={!!asking}
-        title={asking ? t(`review.actions.${asking}`) : null}
-        okText={asking ? t(`review.actions.${asking}`) : undefined}
+        title={action ? t(`review.actions.${action}`) : null}
+        okText={action ? t(`review.actions.${action}`) : undefined}
+        confirmLoading={sending}
         cancelText={t("review.confirm.cancel")}
         okButtonProps={
           {
-            danger: asking === "CANCEL",
+            danger: action === "CANCEL",
             "data-testid": "reason-submit",
           } as ButtonProps
         }
@@ -87,10 +109,10 @@ export function ReviewActions({
         <Form form={form} layout="vertical" onFinish={submit}>
           <Form.Item
             name="reason"
-            label={asking ? t(`review.reason.${asking}`) : null}
+            label={action ? t(`review.reason.${action}`) : null}
             rules={[
               {
-                required: asking ? REASON[asking] === "required" : false,
+                required: action ? REASON[action] === "required" : false,
                 whitespace: true,
                 message: t("review.reason.required"),
               },
@@ -101,7 +123,7 @@ export function ReviewActions({
               autoSize={{ minRows: 3, maxRows: 8 }}
               maxLength={1000}
               placeholder={
-                asking ? t(`review.reason.${asking}Placeholder`) : undefined
+                action ? t(`review.reason.${action}Placeholder`) : undefined
               }
               data-testid="reason-text"
             />
