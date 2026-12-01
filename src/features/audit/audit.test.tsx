@@ -27,6 +27,9 @@ const row = {
   resource: "users",
   recordId: "u1",
   createdAt: at,
+  requestId: "request-fixture-42",
+  hash: "a".repeat(64),
+  prevHash: "b".repeat(64),
 };
 const chain = {
   source: "identity" as const,
@@ -68,7 +71,7 @@ const screens = [
     role: "AUDITOR",
     route: "/audit-entries",
     sample: page([row]),
-    marker: "LOGIN",
+    marker: "Sign in",
   },
   {
     name: "Integrity check",
@@ -166,12 +169,44 @@ it("passes the selected source to the journal API", async () => {
   renderWithApp(<ActivityLogPage />, {
     user: testUser({ role: "ADMIN_AUDITOR" }),
   });
-  await screen.findByText("LOGIN");
+  await screen.findByText("Sign in");
   await userEvent.click(
     screen.getByRole("combobox", { name: "Source service" }),
   );
   await userEvent.click(await screen.findByText("contract"));
   await expect.poll(() => source).toBe("contract");
+});
+
+it("opens audit metadata and keeps the full request ID and hashes available", async () => {
+  server.use(http.get("/api/v1/audit-entries", () => ok(page([row]))));
+  renderWithApp(<ActivityLogPage />, { user: testUser({ role: "AUDITOR" }) });
+  await userEvent.click(
+    await screen.findByRole("button", { name: "View details" }),
+  );
+  expect(
+    await screen.findByRole("dialog", { name: "Audit record details" }),
+  ).toBeInTheDocument();
+  expect(screen.getByText(row.requestId)).toBeInTheDocument();
+  expect(screen.getByText(row.prevHash)).toBeInTheDocument();
+});
+
+it("requests the next journal page from the server", async () => {
+  server.use(
+    http.get("/api/v1/audit-entries", ({ request }) => {
+      const current = Number(new URL(request.url).searchParams.get("page"));
+      const entry =
+        current === 1 ? row : { ...row, id: "log2", action: "LOGOUT" };
+      return ok({ ...page([entry]), page: current, total: 21, totalPages: 2 });
+    }),
+  );
+  const { container } = renderWithApp(<ActivityLogPage />, {
+    user: testUser({ role: "AUDITOR" }),
+  });
+  await screen.findByText("Sign in");
+  const nextPage = container.querySelector(".ant-pagination-next button");
+  if (!nextPage) throw new Error("Journal did not render a next-page control");
+  await userEvent.click(nextPage);
+  expect(await screen.findByText("Sign out")).toBeInTheDocument();
 });
 
 it("uses server sealing results for integrity statuses", () => {
@@ -237,5 +272,6 @@ it("replays a delivery from the execution queue and reloads the list", async () 
   await userEvent.click(await screen.findByRole("button", { name: "Replay" }));
   await userEvent.click(await screen.findByRole("button", { name: "OK" }));
   await expect.poll(() => replayed).toBe(true);
+  await screen.findByText("Delivery replayed into execution.contracts.");
   await screen.findByText("No records yet");
 });
