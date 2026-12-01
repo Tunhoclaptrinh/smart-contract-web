@@ -123,7 +123,7 @@ describe("user-flow integration tests (P6)", () => {
     expect(await screen.findByTestId("register-page")).toBeInTheDocument();
   });
 
-  it("redirects unauthenticated users to /login and unauthorized roles to home", async () => {
+  it("redirects unauthenticated users to /login and shows the forbidden screen to unauthorized roles", async () => {
     const first = renderWithApp(
       <Routes>
         <Route element={<RequireAuth />}>
@@ -143,10 +143,6 @@ describe("user-flow integration tests (P6)", () => {
       <Routes>
         <Route element={<RequireAuth />}>
           <Route path="/platform/permissions" element={<p>matrix</p>} />
-          <Route
-            path="/home"
-            element={<p data-testid="forbidden-home">home</p>}
-          />
         </Route>
       </Routes>,
       {
@@ -157,7 +153,8 @@ describe("user-flow integration tests (P6)", () => {
         path: "/platform/permissions",
       },
     );
-    expect(screen.getByTestId("forbidden-home")).toBeInTheDocument();
+    expect(screen.getByTestId("forbidden")).toBeInTheDocument();
+    expect(screen.queryByText("matrix")).not.toBeInTheDocument();
   });
 
   it("renders 404 NotFoundPage for unknown routes", () => {
