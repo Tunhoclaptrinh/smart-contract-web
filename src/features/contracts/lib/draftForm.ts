@@ -1,0 +1,183 @@
+import dayjs, { type Dayjs } from "dayjs";
+import { ApiError, type FieldIssue } from "@scw/api-client";
+import { draftProblems } from "@scw/contracts";
+import type {
+  ApprovalPolicy,
+  Contract,
+  ContractTemplate,
+  ContractTerms,
+  ContractType,
+} from "../types";
+
+/** What the terms form holds: dates as a picked period, payment terms behind a switch. */
+export interface TermsForm {
+  templateId?: string;
+  title: string;
+  type: ContractType;
+  supplierId: string;
+  /** Whole VND, digits only. */
+  valueVnd: string;
+  period: [Dayjs, Dayjs];
+  approvalPolicy: ApprovalPolicy;
+  graceDays: number;
+  penaltyRatePct: string;
+  maxPenaltyPct: string;
+  paymentTerms: boolean;
+  paymentTermDays?: number;
+  latePaymentRatePct?: string;
+}
+
+/**
+ * What a new draft proposes for late payment (P2, Luật Thương mại 2005, Điều 306): the same values
+ * the service fills in when POST leaves both out (openapi.yaml `latePaymentRatePct`), shown so the
+ * drafter sees and may change them.
+ */
+export const DEFAULT_PAYMENT_TERMS = {
+  paymentTermDays: 30,
+  latePaymentRatePct: "10.00",
+};
+
+const DAY = "YYYY-MM-DD";
+
+/** The form a new draft opens with: the template's defaults and the proposed payment terms. */
+export function fromTemplate(
+  template: ContractTemplate,
+  start = dayjs().add(1, "month").startOf("month"),
+): Partial<TermsForm> {
+  return {
+    templateId: template.id,
+    type: template.contractType,
+    valueVnd: template.valueVnd,
+    period: [start, start.add(6, "month").subtract(1, "day")],
+    approvalPolicy: template.approvalPolicy,
+    graceDays: template.graceDays,
+    penaltyRatePct: template.penaltyRatePct,
+    maxPenaltyPct: template.maxPenaltyPct,
+    paymentTerms: true,
+    ...DEFAULT_PAYMENT_TERMS,
+  };
+}
+
+/** The form of a saved draft. */
+export function fromContract(contract: Contract): TermsForm {
+  const paymentTerms = contract.paymentTermDays !== null;
+  return {
+    templateId: contract.templateId,
+    title: contract.title,
+    type: contract.type,
+    supplierId: contract.supplierId,
+    valueVnd: contract.valueVnd,
+    period: [dayjs(contract.startDate), dayjs(contract.endDate)],
+    approvalPolicy: contract.approvalPolicy,
+    graceDays: contract.graceDays,
+    penaltyRatePct: contract.penaltyRatePct,
+    maxPenaltyPct: contract.maxPenaltyPct,
+    paymentTerms,
+    paymentTermDays: contract.paymentTermDays ?? undefined,
+    latePaymentRatePct: contract.latePaymentRatePct ?? undefined,
+  };
+}
+
+/** The body the service takes; payment terms switched off are sent as null (no terms). */
+export function toTerms(
+  form: TermsForm,
+): Required<Omit<ContractTerms, "signers">> {
+  return {
+    title: form.title.trim(),
+    type: form.type,
+    supplierId: form.supplierId.trim(),
+    valueVnd: String(form.valueVnd ?? "").trim(),
+    startDate: form.period[0].format(DAY),
+    endDate: form.period[1].format(DAY),
+    approvalPolicy: form.approvalPolicy,
+    graceDays: form.graceDays,
+    penaltyRatePct: form.penaltyRatePct.trim(),
+    maxPenaltyPct: form.maxPenaltyPct.trim(),
+    paymentTermDays: form.paymentTerms ? (form.paymentTermDays ?? null) : null,
+    latePaymentRatePct: form.paymentTerms
+      ? (form.latePaymentRatePct?.trim() ?? null)
+      : null,
+  };
+}
+
+/** The largest contract value the service takes, whole VND (1,000 billion). */
+export const MAX_CONTRACT_VND = 1_000_000_000_000n;
+const VND = /^(?:0|[1-9]\d*)$/;
+
+/** Whether a value is whole VND, above zero and within the service's limit. */
+export const validVnd = (value: string) =>
+  VND.test(value) && BigInt(value) > 0n && BigInt(value) <= MAX_CONTRACT_VND;
+
+/**
+ * The rules the web and the service share (`draftProblems` of @scw/contracts: dates, the penalty
+ * and its legal cap, payment terms), by form field, checked before sending. The value is whole
+ * VND, checked here until the shared rules take it. The service checks them all again with the
+ * cap of the type's legal profile (BR-A05, P1).
+ */
+export function termProblems(form: TermsForm): Record<string, string> {
+  const terms = toTerms(form);
+  // The shared rules still read the value in millions: any valid one stands in for it.
+  const shared = draftProblems({ ...terms, valueMillion: "1" });
+  const problems: Record<string, string> = validVnd(terms.valueVnd)
+    ? {}
+    : { valueVnd: "INVALID_VALUE" };
+  for (const [field, code] of Object.entries(shared))
+    problems[formField(field)] ??= code;
+  return problems;
+}
+
+/** Form field of a service field: the two dates are one period picker. */
+export function formField(field: string): string {
+  return field === "startDate" || field === "endDate" ? "period" : field;
+}
+
+/**
+ * The service's field problems grouped by form field, first code first, so the form marks every
+ * field the API refused at once (`errors[]` of a 400 or 422).
+ */
+export function fieldProblems(errors: FieldIssue[]): Record<string, string> {
+  const problems: Record<string, string> = {};
+  for (const { field, code } of errors) problems[formField(field)] ??= code;
+  return problems;
+}
+
+/**
+ * The service's problems with one list of the body by row and field: `milestones.1.dueDate` is
+ * the due date of the second milestone. A problem of the whole list (`signers`) is keyed `-1`, a
+ * problem of a row without a field (`milestones.0`) is under `row`.
+ */
+export function listProblems(
+  errors: FieldIssue[],
+  list: string,
+): Record<number, Record<string, string>> {
+  const problems: Record<number, Record<string, string>> = {};
+  // `members.2.duties.0.sequence` marks the duties of the third member.
+  const pattern = new RegExp(`^${list}(?:\\.(\\d+)(?:\\.(\\w+)(?:\\..*)?)?)?$`);
+  for (const { field, code } of errors) {
+    const match = pattern.exec(field);
+    if (!match) continue;
+    const row = match[1] === undefined ? -1 : Number(match[1]);
+    (problems[row] ??= {})[match[2] ?? "row"] ??= code;
+  }
+  return problems;
+}
+
+/**
+ * What a failed save tells the screen: the business code for the banner, the refused fields of the
+ * terms form, and every field problem for the steps that read rows from it. Anything that is not an
+ * API answer (network down) is UNKNOWN with no fields.
+ */
+export function problemOf(error: unknown): {
+  code: string;
+  fields: Record<string, string>;
+  issues: FieldIssue[];
+} {
+  if (!(error instanceof ApiError))
+    return { code: "UNKNOWN", fields: {}, issues: [] };
+  // A 400 carries `REQUIRED:title`; the field list says the same per field.
+  return {
+    code: error.code.split(":")[0],
+    fields: fieldProblems(error.errors),
+    issues: error.errors,
+  };
+}

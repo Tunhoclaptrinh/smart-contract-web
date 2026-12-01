@@ -1,0 +1,109 @@
+/* The two parties face each other; the line between them fills as they confirm. */
+.strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(48px, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.party {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.left {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.right {
+  grid-column: 3;
+  grid-row: 1;
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--color-border-strong);
+  color: var(--color-text-faint);
+  background: var(--color-surface);
+}
+
+.confirmed .mark {
+  border-color: var(--color-success);
+  background: var(--color-success);
+  color: var(--color-on-solid);
+}
+
+.name {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.status {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.confirmed .status {
+  color: var(--color-success-strong);
+}
+
+/* Half a line per confirmation: empty, half, full. */
+.bridge {
+  grid-column: 2;
+  grid-row: 1;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--color-success) var(--left, 0%),
+    var(--color-border) var(--left, 0%) var(--right, 100%),
+    var(--color-success) var(--right, 100%)
+  );
+}
+
+.note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.agreed {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.agreed .note {
+  color: var(--color-success-strong);
+  font-weight: 600;
+}
+
+@media (max-width: 575px) {
+  .strip {
+    grid-template-columns: 1fr;
+  }
+  .bridge {
+    display: none;
+  }
+  .left,
+  .right {
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: row;
+    text-align: left;
+  }
+}

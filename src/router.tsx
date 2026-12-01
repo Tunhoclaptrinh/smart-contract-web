@@ -65,6 +65,26 @@ function pages() {
         ],
       ] as const
     ).map(([path, load]) => ({ path, lazy: () => load().then(asRoute) })),
+    {
+      path: "/execution/contracts",
+      lazy: () =>
+        import("@/features/milestones/pages/ExecutionsPage").then(asRoute),
+    },
+    {
+      path: "/execution/contracts/:contractId",
+      lazy: () =>
+        import("@/features/milestones/pages/ContractDetailPage").then(asRoute),
+    },
+    {
+      path: "/tasks",
+      lazy: () =>
+        import("@/features/milestones/pages/TaskInboxPage").then(asRoute),
+    },
+    {
+      path: "/submissions/:milestoneId",
+      lazy: () =>
+        import("@/features/milestones/pages/MilestoneActionPage").then(asRoute),
+    },
     // Platform base: the generic CRUD screen for every resource and the permission matrix.
     // Business screens are added here, one lazy route each, as they are moved in.
     {
@@ -81,6 +101,16 @@ function pages() {
       path: "/contracts",
       lazy: () =>
         import("@/features/contracts/pages/ContractListPage").then(asRoute),
+    },
+    {
+      path: "/contracts/new",
+      lazy: () =>
+        import("@/features/contracts/pages/ContractDraftPage").then(asRoute),
+    },
+    {
+      path: "/contracts/:id",
+      lazy: () =>
+        import("@/features/contracts/pages/ContractReviewPage").then(asRoute),
     },
     {
       path: "/account",
