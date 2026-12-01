@@ -1,0 +1,112 @@
+[
+  {
+    "route": "/login",
+    "formFactor": "mobile",
+    "finalUrl": "http://127.0.0.1:4173/login",
+    "score": 78,
+    "fcpMs": 3435,
+    "lcpMs": 3435,
+    "tbtMs": 295,
+    "cls": 0.0083,
+    "siMs": 3435
+  },
+  {
+    "route": "/login",
+    "formFactor": "desktop",
+    "finalUrl": "http://127.0.0.1:4173/login",
+    "score": 100,
+    "fcpMs": 277,
+    "lcpMs": 277,
+    "tbtMs": 12,
+    "cls": 0.0096,
+    "siMs": 277
+  },
+  {
+    "route": "/contracts",
+    "formFactor": "mobile",
+    "finalUrl": "http://127.0.0.1:4173/contracts",
+    "score": 86,
+    "fcpMs": 1031,
+    "lcpMs": 2011,
+    "tbtMs": 529,
+    "cls": 0,
+    "siMs": 1124
+  },
+  {
+    "route": "/contracts",
+    "formFactor": "desktop",
+    "finalUrl": "http://127.0.0.1:4173/contracts",
+    "score": 100,
+    "fcpMs": 273,
+    "lcpMs": 561,
+    "tbtMs": 62,
+    "cls": 0.0004,
+    "siMs": 460
+  },
+  {
+    "route": "/contracts/B010-2026-0014",
+    "formFactor": "mobile",
+    "finalUrl": "http://127.0.0.1:4173/contracts/B010-2026-0014",
+    "score": 91,
+    "fcpMs": 1019,
+    "lcpMs": 2055,
+    "tbtMs": 362,
+    "cls": 0,
+    "siMs": 1194
+  },
+  {
+    "route": "/contracts/B010-2026-0014",
+    "formFactor": "desktop",
+    "finalUrl": "http://127.0.0.1:4173/contracts/B010-2026-0014",
+    "score": 100,
+    "fcpMs": 272,
+    "lcpMs": 552,
+    "tbtMs": 15,
+    "cls": 0.0006,
+    "siMs": 429
+  },
+  {
+    "route": "/execution/contracts/CT0005",
+    "formFactor": "mobile",
+    "finalUrl": "http://127.0.0.1:4173/execution/contracts/CT0005",
+    "score": 92,
+    "fcpMs": 1026,
+    "lcpMs": 1855,
+    "tbtMs": 344,
+    "cls": 0,
+    "siMs": 1026
+  },
+  {
+    "route": "/execution/contracts/CT0005",
+    "formFactor": "desktop",
+    "finalUrl": "http://127.0.0.1:4173/execution/contracts/CT0005",
+    "score": 100,
+    "fcpMs": 277,
+    "lcpMs": 523,
+    "tbtMs": 26,
+    "cls": 0,
+    "siMs": 299
+  },
+  {
+    "route": "/execution/contracts",
+    "formFactor": "mobile",
+    "finalUrl": "http://127.0.0.1:4173/execution/contracts",
+    "score": 92,
+    "fcpMs": 1027,
+    "lcpMs": 2090,
+    "tbtMs": 315,
+    "cls": 0.0045,
+    "siMs": 1148
+  },
+  {
+    "route": "/execution/contracts",
+    "formFactor": "desktop",
+    "finalUrl": "http://127.0.0.1:4173/execution/contracts",
+    "score": 100,
+    "fcpMs": 294,
+    "lcpMs": 294,
+    "tbtMs": 78,
+    "cls": 0.0078,
+    "siMs": 533
+  }
+]

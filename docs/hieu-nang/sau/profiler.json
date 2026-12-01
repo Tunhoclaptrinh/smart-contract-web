@@ -1,0 +1,155 @@
+{
+  "milestones-1000": {
+    "commits": 8,
+    "totalActualMs": 173.02,
+    "maxCommitMs": 90.04,
+    "records": [
+      {
+        "id": "milestones-1000",
+        "phase": "mount",
+        "actualDurationMs": 49.98,
+        "baseDurationMs": 43.12
+      },
+      {
+        "id": "milestones-1000",
+        "phase": "update",
+        "actualDurationMs": 90.04,
+        "baseDurationMs": 68.41
+      },
+      {
+        "id": "milestones-1000",
+        "phase": "update",
+        "actualDurationMs": 1.77,
+        "baseDurationMs": 65.12
+      },
+      {
+        "id": "milestones-1000",
+        "phase": "update",
+        "actualDurationMs": 0.22,
+        "baseDurationMs": 64.41
+      },
+      {
+        "id": "milestones-1000",
+        "phase": "update",
+        "actualDurationMs": 0.01,
+        "baseDurationMs": 64.41
+      },
+      {
+        "id": "milestones-1000",
+        "phase": "update",
+        "actualDurationMs": 26.19,
+        "baseDurationMs": 19.86
+      },
+      {
+        "id": "milestones-1000",
+        "phase": "update",
+        "actualDurationMs": 0.72,
+        "baseDurationMs": 19.59
+      },
+      {
+        "id": "milestones-1000",
+        "phase": "update",
+        "actualDurationMs": 4.09,
+        "baseDurationMs": 13.3
+      }
+    ]
+  },
+  "audit-1000": {
+    "commits": 5,
+    "totalActualMs": 64.96,
+    "maxCommitMs": 25.96,
+    "records": [
+      {
+        "id": "audit-1000",
+        "phase": "mount",
+        "actualDurationMs": 25.96,
+        "baseDurationMs": 24.01
+      },
+      {
+        "id": "audit-1000",
+        "phase": "nested-update",
+        "actualDurationMs": 0.68,
+        "baseDurationMs": 21.51
+      },
+      {
+        "id": "audit-1000",
+        "phase": "update",
+        "actualDurationMs": 25.84,
+        "baseDurationMs": 20.92
+      },
+      {
+        "id": "audit-1000",
+        "phase": "update",
+        "actualDurationMs": 0.01,
+        "baseDurationMs": 20.92
+      },
+      {
+        "id": "audit-1000",
+        "phase": "update",
+        "actualDurationMs": 12.47,
+        "baseDurationMs": 13.02
+      }
+    ]
+  },
+  "contracts-1000": {
+    "commits": 9,
+    "totalActualMs": 187.43,
+    "maxCommitMs": 85.14,
+    "records": [
+      {
+        "id": "contracts-1000",
+        "phase": "mount",
+        "actualDurationMs": 53.89,
+        "baseDurationMs": 36.33
+      },
+      {
+        "id": "contracts-1000",
+        "phase": "nested-update",
+        "actualDurationMs": 1.99,
+        "baseDurationMs": 30.71
+      },
+      {
+        "id": "contracts-1000",
+        "phase": "update",
+        "actualDurationMs": 0.87,
+        "baseDurationMs": 30.56
+      },
+      {
+        "id": "contracts-1000",
+        "phase": "update",
+        "actualDurationMs": 0.83,
+        "baseDurationMs": 30.51
+      },
+      {
+        "id": "contracts-1000",
+        "phase": "update",
+        "actualDurationMs": 0.01,
+        "baseDurationMs": 6.16
+      },
+      {
+        "id": "contracts-1000",
+        "phase": "update",
+        "actualDurationMs": 85.14,
+        "baseDurationMs": 67
+      },
+      {
+        "id": "contracts-1000",
+        "phase": "nested-update",
+        "actualDurationMs": 4.97,
+        "baseDurationMs": 64.63
+      },
+      {
+        "id": "contracts-1000",
+        "phase": "update",
+        "actualDurationMs": 0.89,
+        "baseDurationMs": 64.75
+      },
+      {
+        "id": "contracts-1000",
+        "phase": "update",
+        "actualDurationMs": 38.84,
+        "baseDurationMs": 39.04
+      }
+    ]
+  }
+}
