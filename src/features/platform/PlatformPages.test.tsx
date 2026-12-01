@@ -140,26 +140,27 @@ describe("platform: accounts", () => {
 
 describe("platform: permission matrix", () => {
   it("shows each permission with the roles that hold it", async () => {
+    const matrix = {
+      version: 1,
+      roles: ["ORG_ADMIN", "AUDITOR"],
+      maxScope: { ORG_ADMIN: "org", AUDITOR: "all" },
+      modules: [
+        {
+          key: "users",
+          permissions: [{ key: "users:create", grants: { ORG_ADMIN: "org" } }],
+        },
+      ],
+    };
     server.use(
-      http.get("*/api/v1/permissions", () =>
-        ok({
-          roles: ["ORG_ADMIN", "AUDITOR"],
-          modules: [
-            {
-              key: "users",
-              permissions: [
-                { key: "users:create", grants: { ORG_ADMIN: "org" } },
-              ],
-            },
-          ],
-        }),
-      ),
+      http.get("*/api/v1/permissions/matrix", () => ok(matrix)),
+      http.get("*/api/v1/permissions/effective", () => ok(matrix)),
+      http.get("*/api/v1/permissions/matrix/history", () => ok([])),
       http.get("*/api/v1/resources/users", () => ok(page([]))),
     );
     renderWithApp(<PermissionMatrixPage />, {
       user: testUser({
         role: "SYSTEM_ADMIN",
-        permissions: ["permissions:read"],
+        permissions: ["administration:update"],
       }),
     });
     expect(await screen.findAllByText("Tạo người dùng")).not.toHaveLength(0);

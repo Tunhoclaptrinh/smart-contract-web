@@ -3,6 +3,7 @@ import {
   AuditOutlined,
   CheckSquareOutlined,
   FileTextOutlined,
+  ScheduleOutlined,
   HomeOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
@@ -110,8 +111,8 @@ function auditNav(role: Role): NavItem {
 const execution: NavItem = {
   key: "execution",
   to: "/execution/contracts",
-  icon: FileTextOutlined,
-  labelKey: "nav.contracts",
+  icon: ScheduleOutlined,
+  labelKey: "nav.execution",
 };
 const executionTasks: NavItem = {
   key: "executionTasks",
@@ -157,15 +158,19 @@ export const navByRole = Object.fromEntries(
  * The permission each screen needs (packages/contracts/permissions.json). A path with no entry
  * is open to every signed-in user; the API still checks every call.
  */
-const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
-  ["/execution/contracts", "contracts:read"],
-  ["/submissions", "contracts:read"],
+export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/tasks", "tasks:read"],
   ["/activity-log", "audit-entries:read"],
-  ["/platform/permissions", "permissions:read"],
-  ["/account/invite", "users:create"],
+  ["/platform/permissions", "administration:update"],
+  ["/audit/overview", "audit-entries:read"],
+  ["/audit/entries", "audit-entries:read"],
+  ["/audit/integrity", "anchors:read"],
+  ["/audit/dlq", "dlq:manage"],
+  ["/execution/contracts", "contracts:read"],
+  ["/submissions", "contracts:read"],
   ["/contracts/new", "contracts:draft-write"],
   ["/contracts", "contracts:read"],
+  ["/account/invite", "users:create"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [
     `/platform/${name}`,
     `${name}:read`,
@@ -180,10 +185,37 @@ export function routeAllowed(path: string, permissions: readonly string[]) {
   return !entry || permissions.includes(entry[1]);
 }
 
-/** The role's sidebar without the screens its permissions do not open. */
+/** Collect every registered screen; role-specific registration must not override live grants. */
+function navigationCatalog(role: Role): NavSection[] {
+  const sections = new Map<string, NavSection>();
+  for (const section of [navByRole[role], ...Object.values(navByRole)].flat()) {
+    let target = sections.get(section.labelKey);
+    if (!target) {
+      target = { ...section, items: [] };
+      sections.set(section.labelKey, target);
+    }
+    for (const item of section.items) {
+      const existing = target.items.find((entry) => entry.key === item.key);
+      if (!existing)
+        target.items.push({ ...item, children: item.children?.slice() });
+      else if (item.children)
+        existing.children = [
+          ...new Map(
+            [...(existing.children ?? []), ...item.children].map((child) => [
+              child.to,
+              child,
+            ]),
+          ).values(),
+        ];
+    }
+  }
+  return [...sections.values()];
+}
+
+/** Only the matrix grants decide which registered screens appear in the sidebar. */
 export function navFor(role: Role, permissions: readonly string[]) {
   const open = (to: string) => routeAllowed(to, permissions);
-  return navByRole[role]
+  return navigationCatalog(role)
     .map((section) => ({
       ...section,
       items: section.items.flatMap((item) => {
