@@ -152,6 +152,74 @@ export function multiplyVndByPercent(
   return divideAndRound(base * num, scale * 100n, rounding).toString();
 }
 
+function parsePercentHundredths(percent: string): bigint {
+  if (typeof percent !== "string")
+    throw new Error("INVALID_PERCENT: expected string");
+  const trimmed = percent.trim();
+  const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(trimmed);
+  if (!match) throw new Error(`INVALID_PERCENT: "${percent}"`);
+  const [, whole, frac = ""] = match;
+  return BigInt(whole) * 100n + BigInt(frac.padEnd(2, "0"));
+}
+
+/** Exact sum of milestone payment percentages in hundredths of a percent (`100.00%` === `10000n`). */
+export function sumPercentHundredths(percents: readonly string[]): bigint {
+  return percents.reduce((sum, pct) => sum + parsePercentHundredths(pct), 0n);
+}
+
+/** True when every milestone share is positive and the split totals exact `100.00%` via `BigInt`. */
+export function isValidPaymentSplitPercent(
+  percents: readonly string[],
+): boolean {
+  if (percents.length === 0) return false;
+  try {
+    let total = 0n;
+    for (const pct of percents) {
+      const value = parsePercentHundredths(pct);
+      if (value <= 0n || value > 10000n) return false;
+      total += value;
+    }
+    return total === 10000n;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Allocates `contractValueVnd` across percentage shares (`100.00%` total) using `BigInt`, rounding
+ * earlier milestones and giving the last milestone the exact remainder so shares equal the total.
+ */
+export function splitVndByPercents(
+  contractValueVnd: MoneyInput,
+  percents: readonly string[],
+  rounding: MoneyRounding = "floor",
+): string[] {
+  if (!isValidPaymentSplitPercent(percents))
+    throw new Error("PAYMENT_SPLIT_INVALID");
+  const total = toVndString(toBigIntVnd(contractValueVnd));
+  let allocated = "0";
+  return percents.map((percent, index) => {
+    const share =
+      index === percents.length - 1
+        ? subtractVnd(total, allocated)
+        : multiplyVndByPercent(total, percent, rounding);
+    allocated = addVnd(allocated, share);
+    return share;
+  });
+}
+
+/** True when exact `BigInt` addition of milestone amounts equals `contractValueVnd`. */
+export function doMilestonesMatchContractVnd(
+  contractValueVnd: MoneyInput,
+  milestoneAmountsVnd: readonly MoneyInput[],
+): boolean {
+  try {
+    return compareVnd(contractValueVnd, addVnd(...milestoneAmountsVnd)) === 0;
+  } catch {
+    return false;
+  }
+}
+
 function groupDigits(digits: string, separator: string): string {
   return digits.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
 }
