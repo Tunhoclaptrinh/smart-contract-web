@@ -358,6 +358,8 @@ export function TermsStep({
     <SplitView
       storageKey="contract-draft-terms"
       defaultStart="46%"
+      // On a phone the form comes first; the document follows it.
+      stackEndFirst
       start={
         <ContractPreview
           terms={{

@@ -316,7 +316,7 @@
       "titlePlaceholder": "e.g. Supply of servers and network equipment",
       "type": "Contract type",
       "typeHint": "The type decides which payment milestones are prepared.",
-      "supplierId": "Supplier code",
+      "supplierId": "Supplier",
       "supplierPlaceholder": "e.g. S015",
       "valueVnd": "Value (VND)",
       "period": "Contract term",

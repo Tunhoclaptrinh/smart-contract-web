@@ -316,7 +316,7 @@
       "titlePlaceholder": "Ví dụ: Cung cấp máy chủ và thiết bị mạng",
       "type": "Loại hợp đồng",
       "typeHint": "Loại quyết định các mốc thanh toán được cắt sẵn.",
-      "supplierId": "Mã nhà cung cấp",
+      "supplierId": "Nhà cung cấp",
       "supplierPlaceholder": "Ví dụ: S015",
       "valueVnd": "Giá trị (VND)",
       "period": "Thời hạn hợp đồng",
