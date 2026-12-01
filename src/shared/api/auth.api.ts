@@ -1,9 +1,23 @@
 import type { AuthResult, Role } from "@scw/contracts";
 import { ApiError as HttpError } from "@scw/api-client";
-import { ACCESS_TOKEN_KEY, platform } from "./platform";
+import { ACCESS_TOKEN_KEY, platform, refreshAccessToken } from "./platform";
 
 const RESTORE_RETRIES = 4;
 import type { User } from "./types";
+
+export type OAuthProvider = "github" | "google";
+
+export interface OAuthLink {
+  provider: OAuthProvider;
+  email: string;
+  displayName: string;
+  linkedAt: string;
+}
+
+export interface OAuthLinksResponse {
+  hasPassword: boolean;
+  links: OAuthLink[];
+}
 
 /** Keeps the access token only; the refresh token stays in its httpOnly cookie. */
 function storeSession(result: AuthResult): User {
@@ -11,8 +25,106 @@ function storeSession(result: AuthResult): User {
   return result.user;
 }
 
+/** Validates redirect targets so OAuth callbacks only navigate to safe app-relative paths. */
+export function sanitizeReturnTo(raw?: string | null, fallback = "/"): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (
+    !trimmed.startsWith("/") ||
+    /^\/(?:%2f|%5c|\/|\\)/i.test(trimmed) ||
+    trimmed.includes("\\") ||
+    /[\u0000-\u001f\u007f]/.test(trimmed)
+  ) {
+    return fallback;
+  }
+  try {
+    const parsed = new URL(trimmed, "https://app.invalid");
+    if (parsed.origin !== "https://app.invalid") return fallback;
+    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  } catch {
+    return fallback;
+  }
+}
+
 export async function signIn(email: string, password: string): Promise<User> {
   return storeSession(await platform.login(email, password));
+}
+
+export async function getProviders(): Promise<OAuthProvider[]> {
+  const result = await platform.get<{ providers?: OAuthProvider[] }>(
+    "/auth/providers",
+  );
+  return result.providers ?? [];
+}
+
+export function getOAuthStartUrl(
+  provider: OAuthProvider,
+  returnTo?: string | null,
+): string {
+  const safeReturnTo = sanitizeReturnTo(returnTo, "/");
+  return `/api/v1/auth/oauth/${encodeURIComponent(provider)}/start?returnTo=${encodeURIComponent(safeReturnTo)}`;
+}
+
+export function startOAuth(
+  provider: OAuthProvider,
+  returnTo?: string | null,
+  redirect: (url: string) => void = (url) => window.location.assign(url),
+): void {
+  redirect(getOAuthStartUrl(provider, returnTo));
+}
+
+export async function exchangeOAuthCode(code: string): Promise<User> {
+  return storeSession(
+    await platform.post<AuthResult>("/auth/oauth/exchange", { code }),
+  );
+}
+
+/** Hydrates a session when an access token arrives via callback fragment rather than exchange code. */
+export async function adoptTokenSession(accessToken: string): Promise<User> {
+  localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+  try {
+    return await platform.get<User>("/auth/me");
+  } catch (error) {
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    throw error;
+  }
+}
+
+export async function getOAuthLinks(): Promise<OAuthLinksResponse> {
+  return platform.get<OAuthLinksResponse>("/auth/oauth/links");
+}
+
+export async function linkProvider(
+  provider: OAuthProvider,
+  returnTo = "/account",
+): Promise<{ authorizeUrl: string; state: string }> {
+  return platform.post<{ authorizeUrl: string; state: string }>(
+    `/auth/oauth/link/${encodeURIComponent(provider)}`,
+    { returnTo: sanitizeReturnTo(returnTo, "/account") },
+  );
+}
+
+export async function unlinkProvider(
+  provider: OAuthProvider,
+): Promise<{ unlinked: true; provider: OAuthProvider }> {
+  return platform.delete<{ unlinked: true; provider: OAuthProvider }>(
+    `/auth/oauth/link/${encodeURIComponent(provider)}`,
+  );
+}
+
+export async function refreshSession(): Promise<User | null> {
+  const token = await refreshAccessToken();
+  if (!token) return null;
+  try {
+    return await platform.get<User>("/auth/me");
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 401) return null;
+    throw error;
+  }
+}
+
+export async function logoutRequest(): Promise<void> {
+  await platform.post("/auth/logout", {}).catch(() => {});
 }
 
 export interface DemoAccount {

@@ -412,6 +412,40 @@
         "INVITATION": "Lời mời"
       }
     },
+    "sso": {
+      "or": "Hoặc",
+      "loadingProviders": "Đang tải phương thức đăng nhập",
+      "continueWith": "Tiếp tục với {{provider}}",
+      "providers": {
+        "github": "GitHub",
+        "google": "Google"
+      },
+      "callbackTitle": "Hoàn tất đăng nhập",
+      "completing": "Đang xác thực phiên đăng nhập…"
+    },
+    "accountPage": {
+      "menu": "Thông tin tài khoản & liên kết",
+      "title": "Tài khoản",
+      "sessionTitle": "Phiên đăng nhập hiện tại",
+      "name": "Họ và tên",
+      "email": "Email",
+      "sessionStatus": "Trạng thái phiên",
+      "sessionActive": "Đang hoạt động",
+      "linkedTitle": "Tài khoản đăng nhập liên kết",
+      "linkedBadge": "Đã liên kết",
+      "notLinkedBadge": "Chưa liên kết",
+      "link": "Liên kết",
+      "unlink": "Gỡ liên kết",
+      "linkAria": "Liên kết tài khoản {{provider}}",
+      "unlinkAria": "Gỡ liên kết tài khoản {{provider}}",
+      "lastAuthNote": "Tài khoản chưa đặt mật khẩu nên cần giữ ít nhất một phương thức đăng nhập liên kết.",
+      "noProviders": "Chưa cấu hình nhà cung cấp đăng nhập nào.",
+      "linkedSuccess": "Đã liên kết tài khoản {{provider}}.",
+      "unlinkConfirmTitle": "Gỡ liên kết {{provider}}?",
+      "unlinkConfirmBody": "Bạn có chắc muốn gỡ liên kết {{provider}} ({{email}}) khỏi tài khoản này?",
+      "unlinkConfirmOk": "Gỡ liên kết",
+      "cancel": "Huỷ"
+    },
     "errors": {
       "INVALID_CREDENTIALS": "Email hoặc mật khẩu không đúng.",
       "ACCOUNT_TEMPORARILY_LOCKED": "Tài khoản tạm khoá 15 phút vì nhập sai mật khẩu nhiều lần.",
@@ -428,7 +462,27 @@
       "OTHER_ORGANIZATION": "Tài khoản thuộc tổ chức khác.",
       "ORGANIZATION_NOT_FOUND": "Không tìm thấy tổ chức.",
       "PERMISSION_DENIED": "Bạn không có quyền làm việc này.",
+      "PROVIDER_DISABLED": "Phương thức đăng nhập này hiện chưa được bật.",
+      "OAUTH_EMAIL_UNVERIFIED": "Email từ nhà cung cấp chưa được xác minh nên không thể đăng nhập.",
+      "INVALID_OAUTH_STATE": "Phiên xác thực đã hết hạn hoặc không hợp lệ. Vui lòng thử lại.",
+      "INVALID_OAUTH_CODE": "Mã xác thực từ nhà cung cấp không hợp lệ hoặc đã dùng.",
+      "OAUTH_EXCHANGE_FAILED": "Không trao đổi được mã xác thực với nhà cung cấp.",
+      "OAUTH_PROFILE_FAILED": "Không đọc được thông tin tài khoản từ nhà cung cấp.",
+      "OAUTH_ALREADY_LINKED": "Tài khoản bên thứ ba này đã liên kết với người dùng khác.",
+      "OAUTH_LINK_NOT_FOUND": "Không tìm thấy liên kết nhà cung cấp này.",
+      "CANNOT_UNLINK_LAST_AUTH": "Không thể gỡ phương thức đăng nhập cuối cùng khi chưa đặt mật khẩu.",
+      "INVALID_RETURN_TO": "Đường dẫn điều hướng không hợp lệ.",
+      "SIGNUP_DISABLED": "Hệ thống không cho phép tự tạo tài khoản mới qua cổng này.",
       "UNKNOWN": "Không thực hiện được. Thử lại sau."
+    }
+  },
+  "money": {
+    "input": {
+      "placeholder": "Nhập số nguyên đồng (VD: 1000000000)",
+      "equivalent": "= {{compact}} đồng",
+      "negativeBlocked": "Chỉ nhận số tiền không âm.",
+      "decimalBlocked": "Chỉ nhận số nguyên đồng, không nhập số thập phân.",
+      "maxExceeded": "Số tiền vượt giới hạn tối đa ({{max}})."
     }
   }
 }

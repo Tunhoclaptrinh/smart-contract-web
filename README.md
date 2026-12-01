@@ -15,7 +15,8 @@ The API is `btl-backend` (`pnpm dev` there, port 3000). Tests never call it: the
 
 ## State and access
 
-- Global client state: Redux Toolkit (`src/shared/state`), the session slice behind `useSession()`. Server data: TanStack Query.
+- Global client state: Redux Toolkit (`src/shared/state`), the session slice (`signInWithPassword`, `completeOAuthLogin`, `refreshSessionThunk`, `signOutSession`, selectors) behind `useSession()`, with cross-tab sign-out sync (`BroadcastChannel` + `storage` event) and single-flight 401 token refresh. Server data: TanStack Query.
+- Authentication screens: `/login`, `/register`, `/auth/callback` (OAuth one-time code exchange / fragment cleanup + relative `returnTo` check), `/account` (active session & linked GitHub/Google providers).
 - Access: route guard (`navConfig` route permissions), `withPermission` for screens, `<Can>` for parts of a screen; the API checks every call again.
 
 ## Layout
@@ -23,7 +24,7 @@ The API is `btl-backend` (`pnpm dev` there, port 3000). Tests never call it: the
 ```
 src/
   features/<area>/   one folder per business area (pages, components, hooks, lib, api)
-  shared/            app shell: api client, auth, layout, ui helpers, lib
+  shared/            app shell: api client, auth, layout, ui helpers (<Money>, <MoneyInput>), lib
   i18n/, locales/    vi and en, one JSON per namespace
 packages/
   ui/                base components, hooks and theme (ported from UniFlow via CodeCash)

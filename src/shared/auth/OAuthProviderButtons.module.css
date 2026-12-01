@@ -1,0 +1,23 @@
+.wrapper {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.providerButton {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.providerButton:focus-visible {
+  outline: 2px solid var(--brand-500, #1677ff);
+  outline-offset: 2px;
+}
