@@ -46,6 +46,10 @@ const FIXTURE_USER = {
     "milestones:read",
     "tasks:read",
     "audit:read",
+    "audit-entries:read",
+    "audit-entries:verify",
+    "anchors:read",
+    "exceptions:read",
     "notifications:read",
   ],
 };
@@ -123,6 +127,45 @@ function apiStub(urlPath) {
     return {
       success: true,
       data: { unreadNotifications: 2, auditEntries: 12, deadLetters: 0 },
+    };
+  if (path === "/executions/c-1")
+    return {
+      success: true,
+      data: {
+        milestones: [
+          {
+            id: "m-1",
+            contractId: "c-1",
+            sequence: 1,
+            dueDate: "2026-12-15",
+            plannedVnd: "1250500000",
+            status: "PENDING_EVALUATION",
+            pending: [],
+          },
+        ],
+      },
+    };
+  if (path === "/audit/verify")
+    return {
+      success: true,
+      data: {
+        chains: [
+          {
+            source: "identity",
+            ok: true,
+            sealed: 4,
+            unsealed: 1,
+            head: { seq: 4, hash: "a".repeat(64) },
+            firstBroken: null,
+            anchor: "MATCH",
+          },
+        ],
+      },
+    };
+  if (path === "/audit/anchors")
+    return {
+      success: true,
+      data: { items: [], total: 0, page: 1, limit: 10, totalPages: 0 },
     };
   if (path === "/tasks")
     return {
@@ -290,7 +333,10 @@ try {
   const routes = [
     { path: "/login", file: "login-390.png", auth: false },
     { path: "/register", file: "register-390.png", auth: false },
-    { path: "/home", file: "home-390.png", auth: true },
+    { path: "/dashboard", file: "dashboard-390.png", auth: true },
+    { path: "/integrity", file: "integrity-390.png", auth: true },
+    { path: "/exceptions", file: "exceptions-390.png", auth: true },
+    { path: "/guide", file: "guide-390.png", auth: true },
     { path: "/contracts", file: "contracts-390.png", auth: true },
     { path: "/execution/contracts", file: "executions-390.png", auth: true },
     { path: "/tasks", file: "tasks-390.png", auth: true },

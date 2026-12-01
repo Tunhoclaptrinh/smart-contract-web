@@ -157,7 +157,9 @@
     },
     "none": "None",
     "open": "Open the trace and act",
-    "searchPlaceholder": "Search contract, milestone, buyer or event ID"
+    "searchPlaceholder": "Search contract, milestone, buyer or event ID",
+    "unavailable": "Execution does not yet provide an exception listing endpoint.",
+    "noApiData": "No data available to display"
   },
   "integrity": {
     "title": "Integrity check",
@@ -388,8 +390,11 @@
       "dispute_resolved": "Dispute resolved",
       "decision_made": "Milestone evaluated",
       "payment_settled": "Payment settled",
-      "payment_failed": "Payment failed"
+      "payment_failed": "Payment failed",
+      "evidence_submitted": "Evidence submitted",
+      "approval_recorded": "Approval recorded"
     },
-    "dlqTruncated": "A queue exceeds the 1,000-entry display limit."
+    "dlqTruncated": "A queue exceeds the 1,000-entry display limit.",
+    "anchorList": "Recorded anchors"
   }
 }

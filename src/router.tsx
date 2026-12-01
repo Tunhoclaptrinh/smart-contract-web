@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { HomeRedirect, RequireAuth } from "@/shared/auth/RequireAuth";
 import RouteErrorPage from "@/shared/pages/RouteErrorPage";
 
@@ -55,15 +55,30 @@ export const router = createBrowserRouter([
 function pages() {
   return [
     { path: "/", element: <HomeRedirect /> },
+    { path: "/home", element: <Navigate to="/dashboard" replace /> },
     {
-      path: "/home",
-      lazy: () => import("@/shared/pages/HomePage").then(asRoute),
+      path: "/dashboard",
+      lazy: () =>
+        import("@/features/dashboard/pages/DashboardPage").then(asRoute),
+    },
+    {
+      path: "/integrity",
+      lazy: () => import("@/features/audit/pages/IntegrityPage").then(asRoute),
+    },
+    { path: "/audit/integrity", element: <Navigate to="/integrity" replace /> },
+    {
+      path: "/exceptions",
+      lazy: () =>
+        import("@/features/audit/pages/ExceptionQueuePage").then(asRoute),
+    },
+    {
+      path: "/guide/:topic?",
+      lazy: () => import("@/features/guide/GuidePage").then(asRoute),
     },
     ...(
       [
         ["/audit/overview", () => import("@/features/audit/DashboardPage")],
         ["/audit/entries", () => import("@/features/audit/ActivityLogPage")],
-        ["/audit/integrity", () => import("@/features/audit/IntegrityPage")],
         ["/audit/dlq", () => import("@/features/audit/DlqPage")],
         [
           "/audit/notifications",

@@ -2,6 +2,8 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **feat(tv6): chuyển Tổng quan, Toàn vẹn, Ngoại lệ và Hướng dẫn từ CodeCash** — kết nối dữ liệu BTL theo quyền, giữ tiền nguyên đồng và thêm kịch bản kiểm thử bốn màn.
+
 - **fix(nav): name the execution menu entry Contract execution** — mục dẫn tới `/execution/contracts` dùng nhãn `nav.execution` ("Thực hiện hợp đồng" / "Contract execution", biểu tượng lịch) thay vì trùng nhãn "Hợp đồng" với danh sách hợp đồng; kèm kịch bản `docs/kich-ban/nav-labels.md` và ảnh chụp
 - **feat(test): add `pnpm screenshots` and the click-through scenario format** — `scripts/screenshots.mjs` chụp mọi route (`docs/kich-ban/routes.json`) ở 1280 px và 390 px trên stack thật, hoặc chạy kịch bản `docs/kich-ban/*.scenario.json` (goto, click, type, press, waitFor, expectText, expectNoText, screenshot); bước hỏng lưu ảnh FAIL và lệnh thoát mã 1; hướng dẫn ở `docs/kich-ban/README.md`; `docs/kich-ban/` được phép sửa ngoài luồng nền để mỗi tính năng thêm kịch bản của mình
 - **perf(features): lazy-load login/layout routes, eliminate milestone CLS, add deferred milestone filter, debounce search, and memoize tables** — chuyển `/login` và `AppLayout` sang `lazy` trong `src/router.tsx`; sửa CLS `0,1768 → 0` trên `ContractDetailPage.tsx` (ổn định breadcrumb theo mã hợp đồng + khung chờ `minHeight: 420`) và bổ sung tìm mốc cục bộ dùng `useDeferredValue` + `startTransition`; thêm debounce 250 ms ở `ExecutionsPage.tsx`; memo hoá cột/tab/hành động ở `ActivityLogPage.tsx`, `ExecutionsPage.tsx` và `ContractListPage.tsx`; bổ sung benchmark `<Profiler>` 1.000 dòng, unit test P5 trong `src/features/perf/` và báo cáo đo lường `docs/bao-cao/P5_HIEU_NANG.md`

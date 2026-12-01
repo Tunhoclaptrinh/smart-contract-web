@@ -1,0 +1,29 @@
+{
+  "name": "tv6-access",
+  "login": "supplier@phuminh.vn",
+  "lang": "vi",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "steps": [
+    {
+      "goto": "/integrity"
+    },
+    {
+      "waitFor": "css=[data-testid=forbidden]"
+    },
+    {
+      "screenshot": "toan-ven-bi-chan"
+    },
+    {
+      "goto": "/exceptions"
+    },
+    {
+      "waitFor": "css=[data-testid=forbidden]"
+    },
+    {
+      "screenshot": "ngoai-le-bi-chan"
+    }
+  ]
+}

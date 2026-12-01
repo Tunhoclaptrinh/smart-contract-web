@@ -1,0 +1,32 @@
+{
+  "name": "tv6-guide",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/guide"
+    },
+    {
+      "expectText": "Bắt đầu"
+    },
+    {
+      "screenshot": "bat-dau"
+    },
+    {
+      "goto": "/guide/integrity"
+    },
+    {
+      "expectText": "Mỗi thẻ hiển thị"
+    },
+    {
+      "screenshot": "toan-ven"
+    },
+    {
+      "goto": "/guide/no-topic"
+    },
+    {
+      "expectText": "Bắt đầu"
+    }
+  ]
+}

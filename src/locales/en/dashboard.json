@@ -147,7 +147,9 @@
       "HELD": "On hold",
       "PAYABLE": "Eligible",
       "PAID": "Paid",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "UPCOMING": "Upcoming",
+      "COMPLETED": "Completed"
     }
   },
   "spread": {
@@ -184,5 +186,17 @@
       "overdue": "Overdue milestones",
       "dueSoon": "Milestones due soon"
     }
+  },
+  "btl": {
+    "contracts": "Contracts in execution",
+    "contractValue": "Total contract value",
+    "milestones": "Execution milestones",
+    "overdue": "Overdue milestones",
+    "unread": "Unread notifications",
+    "taskError": "Could not load tasks. Try reloading.",
+    "distribution": "Value distribution by milestone due status",
+    "planned": "Planned value",
+    "estimate": "Estimated from {{count}} contracts in your scope.",
+    "capped": "Estimated from the first {{count}} contracts in your scope."
   }
 }
