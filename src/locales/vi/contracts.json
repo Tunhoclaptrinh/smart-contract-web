@@ -373,7 +373,10 @@
       "addSigner": "Thêm người ký",
       "remove": "Xoá",
       "milestoneNo": "Mốc {{no}}",
-      "save": "Lưu thành viên & người ký"
+      "save": "Lưu thành viên & người ký",
+      "signerOrder": "Lượt ký {{order}}",
+      "signerPick": "Chọn thành viên ký",
+      "signerCount": "{{count}}/{{max}} người ký"
     },
     "toReview": "Xem và gửi rà soát"
   },

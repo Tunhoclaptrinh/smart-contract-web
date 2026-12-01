@@ -373,7 +373,10 @@
       "addSigner": "Add signer",
       "remove": "Remove",
       "milestoneNo": "Milestone {{no}}",
-      "save": "Save members & signers"
+      "save": "Save members & signers",
+      "signerOrder": "Signing turn {{order}}",
+      "signerPick": "Pick the member who signs",
+      "signerCount": "{{count}}/{{max}} signers"
     },
     "toReview": "View and send for review"
   },
