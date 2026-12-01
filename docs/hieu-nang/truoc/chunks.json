@@ -1,0 +1,426 @@
+[
+  {
+    "file": "vendor-antd-B4k1iC-H.js",
+    "type": "js",
+    "rawBytes": 1195552,
+    "rawKb": 1167.53,
+    "gzipBytes": 375781,
+    "gzipKb": 366.97
+  },
+  {
+    "file": "vendor-react-CtHy6ood.js",
+    "type": "js",
+    "rawBytes": 311820,
+    "rawKb": 304.51,
+    "gzipBytes": 97415,
+    "gzipKb": 95.13
+  },
+  {
+    "file": "src-BBAIrb7Z.js",
+    "type": "js",
+    "rawBytes": 191882,
+    "rawKb": 187.38,
+    "gzipBytes": 59280,
+    "gzipKb": 57.89
+  },
+  {
+    "file": "vendor-7qP86UFx.js",
+    "type": "js",
+    "rawBytes": 143041,
+    "rawKb": 139.69,
+    "gzipBytes": 45595,
+    "gzipKb": 44.53
+  },
+  {
+    "file": "src-BB2VNM3j.js",
+    "type": "js",
+    "rawBytes": 53898,
+    "rawKb": 52.63,
+    "gzipBytes": 17013,
+    "gzipKb": 16.61
+  },
+  {
+    "file": "index-D5aFiY1B.js",
+    "type": "js",
+    "rawBytes": 49165,
+    "rawKb": 48.01,
+    "gzipBytes": 16668,
+    "gzipKb": 16.28
+  },
+  {
+    "file": "index-Dsfg7PUY.css",
+    "type": "css",
+    "rawBytes": 25480,
+    "rawKb": 24.88,
+    "gzipBytes": 5974,
+    "gzipKb": 5.83
+  },
+  {
+    "file": "ResourcePage-BX2XWXx0.js",
+    "type": "js",
+    "rawBytes": 23722,
+    "rawKb": 23.17,
+    "gzipBytes": 8624,
+    "gzipKb": 8.42
+  },
+  {
+    "file": "ContractDraftPage-JENqgJRh.js",
+    "type": "js",
+    "rawBytes": 13985,
+    "rawKb": 13.66,
+    "gzipBytes": 4764,
+    "gzipKb": 4.65
+  },
+  {
+    "file": "session-ByoccCxv.js",
+    "type": "js",
+    "rawBytes": 13523,
+    "rawKb": 13.21,
+    "gzipBytes": 5075,
+    "gzipKb": 4.96
+  },
+  {
+    "file": "ContractReviewPage-kLePnSOL.js",
+    "type": "js",
+    "rawBytes": 11637,
+    "rawKb": 11.36,
+    "gzipBytes": 4301,
+    "gzipKb": 4.2
+  },
+  {
+    "file": "draftForm-BL9b5pQn.js",
+    "type": "js",
+    "rawBytes": 7549,
+    "rawKb": 7.37,
+    "gzipBytes": 2839,
+    "gzipKb": 2.77
+  },
+  {
+    "file": "PermissionMatrixPage-D_t6Eqef.js",
+    "type": "js",
+    "rawBytes": 6790,
+    "rawKb": 6.63,
+    "gzipBytes": 2826,
+    "gzipKb": 2.76
+  },
+  {
+    "file": "AccountPage-CVRq-V8C.js",
+    "type": "js",
+    "rawBytes": 5502,
+    "rawKb": 5.37,
+    "gzipBytes": 1966,
+    "gzipKb": 1.92
+  },
+  {
+    "file": "MilestoneActionPage-ZJxpmUKP.js",
+    "type": "js",
+    "rawBytes": 5070,
+    "rawKb": 4.95,
+    "gzipBytes": 1923,
+    "gzipKb": 1.88
+  },
+  {
+    "file": "RegisterPage-BL-Q4XOe.js",
+    "type": "js",
+    "rawBytes": 4356,
+    "rawKb": 4.25,
+    "gzipBytes": 1676,
+    "gzipKb": 1.64
+  },
+  {
+    "file": "InviteMemberPage-BR9k3z_s.js",
+    "type": "js",
+    "rawBytes": 3835,
+    "rawKb": 3.75,
+    "gzipBytes": 1551,
+    "gzipKb": 1.51
+  },
+  {
+    "file": "useListQuery-BKu69W90.js",
+    "type": "js",
+    "rawBytes": 3797,
+    "rawKb": 3.71,
+    "gzipBytes": 1912,
+    "gzipKb": 1.87
+  },
+  {
+    "file": "ContractListPage-w5mMxOxG.js",
+    "type": "js",
+    "rawBytes": 3634,
+    "rawKb": 3.55,
+    "gzipBytes": 1639,
+    "gzipKb": 1.6
+  },
+  {
+    "file": "vendor-zaQG1mQc.css",
+    "type": "css",
+    "rawBytes": 3606,
+    "rawKb": 3.52,
+    "gzipBytes": 2268,
+    "gzipKb": 2.21
+  },
+  {
+    "file": "field-validation-9hIp9TzR.js",
+    "type": "js",
+    "rawBytes": 2598,
+    "rawKb": 2.54,
+    "gzipBytes": 1129,
+    "gzipKb": 1.1
+  },
+  {
+    "file": "OAuthCallbackPage-DgJASm2U.js",
+    "type": "js",
+    "rawBytes": 2349,
+    "rawKb": 2.29,
+    "gzipBytes": 1164,
+    "gzipKb": 1.14
+  },
+  {
+    "file": "AcceptInvitationPage-DJHNr4IC.js",
+    "type": "js",
+    "rawBytes": 1985,
+    "rawKb": 1.94,
+    "gzipBytes": 1046,
+    "gzipKb": 1.02
+  },
+  {
+    "file": "ContractDetailPage-lb0AIQYW.js",
+    "type": "js",
+    "rawBytes": 1982,
+    "rawKb": 1.94,
+    "gzipBytes": 979,
+    "gzipKb": 0.96
+  },
+  {
+    "file": "states-D6fu01iX.js",
+    "type": "js",
+    "rawBytes": 1962,
+    "rawKb": 1.92,
+    "gzipBytes": 1066,
+    "gzipKb": 1.04
+  },
+  {
+    "file": "ChangePasswordPage-Di3sY7wM.js",
+    "type": "js",
+    "rawBytes": 1653,
+    "rawKb": 1.61,
+    "gzipBytes": 790,
+    "gzipKb": 0.77
+  },
+  {
+    "file": "ContractReviewPage-DkF1_X2O.css",
+    "type": "css",
+    "rawBytes": 1652,
+    "rawKb": 1.61,
+    "gzipBytes": 592,
+    "gzipKb": 0.58
+  },
+  {
+    "file": "HomePage-Cgm9C9ie.js",
+    "type": "js",
+    "rawBytes": 1643,
+    "rawKb": 1.6,
+    "gzipBytes": 788,
+    "gzipKb": 0.77
+  },
+  {
+    "file": "TaskInboxPage-DH7uHKSK.js",
+    "type": "js",
+    "rawBytes": 1525,
+    "rawKb": 1.49,
+    "gzipBytes": 815,
+    "gzipKb": 0.8
+  },
+  {
+    "file": "ExecutionsPage-Cz8HQOst.js",
+    "type": "js",
+    "rawBytes": 1522,
+    "rawKb": 1.49,
+    "gzipBytes": 820,
+    "gzipKb": 0.8
+  },
+  {
+    "file": "NotificationsPage-9k92t7OQ.js",
+    "type": "js",
+    "rawBytes": 1496,
+    "rawKb": 1.46,
+    "gzipBytes": 809,
+    "gzipKb": 0.79
+  },
+  {
+    "file": "DlqPage-CYBkS5mr.js",
+    "type": "js",
+    "rawBytes": 1494,
+    "rawKb": 1.46,
+    "gzipBytes": 787,
+    "gzipKb": 0.77
+  },
+  {
+    "file": "ForgotPasswordPage-DSiKeyvB.js",
+    "type": "js",
+    "rawBytes": 1448,
+    "rawKb": 1.41,
+    "gzipBytes": 741,
+    "gzipKb": 0.72
+  },
+  {
+    "file": "audit-ui-CQ3kTdVa.js",
+    "type": "js",
+    "rawBytes": 1382,
+    "rawKb": 1.35,
+    "gzipBytes": 716,
+    "gzipKb": 0.7
+  },
+  {
+    "file": "ActivityLogPage-WrzgBdQZ.js",
+    "type": "js",
+    "rawBytes": 1309,
+    "rawKb": 1.28,
+    "gzipBytes": 722,
+    "gzipKb": 0.71
+  },
+  {
+    "file": "AppPage-zCdqhUQ5.js",
+    "type": "js",
+    "rawBytes": 1295,
+    "rawKb": 1.26,
+    "gzipBytes": 645,
+    "gzipKb": 0.63
+  },
+  {
+    "file": "ResetPasswordPage-CHl8hL4F.js",
+    "type": "js",
+    "rawBytes": 1263,
+    "rawKb": 1.23,
+    "gzipBytes": 720,
+    "gzipKb": 0.7
+  },
+  {
+    "file": "IntegrityPage-DwumXynO.js",
+    "type": "js",
+    "rawBytes": 1209,
+    "rawKb": 1.18,
+    "gzipBytes": 647,
+    "gzipKb": 0.63
+  },
+  {
+    "file": "SignerOrderActions-CxfGRtHM.js",
+    "type": "js",
+    "rawBytes": 1171,
+    "rawKb": 1.14,
+    "gzipBytes": 458,
+    "gzipKb": 0.45
+  },
+  {
+    "file": "AccountPage--CY7l6Lr.css",
+    "type": "css",
+    "rawBytes": 995,
+    "rawKb": 0.97,
+    "gzipBytes": 454,
+    "gzipKb": 0.44
+  },
+  {
+    "file": "TableRowActions-DCkLkOTR.js",
+    "type": "js",
+    "rawBytes": 930,
+    "rawKb": 0.91,
+    "gzipBytes": 520,
+    "gzipKb": 0.51
+  },
+  {
+    "file": "Can-uMeEOwLq.js",
+    "type": "js",
+    "rawBytes": 911,
+    "rawKb": 0.89,
+    "gzipBytes": 495,
+    "gzipKb": 0.48
+  },
+  {
+    "file": "DashboardPage-B5k_1FAa.js",
+    "type": "js",
+    "rawBytes": 911,
+    "rawKb": 0.89,
+    "gzipBytes": 508,
+    "gzipKb": 0.5
+  },
+  {
+    "file": "api-BRhku38j.js",
+    "type": "js",
+    "rawBytes": 864,
+    "rawKb": 0.84,
+    "gzipBytes": 379,
+    "gzipKb": 0.37
+  },
+  {
+    "file": "PageState-8XUv0zYp.js",
+    "type": "js",
+    "rawBytes": 672,
+    "rawKb": 0.66,
+    "gzipBytes": 394,
+    "gzipKb": 0.38
+  },
+  {
+    "file": "rolldown-runtime-WkwZ5CU-.js",
+    "type": "js",
+    "rawBytes": 599,
+    "rawKb": 0.58,
+    "gzipBytes": 368,
+    "gzipKb": 0.36
+  },
+  {
+    "file": "NotFoundPage-C58u5dIh.js",
+    "type": "js",
+    "rawBytes": 540,
+    "rawKb": 0.53,
+    "gzipBytes": 333,
+    "gzipKb": 0.33
+  },
+  {
+    "file": "statLayout-uMTyVVPL.js",
+    "type": "js",
+    "rawBytes": 462,
+    "rawKb": 0.45,
+    "gzipBytes": 328,
+    "gzipKb": 0.32
+  },
+  {
+    "file": "ToneTag-DEJ1exI1.js",
+    "type": "js",
+    "rawBytes": 321,
+    "rawKb": 0.31,
+    "gzipBytes": 239,
+    "gzipKb": 0.23
+  },
+  {
+    "file": "useDocumentTitle-Ea6HwdHE.js",
+    "type": "js",
+    "rawBytes": 275,
+    "rawKb": 0.27,
+    "gzipBytes": 227,
+    "gzipKb": 0.22
+  },
+  {
+    "file": "ResourcePage-Bgra3b2Z.css",
+    "type": "css",
+    "rawBytes": 264,
+    "rawKb": 0.26,
+    "gzipBytes": 196,
+    "gzipKb": 0.19
+  },
+  {
+    "file": "ExecutionsPage-BIqwGaPt.css",
+    "type": "css",
+    "rawBytes": 247,
+    "rawKb": 0.24,
+    "gzipBytes": 184,
+    "gzipKb": 0.18
+  },
+  {
+    "file": "ExecutionsPage.module-DgXWjuCl.js",
+    "type": "js",
+    "rawBytes": 44,
+    "rawKb": 0.04,
+    "gzipBytes": 61,
+    "gzipKb": 0.06
+  }
+]

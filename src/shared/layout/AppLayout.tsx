@@ -1,5 +1,5 @@
 import { ApiForbiddenBoundary } from "@/shared/auth/Forbidden";
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import {
   App,
   Avatar,
@@ -42,8 +42,14 @@ import { initialsOf } from "../lib/initials";
 import { useOnboarding } from "../onboarding/OnboardingContext";
 import { BrandMark } from "../ui/BrandMark";
 import { navFor, type NavItem } from "./navConfig";
-import { NotificationDrawer } from "./NotificationDrawer";
+import { prefetchRoute } from "./routePrefetch";
 import { useNotifications } from "./useNotifications";
+
+const NotificationDrawer = lazy(() =>
+  import("./NotificationDrawer").then((module) => ({
+    default: module.NotificationDrawer,
+  })),
+);
 import { useLiveUpdates } from "./useLiveUpdates";
 import { PageChromeContext, type PageChrome } from "./pageChrome";
 import { PreferenceControls } from "./PreferenceControls";
@@ -147,7 +153,14 @@ export function AppLayout() {
           label: label(item),
           children: item.children.map((child) => ({
             key: child.to,
-            label: label(child),
+            label: (
+              <span
+                onMouseEnter={() => prefetchRoute(child.to)}
+                onFocus={() => prefetchRoute(child.to)}
+              >
+                {label(child)}
+              </span>
+            ),
             onClick: () => go(child.to),
           })),
         }
@@ -155,7 +168,11 @@ export function AppLayout() {
           key: item.key,
           icon: <item.icon />,
           label: (
-            <span className={styles.menuLabel}>
+            <span
+              className={styles.menuLabel}
+              onMouseEnter={() => prefetchRoute(item.to)}
+              onFocus={() => prefetchRoute(item.to)}
+            >
               {label(item)}
               {item.badge && pendingCount > 0 ? (
                 <Badge count={pendingCount} size="small" />
@@ -387,16 +404,18 @@ export function AppLayout() {
         </Layout.Content>
       </Layout>
 
-      {showNotifications ? (
-        <NotificationDrawer
-          open={notificationsOpen}
-          userId={user.id}
-          permissions={user.permissions}
-          feed={feed}
-          live={live}
-          inboxPath={inbox?.to ?? "/tasks"}
-          onClose={() => setNotificationsOpen(false)}
-        />
+      {showNotifications && notificationsOpen ? (
+        <Suspense fallback={null}>
+          <NotificationDrawer
+            open={notificationsOpen}
+            userId={user.id}
+            permissions={user.permissions}
+            feed={feed}
+            live={live}
+            inboxPath={inbox?.to ?? "/tasks"}
+            onClose={() => setNotificationsOpen(false)}
+          />
+        </Suspense>
       ) : null}
     </Layout>
   );

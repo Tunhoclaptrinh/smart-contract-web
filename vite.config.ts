@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { visualizer } from "rollup-plugin-visualizer";
 import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 
@@ -18,8 +19,45 @@ const { version } = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8"),
 ) as { version: string };
 
+/** Preload primary Latin and Vietnamese Plus Jakarta Sans woff2 faces to avoid font-discovery delay on LCP. */
+function preloadFontsPlugin(): Plugin {
+  return {
+    name: "preload-primary-fonts",
+    enforce: "post",
+    transformIndexHtml(html, ctx) {
+      if (!ctx.bundle) return html;
+      const links = Object.keys(ctx.bundle)
+        .filter((file) =>
+          /assets\/plus-jakarta-sans-(latin|vietnamese)-wght-normal-.*\.woff2$/.test(
+            file,
+          ),
+        )
+        .sort()
+        .map(
+          (file) =>
+            `    <link rel="preload" href="/${file}" as="font" type="font/woff2" crossorigin />`,
+        );
+      return links.length
+        ? html.replace("</head>", `${links.join("\n")}\n  </head>`)
+        : html;
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    preloadFontsPlugin(),
+    ...(process.env.ANALYZE === "1"
+      ? [
+          visualizer({
+            filename: "docs/hieu-nang/bundle-visualizer.html",
+            gzipSize: true,
+            open: false,
+          }),
+        ]
+      : []),
+  ],
   define: { __APP_VERSION__: JSON.stringify(version) },
   resolve: {
     // Share singleton contexts across workspace packages and their pnpm peer variants.
@@ -72,7 +110,37 @@ export default defineConfig({
             {
               name: "vendor-react",
               test: /node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/,
+              priority: 40,
+            },
+            {
+              name: "vendor-icons",
+              test: /node_modules[\\/]@ant-design[\\/]icons/,
+              priority: 35,
+            },
+            {
+              name: "vendor-tanstack",
+              test: /node_modules[\\/]@tanstack[\\/]/,
               priority: 30,
+            },
+            {
+              name: "vendor-state",
+              test: /node_modules[\\/](@reduxjs[\\/]toolkit|react-redux)[\\/]/,
+              priority: 28,
+            },
+            {
+              name: "vendor-i18n",
+              test: /node_modules[\\/](i18next|react-i18next|i18next-browser-languagedetector)[\\/]/,
+              priority: 26,
+            },
+            {
+              name: "scw-ui",
+              test: /packages[\\/]ui[\\/]src[\\/]/,
+              priority: 15,
+            },
+            {
+              name: "scw-contracts",
+              test: /packages[\\/]contracts[\\/]src[\\/]/,
+              priority: 15,
             },
             {
               name: "vendor-antd",
