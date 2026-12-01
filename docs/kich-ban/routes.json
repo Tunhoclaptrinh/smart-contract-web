@@ -1,0 +1,10 @@
+[
+  { "name": "login", "path": "/login", "auth": false },
+  { "name": "home", "path": "/home" },
+  { "name": "contracts", "path": "/contracts" },
+  { "name": "contract-new", "path": "/contracts/new" },
+  { "name": "executions", "path": "/execution/contracts" },
+  { "name": "tasks", "path": "/tasks" },
+  { "name": "audit", "path": "/audit/overview" },
+  { "name": "account", "path": "/account" }
+]

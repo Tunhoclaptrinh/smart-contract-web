@@ -17,7 +17,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm coverage && pnpm build",
     "check:budget": "node scripts/check-bundle-budget.mjs",
     "check:base": "node scripts/check-base-untouched.mjs",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.0.0",
