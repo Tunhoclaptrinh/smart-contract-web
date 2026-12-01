@@ -148,6 +148,22 @@ describe("drafting a contract", () => {
     expect(String(body.startDate)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it("the sample button fills the empty fields only, and the preview follows", async () => {
+    serveTemplates();
+    renderDraft();
+    const user = userEvent.setup();
+    await user.type(await screen.findByTestId("terms-title"), "Tên của tôi");
+    await user.click(screen.getByTestId("demo-fill"));
+    // A typed title is kept; the empty value is filled and shown on the paper.
+    expect(screen.getByTestId("terms-title")).toHaveValue("Tên của tôi");
+    expect(screen.getByTestId("contract-preview")).toHaveTextContent(
+      "1.000.000.000 đồng",
+    );
+    expect(screen.getByTestId("contract-preview")).toHaveTextContent(
+      "Tên của tôi",
+    );
+  });
+
   it("shows the value grouped and sends the digits as whole VND", async () => {
     serveTemplates();
     let body: Record<string, unknown> = {};
