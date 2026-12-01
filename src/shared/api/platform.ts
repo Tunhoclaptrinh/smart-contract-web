@@ -2,24 +2,38 @@ import { ApiClient } from "@scw/api-client";
 
 export const ACCESS_TOKEN_KEY = "scw.accessToken";
 
+let inflightRefresh: Promise<string | null> | null = null;
+
 /**
  * Gets a new access token with the refresh token, which only the browser holds (httpOnly cookie
- * `sc_refresh`, sent to /api/v1/auth only). Null when the session is over.
+ * `sc_refresh`, sent to /api/v1/auth only). Null when the session is over. Coalesces concurrent
+ * calls so refresh rotation runs at most once in parallel.
  */
 export async function refreshAccessToken(): Promise<string | null> {
-  const response = await fetch("/api/v1/auth/refresh", {
-    method: "POST",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json" },
-    body: "{}",
-  });
-  if (!response.ok) return null;
-  const body = (await response.json()) as {
-    data?: { accessToken?: string; token?: string };
-  };
-  const token = body.data?.accessToken ?? body.data?.token ?? null;
-  if (token) localStorage.setItem(ACCESS_TOKEN_KEY, token);
-  return token;
+  if (!inflightRefresh) {
+    inflightRefresh = (async () => {
+      try {
+        const response = await fetch("/api/v1/auth/refresh", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        });
+        if (!response.ok) return null;
+        const body = (await response.json()) as {
+          data?: { accessToken?: string; token?: string };
+        };
+        const token = body.data?.accessToken ?? body.data?.token ?? null;
+        if (token) localStorage.setItem(ACCESS_TOKEN_KEY, token);
+        return token;
+      } catch {
+        return null;
+      } finally {
+        inflightRefresh = null;
+      }
+    })();
+  }
+  return inflightRefresh;
 }
 
 /**
