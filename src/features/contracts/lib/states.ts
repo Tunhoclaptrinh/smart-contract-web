@@ -32,3 +32,30 @@ export const isEditableDraft = (state: ContractState) =>
 /** The terms are still being drafted or discussed: the screen to open is the review. */
 export const isOpenForReview = (state: ContractState) =>
   isEditableDraft(state) || state === "IN_REVIEW";
+
+/** Who the contract waits on in each state, as the review and signing go (PHAN_TICH_THIET_KE §5.1). */
+export type Waiting = "BUYER" | "BOTH" | "SIGNERS" | "EXECUTION" | null;
+export const WAITING_ON: Record<ContractState, Waiting> = {
+  DRAFT: "BUYER",
+  CHANGES_REQUESTED: "BUYER",
+  IN_REVIEW: "BOTH",
+  AGREED: "SIGNERS",
+  SIGNING: "SIGNERS",
+  ACTIVE: "EXECUTION",
+  CANCELLED: null,
+};
+
+/**
+ * Whether the next step is the caller's: the buyer's drafters edit a draft, a member of either
+ * party confirms in review or signs. A reader of neither party never has a turn.
+ */
+export function isMyTurn(
+  state: ContractState,
+  party: Party | null,
+  canDraft: boolean,
+): boolean {
+  const on = WAITING_ON[state];
+  if (!party) return false;
+  if (on === "BUYER") return party === "BUYER" && canDraft;
+  return on === "BOTH" || on === "SIGNERS";
+}

@@ -1,4 +1,9 @@
-import type { ListPage, ListQuery } from "@scw/contracts";
+import {
+  MAX_PAGE_SIZE,
+  type Entity,
+  type ListPage,
+  type ListQuery,
+} from "@scw/contracts";
 import { platform } from "@/shared/api/platform";
 import { listParams, toListPage } from "./lib/listing";
 import type {
@@ -83,3 +88,30 @@ export const listComments = (id: string) =>
 /** A member adds to the thread while the terms are discussed (409 CONTRACT_LOCKED after). */
 export const postComment = (id: string, text: string) =>
   platform.post<ContractComment>(`${contractPath(id)}/comments`, { text });
+
+/**
+ * Every contract the caller sees, page by page (the service counts no facets): the list's state
+ * tiles count them. Stops at the total, so a few hundred contracts are a few requests.
+ */
+export async function listAllContracts(
+  signal?: AbortSignal,
+): Promise<ContractSummary[]> {
+  const all: ContractSummary[] = [];
+  for (let page = 1; ; page++) {
+    const { items, total } = await platform.get<ContractPage>(
+      `/contracts?page=${page}&pageSize=${MAX_PAGE_SIZE}`,
+      signal,
+    );
+    all.push(...items);
+    if (!items.length || all.length >= total) return all;
+  }
+}
+
+/**
+ * Company names by id, for the roles that may read organizations (`organizations:read`); the
+ * others see the ids the contract holds.
+ */
+export const listOrganizations = () =>
+  platform
+    .resource<Entity & { name?: string }>("organizations")
+    .list({ page: 1, limit: MAX_PAGE_SIZE });
