@@ -57,6 +57,24 @@ const FIXTURE_USER = {
 function apiStub(urlPath) {
   const path = urlPath.replace(/^\/api\/v1/, "").split("?")[0];
   if (path === "/auth/me") return { success: true, data: FIXTURE_USER };
+  if (path === "/permissions/effective")
+    return {
+      success: true,
+      data: {
+        version: 1,
+        roles: [FIXTURE_USER.role],
+        maxScope: { [FIXTURE_USER.role]: "all" },
+        modules: [
+          {
+            key: "mobile",
+            permissions: FIXTURE_USER.permissions.map((key) => ({
+              key,
+              grants: { [FIXTURE_USER.role]: "all" },
+            })),
+          },
+        ],
+      },
+    };
   if (path === "/auth/providers")
     return { success: true, data: { providers: ["github", "google"] } };
   if (path === "/auth/demo-accounts")
@@ -181,6 +199,9 @@ function apiStub(urlPath) {
             milestoneId: "m-1",
             sequence: 1,
             dueDate: "2026-12-15",
+            href: "/execution/contracts/c-1",
+            overdueDays: 0,
+            badge: null,
           },
         ],
         total: 1,
@@ -333,10 +354,30 @@ try {
   const routes = [
     { path: "/login", file: "login-390.png", auth: false },
     { path: "/register", file: "register-390.png", auth: false },
-    { path: "/dashboard", file: "dashboard-390.png", auth: true },
-    { path: "/integrity", file: "integrity-390.png", auth: true },
-    { path: "/exceptions", file: "exceptions-390.png", auth: true },
-    { path: "/guide", file: "guide-390.png", auth: true },
+    {
+      path: "/dashboard",
+      file: "dashboard-390.png",
+      auth: true,
+      ready: '[data-testid="welcome-banner"]',
+    },
+    {
+      path: "/integrity",
+      file: "integrity-390.png",
+      auth: true,
+      ready: '[data-testid="integrity-chains"]',
+    },
+    {
+      path: "/exceptions",
+      file: "exceptions-390.png",
+      auth: true,
+      ready: '[data-testid="exceptions-unavailable"]',
+    },
+    {
+      path: "/guide",
+      file: "guide-390.png",
+      auth: true,
+      ready: '[role="region"] article',
+    },
     { path: "/contracts", file: "contracts-390.png", auth: true },
     { path: "/execution/contracts", file: "executions-390.png", auth: true },
     { path: "/tasks", file: "tasks-390.png", auth: true },
@@ -370,6 +411,15 @@ try {
     });
     await cdp("Page.navigate", { url: `${baseUrl}${route.path}` });
     await wait(1200);
+    if (route.ready) {
+      await until(async () => {
+        const result = await cdp("Runtime.evaluate", {
+          returnByValue: true,
+          expression: `!!document.querySelector(${JSON.stringify(route.ready)})`,
+        });
+        return result.result.value;
+      }, `${route.path} did not render ${route.ready}`);
+    }
 
     const evalRes = await cdp("Runtime.evaluate", {
       returnByValue: true,

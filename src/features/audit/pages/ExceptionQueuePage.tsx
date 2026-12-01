@@ -10,7 +10,12 @@ function ExceptionQueuePage() {
   return (
     <AppPage active="audit" breadcrumb={[{ label: t("exceptions.title") }]}>
       <PageContainer>
-        <Alert type="info" showIcon title={t("exceptions.unavailable")} />
+        <Alert
+          type="info"
+          showIcon
+          title={t("exceptions.unavailable")}
+          data-testid="exceptions-unavailable"
+        />
         <DataTable
           mobileCards
           hideCard

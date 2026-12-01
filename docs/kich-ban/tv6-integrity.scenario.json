@@ -8,7 +8,7 @@
       "goto": "/integrity"
     },
     {
-      "waitFor": "css=[data-testid=integrity-rerun]"
+      "waitFor": "css=[data-testid=integrity-chains]"
     },
     {
       "expectText": "Mốc neo đã ghi"

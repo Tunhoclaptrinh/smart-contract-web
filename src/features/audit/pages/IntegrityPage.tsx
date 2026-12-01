@@ -38,7 +38,12 @@ function IntegrityPage() {
           <PageState kind="error" onRetry={() => void report.refetch()} />
         )}
         {report.data && (
-          <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
+          <Space
+            orientation="vertical"
+            size="middle"
+            style={{ width: "100%" }}
+            data-testid="integrity-chains"
+          >
             {report.data.chains.some((chain) => !chain.ok) && (
               <Alert type="warning" showIcon title={t("integrity.broken")} />
             )}

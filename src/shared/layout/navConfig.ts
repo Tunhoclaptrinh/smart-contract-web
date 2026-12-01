@@ -244,15 +244,15 @@ export function navFor(role: Role, permissions: readonly string[]) {
     .filter((section) => section.items.length > 0);
 }
 
-/** The home route redirects to the dashboard for every signed-in role. */
+/** Workflow roles start at the dashboard. Administrators start at user management. */
 export const homeByRole: Record<Role, string> = {
   CONTRACT_OWNER: "/home",
   LEGAL_REVIEWER: "/home",
   FINANCE_APPROVER: "/home",
   SECONDARY_APPROVER: "/home",
   ADMIN_AUDITOR: "/home",
-  SYSTEM_ADMIN: "/home",
+  SYSTEM_ADMIN: "/platform/users",
   AUDITOR: "/home",
   SUPPLIER: "/home",
-  ORG_ADMIN: "/home",
+  ORG_ADMIN: "/platform/users",
 };
