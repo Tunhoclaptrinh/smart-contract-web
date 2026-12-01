@@ -17,20 +17,24 @@
       "searchPlaceholder": "Tìm theo mã, tên hợp đồng, bên mua, nhà cung cấp (không cần dấu)",
       "typeLabel": "Loại hợp đồng",
       "policyLabel": "Chính sách phê duyệt",
-      "originLabel": "Nguồn dữ liệu"
+      "originLabel": "Nguồn dữ liệu",
+      "searchCode": "Tìm mã, tên hợp đồng"
     },
     "table": {
       "columns": {
         "contract": "Hợp đồng",
         "buyer": "Bên mua",
         "supplier": "Nhà cung cấp",
-        "value": "Giá trị (triệu VND)",
+        "value": "Giá trị (VND)",
         "payable": "Đủ điều kiện chi (triệu VND)",
         "penalty": "Tiền phạt (triệu VND)",
         "progress": "Tiến độ các mốc",
         "status": "Trạng thái",
         "waiting": "Đang chờ",
-        "actions": "Thao tác"
+        "actions": "Thao tác",
+        "term": "Thời hạn",
+        "updated": "Cập nhật",
+        "counterparty": "Bên kia"
       }
     },
     "progress": {
@@ -90,7 +94,8 @@
       "openPage": "Mở trang chi tiết",
       "paymentTerms": "Thời hạn thanh toán",
       "paymentValue": "{{days}} ngày sau khi hoàn thành · lãi chậm trả {{rate}}%/năm"
-    }
+    },
+    "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát."
   },
   "contractUpload": {
     "form": {
@@ -264,5 +269,14 @@
       "noFile": "Chưa chọn tệp hợp đồng.",
       "noSigners": "Chưa chọn người ký."
     }
+  },
+  "status": {
+    "DRAFT": "Bản nháp",
+    "IN_REVIEW": "Đang rà soát",
+    "CHANGES_REQUESTED": "Cần sửa",
+    "AGREED": "Đã thống nhất",
+    "SIGNING": "Đang ký",
+    "ACTIVE": "Có hiệu lực",
+    "CANCELLED": "Đã huỷ"
   }
 }

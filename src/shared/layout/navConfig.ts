@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import {
   AuditOutlined,
+  FileTextOutlined,
   HomeOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
@@ -11,7 +12,7 @@ import type { Role } from "../api/types";
  * adds its key here, its item to `byRole` and its route permission to `ROUTE_PERMISSIONS` when it
  * is moved in.
  */
-export type NavKey = "home" | "platform" | "audit";
+export type NavKey = "home" | "platform" | "contracts" | "audit";
 
 export interface NavChild {
   /** Route path; also the menu key so the open route is highlighted. */
@@ -74,6 +75,14 @@ const platform: NavItem = {
   ],
 };
 
+/** Contract drafting and review (TV2, contract service). */
+const contracts: NavItem = {
+  key: "contracts",
+  to: "/contracts",
+  icon: FileTextOutlined,
+  labelKey: "nav.contracts",
+};
+
 function auditNav(role: Role): NavItem {
   const child = (to: string, key: string): NavChild => ({
     to: "/audit/" + to,
@@ -97,6 +106,7 @@ function auditNav(role: Role): NavItem {
 }
 
 const base: NavSection[] = [
+  { labelKey: "nav.groups.workflow", items: [contracts] },
   { labelKey: "nav.groups.data", items: [home, platform] },
 ];
 
@@ -116,20 +126,23 @@ export const navByRole = Object.fromEntries(
     ] satisfies Role[]
   ).map((role) => [
     role,
-    base.map((section) => ({
-      ...section,
-      items: [...section.items, auditNav(role)],
-    })),
+    // The audit screens sit with the data and administration, as on main.
+    base.map((section) =>
+      section.labelKey === "nav.groups.data"
+        ? { ...section, items: [...section.items, auditNav(role)] }
+        : section,
+    ),
   ]),
 ) as Record<Role, NavSection[]>;
 
 /**
- * The read permission each screen needs (packages/contracts/permissions.json). A path with no entry
+ * The permission each screen needs (packages/contracts/permissions.json). A path with no entry
  * is open to every signed-in user; the API still checks every call.
  */
 const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/platform/permissions", "permissions:read"],
   ["/account/invite", "users:create"],
+  ["/contracts", "contracts:read"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [
     `/platform/${name}`,
     `${name}:read`,

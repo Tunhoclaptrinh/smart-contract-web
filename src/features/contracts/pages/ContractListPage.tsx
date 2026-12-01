@@ -1,0 +1,151 @@
+import { useTranslation } from "react-i18next";
+import { Alert, Space, Typography } from "antd";
+import { DataTable, PageContainer } from "@scw/ui";
+import { withPermission } from "@/shared/auth/Can";
+import { useCurrentUser } from "@/shared/auth/session";
+import { AppPage } from "@/shared/layout/AppPage";
+import { formatDate, formatDecimalString } from "@/shared/lib/format";
+import { useListQuery } from "@/shared/lib/useListQuery";
+import { PageState } from "@/shared/ui/PageState";
+import { ToneTag } from "@/shared/ui/ToneTag";
+import { listContracts } from "../api";
+import { formatDay } from "../lib/dates";
+import { isState } from "../lib/listing";
+import { STATE_TONE, partyOf } from "../lib/states";
+import {
+  CONTRACT_STATES,
+  type ContractState,
+  type ContractSummary,
+} from "../types";
+
+/**
+ * Contracts the user is a member of (`GET /contracts`). A supplier sees a contract only once the
+ * buyer sent it for review (BR-A01); the service decides, the screen shows what it gets. The state
+ * tabs and the search are the service's filters, so the rows and the total always match.
+ */
+function ContractListPage() {
+  const { t } = useTranslation("contracts");
+  const { t: td } = useTranslation("domain");
+  const user = useCurrentUser();
+  const list = useListQuery<ContractSummary>({
+    syncUrl: true,
+    key: ["contracts", user.id],
+    fetch: listContracts,
+    sort: { by: "updatedAt", order: "desc" },
+  });
+  const { filters, setFilter } = list;
+  // The service's own rule: the party is the user's company, never the role (BR-A01).
+  const party = (c: ContractSummary) => partyOf(user.organizationId, c);
+  // Supplier-side accounts are told why the list is shorter than the buyer's.
+  const supplierView = user.role === "SUPPLIER";
+
+  const columns = [
+    {
+      key: "contract",
+      title: t("contractList.table.columns.contract"),
+      render: (_: unknown, c: ContractSummary) => (
+        <>
+          <Typography.Text strong style={{ whiteSpace: "nowrap" }}>
+            {c.code}
+          </Typography.Text>
+          <div>{c.title}</div>
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+            {td(`contractType.${c.type}`)}
+          </Typography.Text>
+        </>
+      ),
+    },
+    {
+      key: "counterparty",
+      title: t("contractList.table.columns.counterparty"),
+      // The other company; a reader of neither (an auditor) sees both, buyer first.
+      render: (_: unknown, c: ContractSummary) => {
+        const mine = party(c);
+        if (mine === "BUYER") return c.supplierId;
+        if (mine === "SUPPLIER") return c.organizationId;
+        return `${c.organizationId} / ${c.supplierId}`;
+      },
+    },
+    {
+      key: "valueVnd",
+      dataIndex: "valueVnd",
+      title: t("contractList.table.columns.value"),
+      align: "right" as const,
+      render: (value: string) => formatDecimalString(value),
+    },
+    {
+      key: "term",
+      title: t("contractList.table.columns.term"),
+      render: (_: unknown, c: ContractSummary) =>
+        `${formatDay(c.startDate)} – ${formatDay(c.endDate)}`,
+    },
+    {
+      key: "state",
+      dataIndex: "state",
+      title: t("contractList.table.columns.status"),
+      render: (state: ContractState) => (
+        <ToneTag tone={STATE_TONE[state]}>{t(`status.${state}`)}</ToneTag>
+      ),
+    },
+    {
+      key: "updatedAt",
+      dataIndex: "updatedAt",
+      title: t("contractList.table.columns.updated"),
+      render: (value: string) => formatDate(value),
+    },
+  ];
+  const chosen = filters.state?.length === 1 ? filters.state[0] : undefined;
+  const activeTab = isState(chosen) ? chosen : "ALL";
+
+  return (
+    <AppPage
+      active="contracts"
+      breadcrumb={[{ label: t("breadcrumb.contracts") }]}
+    >
+      <PageContainer>
+        <Space orientation="vertical" size={12} style={{ width: "100%" }}>
+          {supplierView ? (
+            <Alert
+              type="info"
+              showIcon
+              title={t("contractList.supplierNotice")}
+            />
+          ) : null}
+          {/* On a failed load the previous rows would sit under the new tab: show only the error. */}
+          {list.result.isError ? (
+            <div data-testid="contract-list-error">
+              <PageState
+                kind="error"
+                onRetry={() => void list.result.refetch()}
+              />
+            </div>
+          ) : null}
+          <DataTable<ContractSummary>
+            mobileCards
+            hideCard
+            rowKey="id"
+            scroll={{ x: 960 }}
+            columns={columns}
+            {...list.table}
+            dataSource={list.result.isError ? [] : list.table.dataSource}
+            tabs={[
+              { key: "ALL", label: t("contractList.tabs.ALL") },
+              ...CONTRACT_STATES.map((key) => ({
+                key,
+                label: t(`status.${key}`),
+              })),
+            ]}
+            activeTab={activeTab}
+            onTabChange={(key) =>
+              setFilter("state", key === "ALL" ? undefined : [key])
+            }
+            searchPlaceholder={t("contractList.filters.searchCode")}
+            showActions={false}
+          />
+        </Space>
+      </PageContainer>
+    </AppPage>
+  );
+}
+
+export default withPermission(ContractListPage, "contracts:read");

@@ -17,20 +17,24 @@
       "searchPlaceholder": "Search code, title, buyer or supplier",
       "typeLabel": "Contract type",
       "policyLabel": "Approval policy",
-      "originLabel": "Data source"
+      "originLabel": "Data source",
+      "searchCode": "Search code, title"
     },
     "table": {
       "columns": {
         "contract": "Contract",
         "buyer": "Buyer",
         "supplier": "Supplier",
-        "value": "Value (million VND)",
+        "value": "Value (VND)",
         "payable": "Eligible (million VND)",
         "penalty": "Penalty (million VND)",
         "progress": "Milestones",
         "status": "Status",
         "waiting": "Waiting for",
-        "actions": "Actions"
+        "actions": "Actions",
+        "term": "Term",
+        "updated": "Updated",
+        "counterparty": "Counterparty"
       }
     },
     "progress": {
@@ -90,7 +94,8 @@
       "openPage": "Open the detail page",
       "paymentTerms": "Payment term",
       "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year"
-    }
+    },
+    "supplierNotice": "You only see the contracts the buyer sent you for review."
   },
   "contractUpload": {
     "form": {
@@ -264,5 +269,14 @@
       "noFile": "No contract file selected.",
       "noSigners": "No signers selected."
     }
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "IN_REVIEW": "In review",
+    "CHANGES_REQUESTED": "Changes requested",
+    "AGREED": "Agreed",
+    "SIGNING": "Signing",
+    "ACTIVE": "Active",
+    "CANCELLED": "Cancelled"
   }
 }
