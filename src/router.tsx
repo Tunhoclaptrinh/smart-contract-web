@@ -1,7 +1,5 @@
 import { createBrowserRouter } from "react-router-dom";
-import LoginPage from "@/shared/auth/LoginPage";
 import { HomeRedirect, RequireAuth } from "@/shared/auth/RequireAuth";
-import { AppLayout } from "@/shared/layout/AppLayout";
 import RouteErrorPage from "@/shared/pages/RouteErrorPage";
 
 /**
@@ -11,7 +9,12 @@ import RouteErrorPage from "@/shared/pages/RouteErrorPage";
  * pathless route catches page errors so the sidebar and header remain usable.
  */
 export const router = createBrowserRouter([
-  { path: "/login", element: <LoginPage />, errorElement: <RouteErrorPage /> },
+  {
+    path: "/login",
+    lazy: () => import("@/shared/auth/LoginPage").then(asRoute),
+    HydrateFallback: () => null,
+    errorElement: <RouteErrorPage />,
+  },
   {
     path: "/register",
     lazy: () => import("@/shared/auth/RegisterPage").then(asRoute),
@@ -39,7 +42,10 @@ export const router = createBrowserRouter([
     HydrateFallback: () => null,
     children: [
       {
-        element: <AppLayout />,
+        lazy: () =>
+          import("@/shared/layout/AppLayout").then((module) => ({
+            Component: module.AppLayout,
+          })),
         children: [{ errorElement: <RouteErrorPage />, children: pages() }],
       },
     ],
