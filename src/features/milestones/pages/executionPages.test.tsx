@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import {
@@ -113,6 +113,13 @@ describe("execution list", () => {
 });
 
 describe("contract execution detail", () => {
+  beforeEach(() =>
+    server.use(
+      http.get("*/api/v1/contracts/CT0103", () =>
+        fail(404, "CONTRACT_NOT_FOUND"),
+      ),
+    ),
+  );
   it("extracts blocking conditions and uses virtualization at 200 rows", () => {
     expect(
       blockingConditions([pending, { ...pending, state: "DONE" }]),
@@ -138,7 +145,11 @@ describe("contract execution detail", () => {
       ),
     );
     openDetail();
-    expect(await screen.findByText("Chưa có mốc")).toBeVisible();
+    expect(
+      await screen.findByText(
+        "Hợp đồng chưa có mốc. Mốc được tạo khi khoá điều khoản số hoá.",
+      ),
+    ).toBeVisible();
   });
   it("uses the not-found display when execution returns a 404", async () => {
     server.use(
