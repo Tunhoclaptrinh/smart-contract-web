@@ -224,7 +224,9 @@ describe("the steps of each party (BR-A02)", () => {
     renderReview(
       testUser({ organizationId: "OPS", role: "AUDITOR", permissions: READ }),
     );
-    expect(await screen.findByText("Cung cấp máy chủ")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: /Cung cấp máy chủ/ }),
+    ).toBeInTheDocument();
     expect(screen.queryByTestId("review-CONFIRM")).not.toBeInTheDocument();
     expect(screen.queryByTestId("comment-text")).not.toBeInTheDocument();
     expect(screen.queryByText(/Trao đổi đã đóng/)).not.toBeInTheDocument();
@@ -348,5 +350,30 @@ describe("access", () => {
   it("a user without contracts:read gets the forbidden page", () => {
     renderReview(testUser({ permissions: [] }));
     expect(screen.getByTestId("forbidden")).toBeInTheDocument();
+  });
+});
+
+describe("the parties' names", () => {
+  it("shows the names stored with the contract, even to a supplier who reads no companies", async () => {
+    serve(
+      contract({
+        buyerName: "Nova An Business JSC",
+        supplierName: "Phú Minh Technology JSC",
+      }),
+    );
+    renderReview(supplier);
+    expect(
+      await screen.findByText(
+        "Bên mua Nova An Business JSC · Bên bán Phú Minh Technology JSC",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("an older contract without names falls back to the company codes", async () => {
+    serve(contract());
+    renderReview(supplier);
+    expect(
+      await screen.findByText("Bên mua B010 · Bên bán S015"),
+    ).toBeInTheDocument();
   });
 });

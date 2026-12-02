@@ -49,8 +49,16 @@
     },
     "waiting": {
       "you": "You:",
-      "draft": "Complete the file and digitise the terms",
-      "signing": "Waiting for {{name}} to sign ({{signed}}/{{total}})"
+      "BUYER": "Buyer drafts the terms",
+      "BOTH": "Both parties confirm the terms",
+      "SIGNERS": "The parties sign",
+      "EXECUTION": "Milestones under way",
+      "mine": {
+        "BUYER": "finish the terms",
+        "BOTH": "confirm or ask for changes",
+        "SIGNERS": "sign the contract",
+        "EXECUTION": "carry out the milestones"
+      }
     },
     "actions": {
       "signNow": "Sign now",
@@ -308,21 +316,26 @@
       "titlePlaceholder": "e.g. Supply of servers and network equipment",
       "type": "Contract type",
       "typeHint": "The type decides which payment milestones are prepared.",
-      "supplierId": "Supplier code",
+      "supplierId": "Supplier",
       "supplierPlaceholder": "e.g. S015",
       "valueVnd": "Value (VND)",
       "period": "Contract term",
       "approvalPolicy": "Payment approval policy",
-      "graceDays": "Grace period (days)",
-      "penaltyRatePct": "Penalty per day late (%)",
-      "maxPenaltyPct": "Penalty cap (% of milestone value)",
+      "graceDays": "Grace period",
+      "penaltyRatePct": "Penalty per day late",
+      "maxPenaltyPct": "Penalty cap",
       "legalCap": "Legal cap {{cap}}% · Commercial Law 2005, Article 301",
       "paymentTerms": "Late payment terms",
-      "paymentTermDays": "Payment term (days)",
-      "latePaymentRatePct": "Late payment interest (%/year)",
+      "paymentTermDays": "Payment term",
+      "latePaymentRatePct": "Late payment interest",
       "latePaymentBasis": "Proposed under Commercial Law 2005, Article 306; the parties may change it.",
       "create": "Create draft",
-      "save": "Save terms"
+      "save": "Save terms",
+      "info": "Contract details",
+      "supplierPick": "Pick a supplier",
+      "unitDays": "days",
+      "unitYear": "%/year",
+      "demoTitle": "Servers and network equipment supply"
     },
     "milestones": {
       "intro": "Milestones are prepared from the contract type. Change the share, due date and documents; the number of milestones stays.",
@@ -339,7 +352,11 @@
       "edited": "Edited",
       "save": "Save milestones",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "approverTitle": "Approver under the contract",
+      "sumTitle": "Milestones in total",
+      "matches": "Matches the contract value",
+      "recomputed": "Amounts recomputed on save"
     },
     "members": {
       "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone.",
@@ -356,7 +373,10 @@
       "addSigner": "Add signer",
       "remove": "Remove",
       "milestoneNo": "Milestone {{no}}",
-      "save": "Save members & signers"
+      "save": "Save members & signers",
+      "signerOrder": "Signing turn {{order}}",
+      "signerPick": "Pick the member who signs",
+      "signerCount": "{{count}}/{{max}} signers"
     },
     "toReview": "View and send for review"
   },
@@ -453,10 +473,17 @@
       "paymentValue": "{{days}} days after completion, late interest {{rate}}%/year",
       "noPayment": "No late payment terms",
       "version": "Terms version",
-      "valueVnd": "{{value}} VND"
+      "valueVnd": "{{value}} VND",
+      "ruleSet": "Rule set"
     },
     "milestones": {
-      "title": "Payment milestones"
+      "title": "Payment milestones",
+      "label": "Milestone {{sequence}} · {{name}}",
+      "due": "Due {{date}}",
+      "needsApproval": "Needs approval",
+      "noApproval": "No approval",
+      "penalty": "Late penalty",
+      "noPenalty": "No late penalty"
     },
     "people": {
       "title": "Members and signers",
@@ -476,6 +503,55 @@
       "closed": "The discussion is closed: the contract is no longer being negotiated.",
       "you": "You"
     },
-    "notFound": "This contract was not found, or you are not one of its members."
+    "notFound": "This contract was not found, or you are not one of its members.",
+    "overview": {
+      "money": "Payment overview",
+      "value": "Contract value",
+      "milestones": "Milestones",
+      "withPenalty": "Milestones with late penalty",
+      "confirmed": "Parties confirmed this version"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "document": "Contract document",
+      "people": "People"
+    },
+    "parties": "Buyer {{buyer}} · Supplier {{supplier}}"
+  },
+  "preview": {
+    "title": "Contract document",
+    "illustrative": "Preview, illustrative",
+    "nation": "Socialist Republic of Vietnam",
+    "motto": "Independence - Freedom - Happiness",
+    "heading": "{{type}} CONTRACT",
+    "headingAny": "CONTRACT",
+    "number": "No.:",
+    "codeLater": "(given when the draft is saved)",
+    "grounds": {
+      "civil": "Pursuant to the Civil Code No. 91/2015/QH13;",
+      "commercial": "Pursuant to the Commercial Law No. 36/2005/QH11;",
+      "needs": "Pursuant to the needs and capacity of the parties,"
+    },
+    "buyer": "BUYER (Party A):",
+    "supplier": "SUPPLIER (Party B):",
+    "agree": "The parties agree on the contract and the confirmation process below.",
+    "rows": {
+      "value": "Contract value",
+      "start": "Start date",
+      "end": "End date",
+      "grace": "Grace period",
+      "penalty": "Late penalty per day",
+      "cap": "Penalty cap",
+      "payment": "Payment"
+    },
+    "vnd": "{{value}} VND",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "payment": "Within {{days}} days after a milestone completes; late interest {{rate}}% a year",
+    "noPayment": "Per milestone",
+    "article1": "Article 1. Subject and purpose",
+    "article1Body": "Party B carries out the work named in the contract, milestone by milestone. Only documents of this contract and of the right event type are assessed.",
+    "article2": "Article 2. Late penalty",
+    "article2Body": "Beyond {{grace}} days of grace, Party B pays {{rate}}% of the milestone value per day late, at most {{cap}}% of the milestone value (Commercial Law 2005, Article 301)."
   }
 }

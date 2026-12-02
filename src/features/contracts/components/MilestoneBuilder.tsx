@@ -3,8 +3,11 @@ import { useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import {
   Alert,
+  Card,
+  Col,
   DatePicker,
   Input,
+  Row,
   Select,
   Space,
   Switch,
@@ -12,7 +15,9 @@ import {
   Tag,
   Typography,
 } from "antd";
+import { addVnd, compareVnd } from "@scw/contracts";
 import { formatDecimalString } from "@/shared/lib/format";
+import { Money } from "@/shared/ui/Money";
 import { useErrorText } from "../lib/errorText";
 import { splitTotal } from "../lib/milestones";
 import { formatDay } from "../lib/dates";
@@ -265,5 +270,67 @@ function MilestoneTotal() {
   );
 }
 
+/**
+ * Two cards under the table, as the CodeCash digitising screen had: who approves a milestone that
+ * needs the contract's approval (the policy), and the milestones added up against the contract
+ * value. The amounts are the service's (recomputed on save); the screen only adds them up to show.
+ */
+function MilestoneSummary({
+  approvalPolicy,
+  valueVnd,
+}: {
+  approvalPolicy: string;
+  valueVnd: string;
+}) {
+  const { t } = useTranslation("contracts");
+  const { t: td } = useTranslation("domain");
+  const { rows } = useBuilder();
+  const planned = addVnd(...rows.map((row) => row.plannedVnd));
+  const complete = splitTotal(rows) === "100.00";
+  const matches = complete && compareVnd(planned, valueVnd) === 0;
+  return (
+    <Row gutter={[16, 16]} data-testid="milestone-summary">
+      <Col xs={24} md={12}>
+        <Card size="small" style={{ height: "100%" }}>
+          <Typography.Text type="secondary">
+            {t("draft.milestones.approverTitle")}
+          </Typography.Text>
+          <div>
+            <Typography.Text strong>
+              {td(`policy.${approvalPolicy}`)}
+            </Typography.Text>
+          </div>
+        </Card>
+      </Col>
+      <Col xs={24} md={12}>
+        <Card size="small" style={{ height: "100%" }}>
+          <Typography.Text type="secondary">
+            {t("draft.milestones.sumTitle")}
+          </Typography.Text>
+          <div>
+            <Typography.Text strong>
+              <Money value={planned} context="full" />
+            </Typography.Text>
+          </div>
+          <Typography.Text
+            type={matches ? "success" : "warning"}
+            strong
+            data-testid="milestone-match"
+          >
+            {t(
+              matches
+                ? "draft.milestones.matches"
+                : complete
+                  ? "draft.milestones.recomputed"
+                  : "draft.milestones.totalHint",
+            )}
+          </Typography.Text>
+        </Card>
+      </Col>
+    </Row>
+  );
+}
+
 MilestoneBuilder.Table = MilestoneTable;
 MilestoneBuilder.Total = MilestoneTotal;
+MilestoneBuilder.Summary = MilestoneSummary;

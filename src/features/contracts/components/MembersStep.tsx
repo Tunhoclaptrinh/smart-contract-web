@@ -1,6 +1,15 @@
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Button, Input, Select, Space, Table, Typography } from "antd";
+import {
+  Alert,
+  Button,
+  Flex,
+  Input,
+  Select,
+  Space,
+  Table,
+  Typography,
+} from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { SignerOrderActions } from "@/shared/ui/SignerOrderActions";
 import { useErrorText } from "../lib/errorText";
@@ -21,6 +30,7 @@ import {
 } from "../types";
 import { FieldError } from "./FieldError";
 import { StepSection } from "./StepSection";
+import styles from "./MembersStep.module.css";
 
 type Problems = Record<number, Record<string, string>>;
 
@@ -238,14 +248,20 @@ export function MembersStep({
           {t("draft.members.signersHint")}
         </Typography.Paragraph>
         {listAlert(problems.signers)}
-        <Space orientation="vertical" style={{ width: "100%" }}>
+        <Space orientation="vertical" size={12} style={{ width: "100%" }}>
           {order.map((signer, index) => (
-            <Space key={index} wrap data-testid="signer-row">
-              <Typography.Text strong>{index + 1}.</Typography.Text>
+            <div key={index} className={styles.signer} data-testid="signer-row">
+              <span
+                className={`${styles.badge} ${styles[signer.party]}`}
+                aria-label={t("draft.members.signerOrder", {
+                  order: index + 1,
+                })}
+              >
+                {index + 1}
+              </span>
               <Select
                 value={signer.party}
                 options={partyOptions}
-                style={{ width: 160 }}
                 aria-label={t("draft.members.party")}
                 onChange={(party: Party) =>
                   changeSigner(index, { party, userId: "" })
@@ -262,7 +278,8 @@ export function MembersStep({
                 <Select
                   value={signer.userId || undefined}
                   options={membersOf(signer.party)}
-                  style={{ width: 220 }}
+                  style={{ width: "100%" }}
+                  placeholder={t("draft.members.signerPick")}
                   aria-label={t("draft.members.userId")}
                   onChange={(userId: string) => changeSigner(index, { userId })}
                 />
@@ -276,25 +293,34 @@ export function MembersStep({
                   setOrder((current) => current.filter((_, i) => i !== index))
                 }
               />
-            </Space>
+            </div>
           ))}
-          <Button
-            icon={<PlusOutlined />}
-            disabled={order.length >= MAX_SIGNERS}
-            onClick={() =>
-              setOrder((current) => [
-                ...current,
-                { party: "BUYER", userId: "" },
-              ])
-            }
-            data-testid="signer-add"
-          >
-            {t("draft.members.addSigner")}
-          </Button>
+          <div className={styles.footer}>
+            <Button
+              icon={<PlusOutlined />}
+              disabled={order.length >= MAX_SIGNERS}
+              onClick={() =>
+                setOrder((current) => [
+                  ...current,
+                  { party: "BUYER", userId: "" },
+                ])
+              }
+              data-testid="signer-add"
+            >
+              {t("draft.members.addSigner")}
+            </Button>
+            <Typography.Text type="secondary" data-testid="signer-count">
+              {t("draft.members.signerCount", {
+                count: order.length,
+                max: MAX_SIGNERS,
+              })}
+            </Typography.Text>
+          </div>
         </Space>
       </StepSection>
 
-      <Space wrap>
+      <Flex justify="flex-end" gap={8} wrap>
+        {footer}
         <Button
           type="primary"
           loading={busy}
@@ -303,8 +329,7 @@ export function MembersStep({
         >
           {t("draft.members.save")}
         </Button>
-        {footer}
-      </Space>
+      </Flex>
     </Space>
   );
 }
