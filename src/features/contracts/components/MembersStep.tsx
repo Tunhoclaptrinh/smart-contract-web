@@ -218,12 +218,12 @@ export function MembersStep({
           pagination={false}
           // Every column keeps its width; the table scrolls sideways when the page is narrower.
           tableLayout="fixed"
-          scroll={{ x: "max-content" }}
+          scroll={{ x: 1106 }}
           columns={[
             {
               key: "userId",
               title: t("draft.members.userId"),
-              width: 190,
+              width: 130,
               render: (_, row, index) => (
                 <FieldError code={memberProblem(index, "userId")}>
                   <Input
@@ -270,7 +270,7 @@ export function MembersStep({
             {
               key: "role",
               title: t("draft.members.role"),
-              width: 170,
+              width: 160,
               render: (_, row, index) => (
                 <FieldError code={memberProblem(index, "role")}>
                   <Select
@@ -289,7 +289,7 @@ export function MembersStep({
             {
               key: "executes",
               title: t("draft.members.executes"),
-              width: 230,
+              width: 210,
               render: (_, row, index) => (
                 <Select
                   mode="multiple"
@@ -307,7 +307,7 @@ export function MembersStep({
             {
               key: "approves",
               title: t("draft.members.approves"),
-              width: 200,
+              width: 190,
               render: (_, row, index) => (
                 <FieldError
                   code={
@@ -332,7 +332,7 @@ export function MembersStep({
             {
               key: "eventTypes",
               title: t("draft.members.eventTypes"),
-              width: 240,
+              width: 220,
               render: (_, row, index) => (
                 <FieldError code={memberProblem(index, "eventTypes")}>
                   <Select
