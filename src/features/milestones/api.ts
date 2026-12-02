@@ -1,3 +1,4 @@
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { platform } from "@/shared/api/platform";
 
 export interface Execution {
@@ -6,6 +7,13 @@ export interface Execution {
   title: string;
   valueVnd: string;
   buyer: { name: string };
+  lifecycle?: "ACTIVE" | "CLOSED";
+  binding?: {
+    ruleSetId: string;
+    ruleSetVersion: string;
+    documentSha256: string;
+    sealedAt: string;
+  };
   supplier: { name: string };
 }
 
@@ -22,6 +30,7 @@ export interface Milestone {
   contractId: string;
   sequence: number;
   name: string;
+  type?: string;
   status: string;
   dueDate: string | null;
   plannedVnd: string;
@@ -214,3 +223,87 @@ export const importSignedContract = (data: SignedContractPackage) =>
 export const blockingConditions = (items: PendingItem[]) =>
   items.filter((item) => item.state === "BLOCKING");
 export const shouldVirtualizeMilestoneTable = (count: number) => count >= 200;
+export type InvoiceInput = NonNullable<EvidenceInput["invoice"]>;
+
+export interface EvidenceRecord {
+  id: string;
+  eventType: string;
+  fileName: string;
+  sha256: string;
+  submittedAt: string;
+  verificationStatus: string;
+  invoice?: InvoiceInput;
+}
+
+export interface MilestoneHistoryEntry {
+  id: string;
+  kind: string;
+  at: string;
+  note?: string;
+}
+
+export const executionQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["executions", "detail", id],
+    queryFn: ({ signal }) => getExecution(id, signal),
+  });
+
+export const listEvidence = (id: string, signal?: AbortSignal) =>
+  platform.get<EvidenceRecord[]>(
+    `/milestones/${encodeURIComponent(id)}/evidence`,
+    signal,
+  );
+
+export const getMilestoneHistory = (id: string, signal?: AbortSignal) =>
+  platform.get<MilestoneHistoryEntry[]>(
+    `/milestones/${encodeURIComponent(id)}/history`,
+    signal,
+  );
+
+export const disputePath = (contractId: string, sequence: number) =>
+  `/contracts/${encodeURIComponent(contractId)}/milestones/${sequence}/dispute`;
+
+export const refreshWorkflow = async (client: QueryClient) => {
+  await Promise.all(
+    [
+      "execution-milestone",
+      "executions",
+      "milestone-evidence",
+      "milestone-history",
+      "execution-tasks",
+      "pending-tasks",
+      "milestone-disputes",
+    ].map((key) => client.invalidateQueries({ queryKey: [key] })),
+  );
+};
+
+/** Optional authoring terms enrich the execution UI without changing the signed binding. */
+export const getContractTerms = (id: string, signal?: AbortSignal) =>
+  platform.get<import("@/features/contracts/types").Contract>(
+    `/contracts/${encodeURIComponent(id)}`,
+    signal,
+  );
+
+/** Evidence rows are read only when their contract tab is opened, in bounded batches. */
+export async function getContractEvidence(
+  milestones: Milestone[],
+  signal?: AbortSignal,
+) {
+  const records: (EvidenceRecord & {
+    milestoneId: string;
+    sequence: number;
+  })[] = [];
+  for (let index = 0; index < milestones.length; index += 8) {
+    const batch = await Promise.all(
+      milestones.slice(index, index + 8).map(async (row) =>
+        (await listEvidence(row.id, signal)).map((record) => ({
+          ...record,
+          milestoneId: row.id,
+          sequence: row.sequence,
+        })),
+      ),
+    );
+    records.push(...batch.flat());
+  }
+  return records;
+}

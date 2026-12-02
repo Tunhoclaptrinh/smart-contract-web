@@ -1,7 +1,7 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import {
@@ -33,6 +33,7 @@ const pending = {
 };
 const milestone = {
   id: "MS0412",
+  contractId: "CT0103",
   name: "Giao phần cứng",
   sequence: 2,
   dueDate: "2026-10-12",
@@ -112,6 +113,13 @@ describe("execution list", () => {
 });
 
 describe("contract execution detail", () => {
+  beforeEach(() =>
+    server.use(
+      http.get("*/api/v1/contracts/CT0103", () =>
+        fail(404, "CONTRACT_NOT_FOUND"),
+      ),
+    ),
+  );
   it("extracts blocking conditions and uses virtualization at 200 rows", () => {
     expect(
       blockingConditions([pending, { ...pending, state: "DONE" }]),
@@ -127,8 +135,8 @@ describe("contract execution detail", () => {
     );
     openDetail();
 
-    expect(await screen.findByText("Chờ phê duyệt")).toBeVisible();
-    expect(screen.getByText("Phê duyệt tài chính")).toBeVisible();
+    expect((await screen.findAllByText("Chờ phê duyệt"))[0]).toBeVisible();
+    expect(screen.getByText(/Phê duyệt tài chính/)).toBeVisible();
   });
   it("shows the empty milestone state", async () => {
     server.use(
@@ -137,7 +145,11 @@ describe("contract execution detail", () => {
       ),
     );
     openDetail();
-    expect(await screen.findByText("Chưa có mốc")).toBeVisible();
+    expect(
+      await screen.findByText(
+        "Hợp đồng chưa có mốc. Mốc được tạo khi khoá điều khoản số hoá.",
+      ),
+    ).toBeVisible();
   });
   it("uses the not-found display when execution returns a 404", async () => {
     server.use(
@@ -220,30 +232,25 @@ describe("execution task inbox", () => {
   });
 });
 
-describe("milestone action workspace", () => {
-  const actionMilestone = {
-    id: "MS0412",
-    contractId: "CT0103",
-    sequence: 2,
-    name: "Giao phần cứng",
-    status: "WAITING_APPROVAL",
-    dueDate: "2026-10-12",
-    plannedVnd: "10000000",
-    pending: [
-      pending,
-      {
-        key: "EVIDENCE:INVOICE",
-        kind: "EVIDENCE",
-        state: "BLOCKING",
-        side: "SUPPLIER",
-        subject: "INVOICE",
-      },
-    ],
-  };
-  const actionUser = testUser({
-    permissions: ["contracts:read", "evidence:submit", "approvals:vote"],
+describe("milestone evidence workspace", () => {
+  const supplier = testUser({
+    role: "SUPPLIER",
+    permissions: ["contracts:read", "evidence:submit"],
   });
-  const openWorkspace = () =>
+  const proof = {
+    key: "EVIDENCE:SERVICE_COMPLETED",
+    kind: "EVIDENCE",
+    state: "BLOCKING",
+    side: "SUPPLIER",
+    subject: "SERVICE_COMPLETED",
+  };
+  const action = {
+    ...milestone,
+    contractId: contract.id,
+    pending: [...milestone.pending, proof],
+  };
+  const endpoint = "*/api/v1/milestones/MS0412/evidence";
+  const show = (user = supplier) =>
     renderWithApp(
       <Routes>
         <Route
@@ -251,197 +258,120 @@ describe("milestone action workspace", () => {
           element={<MilestoneActionPage />}
         />
       </Routes>,
-      { path: milestoneActionPath(actionMilestone.id), user: actionUser },
+      { path: milestoneActionPath(action.id), user },
+    );
+  const loadMilestone = () =>
+    server.use(
+      http.get("*/api/v1/milestones/MS0412", () => ok(action)),
+      http.get(endpoint, () => ok([])),
     );
 
-  it("builds a milestone action URL and extracts evidence types", () => {
-    expect(milestoneActionPath("MS 41/2")).toBe("/submissions/MS%2041%2F2");
-    expect(evidenceOptions(actionMilestone)).toEqual(["INVOICE"]);
+  it("selects only pending evidence for the requested side", () => {
+    expect(evidenceOptions(action, "SUPPLIER")).toEqual(["SERVICE_COMPLETED"]);
+    expect(evidenceOptions(action, "BUYER")).toEqual([]);
   });
 
-  it("loads the milestone and shows blocking conditions", async () => {
+  it("submits the PDF metadata through the execution API", async () => {
+    loadMilestone();
+    let input: unknown;
     server.use(
-      http.get("*/api/v1/milestones/MS0412", () => ok(actionMilestone)),
-    );
-    openWorkspace();
-    expect(await screen.findByText(/Giao phần cứng/)).toBeVisible();
-    expect(screen.getByText("Phê duyệt tài chính")).toBeVisible();
-  });
-
-  it("submits evidence through the execution API", async () => {
-    let submitted = false;
-    server.use(
-      http.get("*/api/v1/milestones/MS0412", () => ok(actionMilestone)),
-      http.post("*/api/v1/milestones/MS0412/evidence", async ({ request }) => {
-        submitted = Boolean(await request.json());
-        return ok({
-          id: "EV1",
-          milestoneId: "MS0412",
-          status: "WAITING_APPROVAL",
-          mock: true,
-        });
+      http.post(endpoint, async ({ request }) => {
+        input = await request.json();
+        return ok({ id: "EV1" }, { status: 201 });
       }),
     );
-    openWorkspace();
-    await screen.findByText(/Giao phần cứng/);
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Ký hiệu hóa đơn" }),
-      "1/001",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Số hóa đơn" }),
-      "000123",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Tiền trước thuế (₫)" }),
-      "9000000",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Thuế VAT (₫)" }),
-      "1000000",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Tên tệp" }),
-      "invoice.pdf",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Mã băm SHA-256" }),
-      "a".repeat(64),
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Nộp chứng từ" }));
-    await waitFor(() => expect(submitted).toBe(true));
-  });
-
-  it("selects the remaining invoice after submitting the service proof", async () => {
-    let proofState = "BLOCKING";
-    let submitted: unknown;
-    server.use(
-      http.get("*/api/v1/milestones/MS0412", () =>
-        ok({
-          ...actionMilestone,
-          pending: [
-            {
-              key: "EVIDENCE:SERVICE_COMPLETED",
-              kind: "EVIDENCE",
-              state: proofState,
-              side: "SUPPLIER",
-              subject: "SERVICE_COMPLETED",
-            },
-            ...actionMilestone.pending,
-          ],
-        }),
-      ),
-      http.post("*/api/v1/milestones/MS0412/evidence", async ({ request }) => {
-        submitted = await request.json();
-        proofState = "DONE";
-        return ok({ id: "EV1", milestoneId: "MS0412" }, { status: 201 });
-      }),
-    );
-    openWorkspace();
-    await userEvent.type(
-      await screen.findByRole("textbox", { name: "Tên tệp" }),
-      "bien-ban.pdf",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Mã băm SHA-256" }),
-      "a".repeat(64),
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Nộp chứng từ" }));
-    expect(
-      await screen.findByRole("textbox", { name: "Ký hiệu hóa đơn" }),
-    ).toBeVisible();
-    expect(screen.getByRole("textbox", { name: "Tên tệp" })).toHaveValue("");
-    expect(screen.getByRole("textbox", { name: "Mã băm SHA-256" })).toHaveValue(
-      "",
-    );
-    expect(await screen.findByText("Đã ghi chứng từ")).toBeVisible();
-    expect(submitted).toEqual({
-      eventType: "SERVICE_COMPLETED",
-      fileName: "bien-ban.pdf",
-      sha256: "a".repeat(64),
+    const bytes = new Uint8Array([1, 2, 3]);
+    const digest = vi
+      .fn()
+      .mockResolvedValue(new Uint8Array(32).fill(170).buffer);
+    vi.stubGlobal("crypto", {
+      ...crypto,
+      randomUUID: crypto.randomUUID.bind(crypto),
+      subtle: { digest },
     });
+    try {
+      const file = new File([bytes], "bien-ban.pdf", {
+        type: "application/pdf",
+      });
+      Object.defineProperty(file, "arrayBuffer", {
+        value: async () => bytes.buffer,
+      });
+      show();
+      await userEvent.upload(
+        await screen.findByLabelText("Chọn hoặc kéo thả tệp PDF"),
+        file,
+      );
+      await userEvent.click(
+        screen.getByRole("button", { name: "Nộp chứng từ" }),
+      );
+      expect(await screen.findByText("Đã ghi chứng từ")).toBeVisible();
+      expect(digest).toHaveBeenCalledWith("SHA-256", bytes.buffer);
+      expect(input).toEqual({
+        eventType: "SERVICE_COMPLETED",
+        fileName: "bien-ban.pdf",
+        sha256: "aa".repeat(32),
+        mediaType: "application/pdf",
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
-  it("shows the business error when invoice amount mismatches", async () => {
-    let mismatchCalled = false;
+  it("shows information about recorded evidence", async () => {
+    loadMilestone();
     server.use(
-      http.get("*/api/v1/milestones/MS0412", () => ok(actionMilestone)),
-      http.post("*/api/v1/milestones/MS0412/evidence", () => {
-        mismatchCalled = true;
-        return fail(422, "INVOICE_AMOUNT_MISMATCH");
-      }),
+      http.get(endpoint, () =>
+        ok([
+          {
+            id: "EV1",
+            eventType: "SERVICE_COMPLETED",
+            fileName: "bien-ban.pdf",
+            sha256: "a".repeat(64),
+            submittedAt: "2026-12-01T01:00:00Z",
+            verificationStatus: "UNVERIFIED",
+          },
+        ]),
+      ),
     );
-    openWorkspace();
-    await screen.findByText(/Giao phần cứng/);
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Ký hiệu hóa đơn" }),
-      "1/001",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Số hóa đơn" }),
-      "000123",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Tiền trước thuế (₫)" }),
-      "9000000",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Thuế VAT (₫)" }),
-      "1000000",
-    );
-    const amount = screen.getByRole("textbox", { name: "Tổng tiền (₫)" });
-    await userEvent.clear(amount);
-    await userEvent.type(amount, "999");
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Tên tệp" }),
-      "invoice.pdf",
-    );
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Mã băm SHA-256" }),
-      "b".repeat(64),
-    );
-    await userEvent.click(screen.getByRole("button", { name: "Nộp chứng từ" }));
-    expect(
-      await screen.findByText("Tổng tiền hóa đơn phải bằng giá trị của mốc."),
-    ).toBeVisible();
-    expect(mismatchCalled).toBe(true);
+    show();
+    expect(await screen.findByText("bien-ban.pdf")).toBeVisible();
+    expect(screen.getByText("Chưa xác minh")).toBeVisible();
   });
 
-  it("approves and opens a dispute from the action workspace", async () => {
-    let approveCalled = false;
-    let disputeCalled = false;
+  it("shows a readable error when the finance approver's write is blocked", async () => {
+    loadMilestone();
     server.use(
-      http.get("*/api/v1/milestones/MS0412", () => ok(actionMilestone)),
-      http.post("*/api/v1/milestones/MS0412/approvals", () => {
-        approveCalled = true;
-        return ok({
-          id: "AP1",
-          milestoneId: "MS0412",
-          status: "WAITING_APPROVAL",
-          mock: true,
-        });
-      }),
-      http.post("*/api/v1/milestones/MS0412/disputes", () => {
-        disputeCalled = true;
-        return ok({
-          id: "DP1",
-          milestoneId: "MS0412",
-          status: "ON_HOLD",
-          mock: true,
-        });
-      }),
+      http.post("*/api/v1/milestones/MS0412/approvals", () =>
+        fail(409, "MILESTONE_NOT_READY"),
+      ),
     );
-    openWorkspace();
-    await screen.findByText(/Giao phần cứng/);
-    await userEvent.click(screen.getByRole("button", { name: "Phê duyệt" }));
-    await waitFor(() => expect(approveCalled).toBe(true));
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Ghi chú" }),
-      "Cần rà lại hồ sơ",
+    show(
+      testUser({
+        role: "FINANCE_APPROVER",
+        permissions: ["contracts:read", "approvals:vote"],
+      }),
     );
     await userEvent.click(
-      screen.getByRole("button", { name: "Mở tranh chấp" }),
+      await screen.findByRole("button", { name: "Phê duyệt" }),
     );
-    await waitFor(() => expect(disputeCalled).toBe(true));
+    expect(
+      await screen.findByText("Mốc chưa đến lượt phê duyệt."),
+    ).toBeVisible();
+  });
+
+  it("hides evidence submission and approval for a read-only member", async () => {
+    loadMilestone();
+    show(testUser({ permissions: ["contracts:read"] }));
+    expect(
+      await screen.findByText(
+        "Bạn không có chứng từ đang chờ nộp cho mốc này.",
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByLabelText("Chọn hoặc kéo thả tệp PDF"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Phê duyệt" }),
+    ).not.toBeInTheDocument();
   });
 });

@@ -1,0 +1,17 @@
+{
+  "name": "tv6-exceptions",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/exceptions"
+    },
+    {
+      "expectText": "Execution chưa cung cấp API đọc danh sách ngoại lệ."
+    },
+    {
+      "screenshot": "hang-doi"
+    }
+  ]
+}

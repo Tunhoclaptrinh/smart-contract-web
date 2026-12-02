@@ -1,8 +1,8 @@
 {
   "title": "Tổng quan hợp đồng",
   "updated": "Cập nhật lúc {{at}} · tự làm mới mỗi 30 giây",
-  "unit": "triệu",
-  "million": "{{value}} triệu",
+  "unit": "VND",
+  "million": "{{value}}",
   "actions": {
     "tasks": "Việc cần làm ({{count}})",
     "tasksNone": "Việc cần làm",
@@ -32,11 +32,11 @@
     "held": "Đang tạm giữ",
     "heldHint": "{{count}} mốc · {{overdue}} quá hạn",
     "penalty": "Tiền phạt trễ hạn",
-    "penaltyHint": "Từ chối chi: {{rejected}} triệu"
+    "penaltyHint": "Từ chối chi: {{rejected}}"
   },
   "money": {
     "title": "Giá trị hợp đồng đang ở đâu",
-    "caption": "{{planned}} triệu trên {{count}} mốc",
+    "caption": "{{planned}} · {{count}} mốc",
     "label": "Phân bổ giá trị kế hoạch",
     "parts": {
       "paid": "Đã chuyển chi",
@@ -56,7 +56,7 @@
   },
   "reasons": {
     "title": "Vì sao tiền đang bị giữ",
-    "value": "{{amount}} triệu · {{count}} mốc",
+    "value": "{{amount}} · {{count}} mốc",
     "none": "Không có mốc nào đang bị giữ."
   },
   "status": {
@@ -147,7 +147,9 @@
       "HELD": "Đang giữ",
       "PAYABLE": "Đủ điều kiện",
       "PAID": "Đã chi",
-      "REJECTED": "Từ chối"
+      "REJECTED": "Từ chối",
+      "UPCOMING": "Chưa đến hạn",
+      "COMPLETED": "Đã kết thúc"
     }
   },
   "spread": {
@@ -184,5 +186,30 @@
       "overdue": "Mốc quá hạn",
       "dueSoon": "Mốc sắp đến hạn"
     }
+  },
+  "btl": {
+    "contracts": "Hợp đồng đang thực hiện",
+    "contractValue": "Tổng giá trị hợp đồng",
+    "milestones": "Mốc thực hiện",
+    "overdue": "Mốc quá hạn",
+    "unread": "Thông báo chưa đọc",
+    "taskError": "Không tải được công việc. Hãy thử làm mới.",
+    "distribution": "Tỷ lệ giá trị theo hạn mốc",
+    "planned": "Giá trị dự kiến",
+    "estimate": "Ước tính từ {{count}} hợp đồng trong phạm vi của bạn.",
+    "capped": "Ước tính theo {{count}} hợp đồng đầu tiên trong phạm vi của bạn."
+  },
+  "restore": {
+    "unavailableShort": "Chưa khả dụng",
+    "unavailable": "Chưa khả dụng: dịch vụ chưa cung cấp số liệu quyết định, thanh toán và audit xuất báo cáo.",
+    "rankingUnavailable": "Danh sách trong phạm vi của bạn. Chưa có số tiền giữ để xếp hạng; các cột tài chính chưa khả dụng.",
+    "moneyCaption": "Giá trị hợp đồng {{planned}} · {{count}} mốc",
+    "lifecycle": {
+      "ACTIVE": "Đang thực hiện",
+      "CLOSED": "Đã đóng",
+      "UNKNOWN": "Chưa có trạng thái"
+    },
+    "lifecycleFilterUnavailable": "Chưa có bộ lọc vòng đời tương ứng trong danh sách hợp đồng.",
+    "plannedCaption": "Giá trị dự kiến; hộp việc chưa hỗ trợ lọc theo tháng đến hạn."
   }
 }

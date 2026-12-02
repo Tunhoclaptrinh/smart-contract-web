@@ -15,18 +15,7 @@ import { setTimeout as wait } from "node:timers/promises";
 
 const ROOT = process.cwd();
 const DIST_DIR = resolve(ROOT, "dist");
-// The bundled permission matrix answers GET /permissions/effective, as identity serves it now.
-const BUNDLED_MATRIX = JSON.parse(
-  await readFile(resolve(ROOT, "packages/contracts/permissions.json"), "utf8"),
-);
-const EFFECTIVE_MATRIX = {
-  version: 1,
-  roles: BUNDLED_MATRIX.roles,
-  maxScope: Object.fromEntries(
-    BUNDLED_MATRIX.roles.map((role) => [role, "all"]),
-  ),
-  modules: BUNDLED_MATRIX.modules,
-};
+const CDP_TIMEOUT_MS = 45_000;
 const OUT_DIR = resolve(
   ROOT,
   process.env.MOBILE_SCREENSHOT_DIR || "docs/bao-cao/anh-giao-dien",
@@ -54,14 +43,50 @@ const FIXTURE_USER = {
   permissions: [
     "organizations:read",
     "contracts:read",
+    "payments:transfer",
     "contracts:draft-write",
     "contracts:digitize",
     "contract-templates:read",
     "execution:read",
     "milestones:read",
     "tasks:read",
+    "evidence:submit",
+    "disputes:read",
+    "disputes:open",
+    "audit-entries:read",
     "audit:read",
+    "audit-entries:verify",
+    "anchors:read",
+    "exceptions:read",
     "notifications:read",
+  ],
+};
+
+const EXECUTION = {
+  id: "c-1",
+  code: "B010-2026-0001",
+  title: "Cung cấp hệ thống máy chủ",
+  valueVnd: "1250500000",
+  buyer: { name: "Nova An Business JSC" },
+  supplier: { name: "Công ty TNHH Hạ tầng Số" },
+  lifecycle: "ACTIVE",
+};
+const MILESTONE = {
+  id: "m-1",
+  contractId: EXECUTION.id,
+  sequence: 1,
+  name: "Bàn giao máy chủ",
+  dueDate: "2026-12-15",
+  plannedVnd: "1250500000",
+  status: "WAITING_EVIDENCE",
+  pending: [
+    {
+      key: "EVIDENCE:DELIVERY",
+      kind: "EVIDENCE",
+      state: "BLOCKING",
+      side: "SUPPLIER",
+      subject: "DELIVERY",
+    },
   ],
 };
 
@@ -138,7 +163,23 @@ function apiStub(urlPath) {
   const path = urlPath.replace(/^\/api\/v1/, "").split("?")[0];
   if (path === "/auth/me") return { success: true, data: FIXTURE_USER };
   if (path === "/permissions/effective")
-    return { success: true, data: EFFECTIVE_MATRIX };
+    return {
+      success: true,
+      data: {
+        version: 1,
+        roles: [FIXTURE_USER.role],
+        maxScope: { [FIXTURE_USER.role]: "all" },
+        modules: [
+          {
+            key: "mobile",
+            permissions: FIXTURE_USER.permissions.map((key) => ({
+              key,
+              grants: { [FIXTURE_USER.role]: "all" },
+            })),
+          },
+        ],
+      },
+    };
   if (path === "/auth/providers")
     return { success: true, data: { providers: ["github", "google"] } };
   if (path === "/auth/demo-accounts")
@@ -233,10 +274,91 @@ function apiStub(urlPath) {
         limit: 10,
       },
     };
+  if (path === "/payment-orders")
+    return {
+      success: true,
+      data: {
+        items: [
+          {
+            id: "9f3c1d8e-0000-4000-8000-000000000001",
+            version: 1,
+            createdAt: "2026-12-02T03:00:00.000Z",
+            updatedAt: "2026-12-02T03:00:00.000Z",
+            organizationId: "B010",
+            createdBy: "u-owner",
+            members: [{ userId: "u-owner" }],
+            contractId: "c-1",
+            milestoneId: "c-1:1",
+            amountVnd: "1250500000",
+            decision: {
+              evaluationId: "ev-1",
+              decision: "RELEASE",
+              decisionSha256: "a".repeat(64),
+            },
+            status: "APPROVED",
+          },
+        ],
+        total: 1,
+        page: 1,
+        limit: 20,
+        totalPages: 1,
+      },
+    };
+  if (path === "/executions/c-1")
+    return {
+      success: true,
+      data: { contract: EXECUTION, milestones: [MILESTONE] },
+    };
+  if (path === "/milestones/m-1") return { success: true, data: MILESTONE };
+  if (
+    path === "/milestones/m-1/evidence" ||
+    path === "/milestones/m-1/disputes"
+  )
+    return { success: true, data: [] };
+
   if (path === "/audit/overview")
     return {
       success: true,
       data: { unreadNotifications: 2, auditEntries: 12, deadLetters: 0 },
+    };
+  if (path === "/executions/c-1")
+    return {
+      success: true,
+      data: {
+        milestones: [
+          {
+            id: "m-1",
+            contractId: "c-1",
+            sequence: 1,
+            dueDate: "2026-12-15",
+            plannedVnd: "1250500000",
+            status: "PENDING_EVALUATION",
+            pending: [],
+          },
+        ],
+      },
+    };
+  if (path === "/audit/verify")
+    return {
+      success: true,
+      data: {
+        chains: [
+          {
+            source: "identity",
+            ok: true,
+            sealed: 4,
+            unsealed: 1,
+            head: { seq: 4, hash: "a".repeat(64) },
+            firstBroken: null,
+            anchor: "MATCH",
+          },
+        ],
+      },
+    };
+  if (path === "/audit/anchors")
+    return {
+      success: true,
+      data: { items: [], total: 0, page: 1, limit: 10, totalPages: 0 },
     };
   if (path === "/tasks")
     return {
@@ -252,6 +374,9 @@ function apiStub(urlPath) {
             milestoneId: "m-1",
             sequence: 1,
             dueDate: "2026-12-15",
+            href: "/execution/contracts/c-1",
+            overdueDays: 0,
+            badge: null,
           },
         ],
         total: 1,
@@ -361,7 +486,7 @@ try {
       const timer = setTimeout(() => {
         ws.removeEventListener("message", onMsg);
         rejectCall(new Error(`CDP timeout: ${method}`));
-      }, 10000);
+      }, CDP_TIMEOUT_MS);
       function onMsg(msg) {
         const reply = JSON.parse(msg.data);
         if (reply.id !== id) return;
@@ -404,7 +529,30 @@ try {
   const routes = [
     { path: "/login", file: "login-390.png", auth: false },
     { path: "/register", file: "register-390.png", auth: false },
-    { path: "/home", file: "home-390.png", auth: true },
+    {
+      path: "/dashboard",
+      file: "dashboard-390.png",
+      auth: true,
+      ready: '[data-testid="welcome-banner"]',
+    },
+    {
+      path: "/integrity",
+      file: "integrity-390.png",
+      auth: true,
+      ready: '[data-testid="integrity-chains"]',
+    },
+    {
+      path: "/exceptions",
+      file: "exceptions-390.png",
+      auth: true,
+      ready: '[data-testid="exceptions-unavailable"]',
+    },
+    {
+      path: "/guide",
+      file: "guide-390.png",
+      auth: true,
+      ready: '[role="region"] article',
+    },
     { path: "/contracts", file: "contracts-390.png", auth: true },
     { path: "/contracts/new", file: "contract-new-390.png", auth: true },
     { path: "/contracts/c-1", file: "contract-review-390.png", auth: true },
@@ -419,7 +567,41 @@ try {
       auth: true,
     },
     { path: "/execution/contracts", file: "executions-390.png", auth: true },
+    {
+      path: "/execution/contracts/c-1",
+      file: "execution-detail-390.png",
+      auth: true,
+    },
+    {
+      path: "/contracts/c-1/milestones/1/decision",
+      file: "milestone-decision-390.png",
+      auth: true,
+      ready: '[data-testid="trace-details"]',
+    },
+    {
+      path: "/approvals/c-1/1",
+      file: "payment-approval-390.png",
+      auth: true,
+      ready: '[data-testid="trace-details"]',
+    },
+    {
+      path: "/submissions/m-1",
+      file: "execution-evidence-390.png",
+      auth: true,
+    },
+    {
+      path: "/contracts/c-1/milestones/1/dispute",
+      file: "execution-dispute-390.png",
+      auth: true,
+    },
     { path: "/tasks", file: "tasks-390.png", auth: true },
+    { path: "/approvals", file: "approvals-390.png", auth: true },
+    {
+      path: "/approvals/c-1/1",
+      file: "approval-milestone-390.png",
+      auth: true,
+      ready: "[data-testid='payment-instruction']",
+    },
     { path: "/audit/overview", file: "audit-390.png", auth: true },
     { path: "/account", file: "account-390.png", auth: true },
   ];
@@ -450,6 +632,15 @@ try {
     });
     await cdp("Page.navigate", { url: `${baseUrl}${route.path}` });
     await wait(1200);
+    if (route.ready) {
+      await until(async () => {
+        const result = await cdp("Runtime.evaluate", {
+          returnByValue: true,
+          expression: `!!document.querySelector(${JSON.stringify(route.ready)})`,
+        });
+        return result.result.value;
+      }, `${route.path} did not render ${route.ready}`);
+    }
 
     const evalRes = await cdp("Runtime.evaluate", {
       returnByValue: true,

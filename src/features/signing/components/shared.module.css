@@ -1,0 +1,76 @@
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--panel-border, var(--color-border));
+  border-radius: var(--radius-lg);
+}
+
+/* Navigation actions match the compact Ant Design buttons next to them. */
+.btnPrimary,
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.btnPrimary {
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.btnPrimary:hover {
+  background: color-mix(in srgb, var(--color-primary) 85%, white);
+  color: #fff;
+}
+
+.btnSecondary {
+  border: 1px solid var(--color-border-input);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.btnSecondary:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.pill {
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+}
+
+.notice {
+  background: var(--signing-notice-bg);
+  border: 1px solid var(--signing-notice-border);
+  border-radius: var(--radius-md);
+  color: var(--signing-notice-text);
+}
+
+.noticeTitle {
+  color: var(--color-warning);
+}
+
+.tone1 {
+  --tone: var(--signing-tone-1);
+  --tone-bg: var(--signing-tone-1-bg);
+  --tone-ink: var(--signing-tone-1-ink);
+}
+
+.tone2 {
+  --tone: var(--signing-tone-2);
+  --tone-bg: var(--signing-tone-2-bg);
+  --tone-ink: var(--signing-tone-2-ink);
+}

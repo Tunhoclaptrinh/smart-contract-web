@@ -1,0 +1,40 @@
+{
+  "restore": {
+    "unavailable": "Unavailable",
+    "unavailableShort": "Data unavailable",
+    "currency": "VND",
+    "paymentUnavailable": "Unit: VND. Decision and payment totals are unavailable.",
+    "nameUnavailable": "Person name unavailable",
+    "download": "Download document",
+    "eventId": "Event ID",
+    "reason": "Reason",
+    "proposeException": "Propose exception",
+    "exceptionSubmitted": "Exception proposal recorded",
+    "missing": {
+      "service": "The service does not provide this data yet.",
+      "decision": "The milestone decision, evaluated rules, variables and trace read API is unavailable.",
+      "documents": "Contract/milestone file, preview and evidence download APIs are unavailable.",
+      "signing": "Execution does not expose individual signing-step history. The sealed binding is shown separately.",
+      "amendments": "Amendment proposal, acceptance, rejection and withdrawal APIs are unavailable.",
+      "liquidation": "Liquidation proposal, acceptance, rejection and withdrawal APIs are unavailable.",
+      "acceptance": "Acceptance-request APIs are unavailable. Existing evidence and approval actions use execution.",
+      "exceptions": "Exception proposals and event authorization read models are unavailable. New proposals go through execution.",
+      "payment": "Payment instruction and approval-decision preview models are unavailable.",
+      "replay": "The milestone evaluation replay API is unavailable.",
+      "lifecycle": "Current lifecycle and seal time are available; detailed stage history is not provided yet."
+    },
+    "paymentInstruction": "Payment instruction",
+    "decisionTitle": "Decision trace",
+    "pending": "Pending items",
+    "amendmentsTitle": "Amendments",
+    "exceptionsTitle": "Exceptions",
+    "clausesTitle": "Milestone clauses",
+    "eventsTab": "Records & events (—)",
+    "amendmentsTab": "Amendments (—)",
+    "permissionDenied": "You do not have permission to perform this action.",
+    "conflict": "The data or state has changed. Reload and review before trying again."
+  },
+  "decisionLite": {
+    "conditionsTitle": "Execution conditions"
+  }
+}

@@ -439,7 +439,8 @@
       "REQUEST_CHANGES": "Request changes",
       "CONFIRM": "Confirm the terms",
       "CANCEL": "Cancel the contract",
-      "edit": "Edit the draft"
+      "edit": "Edit the draft",
+      "signPositions": "Signature positions"
     },
     "confirm": {
       "SUBMIT_REVIEW": "Send the contract to the supplier for review? The terms are locked while it is reviewed.",

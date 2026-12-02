@@ -1,0 +1,177 @@
+.content {
+  gap: 18px;
+}
+
+.titleRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.explain {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* Documents: rows separated by thin rules instead of boxed cards. */
+.documents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.document {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.document + .document {
+  border-top: 1px solid var(--border-divider, var(--color-border));
+}
+
+.documentInfo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.documentMeta {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* Approval roles */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.step {
+  --ms-green-wash: color-mix(
+    in srgb,
+    var(--color-success) 6%,
+    var(--color-surface)
+  );
+  --ms-blue-wash: color-mix(
+    in srgb,
+    var(--color-primary) 6%,
+    var(--color-surface)
+  );
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.stepDone {
+  background: var(--ms-green-wash);
+}
+
+.stepCurrent {
+  background: var(--ms-blue-wash);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.stepPending {
+  box-shadow: inset 0 0 0 1px var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.stepStopped {
+  background: var(--color-warning-soft);
+}
+
+.marker {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.markerDone {
+  background: var(--color-success-strong);
+  color: var(--color-on-solid);
+}
+
+.markerCurrent {
+  background: var(--color-primary);
+  color: var(--color-on-solid);
+}
+
+.markerPending {
+  background: var(--color-surface-muted);
+}
+
+.markerStopped {
+  background: var(--color-warning);
+  color: var(--color-on-solid);
+}
+
+.stepBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepSub {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* Note and actions */
+.noteBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.noteLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.noteHint {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger-strong);
+  font-size: 13px;
+}
+
+/* Actions on the right edge, the main one last. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  /* Clears the character count Ant Design draws under the note. */
+  padding-top: 18px;
+}

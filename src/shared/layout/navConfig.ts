@@ -1,10 +1,14 @@
 import type { ComponentType } from "react";
+import { matchPath } from "react-router-dom";
 import {
   AuditOutlined,
   CheckSquareOutlined,
+  DollarOutlined,
   FileTextOutlined,
+  SafetyCertificateOutlined,
   ScheduleOutlined,
   HomeOutlined,
+  ReadOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
 import type { Role } from "../api/types";
@@ -15,7 +19,15 @@ import type { Role } from "../api/types";
  * is moved in.
  */
 export type NavKey =
-  "home" | "platform" | "contracts" | "audit" | "execution" | "executionTasks";
+  | "home"
+  | "platform"
+  | "contracts"
+  | "verify"
+  | "audit"
+  | "execution"
+  | "executionTasks"
+  | "approvals"
+  | "guide";
 
 export interface NavChild {
   /** Route path; also the menu key so the open route is highlighted. */
@@ -54,9 +66,15 @@ export const PLATFORM_RESOURCES = [
 
 const home: NavItem = {
   key: "home",
-  to: "/home",
+  to: "/dashboard",
   icon: HomeOutlined,
-  labelKey: "nav.home",
+  labelKey: "dashboard:title",
+};
+const guide: NavItem = {
+  key: "guide",
+  to: "/guide",
+  icon: ReadOutlined,
+  labelKey: "nav.guide",
 };
 const platform: NavItem = {
   key: "platform",
@@ -103,7 +121,9 @@ function auditNav(role: Role): NavItem {
   ];
   if (role === "AUDITOR" || role === "ADMIN_AUDITOR")
     children.push(child("entries", "entries"));
-  if (role === "AUDITOR") children.push(child("integrity", "integrity"));
+  if (role === "AUDITOR")
+    children.push({ to: "/integrity", labelKey: "audit:tv6.integrity" });
+  children.push({ to: "/exceptions", labelKey: "audit:exceptions.title" });
   if (role === "SYSTEM_ADMIN") children.push(child("dlq", "dlq"));
   return {
     key: "audit",
@@ -125,14 +145,29 @@ const executionTasks: NavItem = {
   to: "/tasks",
   icon: CheckSquareOutlined,
   labelKey: "nav.tasks",
+  badge: true,
+};
+const verify: NavItem = {
+  key: "verify",
+  to: "/verify",
+  icon: SafetyCertificateOutlined,
+  labelKey: "nav.verify",
+};
+
+/** Payment approval and payment orders (TV5, payment service). */
+const approvals: NavItem = {
+  key: "approvals",
+  to: "/approvals",
+  icon: DollarOutlined,
+  labelKey: "approvals:nav",
 };
 
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
-    items: [contracts, execution, executionTasks],
+    items: [home, contracts, verify, execution, executionTasks, approvals],
   },
-  { labelKey: "nav.groups.data", items: [home, platform] },
+  { labelKey: "nav.groups.data", items: [platform, guide] },
 ];
 
 /** Every role sees the same base areas; its permissions decide which of them open. */
@@ -166,16 +201,27 @@ export const navByRole = Object.fromEntries(
  */
 export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/tasks", "tasks:read"],
+  ["/approvals", "payments:transfer"],
   ["/activity-log", "audit-entries:read"],
   ["/platform/permissions", "administration:update"],
   ["/audit/overview", "audit-entries:read"],
   ["/audit/entries", "audit-entries:read"],
-  ["/audit/integrity", "anchors:read"],
+  ["/audit/integrity", "audit-entries:verify"],
+  ["/integrity", "audit-entries:verify"],
+  ["/exceptions", "exceptions:read"],
   ["/audit/dlq", "dlq:manage"],
   ["/execution/contracts", "contracts:read"],
   ["/submissions", "contracts:read"],
   ["/platform/contract-templates", "contract-templates:read"],
+  ["/verify", "signing:verify"],
+  ["/device", "signing:sign"],
   ["/contracts/new", "contracts:draft-write"],
+  ["/contracts/:contractId/sign-positions", "contracts:signature-slots"],
+  ["/contracts/:contractId/signing/:stepNo", "signing:sign"],
+  ["/contracts/:contractId/signing", "signing:verify"],
+  ["/contracts/:contractId/milestones/:no/dispute", "disputes:read"],
+  ["/contracts/:contractId/milestones/:milestoneNo/decision", "contracts:read"],
+  ["/approvals", "contracts:read"],
   ["/contracts", "contracts:read"],
   ["/account/invite", "users:create"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [
@@ -186,8 +232,8 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
 
 /** Whether the signed-in user may open a screen: the first (most specific) matching entry decides. */
 export function routeAllowed(path: string, permissions: readonly string[]) {
-  const entry = ROUTE_PERMISSIONS.find(
-    ([prefix]) => path === prefix || path.startsWith(`${prefix}/`),
+  const entry = ROUTE_PERMISSIONS.find(([prefix]) =>
+    matchPath({ path: prefix, end: false }, path),
   );
   return !entry || permissions.includes(entry[1]);
 }
@@ -234,18 +280,15 @@ export function navFor(role: Role, permissions: readonly string[]) {
     .filter((section) => section.items.length > 0);
 }
 
-/**
- * First screen after signing in: the administrators land on the accounts they manage, everyone
- * else on the home page until their business area exists.
- */
+/** Workflow roles start at the dashboard. Administrators start at user management. */
 export const homeByRole: Record<Role, string> = {
   CONTRACT_OWNER: "/home",
   LEGAL_REVIEWER: "/home",
   FINANCE_APPROVER: "/home",
   SECONDARY_APPROVER: "/home",
   ADMIN_AUDITOR: "/home",
-  SYSTEM_ADMIN: "/platform/organizations",
-  AUDITOR: "/platform/audit",
+  SYSTEM_ADMIN: "/platform/users",
+  AUDITOR: "/home",
   SUPPLIER: "/home",
   ORG_ADMIN: "/platform/users",
 };

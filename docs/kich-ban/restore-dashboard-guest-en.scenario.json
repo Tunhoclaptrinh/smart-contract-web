@@ -1,0 +1,23 @@
+{
+  "name": "restore-dashboard-guest-en",
+  "login": null,
+  "lang": "en",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "steps": [
+    {
+      "goto": "/dashboard"
+    },
+    {
+      "waitFor": "css=input[type=\"password\"]"
+    },
+    {
+      "expectText": "Sign in"
+    },
+    {
+      "screenshot": "login-required"
+    }
+  ]
+}

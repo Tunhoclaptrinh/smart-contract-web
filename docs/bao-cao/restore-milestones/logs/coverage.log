@@ -1,0 +1,42 @@
+$ vitest run --coverage --coverage.thresholds.lines=65 --coverage.thresholds.statements=65 --coverage.thresholds.functions=65 --coverage.thresholds.branches=65 --maxWorkers=1
+
+ RUN  v5.1.1 /workspace/btl-frontend-restore-milestones
+      Coverage enabled with v8
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  56 passed (56)
+      Tests  349 passed (349)
+   Start at  10:51:13
+   Duration  145.25s (setup 46%, tests 38%, environment 12%, import 1%, transform 1%, worker 1%)
+
+    Isolate  56 workers spawned · ~362ms startup each (spawn + environment, per file)
+             at least ~19.93s faster with isolate: false — reuses workers across files instead of one per file
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   97.22 |    91.95 |   97.63 |   97.56 |
+ .../contracts/lib |     100 |    97.02 |     100 |     100 |
+  draftForm.ts     |     100 |    93.75 |     100 |     100 | 89-96
+  listing.ts       |     100 |    91.66 |     100 |     100 | 41
+ shared/auth       |     100 |    94.73 |     100 |     100 |
+  Can.tsx          |     100 |    94.73 |     100 |     100 | 62
+ shared/lib        |   96.34 |     85.9 |     100 |   97.91 |
+  domain.ts        |     100 |    84.61 |     100 |     100 | 93,112
+  format.ts        |   93.93 |    86.66 |     100 |   96.29 | 26
+  initials.ts      |     100 |    83.33 |     100 |     100 | 3
+  listUrl.ts       |     100 |    95.74 |     100 |     100 | 55,62
+  useListQuery.ts  |   93.33 |    70.73 |     100 |   96.22 | 142,160
+ shared/state      |   90.54 |    73.68 |   88.23 |    89.7 |
+  sessionSlice.ts  |   90.14 |    68.75 |   87.87 |   89.23 | ...48,169-172,181
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 97.22% ( 456/469 )
+Branches     : 91.95% ( 343/373 )
+Functions    : 97.63% ( 165/169 )
+Lines        : 97.56% ( 401/411 )
+================================================================================

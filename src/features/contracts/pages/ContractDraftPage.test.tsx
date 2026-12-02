@@ -9,6 +9,16 @@ import { fail, http, ok, server } from "@/test/server";
 import type { Contract, ContractTemplate } from "../types";
 import ContractDraftPage from "./ContractDraftPage";
 
+/** Pastes the text in one event: typing every character re-renders the whole contract preview. */
+async function enter(
+  user: ReturnType<typeof userEvent.setup>,
+  field: HTMLElement,
+  text: string,
+) {
+  await user.click(field);
+  await user.paste(text);
+}
+
 const DRAFTER = ["contracts:read", "contracts:draft-write"];
 
 const template: ContractTemplate = {
@@ -127,11 +137,12 @@ describe("drafting a contract", () => {
     );
     renderDraft();
     const user = userEvent.setup();
-    await user.type(
+    await enter(
+      user,
       await screen.findByTestId("terms-title"),
       "Cung cấp máy chủ",
     );
-    await user.type(screen.getByTestId("terms-supplier"), "S015");
+    await enter(user, screen.getByTestId("terms-supplier"), "S015");
     await user.click(screen.getByTestId("terms-submit"));
     expect(await screen.findByTestId("milestones-submit")).toBeInTheDocument();
     expect(body).toMatchObject({
@@ -152,7 +163,7 @@ describe("drafting a contract", () => {
     serveTemplates();
     renderDraft();
     const user = userEvent.setup();
-    await user.type(await screen.findByTestId("terms-title"), "Tên của tôi");
+    await enter(user, await screen.findByTestId("terms-title"), "Tên của tôi");
     await user.click(screen.getByTestId("demo-fill"));
     // A typed title is kept; the empty value is filled and shown on the paper.
     expect(screen.getByTestId("terms-title")).toHaveValue("Tên của tôi");
@@ -178,10 +189,10 @@ describe("drafting a contract", () => {
     const value = await screen.findByTestId("terms-value");
     expect(value).toHaveValue("1.000.000.000");
     await user.clear(value);
-    await user.type(value, "1250500000");
+    await enter(user, value, "1250500000");
     expect(value).toHaveValue("1.250.500.000");
-    await user.type(screen.getByTestId("terms-title"), "X");
-    await user.type(screen.getByTestId("terms-supplier"), "S015");
+    await enter(user, screen.getByTestId("terms-title"), "X");
+    await enter(user, screen.getByTestId("terms-supplier"), "S015");
     await user.click(screen.getByTestId("terms-submit"));
     await waitFor(() => expect(body.valueVnd).toBe("1250500000"));
   });
@@ -197,11 +208,11 @@ describe("drafting a contract", () => {
     );
     renderDraft();
     const user = userEvent.setup();
-    await user.type(await screen.findByTestId("terms-title"), "X");
-    await user.type(screen.getByTestId("terms-supplier"), "S015");
+    await enter(user, await screen.findByTestId("terms-title"), "X");
+    await enter(user, screen.getByTestId("terms-supplier"), "S015");
     const cap = screen.getByTestId("terms-max-penalty");
     await user.clear(cap);
-    await user.type(cap, "9");
+    await enter(user, cap, "9");
     await user.click(screen.getByTestId("terms-submit"));
     expect(await screen.findByText(/vượt mức luật định/)).toBeInTheDocument();
     expect(
@@ -226,8 +237,8 @@ describe("drafting a contract", () => {
     );
     renderDraft();
     const user = userEvent.setup();
-    await user.type(await screen.findByTestId("terms-title"), "X");
-    await user.type(screen.getByTestId("terms-supplier"), "B010");
+    await enter(user, await screen.findByTestId("terms-title"), "X");
+    await enter(user, screen.getByTestId("terms-supplier"), "B010");
     await user.click(screen.getByTestId("terms-submit"));
     expect(await screen.findByTestId("draft-error")).toHaveTextContent(
       "công ty khác với bên mua",
@@ -300,7 +311,7 @@ describe("editing a saved draft", () => {
     const user = userEvent.setup();
     const share = await screen.findByLabelText("Tỷ lệ (%) 1");
     await user.clear(share);
-    await user.type(share, "30");
+    await enter(user, share, "30");
     expect(screen.getByTestId("milestone-total")).toHaveTextContent("90");
     await user.click(screen.getByTestId("milestones-submit"));
     await screen.findByTestId("members-submit");

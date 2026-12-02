@@ -1,0 +1,15 @@
+{
+  "name": "execution-dispute",
+  "login": "owner@novaan.vn",
+  "steps": [
+    {
+      "goto": "/contracts/CT0104/milestones/2/dispute"
+    },
+    {
+      "expectText": "Nội dung tranh chấp"
+    },
+    {
+      "screenshot": "tranh-chap"
+    }
+  ]
+}

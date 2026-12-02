@@ -7,7 +7,13 @@ import { withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { formatDate } from "@/shared/lib/format";
 import { PageState } from "@/shared/ui/PageState";
-import { executionPath, listTasks, type ExecutionTask } from "../api";
+import {
+  disputePath,
+  executionPath,
+  listTasks,
+  milestoneActionPath,
+  type ExecutionTask,
+} from "../api";
 import styles from "./ExecutionsPage.module.css";
 
 function TaskInboxPage() {
@@ -51,12 +57,32 @@ function TaskInboxPage() {
                 key: "contract",
                 title: t("contract"),
                 render: (_, row) => (
-                  <Link to={executionPath(row.contractId)}>
+                  <Link
+                    to={
+                      row.kind === "RESOLVE_DISPUTE"
+                        ? disputePath(row.contractId, row.sequence)
+                        : executionPath(row.contractId)
+                    }
+                  >
                     {row.contractTitle}
                   </Link>
                 ),
               },
-              { key: "sequence", title: t("milestone"), dataIndex: "sequence" },
+              {
+                key: "sequence",
+                title: t("milestone"),
+                render: (_, row) => (
+                  <Link
+                    to={
+                      row.kind === "RESOLVE_DISPUTE"
+                        ? disputePath(row.contractId, row.sequence)
+                        : milestoneActionPath(row.milestoneId)
+                    }
+                  >
+                    {row.sequence}
+                  </Link>
+                ),
+              },
               {
                 key: "due",
                 title: t("due"),

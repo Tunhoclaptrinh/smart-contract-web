@@ -1,0 +1,18 @@
+{
+  "name": "execution-evidence",
+  "login": "supplier@phuminh.vn",
+  "steps": [
+    {
+      "goto": "/submissions/CT0104/2"
+    },
+    {
+      "expectText": "Chứng từ đã ghi nhận"
+    },
+    {
+      "expectText": "Giá trị dự kiến"
+    },
+    {
+      "screenshot": "chung-tu"
+    }
+  ]
+}

@@ -46,7 +46,24 @@
   "errors": {
     "INVOICE_INVALID": "The net amount plus VAT must equal the invoice total.",
     "INVOICE_AMOUNT_MISMATCH": "The invoice total must match the milestone amount.",
-    "DUPLICATE_EVIDENCE": "This evidence or file hash has already been recorded for this milestone. Check the remaining evidence type and the file hash before submitting."
+    "DUPLICATE_EVIDENCE": "This evidence or file hash has already been recorded for this milestone. Check the remaining evidence type and the file hash before submitting.",
+    "INVOICE_DUPLICATE": "This invoice has already been recorded.",
+    "INVOICE_SELLER_MISMATCH": "The seller tax ID must match the signed contract.",
+    "INVOICE_BEFORE_SIGNING": "The invoice date must be on or after the signing date.",
+    "INVOICE_DATE_FUTURE": "The invoice date cannot be in the future.",
+    "MILESTONE_LOCKED": "This milestone is locked.",
+    "CONTRACT_ACCESS_DENIED": "You do not have access to this contract.",
+    "PERMISSION_DENIED": "You do not have permission for this action.",
+    "NOT_AUTHORIZED_PARTY": "Your account cannot submit this evidence.",
+    "ALREADY_APPROVED_BY_ROLE": "This role has already approved the milestone.",
+    "ROLE_NOT_REQUIRED": "Your role cannot vote on this milestone.",
+    "MILESTONE_NOT_READY": "The milestone is not ready for approval.",
+    "ALREADY_VOTED": "You have already rejected this milestone.",
+    "DISPUTE_ALREADY_OPEN": "This milestone already has an open dispute.",
+    "DISPUTE_NOT_OPEN": "This dispute has already been resolved.",
+    "DISPUTE_NOT_FOUND": "Dispute not found.",
+    "CANNOT_OPEN_DISPUTE": "You cannot open a dispute for this milestone.",
+    "CANNOT_RESOLVE_DISPUTE": "You cannot resolve this dispute."
   },
   "status": {
     "title": "Status",
@@ -86,6 +103,95 @@
     "WARRANTY_COMPLETED": "Warranty completed",
     "SERVICE_COMPLETED": "Service completed",
     "SERVICE_ACTIVATED": "Service activated",
-    "PAYMENT": "Payment order"
+    "PAYMENT": "Payment order",
+    "unknown": "Other condition",
+    "DISPUTE": "Dispute",
+    "REJECTION": "Rejection",
+    "UNAUTHORIZED": "Unauthorized",
+    "DATA_ISSUE": "Review data",
+    "LEGAL_REVIEWER": "Legal reviewer"
+  },
+  "amounts": "Amounts",
+  "planned": "Planned value",
+  "conditions": "Conditions",
+  "conditionState": {
+    "DONE": "Complete",
+    "BLOCKING": "Blocking",
+    "WAITING": "Waiting"
+  },
+  "history": "History",
+  "noHistory": "No events have been recorded for this milestone.",
+  "historyKind": {
+    "EVIDENCE": "Evidence recorded",
+    "APPROVAL": "Approval",
+    "REJECTION": "Rejection",
+    "DISPUTE_OPENED": "Dispute opened",
+    "DISPUTE_RESOLVED": "Dispute resolved",
+    "REQUEST_INFO": "More information requested"
+  },
+  "overview": "Overview",
+  "smartContract": "Smart contract",
+  "signedPackage": "Signed contract package",
+  "noSignedPackage": "A signed package has yet to be stored for this contract.",
+  "ruleSet": "Rule set",
+  "sealedAt": "Sealed at",
+  "lifecycle": {
+    "title": "Contract lifecycle",
+    "draft": "Drafted",
+    "signed": "Signed",
+    "active": "Execution",
+    "closed": "Closed",
+    "unknown": "Status unavailable"
+  },
+  "filter": {
+    "all": "All",
+    "open": "Open",
+    "done": "Done"
+  },
+  "expandAll": "Expand all",
+  "collapseAll": "Collapse all",
+  "journey": {
+    "label": "Milestone progress",
+    "evidence": "Evidence",
+    "approval": "Approval",
+    "dispute": "Dispute",
+    "decision": "Decision",
+    "payment": "Payment"
+  },
+  "journeyState": {
+    "done": "Complete",
+    "blocking": "Blocking",
+    "waiting": "Waiting",
+    "none": "No data"
+  },
+  "pdf": "PDF",
+  "invoiceDetails": "Enter invoice details",
+  "sellerTaxCode": "Seller tax ID",
+  "buyerTaxCode": "Buyer tax ID",
+  "vatRatePct": "VAT rate (%)",
+  "choosePdf": "Choose or drop a PDF",
+  "invalidPdf": "Choose a non-empty PDF file.",
+  "removeFile": "Remove file",
+  "evidenceMetadataOnly": "The system records the filename, hash and invoice details. The original file is not stored yet.",
+  "noEvidenceToSubmit": "You have no evidence to submit for this milestone.",
+  "recordedEvidence": "Recorded evidence",
+  "noEvidence": "No evidence file information has been recorded yet.",
+  "evidenceStatus": {
+    "UNVERIFIED": "Unverified",
+    "VERIFIED": "Verified"
+  },
+  "approvalTitle": "Milestone approval",
+  "disputes": {
+    "title": "Milestone dispute",
+    "submission": "Dispute details",
+    "empty": "No disputes have been recorded",
+    "reason": "Reason for opening the dispute",
+    "OPEN": "Open",
+    "RESOLVED": "Resolved",
+    "resolution": "Handle dispute",
+    "RESOLVE": "Resolve",
+    "REQUEST_INFO": "Request more information",
+    "resolved": "Dispute resolved",
+    "infoRequested": "Request for more information recorded"
   }
 }

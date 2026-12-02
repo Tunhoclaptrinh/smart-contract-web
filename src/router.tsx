@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { HomeRedirect, RequireAuth } from "@/shared/auth/RequireAuth";
 import RouteErrorPage from "@/shared/pages/RouteErrorPage";
 
@@ -30,6 +30,10 @@ export const router = createBrowserRouter([
         "/accept-invitation",
         () => import("@/shared/auth/AcceptInvitationPage"),
       ],
+      [
+        "/public/verify",
+        () => import("@/features/signing/pages/PublicVerifyPage"),
+      ],
     ] as const
   ).map(([path, load]) => ({
     path,
@@ -41,6 +45,10 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     HydrateFallback: () => null,
     children: [
+      {
+        path: "/device",
+        lazy: () => import("@/features/signing/pages/DevicePage").then(asRoute),
+      },
       {
         lazy: () =>
           import("@/shared/layout/AppLayout").then((module) => ({
@@ -55,15 +63,30 @@ export const router = createBrowserRouter([
 function pages() {
   return [
     { path: "/", element: <HomeRedirect /> },
+    { path: "/home", element: <Navigate to="/dashboard" replace /> },
     {
-      path: "/home",
-      lazy: () => import("@/shared/pages/HomePage").then(asRoute),
+      path: "/dashboard",
+      lazy: () =>
+        import("@/features/dashboard/pages/DashboardPage").then(asRoute),
+    },
+    {
+      path: "/integrity",
+      lazy: () => import("@/features/audit/pages/IntegrityPage").then(asRoute),
+    },
+    { path: "/audit/integrity", element: <Navigate to="/integrity" replace /> },
+    {
+      path: "/exceptions",
+      lazy: () =>
+        import("@/features/audit/pages/ExceptionQueuePage").then(asRoute),
+    },
+    {
+      path: "/guide/:topic?",
+      lazy: () => import("@/features/guide/GuidePage").then(asRoute),
     },
     ...(
       [
         ["/audit/overview", () => import("@/features/audit/DashboardPage")],
         ["/audit/entries", () => import("@/features/audit/ActivityLogPage")],
-        ["/audit/integrity", () => import("@/features/audit/IntegrityPage")],
         ["/audit/dlq", () => import("@/features/audit/DlqPage")],
         [
           "/audit/notifications",
@@ -90,6 +113,30 @@ function pages() {
       path: "/submissions/:milestoneId",
       lazy: () =>
         import("@/features/milestones/pages/MilestoneActionPage").then(asRoute),
+    },
+    // Payment approval (TV5, payment service): the organization's payment orders, or one milestone's.
+    {
+      path: "/approvals/:contractId?/:milestoneNo?",
+      lazy: () =>
+        import("@/features/milestones/pages/PaymentApprovalPage").then(asRoute),
+    },
+    {
+      path: "/submissions/:contractId/:no",
+      lazy: () =>
+        import("@/features/milestones/pages/EvidenceSubmissionPage").then(
+          asRoute,
+        ),
+    },
+    {
+      path: "/contracts/:contractId/milestones/:no/dispute",
+      lazy: () => import("@/features/disputes/pages/DisputePage").then(asRoute),
+    },
+    {
+      path: "/contracts/:contractId/milestones/:milestoneNo/decision",
+      lazy: () =>
+        import("@/features/milestones/pages/MilestoneDecisionPage").then(
+          asRoute,
+        ),
     },
     // Platform base: the generic CRUD screen for every resource and the permission matrix.
     // Business screens are added here, one lazy route each, as they are moved in.
@@ -130,6 +177,35 @@ function pages() {
       path: "/contracts/:id/digitize",
       lazy: () =>
         import("@/features/contracts/pages/DigitizeReviewPage").then(asRoute),
+    },
+    {
+      path: "/contracts/:contractId/sign-positions",
+      lazy: () =>
+        import("@/features/signing/pages/SignaturePositionsPage").then(asRoute),
+    },
+    {
+      path: "/contracts/:contractId/signing",
+      lazy: () =>
+        import("@/features/signing/pages/SigningFlowPage").then(asRoute),
+    },
+    {
+      path: "/contracts/:contractId/signing/:stepNo",
+      lazy: () =>
+        import("@/features/signing/pages/SigningMethodPage").then(asRoute),
+    },
+    {
+      path: "/verify",
+      lazy: () =>
+        import("@/features/signing/pages/SignatureVerificationPage").then(
+          asRoute,
+        ),
+    },
+    {
+      path: "/verify/:contractId",
+      lazy: () =>
+        import("@/features/signing/pages/SignatureVerificationPage").then(
+          asRoute,
+        ),
     },
     {
       path: "/account",
