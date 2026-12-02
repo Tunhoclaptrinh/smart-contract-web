@@ -55,6 +55,7 @@ const FIXTURE_USER = {
     "organizations:read",
     "contracts:read",
     "contracts:draft-write",
+    "contracts:digitize",
     "execution:read",
     "milestones:read",
     "tasks:read",
@@ -230,6 +231,8 @@ function apiStub(urlPath) {
             name: "Bên mua ký trước",
             active: true,
             contractType: "GOODS_SUPPLY",
+            ruleSetId: "R_GOODS_STD",
+            ruleSetVersion: "1.0.0",
             approvalPolicy: "SINGLE_BUYER_APPROVAL",
             graceDays: 5,
             penaltyRatePct: "0.10",
@@ -445,6 +448,11 @@ try {
     { path: "/contracts", file: "contracts-390.png", auth: true },
     { path: "/contracts/new", file: "contract-new-390.png", auth: true },
     { path: "/contracts/c-1", file: "contract-review-390.png", auth: true },
+    {
+      path: "/contracts/c-1/digitize",
+      file: "contract-digitize-390.png",
+      auth: true,
+    },
     { path: "/execution/contracts", file: "executions-390.png", auth: true },
     {
       path: "/execution/contracts/c-1",

@@ -1,0 +1,245 @@
+import { describe, expect, it } from "vitest";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { App } from "antd";
+import { Route, Routes } from "react-router-dom";
+import { renderWithApp, testUser } from "@/test/render";
+import { fail, http, ok, server } from "@/test/server";
+import type { Contract, ContractTemplate, Milestone } from "../types";
+import DigitizeReviewPage from "./DigitizeReviewPage";
+
+const DIGITIZER = ["contracts:read", "contracts:digitize"];
+
+const milestone = (
+  sequence: number,
+  type: string,
+  paymentPercent: string,
+  plannedVnd: string,
+  more: Partial<Milestone> = {},
+): Milestone => ({
+  sequence,
+  type,
+  name: type,
+  paymentPercent,
+  plannedVnd,
+  dueDate: `2027-0${sequence}-15`,
+  eventTypes: ["DELIVERY"],
+  latePenalty: type === "DELIVERY",
+  approval: "CONTRACT",
+  source: "WORKFLOW",
+  ...more,
+});
+
+const contract = (more: Partial<Contract> = {}): Contract =>
+  ({
+    id: "B010-2026-0001",
+    code: "B010-2026-0001",
+    title: "Cung cấp máy chủ",
+    state: "DRAFT",
+    type: "GOODS_SUPPLY",
+    organizationId: "B010",
+    supplierId: "S015",
+    valueVnd: "1000000000",
+    startDate: "2026-12-01",
+    endDate: "2027-06-30",
+    version: 2,
+    approvalPolicy: "SINGLE_BUYER_APPROVAL",
+    graceDays: 5,
+    penaltyRatePct: "0.10",
+    maxPenaltyPct: "8.00",
+    paymentTermDays: 30,
+    latePaymentRatePct: "10.00",
+    ruleSetId: "R_GOODS_STD",
+    ruleSetVersion: "1.0.0",
+    milestones: [
+      milestone(1, "SIGNING", "30.00", "300000000"),
+      milestone(2, "DELIVERY", "70.00", "700000000"),
+    ],
+    members: [],
+    signers: [],
+    confirmations: [],
+    ...more,
+  }) as Contract;
+
+const templates: Partial<ContractTemplate>[] = [
+  {
+    id: "A",
+    contractType: "GOODS_SUPPLY",
+    ruleSetId: "R_GOODS_STD",
+    active: true,
+  },
+  {
+    id: "B",
+    contractType: "GOODS_SUPPLY",
+    ruleSetId: "R_GOODS_FAST",
+    active: true,
+  },
+  {
+    id: "C",
+    contractType: "SERVICES",
+    ruleSetId: "R_SERVICE_STD",
+    active: true,
+  },
+];
+
+function serve(data: Contract) {
+  server.use(
+    http.get("*/api/v1/contracts/:id", () => ok(data)),
+    http.get("*/api/v1/templates", () =>
+      ok({ contractTemplates: templates, workflows: [] }),
+    ),
+  );
+}
+
+function renderPage(permissions = DIGITIZER) {
+  return renderWithApp(
+    <App>
+      <Routes>
+        <Route
+          path="/contracts/:id/digitize"
+          element={<DigitizeReviewPage />}
+        />
+        <Route
+          path="/contracts/:id"
+          element={<div data-testid="review-page" />}
+        />
+      </Routes>
+    </App>,
+    {
+      path: "/contracts/B010-2026-0001/digitize",
+      user: testUser({ permissions }),
+    },
+  );
+}
+
+describe("digitising milestones", () => {
+  it("lists the milestones as in CodeCash: code, value with share, approval, penalty and source", async () => {
+    serve(contract());
+    renderPage();
+    const table = await screen.findByTestId("digitization-milestones");
+    expect(table).toHaveTextContent("Bản số hoá: 2 mốc thanh toán");
+    expect(table).toHaveTextContent("MS1");
+    expect(table).toHaveTextContent("700.000.000 ₫ (70,00%)");
+    expect(table).toHaveTextContent("Chủ hợp đồng");
+    expect(table).toHaveTextContent("0.10%/ngày sau 5 ngày ân hạn, trần 8.00%");
+    expect(table).toHaveTextContent("Theo quy trình mẫu");
+    expect(screen.getByTestId("milestone-match")).toHaveTextContent(
+      "Khớp giá trị hợp đồng",
+    );
+  });
+
+  it("a row marks the clause of the sample text it comes from", async () => {
+    serve(contract());
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(
+      await screen.findByText("Điều khoản theo mẫu quy trình (minh hoạ)"),
+    );
+    await user.click(screen.getByText("MS2"));
+    expect(screen.getByTestId("clause-DELIVERY")).toHaveAttribute(
+      "data-highlighted",
+      "true",
+    );
+    expect(screen.getByTestId("clause-DELIVERY")).toHaveTextContent(
+      "700.000.000 đồng",
+    );
+  });
+
+  it("edits a share and saves it with the version shown (BR-A03)", async () => {
+    serve(contract());
+    let body: { version?: number; milestones?: { paymentPercent: string }[] } =
+      {};
+    server.use(
+      http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return ok(contract({ version: 3 }));
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("digitize-edit"));
+    const share = screen.getByRole("textbox", { name: /Tỷ lệ \(%\) 1/ });
+    await user.clear(share);
+    await user.type(share, "40.00");
+    await user.click(screen.getByTestId("digitize-save"));
+    expect(
+      await screen.findByText("Đã lưu bản số hoá đã chỉnh."),
+    ).toBeInTheDocument();
+    expect(body.version).toBe(2);
+    expect(body.milestones?.[0].paymentPercent).toBe("40.00");
+  });
+
+  it("shows the service's refusal of a split off 100%", async () => {
+    serve(contract());
+    server.use(
+      http.put("*/api/v1/contracts/:id/milestones", () =>
+        fail(422, "PAYMENT_SPLIT_INVALID"),
+      ),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("digitize-edit"));
+    await user.click(screen.getByTestId("digitize-save"));
+    expect(await screen.findByTestId("digitize-error")).toBeInTheDocument();
+    // The editor stays open so the drafter can fix the split.
+    expect(screen.getByTestId("digitize-save")).toBeInTheDocument();
+  });
+
+  it("changes the rule set to another of the same type; the service pins the version", async () => {
+    serve(contract());
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.patch("*/api/v1/contracts/:id", async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return ok(contract({ version: 3, ruleSetId: "R_GOODS_FAST" }));
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    expect(await screen.findByTestId("rule-set-current")).toHaveTextContent(
+      "Hàng hoá tiêu chuẩn",
+    );
+    await user.click(screen.getByRole("combobox", { name: "Chọn bộ luật" }));
+    const options = await screen.findAllByRole("option");
+    // Only the rule sets of goods templates are offered.
+    expect(options.map((o) => o.textContent)).not.toContain(
+      expect.stringContaining("R_SERVICE_STD"),
+    );
+    await user.click(await screen.findByText("R_GOODS_FAST · R_GOODS_FAST"));
+    await user.click(screen.getByTestId("rule-set-save"));
+    await waitFor(() =>
+      expect(body).toEqual({ ruleSetId: "R_GOODS_FAST", version: 2 }),
+    );
+  });
+
+  it("a contract in review is read-only: no edit, no rule set picker", async () => {
+    serve(contract({ state: "IN_REVIEW" }));
+    renderPage();
+    await screen.findByTestId("digitization-milestones");
+    expect(screen.queryByTestId("digitize-edit")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("rule-set-select")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Hợp đồng đã gửi rà soát: mốc và bộ luật đã khoá."),
+    ).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByTestId("digitize-continue"));
+    expect(await screen.findByTestId("review-page")).toBeInTheDocument();
+  });
+
+  it("someone who may not see the contract gets not found (BR-A01)", async () => {
+    server.use(
+      http.get("*/api/v1/contracts/:id", () => fail(404, "RECORD_NOT_FOUND")),
+    );
+    renderPage();
+    expect(
+      await screen.findByText(/Không tìm thấy hợp đồng/),
+    ).toBeInTheDocument();
+  });
+
+  it("a user without contracts:digitize gets the forbidden page", () => {
+    renderPage(["contracts:read"]);
+    expect(screen.getByTestId("forbidden")).toBeInTheDocument();
+    expect(
+      within(document.body).queryByTestId("digitization-milestones"),
+    ).toBeNull();
+  });
+});
