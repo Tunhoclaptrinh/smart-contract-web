@@ -181,3 +181,20 @@ export function problemOf(error: unknown): {
     issues: error.errors,
   };
 }
+
+/**
+ * Sample terms for a demo (the CodeCash "fill sample" button): a goods contract of one billion
+ * đồng over six months from tomorrow, at the template's usual penalty. Fills only empty fields.
+ */
+export const DEMO_TERMS = (title: string): Partial<TermsForm> => {
+  const start = dayjs().add(1, "day").startOf("day");
+  return {
+    title,
+    type: "GOODS_SUPPLY",
+    valueVnd: "1000000000",
+    period: [start, start.add(6, "month")],
+    graceDays: 5,
+    penaltyRatePct: "0.10",
+    maxPenaltyPct: "8.00",
+  };
+};

@@ -1,0 +1,33 @@
+{
+  "name": "contracts-codecash-look",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/contracts" },
+    { "expectText": "Đến lượt tôi" },
+    { "expectText": "Đang chờ" },
+    { "expectNoText": "Không hiển thị được trang này" },
+    { "screenshot": "list" },
+    { "click": "css=[data-testid=\"new-contract-link\"]" },
+    { "waitFor": "css=[data-testid=\"contract-preview\"]" },
+    { "expectText": "Văn bản hợp đồng" },
+    { "screenshot": "draft-empty" },
+    { "click": "css=[data-testid=\"demo-fill\"]" },
+    { "wait": 600 },
+    { "expectText": "1.000.000.000 đồng" },
+    { "screenshot": "draft-filled" },
+    { "click": "css=[data-testid=\"terms-submit\"]" },
+    { "waitFor": "css=[data-testid=\"milestone-summary\"]" },
+    { "expectText": "Khớp giá trị hợp đồng" },
+    { "screenshot": "milestones" },
+    { "click": "css=[data-testid=\"milestones-submit\"]" },
+    { "waitFor": "css=[data-testid=\"members-submit\"]" },
+    { "screenshot": "members" },
+    { "click": "css=[data-testid=\"draft-to-review\"]" },
+    { "waitFor": "css=[data-testid=\"review-summary\"]" },
+    { "expectText": "Tổng quan thanh toán" },
+    { "expectText": "Bộ luật" },
+    { "screenshot": "review" }
+  ]
+}

@@ -3,8 +3,10 @@ import { CONTRACT_STATES } from "../types";
 import {
   STATE_TONE,
   isEditableDraft,
+  isMyTurn,
   isOpenForReview,
   partyOf,
+  WAITING_ON,
 } from "./states";
 
 const contract = { organizationId: "B010", supplierId: "S015" };
@@ -38,5 +40,27 @@ describe("states", () => {
       "IN_REVIEW",
       "CHANGES_REQUESTED",
     ]);
+  });
+});
+
+describe("whose turn", () => {
+  it("every state says who it waits on; a cancelled contract on nobody", () => {
+    for (const state of CONTRACT_STATES)
+      expect(WAITING_ON).toHaveProperty(state);
+    expect(WAITING_ON.CANCELLED).toBeNull();
+  });
+
+  it("a draft is the turn of the buyer's drafters only", () => {
+    expect(isMyTurn("DRAFT", "BUYER", true)).toBe(true);
+    expect(isMyTurn("CHANGES_REQUESTED", "BUYER", false)).toBe(false);
+    expect(isMyTurn("DRAFT", "SUPPLIER", true)).toBe(false);
+  });
+
+  it("review and signing are both parties' turn, never a reader of neither", () => {
+    expect(isMyTurn("IN_REVIEW", "SUPPLIER", false)).toBe(true);
+    expect(isMyTurn("SIGNING", "BUYER", false)).toBe(true);
+    expect(isMyTurn("IN_REVIEW", null, true)).toBe(false);
+    expect(isMyTurn("ACTIVE", "BUYER", true)).toBe(false);
+    expect(isMyTurn("CANCELLED", "BUYER", true)).toBe(false);
   });
 });
