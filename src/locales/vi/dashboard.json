@@ -147,7 +147,9 @@
       "HELD": "Đang giữ",
       "PAYABLE": "Đủ điều kiện",
       "PAID": "Đã chi",
-      "REJECTED": "Từ chối"
+      "REJECTED": "Từ chối",
+      "UPCOMING": "Chưa đến hạn",
+      "COMPLETED": "Đã kết thúc"
     }
   },
   "spread": {
@@ -184,5 +186,17 @@
       "overdue": "Mốc quá hạn",
       "dueSoon": "Mốc sắp đến hạn"
     }
+  },
+  "btl": {
+    "contracts": "Hợp đồng đang thực hiện",
+    "contractValue": "Tổng giá trị hợp đồng",
+    "milestones": "Mốc thực hiện",
+    "overdue": "Mốc quá hạn",
+    "unread": "Thông báo chưa đọc",
+    "taskError": "Không tải được công việc. Hãy thử làm mới.",
+    "distribution": "Tỷ lệ giá trị theo hạn mốc",
+    "planned": "Giá trị dự kiến",
+    "estimate": "Ước tính từ {{count}} hợp đồng trong phạm vi của bạn.",
+    "capped": "Ước tính theo {{count}} hợp đồng đầu tiên trong phạm vi của bạn."
   }
 }

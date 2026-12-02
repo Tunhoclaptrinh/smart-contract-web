@@ -5,6 +5,7 @@ import {
   FileTextOutlined,
   ScheduleOutlined,
   HomeOutlined,
+  ReadOutlined,
   SettingOutlined,
 } from "@ant-design/icons";
 import type { Role } from "../api/types";
@@ -15,7 +16,13 @@ import type { Role } from "../api/types";
  * is moved in.
  */
 export type NavKey =
-  "home" | "platform" | "contracts" | "audit" | "execution" | "executionTasks";
+  | "home"
+  | "platform"
+  | "contracts"
+  | "audit"
+  | "execution"
+  | "executionTasks"
+  | "guide";
 
 export interface NavChild {
   /** Route path; also the menu key so the open route is highlighted. */
@@ -54,9 +61,15 @@ export const PLATFORM_RESOURCES = [
 
 const home: NavItem = {
   key: "home",
-  to: "/home",
+  to: "/dashboard",
   icon: HomeOutlined,
-  labelKey: "nav.home",
+  labelKey: "dashboard:title",
+};
+const guide: NavItem = {
+  key: "guide",
+  to: "/guide",
+  icon: ReadOutlined,
+  labelKey: "nav.guide",
 };
 const platform: NavItem = {
   key: "platform",
@@ -97,7 +110,9 @@ function auditNav(role: Role): NavItem {
   ];
   if (role === "AUDITOR" || role === "ADMIN_AUDITOR")
     children.push(child("entries", "entries"));
-  if (role === "AUDITOR") children.push(child("integrity", "integrity"));
+  if (role === "AUDITOR")
+    children.push({ to: "/integrity", labelKey: "audit:tv6.integrity" });
+  children.push({ to: "/exceptions", labelKey: "audit:exceptions.title" });
   if (role === "SYSTEM_ADMIN") children.push(child("dlq", "dlq"));
   return {
     key: "audit",
@@ -124,9 +139,9 @@ const executionTasks: NavItem = {
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
-    items: [contracts, execution, executionTasks],
+    items: [home, contracts, execution, executionTasks],
   },
-  { labelKey: "nav.groups.data", items: [home, platform] },
+  { labelKey: "nav.groups.data", items: [platform, guide] },
 ];
 
 /** Every role sees the same base areas; its permissions decide which of them open. */
@@ -164,7 +179,9 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/platform/permissions", "administration:update"],
   ["/audit/overview", "audit-entries:read"],
   ["/audit/entries", "audit-entries:read"],
-  ["/audit/integrity", "anchors:read"],
+  ["/audit/integrity", "audit-entries:verify"],
+  ["/integrity", "audit-entries:verify"],
+  ["/exceptions", "exceptions:read"],
   ["/audit/dlq", "dlq:manage"],
   ["/execution/contracts", "contracts:read"],
   ["/submissions", "contracts:read"],
@@ -227,18 +244,15 @@ export function navFor(role: Role, permissions: readonly string[]) {
     .filter((section) => section.items.length > 0);
 }
 
-/**
- * First screen after signing in: the administrators land on the accounts they manage, everyone
- * else on the home page until their business area exists.
- */
+/** Workflow roles start at the dashboard. Administrators start at user management. */
 export const homeByRole: Record<Role, string> = {
   CONTRACT_OWNER: "/home",
   LEGAL_REVIEWER: "/home",
   FINANCE_APPROVER: "/home",
   SECONDARY_APPROVER: "/home",
   ADMIN_AUDITOR: "/home",
-  SYSTEM_ADMIN: "/platform/organizations",
-  AUDITOR: "/platform/audit",
+  SYSTEM_ADMIN: "/platform/users",
+  AUDITOR: "/home",
   SUPPLIER: "/home",
   ORG_ADMIN: "/platform/users",
 };

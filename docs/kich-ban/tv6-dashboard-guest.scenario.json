@@ -1,0 +1,17 @@
+{
+  "name": "tv6-dashboard-guest",
+  "login": null,
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/dashboard"
+    },
+    {
+      "waitFor": "css=form button[type=submit]"
+    },
+    {
+      "screenshot": "chuyen-den-dang-nhap"
+    }
+  ]
+}

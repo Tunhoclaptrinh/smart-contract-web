@@ -1,0 +1,26 @@
+{
+  "name": "tv6-dashboard",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/home"
+    },
+    {
+      "waitFor": "css=[data-testid=welcome-banner]"
+    },
+    {
+      "expectText": "Ước tính"
+    },
+    {
+      "screenshot": "tong-quan"
+    },
+    {
+      "click": "css=[aria-label='Tháng sau']"
+    },
+    {
+      "screenshot": "lich-den-han"
+    }
+  ]
+}
