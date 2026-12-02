@@ -1,0 +1,131 @@
+{
+  "name": "restore-milestones-vi",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "steps": [
+    {
+      "goto": "/execution/contracts/c-1"
+    },
+    {
+      "expectText": "Cung cấp hệ thống máy chủ"
+    },
+    {
+      "expectText": "Nova An Business JSC"
+    },
+    {
+      "screenshot": "milestones"
+    },
+    {
+      "click": "css=[data-testid='milestone-head'] button:first-child"
+    },
+    {
+      "click": "css=[data-testid='milestone-head'] button:first-child"
+    },
+    {
+      "click": "css=[role='tab'][id$='-tab-smart']"
+    },
+    {
+      "expectText": "R_GOODS_STD · 1.0.0"
+    },
+    {
+      "expectText": "Chưa khả dụng"
+    },
+    {
+      "screenshot": "smart"
+    },
+    {
+      "click": "css=[role='tab'][id$='-tab-events']"
+    },
+    {
+      "expectText": "Proof.pdf"
+    },
+    {
+      "screenshot": "events"
+    },
+    {
+      "click": "css=[role='tab'][id$='-tab-history']"
+    },
+    {
+      "expectText": "Vòng đời hợp đồng"
+    },
+    {
+      "expectText": "Proof recorded"
+    },
+    {
+      "screenshot": "history"
+    },
+    {
+      "click": "css=.ant-tabs-nav-more"
+    },
+    {
+      "click": "css=.ant-tabs-dropdown [role='option'][id$='-participants']"
+    },
+    {
+      "expectText": "Công ty TNHH Hạ tầng Số"
+    },
+    {
+      "screenshot": "participants"
+    },
+    {
+      "goto": "/execution/contracts/c-1?tab=amendments"
+    },
+    {
+      "expectText": "Chưa khả dụng"
+    },
+    {
+      "screenshot": "amendments"
+    },
+    {
+      "goto": "/execution/contracts/c-1?tab=liquidation"
+    },
+    {
+      "expectText": "Chưa khả dụng"
+    },
+    {
+      "screenshot": "liquidation"
+    },
+    {
+      "goto": "/contracts/c-1/milestones/1/decision"
+    },
+    {
+      "expectText": "Chưa khả dụng"
+    },
+    {
+      "click": "css=[data-testid='trace-details'] .ant-collapse-header"
+    },
+    {
+      "expectText": "Giá trị điều kiện lúc ra quyết định"
+    },
+    {
+      "screenshot": "decision"
+    },
+    {
+      "goto": "/approvals/c-1/1"
+    },
+    {
+      "expectText": "Chưa khả dụng"
+    },
+    {
+      "screenshot": "approval"
+    },
+    {
+      "goto": "/execution/contracts/c-1"
+    },
+    {
+      "click": "css=[data-testid=\"page-guide\"]"
+    },
+    {
+      "expectText": "Mở trang hướng dẫn"
+    },
+    {
+      "screenshot": "guide"
+    },
+    {
+      "press": "Escape"
+    }
+  ]
+}

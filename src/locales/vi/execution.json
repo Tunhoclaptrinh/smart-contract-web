@@ -140,7 +140,8 @@
     "draft": "Soạn thảo",
     "signed": "Đã ký",
     "active": "Thực hiện",
-    "closed": "Đã đóng"
+    "closed": "Đã đóng",
+    "unknown": "Chưa có trạng thái"
   },
   "filter": {
     "all": "Tất cả",

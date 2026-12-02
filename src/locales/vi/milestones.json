@@ -1,0 +1,40 @@
+{
+  "restore": {
+    "unavailable": "Chưa khả dụng",
+    "unavailableShort": "Chưa có dữ liệu",
+    "currency": "VND",
+    "paymentUnavailable": "Đơn vị: VND. Chưa có số liệu quyết định và thanh toán.",
+    "nameUnavailable": "Chưa có tên người dùng",
+    "download": "Tải tài liệu",
+    "eventId": "Mã sự kiện",
+    "reason": "Lý do",
+    "proposeException": "Đề xuất ngoại lệ",
+    "exceptionSubmitted": "Đã ghi nhận đề xuất ngoại lệ",
+    "missing": {
+      "service": "Dịch vụ chưa cung cấp dữ liệu cho phần này.",
+      "decision": "Chưa có API đọc quyết định, luật đã chạy, biến và truy vết của mốc.",
+      "documents": "Chưa có API tệp gốc, xem trước hoặc tải chứng từ theo hợp đồng/mốc.",
+      "signing": "Chưa có model lịch sử từng lượt ký từ API execution. Gói đã đóng dấu được hiển thị riêng.",
+      "amendments": "Chưa có API phụ lục: đề xuất, chấp nhận, từ chối và rút.",
+      "liquidation": "Chưa có API thanh lý: đề xuất, chấp nhận, từ chối và rút.",
+      "acceptance": "Chưa có API yêu cầu nghiệm thu. Nộp chứng cứ và phê duyệt hiện tại vẫn dùng API execution.",
+      "exceptions": "Chưa có API đọc đề xuất ngoại lệ và hồ sơ quyền sự kiện. Đề xuất mới được ghi qua execution.",
+      "payment": "Chưa có model lệnh chi và dự kiến quyết định sau phê duyệt.",
+      "replay": "Chưa có API phát lại lịch sử đánh giá mốc.",
+      "lifecycle": "Đã có trạng thái hiện tại và thời điểm niêm phong; chưa có lịch sử chi tiết từng bước từ API."
+    },
+    "paymentInstruction": "Lệnh chi",
+    "decisionTitle": "Truy vết quyết định",
+    "pending": "Việc cần xử lý",
+    "amendmentsTitle": "Phụ lục",
+    "exceptionsTitle": "Ngoại lệ",
+    "clausesTitle": "Các điều khoản theo mốc",
+    "eventsTab": "Hồ sơ & sự kiện (—)",
+    "amendmentsTab": "Phụ lục (—)",
+    "permissionDenied": "Bạn không có quyền thực hiện thao tác này.",
+    "conflict": "Dữ liệu đã thay đổi hoặc trạng thái không còn cho phép. Hãy tải lại và kiểm tra trước khi thử tiếp."
+  },
+  "decisionLite": {
+    "conditionsTitle": "Điều kiện thực hiện"
+  }
+}

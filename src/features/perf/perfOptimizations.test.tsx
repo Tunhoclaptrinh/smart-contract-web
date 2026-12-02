@@ -6,13 +6,16 @@ import ExecutionsPage from "@/features/milestones/pages/ExecutionsPage";
 import { shouldVirtualizeMilestoneTable } from "@/features/milestones/api";
 import { router } from "@/router";
 import { renderWithApp, testUser } from "@/test/render";
-import { http, ok, server } from "@/test/server";
+import { fail, http, ok, server } from "@/test/server";
 import permissionsMatrix from "../../../packages/contracts/permissions.json";
 
 describe("P5 performance optimizations", () => {
   beforeEach(() => {
     server.use(
       http.get("*/api/v1/permissions/effective", () => ok(permissionsMatrix)),
+      http.get("*/api/v1/contracts/CT-FILTER", () =>
+        fail(404, "CONTRACT_NOT_FOUND"),
+      ),
     );
   });
 
@@ -84,8 +87,10 @@ describe("P5 performance optimizations", () => {
       },
     );
 
-    expect(await screen.findByText(/1\. Bàn giao đợt 1/)).toBeInTheDocument();
-    expect(screen.getByText(/2\. Nghiệm thu cuối/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Mốc 1 · Bàn giao đợt 1/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Mốc 2 · Nghiệm thu cuối/)).toBeInTheDocument();
 
     const searchBox = screen.getByRole("searchbox");
     await act(async () => {
@@ -93,8 +98,10 @@ describe("P5 performance optimizations", () => {
     });
 
     await waitFor(() => {
-      expect(screen.queryByText(/1\. Bàn giao đợt 1/)).not.toBeInTheDocument();
-      expect(screen.getByText(/2\. Nghiệm thu cuối/)).toBeInTheDocument();
+      expect(
+        screen.queryByText(/Mốc 1 · Bàn giao đợt 1/),
+      ).not.toBeInTheDocument();
+      expect(screen.getByText(/Mốc 2 · Nghiệm thu cuối/)).toBeInTheDocument();
     });
   });
 

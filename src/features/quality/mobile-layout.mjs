@@ -565,6 +565,18 @@ try {
       auth: true,
     },
     {
+      path: "/contracts/c-1/milestones/1/decision",
+      file: "milestone-decision-390.png",
+      auth: true,
+      ready: '[data-testid="trace-details"]',
+    },
+    {
+      path: "/approvals/c-1/1",
+      file: "payment-approval-390.png",
+      auth: true,
+      ready: '[data-testid="trace-details"]',
+    },
+    {
       path: "/submissions/m-1",
       file: "execution-evidence-390.png",
       auth: true,

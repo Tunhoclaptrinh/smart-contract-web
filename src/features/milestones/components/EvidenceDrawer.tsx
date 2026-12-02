@@ -1,4 +1,4 @@
-import "../locales";
+import "../i18n";
 import { useState } from "react";
 import { Alert, Button, Descriptions, Drawer, Space, Tag } from "antd";
 import { EyeOutlined } from "@ant-design/icons";

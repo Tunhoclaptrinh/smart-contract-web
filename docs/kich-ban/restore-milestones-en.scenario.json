@@ -1,0 +1,131 @@
+{
+  "name": "restore-milestones-en",
+  "login": "owner@novaan.vn",
+  "lang": "en",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "steps": [
+    {
+      "goto": "/execution/contracts/c-1"
+    },
+    {
+      "expectText": "Cung cấp hệ thống máy chủ"
+    },
+    {
+      "expectText": "Nova An Business JSC"
+    },
+    {
+      "screenshot": "milestones"
+    },
+    {
+      "click": "css=[data-testid='milestone-head'] button:first-child"
+    },
+    {
+      "click": "css=[data-testid='milestone-head'] button:first-child"
+    },
+    {
+      "click": "css=[role='tab'][id$='-tab-smart']"
+    },
+    {
+      "expectText": "R_GOODS_STD · 1.0.0"
+    },
+    {
+      "expectText": "Unavailable"
+    },
+    {
+      "screenshot": "smart"
+    },
+    {
+      "click": "css=[role='tab'][id$='-tab-events']"
+    },
+    {
+      "expectText": "Proof.pdf"
+    },
+    {
+      "screenshot": "events"
+    },
+    {
+      "click": "css=[role='tab'][id$='-tab-history']"
+    },
+    {
+      "expectText": "Contract lifecycle"
+    },
+    {
+      "expectText": "Proof recorded"
+    },
+    {
+      "screenshot": "history"
+    },
+    {
+      "click": "css=.ant-tabs-nav-more"
+    },
+    {
+      "click": "css=.ant-tabs-dropdown [role='option'][id$='-participants']"
+    },
+    {
+      "expectText": "Công ty TNHH Hạ tầng Số"
+    },
+    {
+      "screenshot": "participants"
+    },
+    {
+      "goto": "/execution/contracts/c-1?tab=amendments"
+    },
+    {
+      "expectText": "Unavailable"
+    },
+    {
+      "screenshot": "amendments"
+    },
+    {
+      "goto": "/execution/contracts/c-1?tab=liquidation"
+    },
+    {
+      "expectText": "Unavailable"
+    },
+    {
+      "screenshot": "liquidation"
+    },
+    {
+      "goto": "/contracts/c-1/milestones/1/decision"
+    },
+    {
+      "expectText": "Unavailable"
+    },
+    {
+      "click": "css=[data-testid='trace-details'] .ant-collapse-header"
+    },
+    {
+      "expectText": "Condition values at the time of the decision"
+    },
+    {
+      "screenshot": "decision"
+    },
+    {
+      "goto": "/approvals/c-1/1"
+    },
+    {
+      "expectText": "Unavailable"
+    },
+    {
+      "screenshot": "approval"
+    },
+    {
+      "goto": "/execution/contracts/c-1"
+    },
+    {
+      "click": "css=[data-testid=\"page-guide\"]"
+    },
+    {
+      "expectText": "Open the guide"
+    },
+    {
+      "screenshot": "guide"
+    },
+    {
+      "press": "Escape"
+    }
+  ]
+}

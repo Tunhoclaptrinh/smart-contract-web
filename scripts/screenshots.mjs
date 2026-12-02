@@ -175,12 +175,29 @@ const PAGE_HELPERS = `
       return list.find((e) => this.visible(e)) || null;
     },
     hasText(text) { return document.body.innerText.includes(text); },
-    center(selector) {
+    hitPoint(el) {
+      const r = el.getBoundingClientRect();
+      const left = Math.max(0, r.left), right = Math.min(innerWidth, r.right);
+      const top = Math.max(0, r.top), bottom = Math.min(innerHeight, r.bottom);
+      if (right <= left || bottom <= top) return null;
+      const xs = [(left + right) / 2, left + 1, right - 1];
+      const ys = [(top + bottom) / 2, top + 1, bottom - 1];
+      for (const x of xs) for (const y of ys) {
+        const hit = document.elementFromPoint(x, y);
+        if (hit && (hit === el || el.contains(hit))) return { x: Math.round(x), y: Math.round(y) };
+      }
+      return null;
+    },
+    async center(selector) {
       const el = this.find(selector);
       if (!el) return null;
-      el.scrollIntoView({ block: "center", inline: "center" });
-      const r = el.getBoundingClientRect();
-      return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
+      // Native scrolling inside a clipped tab strip can be reset by its scroll handler.
+      // Keep a target already under the pointer in place; after scrolling, let layout settle.
+      const present = this.hitPoint(el);
+      if (present) return present;
+      el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      return this.hitPoint(el);
     },
     focus(selector) {
       const el = this.find(selector);

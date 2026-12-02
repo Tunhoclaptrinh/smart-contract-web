@@ -1,4 +1,4 @@
-import "../locales";
+import "../i18n";
 import { DemoFillButton } from "@/shared/ui/DemoFillButton";
 import { useId, useRef, useState } from "react";
 import { Alert, App as AntApp, Button, Input, Modal } from "antd";
@@ -20,7 +20,7 @@ import { useMilestoneRef } from "../hooks/useMilestoneRef";
 import { ContractSideLayout } from "../components/ContractSideLayout";
 import { JourneyUnavailable } from "../components/JourneyUnavailable";
 import { MilestoneJourney } from "../components/MilestoneJourney";
-import { PaymentInstructionPanel } from "../components/PaymentInstructionPanel";
+import { PaymentOrderPanel } from "../components/PaymentOrderPanel";
 import {
   EvidenceViewerButton,
   type EvidenceEvent,
@@ -253,7 +253,7 @@ function PaymentOrderDetail({ orderId }: { orderId: string }) {
           </p>
         </SideSection>
         <SideSection>
-          <PaymentInstructionPanel order={data} />
+          <PaymentOrderPanel order={data} />
         </SideSection>
       </SideCard>
     </ContractSideLayout>
@@ -456,7 +456,7 @@ function ApprovalWorkspace({
 
         {order ? (
           <SideSection title={t("payment.order.title")}>
-            <PaymentInstructionPanel order={order} buyerName={buyerName} />
+            <PaymentOrderPanel order={order} buyerName={buyerName} />
           </SideSection>
         ) : null}
 

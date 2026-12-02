@@ -5,6 +5,7 @@ import {
   CheckSquareOutlined,
   DollarOutlined,
   FileTextOutlined,
+  SafetyCertificateOutlined,
   ScheduleOutlined,
   HomeOutlined,
   ReadOutlined,
@@ -21,6 +22,7 @@ export type NavKey =
   | "home"
   | "platform"
   | "contracts"
+  | "verify"
   | "audit"
   | "execution"
   | "executionTasks"
@@ -139,6 +141,12 @@ const executionTasks: NavItem = {
   labelKey: "nav.tasks",
   badge: true,
 };
+const verify: NavItem = {
+  key: "verify",
+  to: "/verify",
+  icon: SafetyCertificateOutlined,
+  labelKey: "nav.verify",
+};
 
 /** Payment approval and payment orders (TV5, payment service). */
 const approvals: NavItem = {
@@ -151,7 +159,7 @@ const approvals: NavItem = {
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
-    items: [home, contracts, execution, executionTasks, approvals],
+    items: [home, contracts, verify, execution, executionTasks, approvals],
   },
   { labelKey: "nav.groups.data", items: [platform, guide] },
 ];
@@ -198,8 +206,15 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/audit/dlq", "dlq:manage"],
   ["/execution/contracts", "contracts:read"],
   ["/submissions", "contracts:read"],
+  ["/verify", "signing:verify"],
+  ["/device", "signing:sign"],
   ["/contracts/new", "contracts:draft-write"],
+  ["/contracts/:contractId/sign-positions", "contracts:signature-slots"],
+  ["/contracts/:contractId/signing/:stepNo", "signing:sign"],
+  ["/contracts/:contractId/signing", "signing:verify"],
   ["/contracts/:contractId/milestones/:no/dispute", "disputes:read"],
+  ["/contracts/:contractId/milestones/:milestoneNo/decision", "contracts:read"],
+  ["/approvals", "contracts:read"],
   ["/contracts", "contracts:read"],
   ["/account/invite", "users:create"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [

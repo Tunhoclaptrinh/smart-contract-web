@@ -1,6 +1,377 @@
 {
+  "common": {
+    "pdf": "PDF",
+    "millionUnit": "triệu"
+  },
+  "inbox": {
+    "empty": "Không có việc nào đang chờ bạn",
+    "tabs": {
+      "ALL": "Tất cả"
+    },
+    "badge": {
+      "LATE_PENALTY_RISK": "Trễ hạn, có thể bị phạt",
+      "YOUR_TURN": "Đến lượt bạn",
+      "MILESTONE_ON_HOLD": "Mốc đang bị giữ",
+      "ON_TIME": "Còn trong hạn"
+    },
+    "columns": {
+      "task": "Việc",
+      "contract": "Hợp đồng",
+      "milestone": "Mốc",
+      "amount": "Giá trị mốc (VND)",
+      "due": "Hạn",
+      "dueMonth": "Tháng đến hạn",
+      "status": "Tình trạng",
+      "required": "Cần có",
+      "who": "Ai làm"
+    },
+    "actions": {
+      "detail": "Xem chi tiết",
+      "openContract": "Mở hợp đồng",
+      "openDecision": "Xem truy vết quyết định",
+      "more": "Thao tác khác"
+    },
+    "action": {
+      "SUBMIT_EVIDENCE": "Nộp chứng từ",
+      "RESUBMIT_EVIDENCE": "Nộp lại chứng từ",
+      "APPROVE_PAYMENT": "Phê duyệt",
+      "RESOLVE_DISPUTE": "Xử lý tranh chấp",
+      "SIGN_CONTRACT": "Ký hợp đồng",
+      "COMPLETE_DRAFT": "Tiếp tục hồ sơ",
+      "REVIEW_EXCEPTION": "Xem xét ngoại lệ",
+      "DECIDE_EXCEPTION": "Duyệt đề xuất",
+      "TRANSFER_PAYMENT": "Duyệt lệnh chi",
+      "FOLLOW_UP": "Xem mốc",
+      "REVIEW_AMENDMENT": "Xem xét phụ lục",
+      "LIQUIDATE_CONTRACT": "Lập biên bản thanh lý",
+      "REVIEW_LIQUIDATION": "Xác nhận thanh lý",
+      "ACCEPTANCE_OVERDUE": "Nhắc bên mua"
+    },
+    "detail": {
+      "reason": "Lý do đang giữ",
+      "origin": "Nguồn dữ liệu",
+      "group": "Nhóm việc",
+      "after": "Làm được sau khi",
+      "waited": "Thời gian chờ"
+    },
+    "searchPlaceholder": "Tìm theo mã, tên hợp đồng, mã mốc (không cần dấu)",
+    "group": {
+      "MINE": "Đến lượt tôi",
+      "UPCOMING": "Sắp tới lượt tôi",
+      "WAITING": "Tôi đang chờ người khác"
+    },
+    "groupHint": {
+      "MINE": "Những việc đang chờ chính bạn (hoặc vai trò của bạn). Làm xong, mốc được xét lại ngay. Lệnh chi chờ duyệt nằm ở đây nhưng không báo lên chuông.",
+      "UPCOMING": "Việc của bạn nhưng cần một bước khác xong trước; có thể chuẩn bị từ bây giờ.",
+      "WAITING": "Mốc của bạn đang chờ người khác; rê chuột vào mốc để xem ai đang được chờ."
+    },
+    "emptyGroup": {
+      "MINE": "Không có việc nào đến lượt bạn",
+      "UPCOMING": "Không có việc nào sắp tới lượt bạn",
+      "WAITING": "Không có mốc nào đang chờ người khác",
+      "ALL": "Không có việc nào"
+    },
+    "followUp": {
+      "EVIDENCE": "Chờ nộp chứng từ",
+      "UNAUTHORIZED": "Chờ nộp lại chứng từ",
+      "APPROVAL": "Chờ phê duyệt",
+      "DISPUTE": "Chờ đóng tranh chấp",
+      "PAYMENT": "Chờ duyệt chi",
+      "DATA_ISSUE": "Chờ kiểm tra dữ liệu mốc",
+      "REJECTION": "Mốc đã bị từ chối",
+      "SIGNATURE": "Chờ ký hợp đồng"
+    },
+    "waiting": "{{who}} {{what}}",
+    "waitingWhat": {
+      "EVIDENCE": "nộp {{subjects}}",
+      "UNAUTHORIZED": "nộp lại {{subjects}} đúng thẩm quyền",
+      "APPROVAL": "phê duyệt",
+      "DISPUTE": "đóng tranh chấp",
+      "PAYMENT": "duyệt lệnh chi",
+      "DATA_ISSUE": "kiểm tra dữ liệu mốc",
+      "REJECTION": "xử lý mốc bị từ chối",
+      "SIGNATURE": "ký hợp đồng"
+    },
+    "after": "Làm được sau khi: {{what}}",
+    "waitedYou_one": "đã chờ bạn {{count}} ngày",
+    "waitedYou_other": "đã chờ bạn {{count}} ngày",
+    "waited_one": "đã chờ {{count}} ngày",
+    "waited_other": "đã chờ {{count}} ngày",
+    "waitedToday": "bắt đầu chờ hôm nay",
+    "groupShort": {
+      "MINE": "Đến lượt bạn",
+      "UPCOMING": "Chưa tới lượt",
+      "WAITING": "Đang chờ"
+    }
+  },
+  "detail": {
+    "breadcrumb": "{{contractId}}",
+    "disputeFlag": "Có tranh chấp đang mở",
+    "actions": {
+      "signing": "Mở trình tự ký",
+      "verify": "Kiểm tra chữ ký",
+      "activity": "Nhật ký hợp đồng"
+    },
+    "tabs": {
+      "milestones_one": "Các mốc ({{count}})",
+      "milestones_other": "Các mốc ({{count}})",
+      "events_one": "Hồ sơ & sự kiện ({{count}})",
+      "events_other": "Hồ sơ & sự kiện ({{count}})",
+      "history": "Lịch sử trạng thái",
+      "signing": "Ký hợp đồng",
+      "participants": "Người tham gia",
+      "documents": "Tài liệu gốc",
+      "smart": "Hợp đồng thông minh",
+      "amendments_one": "Phụ lục ({{count}})",
+      "amendments_other": "Phụ lục ({{count}})",
+      "liquidation": "Thanh lý"
+    },
+    "noMilestones": "Hợp đồng chưa có mốc. Mốc được tạo khi khoá điều khoản số hoá.",
+    "terms": {
+      "title": "Điều khoản",
+      "policy": "Chính sách duyệt",
+      "period": "Thời hạn",
+      "penalty": "Phạt trễ hạn",
+      "penaltyValue": "Ân hạn {{grace}} ngày · {{rate}}%/ngày · trần {{cap}}%",
+      "workflow": "Quy trình mốc",
+      "ruleSet": "Bộ quy tắc thanh toán",
+      "payment": "Thời hạn thanh toán",
+      "paymentValue": "{{days}} ngày sau khi hoàn thành · lãi chậm trả {{rate}}%/năm"
+    },
+    "requirement": {
+      "VALID": "Hợp lệ lúc {{at}}",
+      "MISSING": "Còn thiếu; {{side}} nộp",
+      "UNAUTHORIZED": "Có chứng từ sai thẩm quyền; cần {{side}} nộp lại hoặc chủ hợp đồng đề xuất xử lý"
+    },
+    "milestone": {
+      "amountUnit": "VND",
+      "noDue": "Chưa có hạn nên mốc đang được giữ",
+      "completed": "hoàn thành {{at}}",
+      "approvals": "Phê duyệt {{done}}/{{quorum}}",
+      "reason": "Lý do:",
+      "payable": "Đủ điều kiện chi:",
+      "penalty": "phạt {{penalty}} ({{days}} ngày trễ)",
+      "next": "Tiếp theo:",
+      "action": {
+        "submit": "Nộp chứng từ",
+        "approve": "Phê duyệt",
+        "dispute": "Xử lý tranh chấp",
+        "transfer": "Chuyển chi",
+        "exception": "Xem xét ngoại lệ"
+      },
+      "trace": "Truy vết quyết định"
+    },
+    "payment": {
+      "title": "Tổng quan thanh toán",
+      "contractValue": "Giá trị hợp đồng",
+      "eligible": "Đủ điều kiện chi",
+      "penalty": "Đã khấu trừ phạt",
+      "held": "Đang giữ",
+      "rejected": "Bị từ chối",
+      "transferred": "Đã chuyển chi",
+      "progressAria": "Tỷ lệ đủ điều kiện chi và phạt trên giá trị hợp đồng",
+      "unit": "Đơn vị: VND"
+    },
+    "events": {
+      "at": "Thời điểm",
+      "type": "Hành động",
+      "milestone": "Mốc",
+      "actor": "Người thực hiện",
+      "document": "Tệp đính kèm",
+      "reference": "Tham chiếu {{id}}",
+      "note": "Nội dung"
+    },
+    "history": {
+      "byParty": "bởi {{actor}} · {{milestone}}"
+    },
+    "signing": {
+      "title": "Trình tự ký ({{signed}}/{{total}} đã ký)",
+      "state": {
+        "WAITING": "Chờ đến lượt",
+        "CURRENT": "Đến lượt ký",
+        "SIGNED": "Đã ký"
+      },
+      "none": "Hợp đồng chưa có trình tự ký.",
+      "dates": "Ngày ký ghi trên hợp đồng: {{document}} · hoàn tất ký trên hệ thống: {{completed}}",
+      "step": "Ký bước {{step}}"
+    },
+    "participants": {
+      "approves": "{{role}} · duyệt chi"
+    },
+    "lifecycle": {
+      "title": "Vòng đời hợp đồng",
+      "DRAFTED": "Soạn thảo",
+      "SIGNED": "Ký kết",
+      "CLOSED": "Hoàn tất",
+      "imported": "Lập ngoài hệ thống",
+      "signedCount": "Đã ký {{signed}}/{{total}}",
+      "paid": "Đã chi {{value}}",
+      "COMPLETED": "Hoàn tất"
+    },
+    "timeline": {
+      "all": "Tất cả ({{count}})",
+      "open": "Cần xử lý ({{count}})",
+      "done": "Đủ điều kiện ({{count}})",
+      "expandAll": "Mở tất cả",
+      "collapseAll": "Thu gọn tất cả",
+      "none": {
+        "all": "Hợp đồng chưa có mốc.",
+        "open": "Không còn mốc nào cần xử lý.",
+        "done": "Chưa có mốc nào đủ điều kiện."
+      }
+    }
+  },
+  "decision": {
+    "breadcrumb": "Mốc {{no}} · {{name}}",
+    "runLine": "Lần chạy {{run}} · {{at}} · đặc tả v{{spec}} · độ chắc chắn {{confidence}}",
+    "next": "Việc tiếp theo:",
+    "actions": {
+      "submit": "Nộp chứng từ",
+      "approve": "Mở phê duyệt",
+      "resolveDispute": "Xử lý tranh chấp",
+      "openDispute": "Mở tranh chấp",
+      "transfer": "Duyệt lệnh chi",
+      "export": "In / lưu PDF"
+    },
+    "transferred": "Đã duyệt lệnh chi và gửi sang cổng thanh toán.",
+    "issues": "Ghi chú đánh giá",
+    "conditions": {
+      "title": "Điều kiện của mốc"
+    },
+    "tokens": {
+      "quorum_one": "Đủ {{count}} vai trò phê duyệt",
+      "quorum_other": "Đủ {{count}} vai trò phê duyệt",
+      "NO_OPEN_DISPUTE": "Không có tranh chấp đang mở"
+    },
+    "facts": {
+      "requiredEvents": "Chứng từ bắt buộc hợp lệ",
+      "missing": "Còn thiếu",
+      "duplicates": "Bản lặp bị loại",
+      "openDispute": "Tranh chấp đang mở",
+      "none": "Không có",
+      "rejections": "Từ chối hợp lệ",
+      "approvals": "Phê duyệt",
+      "approvalValue": "{{done}}/{{quorum}} vai trò ({{roles}})",
+      "noApproval": "Không cần phê duyệt"
+    },
+    "amounts": {
+      "title": "Tính tiền",
+      "deadline": "Hạn cuối không phạt",
+      "deadlineValue": "{{due}} + {{grace}} ngày = {{deadline}}",
+      "noDue": "Không đọc được hạn: giữ theo rule 80",
+      "completed": "Hoàn thành thực tế",
+      "notCompleted": "Chưa đủ chứng từ",
+      "lateDays": "Số ngày trễ sau ân hạn",
+      "lateDaysValue_one": "{{count}} ngày",
+      "lateDaysValue_other": "{{count}} ngày",
+      "rate": "Mức phạt",
+      "rateValue": "{{rate}}% mỗi ngày trễ",
+      "noPenalty": "Mốc không áp phạt",
+      "raw": "Phạt thô trước làm tròn",
+      "payable": "Đủ điều kiện chi",
+      "note": "Số tiền tính bằng số thập phân chính xác (Decimal), không dùng số thực dấu phẩy động. Đủ điều kiện chi không phải số tiền đã chi.",
+      "formula": "Phạt theo số ngày trễ",
+      "formulaValue_one": "{{rate}}% × {{count}} ngày × {{planned}} = {{penalty}}",
+      "formulaValue_other": "{{rate}}% × {{count}} ngày × {{planned}} = {{penalty}}",
+      "cap": "Phạt tối đa (trần {{cap}}%)"
+    },
+    "rules": {
+      "priority": "Ưu tiên",
+      "condition": "Điều kiện",
+      "decision": "Quyết định",
+      "reason": "Lý do",
+      "formula": "Công thức trả / phạt",
+      "outcome": "Kết quả",
+      "rule": "Luật"
+    },
+    "events": {
+      "classification": "Phân loại",
+      "inEvidence": "bằng chứng"
+    },
+    "history": {
+      "title": "Lịch sử chuyển trạng thái"
+    },
+    "exceptions": {
+      "state": {
+        "PROPOSED": "Chờ duyệt",
+        "APPROVED": "Đã duyệt",
+        "REJECTED": "Đã từ chối"
+      },
+      "voidEvent": "vô hiệu {{id}}",
+      "proposedBy": "Đề xuất: {{name}}, {{at}}",
+      "decidedBy": "Quyết định: {{name}}, {{at}}",
+      "waitSecond": "Chờ kiểm soát viên của doanh nghiệp kiểm tra.",
+      "approve": "Duyệt vô hiệu",
+      "reject": "Từ chối",
+      "none": "Chưa có đề xuất nào.",
+      "reason": "Lý do (bắt buộc), ví dụ: NCC nhập nhầm kênh, bên mua đã nộp lại đúng quyền",
+      "propose": "Đề xuất vô hiệu",
+      "proposed": "Đã gửi đề xuất, chờ kiểm soát viên của doanh nghiệp kiểm tra.",
+      "decided": "Đã ghi quyết định; hệ thống đánh giá lại."
+    },
+    "replay": {
+      "title": "Diễn biến theo thời gian",
+      "run": "Phát lại từng sự kiện",
+      "again": "Chạy lại",
+      "columns": {
+        "at": "Thời điểm",
+        "events": "Sự kiện",
+        "decision": "Quyết định",
+        "status": "Trạng thái · lý do",
+        "approvals": "Phê duyệt",
+        "missing": "Còn thiếu",
+        "amounts": "Được trả / phạt"
+      },
+      "empty": "Mốc chưa có sự kiện nào.",
+      "error": "Không phát lại được. Thử lại sau."
+    },
+    "projected": "Khi bạn phê duyệt: {{decision}}, phạt {{penalty}}, được chi {{payable}}.",
+    "transferConfirm": {
+      "title": "Duyệt lệnh chi và gửi sang cổng thanh toán?",
+      "body": "Mốc {{no}} · {{decision}}: chuyển {{amount}} từ {{payer}} cho {{payee}}. Lệnh đã gửi không hủy được trên Smart Contract Workflow.",
+      "bodyShort": "Mốc {{no}}: chuyển {{amount}}. Lệnh đã gửi không hủy được trên Smart Contract Workflow.",
+      "submit": "Duyệt và gửi lệnh chi",
+      "cancel": "Quay lại"
+    }
+  },
+  "submit": {
+    "title": "Nộp chứng từ · Mốc {{no}} · {{name}}",
+    "done": "Đã ghi nhận chứng từ. Kết quả đánh giá lại: {{status}} ({{reason}}).",
+    "required": {
+      "title": "Chứng từ bắt buộc của mốc"
+    },
+    "dropzone": "Kéo thả tài liệu kèm theo (không bắt buộc)",
+    "dropzoneAria": "Chọn tài liệu kèm theo",
+    "nothingLeft": "Bên bạn đã đủ chứng từ cho mốc này.",
+    "later": "Để sau",
+    "submit_one": "Nộp {{count}} chứng từ",
+    "submit_other": "Nộp {{count}} chứng từ",
+    "preview": {
+      "title": "Nếu nộp ngay bây giờ (chạy thử)",
+      "amounts_one": "Đủ điều kiện chi {{payable}} · phạt {{penalty}} · trễ {{count}} ngày",
+      "amounts_other": "Đủ điều kiện chi {{payable}} · phạt {{penalty}} · trễ {{count}} ngày"
+    },
+    "file": {
+      "recorded": "{{by}} · {{at}}",
+      "valid": "Hợp lệ",
+      "otherUnauthorized": "Có bản do bên không có thẩm quyền tạo; {{side}} cần nộp bản đúng quyền.",
+      "otherSide": "Do {{side}} nộp.",
+      "waiting": "Chờ bên kia",
+      "meta": "{{fileName}} · {{size}} MB",
+      "ready": "Sẵn sàng nộp",
+      "remove": "Gỡ",
+      "unauthorizedMine": "có bản sai thẩm quyền, cần bạn nộp bản đúng",
+      "empty": "chưa có tệp",
+      "choose": "Chọn tệp",
+      "chooseAria": "Chọn tệp cho {{document}}",
+      "extraTitle": "Tài liệu kèm theo"
+    },
+    "pageTitle": "Nộp chứng từ"
+  },
   "approve": {
     "title": "Phê duyệt chi · Mốc {{no}} · {{name}}",
+    "requested": "Đã ghi yêu cầu bổ sung; mốc tiếp tục chờ.",
+    "done": "Đã ghi nhận phê duyệt. Kết quả đánh giá lại: {{status}} ({{reason}}).",
     "proposal": {
       "title": "Kết quả nếu bạn phê duyệt",
       "milestoneValue": "Giá trị mốc",
@@ -39,39 +410,244 @@
       "requestInfo": "Yêu cầu bổ sung",
       "approve": "Phê duyệt"
     },
+    "confirm": {
+      "title": "Xác nhận phê duyệt",
+      "submit": "Phê duyệt",
+      "cancel": "Quay lại",
+      "body": "Ghi phê duyệt của bạn cho mốc {{no}} · {{name}}. Dự kiến: {{decision}}, đủ điều kiện chi {{payable}}."
+    },
     "pageTitle": "Phê duyệt chi"
   },
+  "workLite": {
+    "evidence": {
+      "lockNote": "Không sửa được sau khi nộp.",
+      "penalty": "Hạn {{due}}, ân hạn đến {{deadline}}; sau đó phạt {{rate}}%/ngày, tối đa {{cap}}%."
+    },
+    "approve": {
+      "blocked": {
+        "MILESTONE_CLOSED": "Mốc đã chốt.",
+        "NOT_APPROVER": "Bạn chỉ xem được mốc này.",
+        "APPROVAL_NOT_REQUIRED": "Mốc này không cần phê duyệt.",
+        "NOT_REQUIRED_ROLE": "Vai trò của bạn không bắt buộc duyệt; vẫn có thể từ chối.",
+        "ALREADY_APPROVED": "Bạn đã phê duyệt mốc này."
+      },
+      "demoNote": "Đã đối chiếu chứng từ và điều kiện thanh toán của {{milestone}}."
+    }
+  },
+  "decisionLite": {
+    "more": "Xem chi tiết",
+    "facts": {
+      "unauthorized": "Chứng từ ghi nhận sai thẩm quyền",
+      "voided": "Chứng từ đã vô hiệu"
+    },
+    "amounts": {
+      "milestoneValue": "Giá trị mốc",
+      "penalty": "Tiền phạt",
+      "how": "Cách tính",
+      "title": "Hạn và tính tiền"
+    },
+    "rules": {
+      "title": "Luật áp dụng",
+      "showAll": "Xem cả {{count}} luật",
+      "hideAll": "Chỉ xem luật áp dụng",
+      "selection": {
+        "STRUCTURE_FALLBACK": "Dữ liệu của mốc có lỗi cấu trúc nên hệ thống không xét các luật, mốc được tạm giữ để kiểm tra.",
+        "ANOMALY_FALLBACK": "Luật cho chi đã khớp nhưng hồ sơ có bất thường, mốc được tạm giữ để kiểm tra.",
+        "PAYMENT_GUARD_FALLBACK": "Luật cho chi đã khớp nhưng chốt an toàn thanh toán chưa đạt, mốc được tạm giữ để kiểm tra.",
+        "RULE_ERROR_FALLBACK": "Một luật không tính được trên dữ liệu của mốc, mốc được tạm giữ để kiểm tra.",
+        "AMOUNT_GUARD_FALLBACK": "Số tiền của luật khớp không đúng với quyết định, mốc được tạm giữ để kiểm tra."
+      }
+    },
+    "trace": {
+      "title": "Truy vết chi tiết",
+      "events": "Sự kiện của mốc ({{total}})",
+      "variables": "Giá trị điều kiện lúc ra quyết định",
+      "variableYes": "Có",
+      "variableNo": "Không",
+      "variableEmpty": "Chưa có"
+    },
+    "exceptions": {
+      "title": "Ngoại lệ",
+      "pick": "Chọn chứng từ sai thẩm quyền",
+      "demoReason": "Đề nghị vô hiệu chứng từ do bên không có thẩm quyền ghi nhận cho {{milestone}}."
+    },
+    "figures": {
+      "planned": "Giá trị mốc",
+      "penalty": "Tiền phạt",
+      "payable": "Được chi"
+    },
+    "conditionMet": "Đạt",
+    "conditionMissing": "Chưa đạt",
+    "conditionsTitle": "Điều kiện thực hiện"
+  },
+  "detailLite": {
+    "due": "Hạn {{due}}"
+  },
+  "smart": {
+    "intro": "Hợp đồng được thực thi như một hợp đồng thông minh: hai bên ký cùng một văn bản và một bộ luật; mỗi khi có chứng từ, phê duyệt hay tranh chấp, hệ thống tự đánh giá lại từng mốc theo đúng bộ luật đó. Quyết định cuối cùng vẫn qua người có thẩm quyền.",
+    "binding": {
+      "title": "Cam kết của hai bên",
+      "allSigned": "Đã đủ chữ ký ({{signed}}/{{total}})",
+      "partlySigned": "Đang ký ({{signed}}/{{total}})",
+      "notSigned": "Chưa có trình tự ký",
+      "intact": "Văn bản khớp chữ ký",
+      "changed": "Văn bản đã đổi sau khi ký",
+      "basis": "Chữ ký bao phủ",
+      "basisKind": {
+        "DOCUMENT_BYTES": "Toàn bộ tệp hợp đồng",
+        "TERMS_SNAPSHOT": "Bản chụp điều khoản đã số hóa"
+      },
+      "digest": "Mã băm được ký",
+      "rules": "Bộ luật thực thi",
+      "ruleVersion": "Phiên bản luật được ghim cho bộ \"{{ruleSet}}\" và nằm trong nội dung hai bên ký",
+      "ruleSet": "Bộ luật \"{{ruleSet}}\" của dữ liệu ban tổ chức",
+      "lastSignedAt": "Lần ký gần nhất"
+    },
+    "engine": {
+      "title": "Bộ máy thực thi",
+      "policy": "Chính sách nghiệp vụ",
+      "policyHash": "Mã băm chính sách",
+      "rulesHash": "Mã băm bộ luật đang chạy",
+      "note": "Hai mã băm này được ghi cùng mỗi lượt đánh giá, nên bất kỳ ai có cùng dữ liệu đều chạy lại và kiểm chứng được quyết định.",
+      "verify": "Tải gói kiểm chứng",
+      "verifyHint": "Gói gồm dữ liệu đầu vào, các quyết định và dấu niêm phong của từng quyết định. Bất kỳ ai cũng có thể tự kiểm lại bằng công cụ kiểm chứng độc lập (tools/verify_decision.py) mà không cần tin hệ thống."
+    },
+    "clauses": {
+      "title": "Điều khoản thực thi theo mốc ({{count}})",
+      "none": "Hợp đồng chưa có mốc thanh toán được đánh giá.",
+      "heading": "Mốc {{no}} · {{type}}",
+      "value": "{{value}} · hạn {{due}}",
+      "evidence": "Chứng từ bắt buộc:",
+      "approval": "Phê duyệt:",
+      "approvalNeeded": "cần {{quorum}} vai trò ({{roles}})",
+      "approvalNone": "không cần phê duyệt",
+      "penalty": "Phạt chậm:",
+      "penaltyRate": "ân hạn {{grace}} ngày, {{rate}}%/ngày, trần {{cap}}%",
+      "penaltyNone": "không áp dụng",
+      "when": "Khi",
+      "then": "Thì",
+      "outcome": "Lần đánh giá gần nhất",
+      "result": "Kết quả hiện tại:",
+      "payable": "được chi {{value}}"
+    }
+  },
   "instruction": {
+    "drawnUp": "Lệnh chi đã được lập tự động từ quyết định; chờ phê duyệt tài chính để gửi sang cổng thanh toán.",
+    "state": {
+      "ACKNOWLEDGED": "Cổng thanh toán đã nhận lệnh chi do {{by}} duyệt lúc {{at}}.",
+      "FAILED": "Lệnh chi do {{by}} duyệt lúc {{at}} chưa gửi được sang cổng thanh toán.",
+      "PENDING": "Lệnh chi do {{by}} duyệt lúc {{at}} đang chờ gửi."
+    },
+    "channel": {
+      "SIMULATED": "Cổng mô phỏng",
+      "WEBHOOK": "Cổng thanh toán"
+    },
+    "reference": "Mã tham chiếu:",
+    "error": "Lỗi {{error}} · đã gửi {{attempts}} lần",
+    "retry": "Gửi lại lệnh chi",
     "decision": "Quyết định",
     "amount": "Số tiền",
+    "amountValue": "{{amount}} (đã trừ phạt {{penalty}})",
+    "parties": "Bên trả → bên nhận",
+    "partiesValue": "{{payer}} → {{payee}}",
     "digest": "Mã băm quyết định",
-    "parties": "Bên mua",
-    "createdBy": "Lập bởi",
     "due": "Hạn thanh toán",
+    "dueOnTime": "{{date}} ({{days}} ngày sau khi hoàn thành)",
+    "dueLate": "{{date}} ({{days}} ngày sau khi hoàn thành) · chậm {{late}} ngày",
     "interest": "Lãi chậm trả",
-    "total": "Tổng chuyển"
+    "interestValue": "{{amount}} ({{rate}}%/năm × {{late}} ngày)",
+    "total": "Tổng chuyển",
+    "totalValue": "{{amount}}",
+    "createdBy": "Lập bởi"
+  },
+  "evidenceDocument": {
+    "signed": "Đã ký",
+    "broken": "Chữ ký không khớp",
+    "signedBy": "{{name}} ký lúc {{at}}"
+  },
+  "pending": {
+    "title": "Việc còn lại để mốc được chi",
+    "summary": "{{blocking}} việc đang chặn · {{waiting}} việc chờ sau",
+    "nothing": "Không còn việc nào: mốc đã khép.",
+    "showDone_one": "Đã xong {{count}} việc",
+    "showDone_other": "Đã xong {{count}} việc",
+    "hideDone": "Ẩn việc đã xong",
+    "hint": {
+      "BLOCKING": "Mốc đang bị giữ vì việc này.",
+      "WAITING": "Cần làm sau khi các việc đang chặn đã xong.",
+      "DONE": "Đã đạt."
+    },
+    "field": {
+      "party": "Bên phải làm",
+      "role": "Vai trò",
+      "people": "Người có thể làm",
+      "rule": "Luật liên quan",
+      "waited": "Đã chờ",
+      "deadline": "Hạn",
+      "done": "Đã làm",
+      "progress": "Tiến độ phê duyệt",
+      "grace": "Hết ân hạn"
+    },
+    "noPeople": "Chưa có tài khoản nào giữ vai trò này",
+    "ruleValue": "Luật {{priority}} · {{reason}}",
+    "waited_one": "{{count}} ngày",
+    "waited_other": "{{count}} ngày",
+    "waitedToday": "từ hôm nay",
+    "waitedShort_one": "chờ {{count}} ngày",
+    "waitedShort_other": "chờ {{count}} ngày",
+    "due": "Hạn {{date}}",
+    "overdue_one": "quá hạn {{count}} ngày",
+    "overdue_other": "quá hạn {{count}} ngày",
+    "doneBy": "{{name}} · {{at}}",
+    "progress": "{{done}}/{{quorum}} vai trò đã duyệt",
+    "waitingOn": "Đang chờ:",
+    "whoActs": "Ai đang được chờ?",
+    "nobodyWaiting": "Không chờ ai",
+    "loading": "Đang tải…",
+    "graceUntil": "ân hạn đến {{date}}",
+    "open": "Mở màn xử lý"
+  },
+  "journey": {
+    "label": "Các bước xử lý của mốc",
+    "stage": {
+      "evidence": "Chứng từ",
+      "approval": "Phê duyệt",
+      "dispute": "Tranh chấp",
+      "decision": "Quyết định",
+      "payment": "Lệnh chi"
+    },
+    "evidenceCount": "{{done}}/{{total}} đã đạt",
+    "approvalCount": "{{done}}/{{quorum}} vai trò",
+    "disputeOpen_one": "{{count}} đang mở",
+    "disputeOpen_other": "{{count}} đang mở",
+    "disputeNone": "Không có tranh chấp mở",
+    "paymentDone": "Đã chi",
+    "paymentWaiting": "Chờ duyệt chi"
   },
   "invoice": {
     "form": {
       "title": "Thông tin hoá đơn",
-      "submit": "Đính kèm hoá đơn"
+      "submit": "Đính kèm hoá đơn",
+      "notice": "Nhập đúng các thông tin in trên hoá đơn {{fileName}}. Tổng tiền thanh toán (đã gồm VAT) phải bằng giá trị mốc: {{planned}}."
     },
     "fields": {
       "symbol": "Ký hiệu hoá đơn",
       "number": "Số hoá đơn",
       "issueDate": "Ngày lập",
       "sellerTaxCode": "Mã số thuế người bán",
+      "amountMillion": "Tổng tiền thanh toán, đã gồm VAT (VND)",
       "reference": "Ký hiệu · số",
       "amountVnd": "Tổng tiền thanh toán, đã gồm VAT"
     },
     "hints": {
       "symbol": "7 ký tự theo Thông tư 78/2021/TT-BTC, ví dụ {{example}}.",
       "sellerTaxCode": "10 chữ số, 10 chữ số kèm mã chi nhánh (-001), hoặc 12 chữ số.",
+      "amountMillion": "Phải bằng giá trị mốc: {{planned}}. Tiền phạt (nếu có) trừ vào khoản chi, không trừ trên hoá đơn.",
       "sellerOnRecord": "Phải trùng mã số thuế của nhà cung cấp trong hồ sơ: {{taxCode}}."
     },
-    "summary": "Hoá đơn {{reference}}",
+    "summary": "Hoá đơn {{reference}} · {{amount}}",
     "matches": "Khớp giá trị mốc",
-    "mismatch": "Lệch giá trị mốc"
+    "mismatch": "Lệch giá trị mốc ({{planned}})"
   },
   "evidenceViewer": {
     "open": "Xem",
@@ -86,17 +662,161 @@
     },
     "noFileHint": "Chỉ có mã tài liệu ({{fileName}}). Đối chiếu với bản giấy hoặc hệ thống của bên nộp trước khi duyệt."
   },
-  "workLite": {
-    "approve": {
-      "blocked": {
-        "MILESTONE_CLOSED": "Mốc đã chốt.",
-        "NOT_APPROVER": "Bạn chỉ xem được mốc này.",
-        "APPROVAL_NOT_REQUIRED": "Mốc này không cần phê duyệt.",
-        "NOT_REQUIRED_ROLE": "Vai trò của bạn không bắt buộc duyệt; vẫn có thể từ chối.",
-        "ALREADY_APPROVED": "Bạn đã phê duyệt mốc này."
-      },
-      "demoNote": "Đã đối chiếu chứng từ và điều kiện thanh toán của {{milestone}}."
+  "notices": {
+    "MISSING_DUE_DATE": "{{milestones}} chưa có hạn nên đang bị giữ. Lập phụ lục để bổ sung hạn đã thống nhất.",
+    "SIGNED_AFTER_START": "Hợp đồng ký xong sau ngày bắt đầu {{days}} ngày. Kiểm tra lại lịch mốc; nếu cần, lập phụ lục điều chỉnh.",
+    "PAST_END": "Hợp đồng đã hết hạn ngày {{date}} nhưng còn {{count}} mốc chưa xong. Gia hạn bằng phụ lục hoặc xử lý các mốc còn lại.",
+    "SETTLED": "Mọi mốc đã được chi hoặc đã đóng. Lập biên bản thanh lý để khép lại hợp đồng.",
+    "LIQUIDATED": "Hợp đồng đã thanh lý ngày {{date}}; không ghi thêm chứng từ, phê duyệt, tranh chấp hay phụ lục.",
+    "SETTLED_FINAL": "Mọi mốc đã được chi hoặc đã đóng."
+  },
+  "amendments": {
+    "intro": "Phụ lục điều chỉnh lịch của hợp đồng đã ký: bên mua đề xuất hạn mới cho các mốc chưa được quyết định chi và/hoặc ngày kết thúc mới, nhà cung cấp chấp nhận hoặc từ chối. Điều khoản đã ký giữ nguyên; phụ lục được chấp nhận mới có hiệu lực, và hệ thống tính lại ngày trễ theo hạn mới.",
+    "propose": "Lập phụ lục",
+    "empty": "Chưa có phụ lục.",
+    "accept": "Chấp nhận",
+    "reject": "Từ chối",
+    "withdraw": "Rút lại",
+    "locked": "Đã quyết định chi",
+    "noDate": "Chưa có hạn",
+    "digest": "Mã băm phụ lục",
+    "rejectTitle": "Từ chối {{code}}",
+    "rejectPlaceholder": "Lý do từ chối (bắt buộc)",
+    "acceptConfirm": {
+      "title": "Chấp nhận {{code}}?",
+      "body": "Hạn mốc và ngày kết thúc đổi theo phụ lục; hệ thống đánh giá lại các mốc nên ngày trễ và tiền phạt có thể thay đổi. Không hoàn tác được."
+    },
+    "state": {
+      "PROPOSED": "Chờ nhà cung cấp",
+      "ACCEPTED": "Đã có hiệu lực",
+      "REJECTED": "Bị từ chối",
+      "WITHDRAWN": "Đã rút lại"
+    },
+    "proposed": "Đề xuất bởi {{name}} lúc {{at}}",
+    "decided": {
+      "ACCEPTED": "chấp nhận bởi {{name}} lúc {{at}}",
+      "REJECTED": "từ chối bởi {{name}} lúc {{at}}",
+      "WITHDRAWN": "rút lại bởi {{name}} lúc {{at}}"
+    },
+    "change": {
+      "endDate": "Ngày kết thúc: {{from}} → {{to}}",
+      "dueDate": "{{milestone}} {{name}}: {{from}} → {{to}}"
+    },
+    "fields": {
+      "reason": "Lý do",
+      "endDate": "Ngày kết thúc mới",
+      "milestone": "Mốc",
+      "currentDue": "Hạn hiện tại",
+      "newDue": "Hạn mới"
+    },
+    "form": {
+      "title": "Lập phụ lục {{code}}",
+      "submit": "Gửi nhà cung cấp",
+      "notice": "Chỉ đổi những gì hai bên đã thống nhất. Hạn mới phải theo đúng thứ tự mốc và nằm trong thời hạn hợp đồng; mốc đã được quyết định chi giữ nguyên hạn.",
+      "reasonRequired": "Nhập lý do điều chỉnh.",
+      "endDateHint": "Đang có hiệu lực: {{date}}. Để nguyên nếu không gia hạn."
     }
+  },
+  "lifecycle": {
+    "CLOSED": "Thanh lý"
+  },
+  "liquidation": {
+    "intro": "Thanh lý là bước cuối: khi mọi mốc đã chi hoặc bị từ chối, bên mua lập biên bản thanh lý với số liệu chốt do hệ thống tính, nhà cung cấp xác nhận hoặc từ chối. Đã thanh lý thì hợp đồng khoá hẳn.",
+    "propose": "Lập biên bản thanh lý",
+    "send": "Gửi nhà cung cấp",
+    "accept": "Xác nhận thanh lý",
+    "reject": "Từ chối",
+    "withdraw": "Rút lại",
+    "title": "Biên bản thanh lý",
+    "million": "{{value}}",
+    "note": "Ghi chú",
+    "state": {
+      "PROPOSED": "Chờ nhà cung cấp",
+      "ACCEPTED": "Đã thanh lý",
+      "REJECTED": "Bị từ chối",
+      "WITHDRAWN": "Đã rút lại"
+    },
+    "totals": {
+      "value": "Giá trị hợp đồng (đã gồm VAT)",
+      "paid": "Đã chi (sau khi trừ phạt)",
+      "penalty": "Tiền phạt đã trừ",
+      "rejected": "Giá trị các mốc bị từ chối"
+    },
+    "accounted": "Đã chi + tiền phạt + bị từ chối = giá trị hợp đồng",
+    "unaccounted": "Đã chi + tiền phạt + bị từ chối khác giá trị hợp đồng: đối chiếu trước khi xác nhận",
+    "proposed": "Lập bởi {{name}} lúc {{at}}",
+    "decided": {
+      "ACCEPTED": "xác nhận bởi {{name}} lúc {{at}}",
+      "REJECTED": "từ chối bởi {{name}} lúc {{at}}",
+      "WITHDRAWN": "rút lại bởi {{name}} lúc {{at}}"
+    },
+    "digest": "Mã băm biên bản",
+    "acceptConfirm": {
+      "title": "Xác nhận thanh lý hợp đồng?",
+      "body": "Sau khi thanh lý, hợp đồng khoá hẳn: không ghi thêm chứng từ, phê duyệt, tranh chấp, phụ lục hay khoản chi nào. Không hoàn tác được."
+    },
+    "proposeNotice": "Số liệu chốt (đã chi, tiền phạt, bị từ chối) do hệ thống tính từ các mốc; nhà cung cấp sẽ đối chiếu và xác nhận.",
+    "notePlaceholder": "Ghi chú cho biên bản (không bắt buộc)",
+    "rejectPlaceholder": "Lý do từ chối (bắt buộc)",
+    "waitingOfficer": "Mọi mốc đã xong; chờ bên mua lập biên bản thanh lý.",
+    "notYet": "Chưa thể thanh lý: còn mốc chưa được chi hoặc chưa bị từ chối."
+  },
+  "acceptance": {
+    "title": "Đề nghị nghiệm thu",
+    "explain": "Khi nhà cung cấp đã nộp đủ chứng từ của mình, họ gửi đề nghị nghiệm thu. Biên bản của bên mua nộp sau đó được tính theo thời điểm đề nghị, nên bên mua chậm nộp không làm nhà cung cấp bị phạt trễ. Nếu công việc chưa đạt, bên mua trả lại kèm lý do.",
+    "state": {
+      "OPEN": "Chờ bên mua",
+      "CONFIRMED": "Đã nghiệm thu",
+      "DECLINED": "Bị trả lại"
+    },
+    "requestedBy": "Đề nghị: {{name}}, {{at}}",
+    "respondBy": "Bên mua cần trả lời trước {{date}}; quá hạn thì kiểm soát viên bên mua được nhắc.",
+    "decidedBy": {
+      "CONFIRMED": "Bên mua nộp chứng từ: {{name}}, {{at}}",
+      "DECLINED": "Bên mua trả lại: {{name}}, {{at}}"
+    },
+    "notePlaceholder": "Ghi chú cho bên mua (không bắt buộc)",
+    "declineReason": "Lý do trả lại (bắt buộc), ví dụ: thiết bị chưa lắp đủ",
+    "request": "Gửi đề nghị nghiệm thu",
+    "decline": "Trả lại đề nghị",
+    "requested": "Đã gửi đề nghị nghiệm thu.",
+    "declined": "Đã trả lại đề nghị nghiệm thu.",
+    "open": "Nhà cung cấp đã đề nghị nghiệm thu lúc {{at}}. Chứng từ bạn nộp sẽ được tính theo thời điểm đó."
+  },
+  "restore": {
+    "unavailable": "Chưa khả dụng",
+    "unavailableShort": "Chưa có dữ liệu",
+    "currency": "VND",
+    "paymentUnavailable": "Đơn vị: VND. Chưa có số liệu quyết định và thanh toán.",
+    "nameUnavailable": "Chưa có tên người dùng",
+    "download": "Tải tài liệu",
+    "eventId": "Mã sự kiện",
+    "reason": "Lý do",
+    "proposeException": "Đề xuất ngoại lệ",
+    "exceptionSubmitted": "Đã ghi nhận đề xuất ngoại lệ",
+    "missing": {
+      "service": "Dịch vụ chưa cung cấp dữ liệu cho phần này.",
+      "decision": "Chưa có API đọc quyết định, luật đã chạy, biến và truy vết của mốc.",
+      "documents": "Chưa có API tệp gốc, xem trước hoặc tải chứng từ theo hợp đồng/mốc.",
+      "signing": "Chưa có model lịch sử từng lượt ký từ API execution. Gói đã đóng dấu được hiển thị riêng.",
+      "amendments": "Chưa có API phụ lục: đề xuất, chấp nhận, từ chối và rút.",
+      "liquidation": "Chưa có API thanh lý: đề xuất, chấp nhận, từ chối và rút.",
+      "acceptance": "Chưa có API yêu cầu nghiệm thu. Nộp chứng cứ và phê duyệt hiện tại vẫn dùng API execution.",
+      "exceptions": "Chưa có API đọc đề xuất ngoại lệ và hồ sơ quyền sự kiện. Đề xuất mới được ghi qua execution.",
+      "payment": "Chưa có model lệnh chi và dự kiến quyết định sau phê duyệt.",
+      "replay": "Chưa có API phát lại lịch sử đánh giá mốc.",
+      "lifecycle": "Đã có trạng thái hiện tại và thời điểm niêm phong; chưa có lịch sử chi tiết từng bước từ API."
+    },
+    "paymentInstruction": "Lệnh chi",
+    "decisionTitle": "Truy vết quyết định",
+    "pending": "Việc cần xử lý",
+    "amendmentsTitle": "Phụ lục",
+    "exceptionsTitle": "Ngoại lệ",
+    "clausesTitle": "Các điều khoản theo mốc",
+    "eventsTab": "Hồ sơ & sự kiện (—)",
+    "amendmentsTab": "Phụ lục (—)",
+    "permissionDenied": "Bạn không có quyền thực hiện thao tác này.",
+    "conflict": "Dữ liệu đã thay đổi hoặc trạng thái không còn cho phép. Hãy tải lại và kiểm tra trước khi thử tiếp."
   },
   "payment": {
     "unsupported": "Chưa hỗ trợ",

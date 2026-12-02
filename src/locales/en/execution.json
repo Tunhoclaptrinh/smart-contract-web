@@ -140,7 +140,8 @@
     "draft": "Drafted",
     "signed": "Signed",
     "active": "Execution",
-    "closed": "Closed"
+    "closed": "Closed",
+    "unknown": "Status unavailable"
   },
   "filter": {
     "all": "All",
