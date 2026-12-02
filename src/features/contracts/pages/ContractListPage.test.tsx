@@ -53,15 +53,15 @@ function renderList(permissions = READ, user = {}, path = "/contracts") {
 }
 
 describe("contract list", () => {
-  it("shows the contracts the service returns: state, compact VND value with full tooltip, and term", async () => {
+  it("shows the contracts the service returns: state, the full VND value and term", async () => {
     serve([row(), row({ id: "c-2", code: "B010-2026-0002", state: "AGREED" })]);
     renderList();
     expect(await screen.findByText("B010-2026-0001")).toBeInTheDocument();
     expect(screen.getByText("B010-2026-0002")).toBeInTheDocument();
     expect(screen.getAllByText("Đã thống nhất").length).toBeGreaterThan(0);
-    const valueNodes = screen.getAllByText("1,25 tỷ");
-    expect(valueNodes.length).toBeGreaterThan(0);
-    expect(valueNodes[0]).toHaveAttribute("aria-label", "1.250.500.000 ₫");
+    // The whole amount, never "1,25 tỷ".
+    expect(screen.getAllByText("1.250.500.000 ₫").length).toBeGreaterThan(0);
+    expect(screen.queryByText("1,25 tỷ")).not.toBeInTheDocument();
     expect(
       screen.getAllByText("01/12/2026 – 30/06/2027").length,
     ).toBeGreaterThan(0);
@@ -150,6 +150,59 @@ describe("contract list", () => {
     expect(
       screen.queryByRole("button", { name: "Tiếp tục soạn" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("the tiles count every contract by state and the caller's turn; a tile opens its tab", async () => {
+    const queries = serve([
+      row(),
+      row({ id: "c-2", state: "IN_REVIEW" }),
+      row({ id: "c-3", state: "AGREED" }),
+      row({ id: "c-4", state: "CANCELLED" }),
+    ]);
+    renderList([...READ, "contracts:draft-write"]);
+    await screen.findAllByText("B010-2026-0001");
+    const tile = (title: string) =>
+      screen
+        .getAllByText(title)
+        .map((node) => node.closest("[class*='stat']") ?? node.parentElement)
+        .find((node) => /\d/.test(node?.textContent ?? ""));
+    // The draft, the review and the agreed contract wait on this buyer drafter.
+    expect(tile("Đến lượt tôi")).toHaveTextContent("3");
+    expect(tile("Đang rà soát")).toHaveTextContent("1");
+    // The tiles read every page of the list, at the largest page size.
+    expect(queries.some((q) => q.get("pageSize") === "100")).toBe(true);
+
+    await userEvent.setup().click(tile("Đang rà soát")!);
+    await screen.findAllByText("B010-2026-0001");
+    expect(queries.at(-1)?.get("status")).toBe("IN_REVIEW");
+  });
+
+  it("the waiting column names the step, as the caller's own when it is theirs", async () => {
+    serve([row(), row({ id: "c-2", state: "ACTIVE" })]);
+    renderList([...READ, "contracts:draft-write"]);
+    expect(await screen.findAllByTestId("my-turn")).not.toHaveLength(0);
+    expect(screen.getAllByText("soạn tiếp điều khoản").length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.getAllByText("Thực hiện các mốc").length).toBeGreaterThan(0);
+  });
+
+  it("a reader of organizations sees the other company's name", async () => {
+    serve([row()]);
+    server.use(
+      http.get("*/api/v1/resources/organizations", () =>
+        ok({
+          items: [{ id: "S015", name: "Phú Minh Technology JSC" }],
+          total: 1,
+          page: 1,
+          limit: 100,
+        }),
+      ),
+    );
+    renderList([...READ, "organizations:read"]);
+    expect(
+      (await screen.findAllByText("S015 · Phú Minh Technology JSC")).length,
+    ).toBeGreaterThan(0);
   });
 
   it("a user without contracts:read gets the forbidden page", () => {

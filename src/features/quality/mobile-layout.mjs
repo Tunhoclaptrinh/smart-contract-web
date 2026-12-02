@@ -43,6 +43,7 @@ const FIXTURE_USER = {
   permissions: [
     "organizations:read",
     "contracts:read",
+    "contracts:draft-write",
     "execution:read",
     "milestones:read",
     "tasks:read",
@@ -53,6 +54,75 @@ const FIXTURE_USER = {
     "exceptions:read",
     "notifications:read",
   ],
+};
+
+const REVIEW_CONTRACT = {
+  id: "c-1",
+  code: "B010-2026-0001",
+  title: "Cung cấp hệ thống máy chủ và thiết bị mạng",
+  state: "IN_REVIEW",
+  type: "GOODS_SUPPLY",
+  organizationId: "B010",
+  supplierId: "S015",
+  buyerName: "Nova An Business JSC",
+  supplierName: "Phú Minh Technology JSC",
+  ruleSetId: "R_GOODS_STD",
+  ruleSetVersion: "1.0.0",
+  valueVnd: "1250500000",
+  startDate: "2026-12-01",
+  endDate: "2027-06-30",
+  version: 2,
+  updatedAt: "2026-11-28T10:00:00.000Z",
+  templateId: "BUYER_FIRST",
+  templateVersion: 1,
+  workflowTemplate: "WF_GOODS_4STAGE",
+  reviewerId: null,
+  approvalPolicy: "SINGLE_BUYER_APPROVAL",
+  legalProfile: "COMMERCIAL",
+  graceDays: 5,
+  penaltyRatePct: "0.10",
+  maxPenaltyPct: "8.00",
+  paymentTermDays: 30,
+  latePaymentRatePct: "10.00",
+  signers: [{ party: "BUYER", userId: "u-owner" }],
+  milestones: [
+    {
+      sequence: 1,
+      type: "SIGNING",
+      name: "Ký hợp đồng",
+      paymentPercent: "20.00",
+      plannedVnd: "250100000",
+      dueDate: "2026-12-12",
+      eventTypes: ["CONTRACT_SIGNED"],
+      latePenalty: false,
+      approval: "CONTRACT",
+      source: "WORKFLOW",
+    },
+    {
+      sequence: 2,
+      type: "DELIVERY",
+      name: "Giao hàng",
+      paymentPercent: "80.00",
+      plannedVnd: "1000400000",
+      dueDate: "2027-03-12",
+      eventTypes: ["DELIVERY", "INVOICE"],
+      latePenalty: true,
+      approval: "CONTRACT",
+      source: "WORKFLOW",
+    },
+  ],
+  members: [
+    {
+      userId: "u-owner",
+      party: "BUYER",
+      duties: [{ sequence: 1, duty: "EXECUTOR" }],
+    },
+  ],
+  confirmations: [],
+  changeRequest: null,
+  cancelReason: null,
+  activatedAt: null,
+  createdAt: "2026-11-28T10:00:00.000Z",
 };
 
 function apiStub(urlPath) {
@@ -121,6 +191,30 @@ function apiStub(urlPath) {
         total: 1,
         page: 1,
         pageSize: 10,
+      },
+    };
+  // TV2: one contract in review, its thread and the templates, for the review and drafting pages.
+  if (path === "/contracts/c-1")
+    return { success: true, data: REVIEW_CONTRACT };
+  if (path === "/contracts/c-1/comments") return { success: true, data: [] };
+  if (path === "/templates")
+    return {
+      success: true,
+      data: {
+        contractTemplates: [
+          {
+            id: "BUYER_FIRST",
+            version: 1,
+            name: "Bên mua ký trước",
+            active: true,
+            contractType: "GOODS_SUPPLY",
+            approvalPolicy: "SINGLE_BUYER_APPROVAL",
+            graceDays: 5,
+            penaltyRatePct: "0.10",
+            maxPenaltyPct: "8.00",
+          },
+        ],
+        workflows: [],
       },
     };
   if (path === "/executions")
@@ -380,6 +474,8 @@ try {
       ready: '[role="region"] article',
     },
     { path: "/contracts", file: "contracts-390.png", auth: true },
+    { path: "/contracts/new", file: "contract-new-390.png", auth: true },
+    { path: "/contracts/c-1", file: "contract-review-390.png", auth: true },
     { path: "/execution/contracts", file: "executions-390.png", auth: true },
     { path: "/tasks", file: "tasks-390.png", auth: true },
     { path: "/audit/overview", file: "audit-390.png", auth: true },

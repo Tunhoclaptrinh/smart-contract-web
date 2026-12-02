@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "antd";
 import { HttpResponse } from "msw";
@@ -148,6 +148,22 @@ describe("drafting a contract", () => {
     expect(String(body.startDate)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
+  it("the sample button fills the empty fields only, and the preview follows", async () => {
+    serveTemplates();
+    renderDraft();
+    const user = userEvent.setup();
+    await user.type(await screen.findByTestId("terms-title"), "Tên của tôi");
+    await user.click(screen.getByTestId("demo-fill"));
+    // A typed title is kept; the empty value is filled and shown on the paper.
+    expect(screen.getByTestId("terms-title")).toHaveValue("Tên của tôi");
+    expect(screen.getByTestId("contract-preview")).toHaveTextContent(
+      "1.000.000.000 đồng",
+    );
+    expect(screen.getByTestId("contract-preview")).toHaveTextContent(
+      "Tên của tôi",
+    );
+  });
+
   it("shows the value grouped and sends the digits as whole VND", async () => {
     serveTemplates();
     let body: Record<string, unknown> = {};
@@ -188,7 +204,9 @@ describe("drafting a contract", () => {
     await user.type(cap, "9");
     await user.click(screen.getByTestId("terms-submit"));
     expect(await screen.findByText(/vượt mức luật định/)).toBeInTheDocument();
-    expect(screen.getByText(/Điều 301/)).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("terms-form")).getByText(/Điều 301/),
+    ).toBeInTheDocument();
     expect(posted).toBe(false);
   });
 
