@@ -1,0 +1,28 @@
+{
+  "name": "contract-templates",
+  "login": "sysadmin@scw.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/platform/contract-templates" },
+    { "expectText": "Mẫu hợp đồng" },
+    { "expectText": "BUYER_FIRST" },
+    { "expectText": "1.000.000.000" },
+    { "expectNoText": "Không hiển thị được trang này" },
+    { "screenshot": "list" },
+    { "click": "text=Thêm mới" },
+    { "waitFor": "css=[data-testid=\"template-form\"]" },
+    { "expectText": "Thứ tự vai trò ký" },
+    { "screenshot": "create" },
+    { "press": "Escape" },
+    { "wait": 500 },
+    { "click": "css=.anticon-edit" },
+    { "waitFor": "css=[data-testid=\"template-form\"]" },
+    { "expectText": "Mã mẫu không đổi được." },
+    { "screenshot": "edit" },
+    { "click": "text=Lưu lại" },
+    { "wait": 900 },
+    { "expectText": "Đã lưu mẫu hợp đồng." },
+    { "screenshot": "saved" }
+  ]
+}

@@ -212,6 +212,16 @@ describe("digitising milestones", () => {
     );
   });
 
+  it("a type with a single rule set shows it without a picker", async () => {
+    serve(contract({ type: "SERVICES", ruleSetId: "R_SERVICE_STD" }));
+    renderPage();
+    expect(await screen.findByTestId("rule-set-current")).toHaveTextContent(
+      "Dịch vụ tiêu chuẩn",
+    );
+    await screen.findByTestId("digitize-edit");
+    expect(screen.queryByTestId("rule-set-select")).not.toBeInTheDocument();
+  });
+
   it("a contract in review is read-only: no edit, no rule set picker", async () => {
     serve(contract({ state: "IN_REVIEW" }));
     renderPage();

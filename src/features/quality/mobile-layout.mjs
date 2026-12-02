@@ -56,6 +56,7 @@ const FIXTURE_USER = {
     "contracts:read",
     "contracts:draft-write",
     "contracts:digitize",
+    "contract-templates:read",
     "execution:read",
     "milestones:read",
     "tasks:read",
@@ -202,6 +203,8 @@ function apiStub(urlPath) {
             contractType: "GOODS_SUPPLY",
             ruleSetId: "R_GOODS_STD",
             ruleSetVersion: "1.0.0",
+            signerRoles: "CONTRACT_OWNER;SUPPLIER",
+            valueVnd: "1000000000",
             approvalPolicy: "SINGLE_BUYER_APPROVAL",
             graceDays: 5,
             penaltyRatePct: "0.10",
@@ -405,6 +408,11 @@ try {
     { path: "/contracts", file: "contracts-390.png", auth: true },
     { path: "/contracts/new", file: "contract-new-390.png", auth: true },
     { path: "/contracts/c-1", file: "contract-review-390.png", auth: true },
+    {
+      path: "/platform/contract-templates",
+      file: "contract-templates-390.png",
+      auth: true,
+    },
     {
       path: "/contracts/c-1/digitize",
       file: "contract-digitize-390.png",
