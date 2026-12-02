@@ -1,12 +1,5 @@
-Baseline `879fdc4`:
+Baseline `879fdc4` (`origin/main`): typecheck/lint/build/budget PASS; 317/317 test, 51 tệp.
 
-- typecheck: PASS.
-- lint: PASS.
-- test: **317/317**, 51/51 tệp.
-- build: PASS.
-- budget: PASS (vendor-antd 382.58/385 kB gzip).
-- coverage và ảnh: đang đo, bổ sung ở commit triển khai.
+Coverage: statements 97.11%; branches 90.79%; functions 97.46%; lines 97.44%. Mobile baseline: mọi route không tràn ngang ở 390 px.
 
-Không có `docs/GIAO_DIEN_CU.md`; đã đọc `AGENTS.md`, `CLAUDE.md` 4a, `docs/DOI_CHIEU_CODECASH.md`, `/workspace/TV_GIAO_DIEN_CU.md` và hướng dẫn chạy bản cũ.
-
-Từng tệp trùng tên đã được `git diff --no-index` trước khi sửa; kết quả lưu ở các tệp `*.before.diff`. Tệp mới chỉ có ở bản BTL và toàn bộ test hiện tại được giữ.
+Đã đọc AGENTS.md, CLAUDE.md 4a, docs/DOI_CHIEU_CODECASH.md, /workspace/TV_GIAO_DIEN_CU.md, hướng dẫn chạy bản cũ. Không có docs/GIAO_DIEN_CU.md trong checkout. Từng tệp cùng tên đã diff trước khi chép. Diff đầy đủ trước sửa lưu ngoài repo tại /workspace/frontend-restore-evidence/milestones-before; bảng đối chiếu và diff stat trong PR là bằng chứng di động.

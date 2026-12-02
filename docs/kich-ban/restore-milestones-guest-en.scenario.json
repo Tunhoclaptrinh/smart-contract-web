@@ -1,0 +1,23 @@
+{
+  "name": "restore-milestones-guest-en",
+  "login": null,
+  "lang": "en",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "steps": [
+    {
+      "goto": "/execution/contracts/c-1"
+    },
+    {
+      "waitFor": "css=input[type=\"password\"]"
+    },
+    {
+      "expectText": "Sign in"
+    },
+    {
+      "screenshot": "login-required"
+    }
+  ]
+}

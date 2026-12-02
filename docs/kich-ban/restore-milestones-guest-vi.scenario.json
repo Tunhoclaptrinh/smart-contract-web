@@ -1,0 +1,23 @@
+{
+  "name": "restore-milestones-guest-vi",
+  "login": null,
+  "lang": "vi",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "steps": [
+    {
+      "goto": "/execution/contracts/c-1"
+    },
+    {
+      "waitFor": "css=input[type=\"password\"]"
+    },
+    {
+      "expectText": "Đăng nhập"
+    },
+    {
+      "screenshot": "login-required"
+    }
+  ]
+}
