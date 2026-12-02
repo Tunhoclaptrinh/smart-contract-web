@@ -123,9 +123,6 @@
       "demoNote": "Documents and payment conditions of {{milestone}} have been checked."
     }
   },
-  "nav": {
-    "approvals": "Payment approval"
-  },
   "payment": {
     "unsupported": "Not supported yet",
     "notConnected": {

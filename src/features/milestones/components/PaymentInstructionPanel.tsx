@@ -1,3 +1,4 @@
+import "../locales";
 import { Alert, Button, Descriptions, Space, Tag, Tooltip } from "antd";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "@/shared/lib/format";

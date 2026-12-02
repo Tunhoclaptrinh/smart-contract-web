@@ -123,9 +123,6 @@
       "demoNote": "Đã đối chiếu chứng từ và điều kiện thanh toán của {{milestone}}."
     }
   },
-  "nav": {
-    "approvals": "Duyệt chi"
-  },
   "payment": {
     "unsupported": "Chưa hỗ trợ",
     "notConnected": {

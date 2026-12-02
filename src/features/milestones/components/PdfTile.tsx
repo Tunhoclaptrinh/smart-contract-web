@@ -1,3 +1,4 @@
+import "../locales";
 import { useTranslation } from "react-i18next";
 import styles from "./PdfTile.module.css";
 

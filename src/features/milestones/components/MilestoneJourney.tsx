@@ -1,3 +1,4 @@
+import "../locales";
 import { Popover } from "antd";
 import {
   CheckCircleFilled,

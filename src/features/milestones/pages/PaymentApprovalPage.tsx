@@ -1,3 +1,4 @@
+import "../locales";
 import { DemoFillButton } from "@/shared/ui/DemoFillButton";
 import { useId, useRef, useState } from "react";
 import { Alert, App as AntApp, Button, Input, Modal } from "antd";

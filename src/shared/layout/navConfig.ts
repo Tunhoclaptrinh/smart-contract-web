@@ -143,7 +143,7 @@ const approvals: NavItem = {
   key: "approvals",
   to: "/approvals",
   icon: DollarOutlined,
-  labelKey: "milestones:nav.approvals",
+  labelKey: "approvals:nav",
 };
 
 const base: NavSection[] = [
