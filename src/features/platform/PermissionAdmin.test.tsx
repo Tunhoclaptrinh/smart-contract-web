@@ -8,6 +8,7 @@ import { permissionMatrixKey } from "@/shared/api/permissions.api";
 import { Can, usePermission, withPermission } from "@/shared/auth/Can";
 import { ApiForbiddenBoundary } from "@/shared/auth/Forbidden";
 import { navByRole, navFor, routeAllowed } from "@/shared/layout/navConfig";
+import { formatDateTime } from "@/shared/lib/format";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import fixture from "@/test/fixtures/permissions.json";
@@ -342,4 +343,79 @@ describe("live authorization layers", () => {
       ReturnType<typeof usePermission<"users:read" | "users:create">>
     >().toEqualTypeOf<boolean>();
   });
+});
+
+describe("permission history and narrow screens", () => {
+  const revision = {
+    id: "revision-7",
+    version: 7,
+    createdAt: "2026-12-01T10:00:00Z",
+    actorId: "u-sysadmin",
+    actorRole: "SYSTEM_ADMIN",
+    reason: "Quarterly review",
+    changes: [],
+  };
+  function history(user: ReturnType<typeof testUser>) {
+    server.use(
+      http.get("*/api/v1/permissions/matrix/history", () => ok([revision])),
+    );
+    return renderWithApp(<PermissionMatrixPage />, {
+      user,
+      path: "/platform/permissions",
+    });
+  }
+  it("names who changed a permission and writes the date like other tables", async () => {
+    const asked: string[] = [];
+    server.use(
+      http.get("*/api/v1/resources/users", ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get("filters") ?? "");
+        return ok({
+          items: [{ id: "u-sysadmin", displayName: "Trịnh Hoài Phương" }],
+          total: 1,
+          page: 1,
+          limit: 100,
+          totalPages: 1,
+        });
+      }),
+    );
+    history(
+      testUser({
+        role: "SYSTEM_ADMIN",
+        permissions: ["administration:update", "users:read"],
+      }),
+    );
+    expect(
+      await screen.findByText("Trịnh Hoài Phương (Quản trị hệ thống)"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(formatDateTime(revision.createdAt)),
+    ).toBeInTheDocument();
+    expect(asked).toEqual(['{"id":["u-sysadmin"]}']);
+  });
+  it("keeps the recorded id for someone who may not read accounts", async () => {
+    history(admin);
+    expect(
+      await screen.findByText("u-sysadmin (Quản trị hệ thống)"),
+    ).toBeInTheDocument();
+  });
+  it.each([
+    [false, "132px"],
+    [true, "240px"],
+  ])(
+    "pins a narrower permission column on a phone (wide: %s)",
+    async (wide, width) => {
+      const stub = window.matchMedia;
+      window.matchMedia = (query: string) => ({
+        ...stub(query),
+        matches: wide,
+      });
+      try {
+        mount();
+        await screen.findByText("Xem hợp đồng");
+        expect(document.querySelector("table col")).toHaveStyle({ width });
+      } finally {
+        window.matchMedia = stub;
+      }
+    },
+  );
 });
