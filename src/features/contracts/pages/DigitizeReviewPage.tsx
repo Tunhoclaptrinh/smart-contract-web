@@ -141,7 +141,6 @@ function Review({ contract }: { contract: Contract }) {
           >
             <Alert type="info" showIcon title={t("digitize.edit.notice")} />
             <MilestoneBuilder.Table />
-            <MilestoneBuilder.Total />
             <Space wrap>
               <Button
                 type="primary"

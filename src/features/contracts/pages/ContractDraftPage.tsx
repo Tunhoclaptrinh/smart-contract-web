@@ -359,7 +359,6 @@ function MilestonesPanel({
       <Alert type="info" showIcon title={t("draft.milestones.intro")} />
       <MilestoneBuilder value={rows} onChange={setRows} problems={problems}>
         <MilestoneBuilder.Table />
-        <MilestoneBuilder.Total />
         <MilestoneBuilder.Summary
           approvalPolicy={contract.approvalPolicy}
           valueVnd={contract.valueVnd}

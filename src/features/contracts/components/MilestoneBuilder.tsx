@@ -284,9 +284,12 @@ function MilestoneSummary({
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
-  const { rows } = useBuilder();
+  const errorText = useErrorText();
+  const { rows, problems } = useBuilder();
   const planned = addVnd(...rows.map((row) => row.plannedVnd));
-  const complete = splitTotal(rows) === "100.00";
+  const total = splitTotal(rows);
+  const complete = total === "100.00";
+  const listProblem = problems[-1]?.row;
   const matches = complete && compareVnd(planned, valueVnd) === 0;
   return (
     <Row gutter={[16, 16]} data-testid="milestone-summary">
@@ -311,6 +314,12 @@ function MilestoneSummary({
             <Typography.Text strong>
               <Money value={planned} context="full" />
             </Typography.Text>
+            <Typography.Text type="secondary" data-testid="milestone-total">
+              {" · "}
+              {t("draft.milestones.total", {
+                total: formatDecimalString(total),
+              })}
+            </Typography.Text>
           </div>
           <Typography.Text
             type={matches ? "success" : "warning"}
@@ -327,6 +336,11 @@ function MilestoneSummary({
           </Typography.Text>
         </Card>
       </Col>
+      {listProblem ? (
+        <Col span={24}>
+          <Alert type="error" showIcon title={errorText(listProblem)} />
+        </Col>
+      ) : null}
     </Row>
   );
 }
