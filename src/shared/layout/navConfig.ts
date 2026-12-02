@@ -189,6 +189,8 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/submissions", "contracts:read"],
   ["/contracts/new", "contracts:draft-write"],
   ["/contracts/:contractId/milestones/:no/dispute", "disputes:read"],
+  ["/contracts/:contractId/milestones/:milestoneNo/decision", "contracts:read"],
+  ["/approvals", "contracts:read"],
   ["/contracts", "contracts:read"],
   ["/account/invite", "users:create"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [
