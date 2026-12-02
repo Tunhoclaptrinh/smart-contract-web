@@ -8,6 +8,7 @@ import {
   toMembers,
   toSigners,
   suggestTeam,
+  signersForRoles,
 } from "./members";
 
 describe("members", () => {
@@ -172,6 +173,37 @@ describe("suggestTeam", () => {
     expect(suggestTeam(goods, "u-owner", "u-supplier").signers).toEqual([
       { party: "BUYER", userId: "u-owner" },
       { party: "SUPPLIER", userId: "u-supplier" },
+    ]);
+  });
+});
+
+describe("signing turns of the template", () => {
+  it("one turn per role, of its party, keeping a signer already in the right turn", () => {
+    expect(
+      signersForRoles(
+        ["SUPPLIER", "FINANCE_APPROVER", "CONTRACT_OWNER"],
+        [
+          { party: "SUPPLIER", userId: "u-supplier" },
+          { party: "SUPPLIER", userId: "x" },
+        ],
+      ),
+    ).toEqual([
+      { party: "SUPPLIER", userId: "u-supplier" },
+      { party: "BUYER", userId: "" },
+      { party: "BUYER", userId: "" },
+    ]);
+  });
+
+  it("the sample team signs in the template's order; other buyer roles are left to pick", () => {
+    const { signers } = suggestTeam([], "u-owner", "u-supplier", [
+      "SUPPLIER",
+      "FINANCE_APPROVER",
+      "CONTRACT_OWNER",
+    ]);
+    expect(signers).toEqual([
+      { party: "SUPPLIER", userId: "u-supplier" },
+      { party: "BUYER", userId: "" },
+      { party: "BUYER", userId: "u-owner" },
     ]);
   });
 });

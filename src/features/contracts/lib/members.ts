@@ -115,6 +115,8 @@ export function suggestTeam(
   }[],
   buyerId: string,
   supplierId: string,
+  /** The template's signing order; both parties, buyer first, when the draft has none. */
+  signerRoles: string[] = ["CONTRACT_OWNER", "SUPPLIER"],
 ): { rows: MemberRow[]; signers: Signer[] } {
   const by = (party: Party) =>
     milestones.filter((m) => sideOf(m.eventTypes) === party);
@@ -144,9 +146,35 @@ export function suggestTeam(
         eventTypes: documents("SUPPLIER"),
       },
     ],
-    signers: [
-      { party: "BUYER", userId: buyerId },
-      { party: "SUPPLIER", userId: supplierId },
-    ],
+    // The template's turns: the supplier's by the supplier, the owner's by the buyer; other
+    // buyer roles (finance, second approver) are left for the drafter to pick.
+    signers: signersForRoles(signerRoles, [], (role) =>
+      role === "SUPPLIER"
+        ? supplierId
+        : role === "CONTRACT_OWNER"
+          ? buyerId
+          : "",
+    ),
   };
+}
+
+/** The party a signing role belongs to: the supplier's own role, every other one the buyer's. */
+export const partyOfRole = (role: string): Party =>
+  role === "SUPPLIER" ? "SUPPLIER" : "BUYER";
+
+/**
+ * The signers a template's signing order asks for (`signerRoles`, "SUPPLIER;CONTRACT_OWNER"): one
+ * turn per role, of its party, filled from `current` where a signer of that turn already sits and
+ * otherwise from `pick` (or left empty for the drafter to choose).
+ */
+export function signersForRoles(
+  roles: string[],
+  current: Signer[],
+  pick: (role: string) => string = () => "",
+): Signer[] {
+  return roles.map((role, index) => {
+    const party = partyOfRole(role);
+    const kept = current[index];
+    return kept && kept.party === party ? kept : { party, userId: pick(role) };
+  });
 }
