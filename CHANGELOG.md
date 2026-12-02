@@ -2,6 +2,7 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **feat(execution): port CodeCash milestone workspaces** — Khôi phục chi tiết thực hiện, chứng từ và tranh chấp, thêm số việc đến lượt và kịch bản kiểm trên stack.
 - **feat(tv6): chuyển Tổng quan, Toàn vẹn, Ngoại lệ và Hướng dẫn từ CodeCash** — kết nối dữ liệu BTL theo quyền, giữ tiền nguyên đồng và thêm kịch bản kiểm thử bốn màn.
 
 - **feat(contracts): add the milestone digitising page with the rule set choice** — màn `/contracts/:id/digitize` chép từ CodeCash `DigitizeReviewPage` (CSS module theo bản cũ): bảng mốc MS1… (giá trị đủ đồng kèm %, hạn, chứng từ, phê duyệt theo chính sách, phạt chậm, nguồn "Theo quy trình mẫu"/"Đã chỉnh tay"), "Chỉnh sửa mốc" bằng `MilestoneBuilder` (`PUT /contracts/{id}/milestones`, BR-A03, BR-A04), hai ô người phê duyệt và tổng các mốc, mục "Điều khoản theo mẫu quy trình (minh hoạ)" tô điều khoản của dòng đang chọn; `RuleSetPanel` thay bảng luật riêng cũ: chọn bộ luật của mẫu cùng loại (`PATCH /contracts/{id}` với `ruleSetId`, phiên bản do service ghim); khoá từ khi gửi rà soát; quyền `contracts:digitize`, nút "Số hoá mốc" ở trang hợp đồng cho bên mua; kịch bản `docs/kich-ban/contracts-digitize.md` và ảnh 1280/390 px; `/contracts/c-1/digitize` trong `test:mobile`
