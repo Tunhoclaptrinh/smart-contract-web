@@ -1,0 +1,177 @@
+diff --git a/workspace/codecash/apps/web/src/features/dashboard/components/WelcomeBanner.tsx b/workspace/btl-frontend/src/features/dashboard/components/WelcomeBanner.tsx
+index fbd271f..9d203e3 100644
+--- a/workspace/codecash/apps/web/src/features/dashboard/components/WelcomeBanner.tsx
++++ b/workspace/btl-frontend/src/features/dashboard/components/WelcomeBanner.tsx
+@@ -15,12 +15,9 @@ import {
+ } from "@ant-design/icons";
+ import { useTranslation } from "react-i18next";
+ import { Link, useNavigate } from "react-router-dom";
+-import type { Actor, DashboardView, TaskRow } from "@codecash/contracts";
+-import {
+-  formatDate,
+-  formatDecimalString,
+-  formatTime,
+-} from "@/shared/lib/format";
++import type { Actor, TaskRow } from "@scw/contracts";
++import { formatDate, formatTime } from "@/shared/lib/format";
++import type { Dashboard } from "../api";
+ import styles from "./WelcomeBanner.module.css";
+ 
+ interface FeedItem {
+@@ -59,7 +56,7 @@ export function WelcomeBanner({
+   tasks,
+ }: {
+   user: Actor;
+-  data: DashboardView;
++  data: Dashboard;
+   /** The user's own open tasks (group MINE); null when the role has no task inbox. */
+   tasks: TaskRow[] | null;
+ }) {
+@@ -71,9 +68,6 @@ export function WelcomeBanner({
+   const part = hour < 11 ? "morning" : hour < 18 ? "afternoon" : "evening";
+   const late =
+     tasks?.filter((task) => task.badge === "LATE_PENALTY_RISK") ?? [];
+-  const disputes = data.attention.filter(
+-    (a) => a.kind === "OPEN_DISPUTE",
+-  ).length;
+   const milestoneName = (sequence: number | null) =>
+     sequence ? td("milestoneNo", { no: sequence }) : "";
+ 
+@@ -82,7 +76,7 @@ export function WelcomeBanner({
+       key: `task-${task.id}`,
+       source: "task",
+       urgent: task.overdueDays > 0 || task.badge === "LATE_PENALTY_RISK",
+-      title: td(`taskKind.${task.kind}`),
++      title: td(`taskKind.${task.kind}`, { defaultValue: task.kind }),
+       subject: [
+         task.contractId,
+         milestoneName(task.sequence),
+@@ -99,61 +93,49 @@ export function WelcomeBanner({
+       href: task.href,
+       action: t("banner.doIt"),
+     }));
+-    const taken = new Set(
+-      (tasks ?? []).map((task) => `${task.contractId}-${task.sequence}`),
+-    );
+-    const notices: FeedItem[] = data.attention
+-      .filter((a) => !taken.has(`${a.contractId}-${a.sequence}`))
+-      .map((a, index) => ({
+-        key: `notice-${a.contractId}-${a.sequence}-${a.kind}-${index}`,
+-        source: "notice",
+-        urgent: a.kind === "OPEN_DISPUTE" || a.kind === "OVERDUE",
+-        title: t(`attention.kind.${a.kind}`),
+-        subject: `${a.contractId} · ${milestoneName(a.sequence)}`,
+-        meta: [
+-          t("million", { value: formatDecimalString(a.amountMillion) }),
+-          a.dueDate ? t("attention.due", { date: formatDate(a.dueDate) }) : "",
+-        ]
+-          .filter(Boolean)
+-          .join(" · "),
+-        href: `/contracts/${a.contractId}/milestones/${a.sequence}/${
+-          a.kind === "OPEN_DISPUTE" ? "dispute" : "decision"
+-        }`,
+-        action: t("banner.view"),
+-      }));
++    const notices: FeedItem[] = data.notifications.map((notice) => ({
++      key: notice.id,
++      source: "notice",
++      urgent: !notice.readAt,
++      title: t("audit:tv6.eventNames." + notice.type.replaceAll(".", "_"), {
++        defaultValue: notice.type,
++      }),
++      subject: notice.subject.id,
++      meta: formatDate(notice.createdAt),
++      href: "/audit/notifications",
++      action: t("banner.view"),
++    }));
+     return [...own.slice(0, MAX_SLIDES), ...notices.slice(0, MAX_SLIDES)];
+   })();
+ 
+   const first = tasks?.[0];
+   // Short figures instead of a sentence: each chip is one number with its word.
+-  const chips: Chip[] =
+-    tasks === null
+-      ? [
+-          { key: "contracts", count: data.contractCount },
+-          {
+-            key: "attention",
+-            count: data.attentionCount,
+-            tone: data.attentionCount ? "warn" : undefined,
+-          },
+-        ]
+-      : [
+-          { key: "tasks", count: tasks.length },
+-          {
+-            key: "late",
+-            count: late.length,
+-            tone: late.length ? "alert" : undefined,
+-          },
+-          {
++  const chips: Chip[] = [];
++  if (tasks) {
++    chips.push({ key: "tasks", count: tasks.length });
++    chips.push({
++      key: "late",
++      count: late.length,
++      tone: late.length ? "alert" : undefined,
++    });
++  }
++  if (data.execution) {
++    chips.push(
++      tasks
++        ? {
+             key: "overdue",
+-            count: data.milestones.overdue,
+-            tone: data.milestones.overdue ? "warn" : undefined,
+-          },
+-          {
+-            key: "disputes",
+-            count: disputes,
+-            tone: disputes ? "warn" : undefined,
+-          },
+-        ];
++            count: data.execution.overdue,
++            tone: data.execution.overdue ? "warn" : undefined,
++          }
++        : { key: "contracts", count: data.execution.contractCount },
++    );
++  }
++  if (!tasks)
++    chips.push({
++      key: "attention",
++      count: data.unread,
++      tone: data.unread ? "warn" : undefined,
++    });
+ 
+   return (
+     <section className={styles.banner} data-testid="welcome-banner">
+@@ -187,13 +169,17 @@ export function WelcomeBanner({
+               onClick={() => navigate(first.href)}
+               data-testid="banner-first-task"
+             >
+-              {t("banner.start", { task: td(`taskKind.${first.kind}`) })}
++              {t("banner.start", {
++                task: td(`taskKind.${first.kind}`, {
++                  defaultValue: first.kind,
++                }),
++              })}
+             </Button>
+-          ) : (
++          ) : tasks ? (
+             <span className={styles.clear}>
+               <CheckCircleOutlined /> {t("banner.clear")}
+             </span>
+-          )}
++          ) : null}
+           <span className={styles.updated}>
+             {t("updated", { at: formatTime(data.generatedAt) })}
+           </span>
+@@ -214,7 +200,7 @@ export function WelcomeBanner({
+         icon={<BellOutlined />}
+         slides={slides.filter((slide) => slide.source === "notice")}
+         empty={t("banner.emptyFeedHint")}
+-        more={{ label: t("banner.all"), to: "#dashboard-attention" }}
++        more={{ label: t("banner.all"), to: "/audit/notifications" }}
+         testId="banner-notices"
+       />
+     </section>
