@@ -153,9 +153,11 @@ describe("platform: organizations", () => {
     ).toBeInTheDocument();
   });
 
-  it("takes the API's definitions whenever the API answers them", async () => {
-    const served = [{ name: "organizations", fields: [] }];
+  it("takes the API's definitions, keeping only the resources the gateway routes", async () => {
+    const served = ["organizations", "contract-drafts", "users", "audit"].map(
+      (name) => ({ name, fields: [] }),
+    );
     server.use(http.get("*/api/v1/resources", () => ok(served)));
-    await expect(loadDefinitions()).resolves.toEqual(served);
+    await expect(loadDefinitions()).resolves.toEqual([served[0], served[2]]);
   });
 });

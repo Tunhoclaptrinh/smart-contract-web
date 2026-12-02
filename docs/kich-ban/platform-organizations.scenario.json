@@ -10,6 +10,8 @@
     { "expectText": "Mã số thuế" },
     { "expectText": "Tài khoản" },
     { "expectNoText": "Không tải được mô tả cột" },
+    { "expectNoText": "Hợp đồng nháp" },
+    { "expectNoText": "Mẫu mốc thực hiện" },
     { "screenshot": "bang" },
     { "click": "css=[data-testid=resource-stat-SUPPLIER]" },
     { "expectText": "Phú Minh" },

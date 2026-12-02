@@ -10,9 +10,16 @@ nhưng gateway chỉ định tuyến từng tài nguyên (`/resources/organizati
 dẫn đó trả `404 ROUTE_NOT_FOUND`; bảng Người dùng và Cấu hình cũng mất cột, mất tab và biểu mẫu thêm,
 sửa trống.
 
-Cách sửa ở web: khi và chỉ khi nhận `ROUTE_NOT_FOUND`, lấy mô tả của ba tài nguyên được định tuyến từ
-hợp đồng dùng chung `packages/contracts/resources.json`; lỗi khác thì báo trên màn. Khi gateway định
-tuyến thêm `/api/v1/resources` về identity (việc ở `btl-backend`), web tự dùng câu trả lời của API.
+Cách sửa:
+
+- Gateway (`btl-backend`, nhánh `fix/gateway-resource-definitions`) định tuyến đúng đường dẫn
+  `GET /api/v1/resources` về identity; các `/resources/<tên>` khác vẫn không được định tuyến.
+- Web chạy được cả khi gateway chưa có route đó: khi và chỉ khi nhận `ROUTE_NOT_FOUND`, lấy mô tả từ
+  hợp đồng dùng chung `packages/contracts/resources.json`; lỗi khác thì báo trên màn.
+- Identity trả mô tả của mọi tài nguyên trong hợp đồng, nên web chỉ giữ ba tài nguyên gateway định
+  tuyến (`organizations`, `users`, `settings`); không lọc thì có thêm tab "Hợp đồng nháp", "Mẫu mốc thực
+  hiện", "Nhật ký hệ thống" bấm vào đều 404. Gateway định tuyến thêm tài nguyên nào thì thêm tên vào
+  `src/features/platform/lib/definitions.ts`.
 
 ## Đối chiếu với màn cũ
 
@@ -41,8 +48,8 @@ Bản ghi nạp sẵn (`origin: SEED`) chỉ xem, đúng `managedOrigins`.
 
 ## Các bước
 
-1. Đăng nhập quản trị, mở `/platform/organizations`. **Mong đợi:** ba ô đếm theo loại; tab "Tổ chức",
-   "Người dùng", "Cấu hình"; các cột nêu trên; Nova An có 3 tài khoản trên dữ liệu nạp sẵn.
+1. Đăng nhập quản trị, mở `/platform/organizations`. **Mong đợi:** ba ô đếm theo loại; đúng ba tab
+   "Tổ chức", "Người dùng", "Cấu hình"; các cột nêu trên; Nova An có 3 tài khoản trên dữ liệu nạp sẵn.
 2. Bấm ô "Nhà cung cấp". **Mong đợi:** chỉ còn Phú Minh.
 3. Mở tab "Người dùng". **Mong đợi:** bảng đủ cột họ tên, email, chức danh, vai trò, tổ chức.
 4. Mở tab "Cấu hình". **Mong đợi:** chưa có bản ghi thì hiện thông báo trống, không báo lỗi mô tả cột.
