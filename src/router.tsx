@@ -30,6 +30,10 @@ export const router = createBrowserRouter([
         "/accept-invitation",
         () => import("@/shared/auth/AcceptInvitationPage"),
       ],
+      [
+        "/public/verify",
+        () => import("@/features/signing/pages/PublicVerifyPage"),
+      ],
     ] as const
   ).map(([path, load]) => ({
     path,
@@ -41,6 +45,10 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     HydrateFallback: () => null,
     children: [
+      {
+        path: "/device",
+        lazy: () => import("@/features/signing/pages/DevicePage").then(asRoute),
+      },
       {
         lazy: () =>
           import("@/shared/layout/AppLayout").then((module) => ({
@@ -148,6 +156,35 @@ function pages() {
       path: "/contracts/:id/digitize",
       lazy: () =>
         import("@/features/contracts/pages/DigitizeReviewPage").then(asRoute),
+    },
+    {
+      path: "/contracts/:contractId/sign-positions",
+      lazy: () =>
+        import("@/features/signing/pages/SignaturePositionsPage").then(asRoute),
+    },
+    {
+      path: "/contracts/:contractId/signing",
+      lazy: () =>
+        import("@/features/signing/pages/SigningFlowPage").then(asRoute),
+    },
+    {
+      path: "/contracts/:contractId/signing/:stepNo",
+      lazy: () =>
+        import("@/features/signing/pages/SigningMethodPage").then(asRoute),
+    },
+    {
+      path: "/verify",
+      lazy: () =>
+        import("@/features/signing/pages/SignatureVerificationPage").then(
+          asRoute,
+        ),
+    },
+    {
+      path: "/verify/:contractId",
+      lazy: () =>
+        import("@/features/signing/pages/SignatureVerificationPage").then(
+          asRoute,
+        ),
     },
     {
       path: "/account",

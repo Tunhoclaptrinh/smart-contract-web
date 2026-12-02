@@ -433,7 +433,8 @@
       "REQUEST_CHANGES": "Yêu cầu sửa",
       "CONFIRM": "Xác nhận điều khoản",
       "CANCEL": "Huỷ hợp đồng",
-      "edit": "Sửa bản nháp"
+      "edit": "Sửa bản nháp",
+      "signPositions": "Vị trí ký"
     },
     "confirm": {
       "SUBMIT_REVIEW": "Gửi hợp đồng cho bên bán rà soát? Trong lúc rà soát, điều khoản không sửa được.",

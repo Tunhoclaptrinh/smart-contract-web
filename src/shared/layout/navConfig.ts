@@ -4,6 +4,7 @@ import {
   AuditOutlined,
   CheckSquareOutlined,
   FileTextOutlined,
+  SafetyCertificateOutlined,
   ScheduleOutlined,
   HomeOutlined,
   ReadOutlined,
@@ -20,6 +21,7 @@ export type NavKey =
   | "home"
   | "platform"
   | "contracts"
+  | "verify"
   | "audit"
   | "execution"
   | "executionTasks"
@@ -137,11 +139,17 @@ const executionTasks: NavItem = {
   labelKey: "nav.tasks",
   badge: true,
 };
+const verify: NavItem = {
+  key: "verify",
+  to: "/verify",
+  icon: SafetyCertificateOutlined,
+  labelKey: "nav.verify",
+};
 
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
-    items: [home, contracts, execution, executionTasks],
+    items: [home, contracts, verify, execution, executionTasks],
   },
   { labelKey: "nav.groups.data", items: [platform, guide] },
 ];
@@ -187,7 +195,12 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/audit/dlq", "dlq:manage"],
   ["/execution/contracts", "contracts:read"],
   ["/submissions", "contracts:read"],
+  ["/verify", "signing:verify"],
+  ["/device", "signing:sign"],
   ["/contracts/new", "contracts:draft-write"],
+  ["/contracts/:contractId/sign-positions", "contracts:signature-slots"],
+  ["/contracts/:contractId/signing/:stepNo", "signing:sign"],
+  ["/contracts/:contractId/signing", "signing:verify"],
   ["/contracts/:contractId/milestones/:no/dispute", "disputes:read"],
   ["/contracts", "contracts:read"],
   ["/account/invite", "users:create"],
