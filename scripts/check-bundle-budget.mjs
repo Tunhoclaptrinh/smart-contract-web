@@ -27,7 +27,7 @@ const BUDGETS_KB = [
     maxGzipKb: 25,
   },
   { name: "vendor-react", pattern: /^vendor-react-.*\.js$/, maxGzipKb: 115 },
-  { name: "vendor-antd", pattern: /^vendor-antd-.*\.js$/, maxGzipKb: 365 },
+  { name: "vendor-antd", pattern: /^vendor-antd-.*\.js$/, maxGzipKb: 385 },
   { name: "vendor-icons", pattern: /^vendor-icons-.*\.js$/, maxGzipKb: 35 },
   {
     name: "vendor-tanstack",

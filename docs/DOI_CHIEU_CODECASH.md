@@ -3,6 +3,15 @@
 Bảng tra cho người và AI. Cột "Nguồn" tính từ `../codecash/apps/web/src/`. Backend xem
 `btl-backend/docs/DOI_CHIEU_CODECASH.md`.
 
+## 0. Nguyên tắc tái dùng (đọc trước bảng)
+
+Mọi màn dưới đây chuyển theo kiểu **chép nguyên rồi đổi API, tiền, quyền, chữ**. Giao diện, bố cục,
+thành phần, CSS và chức năng phải giống màn cũ; người dùng so hai bản cạnh nhau không thấy khác biệt
+ngoài dữ liệu thật và tiền theo đồng. Chi tiết mức tái dùng, điều được phép đổi, điều cấm và bằng
+chứng trong PR: `CLAUDE.md` mục 4 và 4a. Bản đã viết lại từ đầu trước đây (danh sách hợp đồng, soạn,
+rà soát, việc cần làm, chi tiết mốc) được rà lại theo nguyên tắc này, chỗ nào kém bản cũ thì thay bằng
+bản chép.
+
 ## 1. Đã có trong phần nền
 
 | Cũ | Ở đây |
