@@ -165,24 +165,6 @@ const REVIEW_CONTRACT = {
 
 function apiStub(urlPath) {
   const path = urlPath.replace(/^\/api\/v1/, "").split("?")[0];
-  if (path === "/permissions/effective")
-    return {
-      success: true,
-      data: {
-        version: 0,
-        roles: [FIXTURE_USER.role],
-        maxScope: { [FIXTURE_USER.role]: "org" },
-        modules: [
-          {
-            key: "mobile",
-            permissions: FIXTURE_USER.permissions.map((key) => ({
-              key,
-              grants: { [FIXTURE_USER.role]: "org" },
-            })),
-          },
-        ],
-      },
-    };
   if (path === "/auth/me") return { success: true, data: FIXTURE_USER };
   if (path === "/permissions/effective")
     return { success: true, data: EFFECTIVE_MATRIX };
