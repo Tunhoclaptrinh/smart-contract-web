@@ -1,0 +1,90 @@
+/* Ported from CodeCash `features/signing/pages/DigitizeReviewPage.module.css`; colours are the
+   Ant Design tokens of this app instead of the old signing tokens. */
+.panel {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 12px;
+  background: var(--ant-color-bg-container);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.panelHeader h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.row {
+  cursor: pointer;
+}
+
+.sourceBox {
+  background: var(--ant-color-fill-quaternary);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--ant-color-text-secondary);
+}
+
+.clause,
+.clauseOn {
+  border-radius: 6px;
+}
+
+.clauseOn {
+  outline: 2px solid var(--ant-color-primary);
+  outline-offset: 4px;
+}
+
+.clauseLocation {
+  font-size: 13px;
+  color: var(--ant-color-text-tertiary);
+}
+
+.mark {
+  background: var(--ant-color-warning-bg);
+  color: var(--ant-color-text);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.footer {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.footerNote {
+  color: var(--ant-color-text-tertiary);
+  font-size: 14px;
+}
+
+.back {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .panel {
+    padding: 16px;
+  }
+  .footer {
+    flex-wrap: wrap;
+  }
+  .back {
+    margin-left: 0;
+  }
+}
