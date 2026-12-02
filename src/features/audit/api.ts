@@ -37,9 +37,16 @@ export interface Chain {
   source: Source;
   ok: boolean;
   sealed: number;
+  unsealed?: number;
   head: { seq: number; hash: string } | null;
   firstBroken: { seq: number; problem: string } | null;
   anchor: string | null;
+}
+
+export interface Anchor {
+  id: string;
+  createdAt: string;
+  heads: { source: Source; seq: number; hash: string; merkleRoot: string }[];
 }
 export interface DeadLetter {
   id: string;
@@ -66,6 +73,7 @@ export const auditApi = {
         }),
     ),
   verify: () => platform.get<{ chains: Chain[] }>("/audit/verify"),
+  anchors: () => platform.get<Page<Anchor>>("/audit/anchors?limit=10"),
   overview: () => platform.get<Overview>("/audit/overview"),
   notifications: listNotifications,
   read: markNotificationRead,

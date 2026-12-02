@@ -157,7 +157,9 @@
     },
     "none": "Chưa có",
     "open": "Mở truy vết và xử lý",
-    "searchPlaceholder": "Tìm theo mã hợp đồng, mã mốc, bên mua, mã sự kiện (không cần dấu)"
+    "searchPlaceholder": "Tìm theo mã hợp đồng, mã mốc, bên mua, mã sự kiện (không cần dấu)",
+    "unavailable": "Execution chưa cung cấp API đọc danh sách ngoại lệ.",
+    "noApiData": "Chưa có dữ liệu để hiển thị"
   },
   "integrity": {
     "title": "Kiểm tra toàn vẹn",
@@ -388,8 +390,11 @@
       "dispute_resolved": "Tranh chấp đã được giải quyết",
       "decision_made": "Mốc đã được đánh giá",
       "payment_settled": "Thanh toán đã hoàn tất",
-      "payment_failed": "Thanh toán thất bại"
+      "payment_failed": "Thanh toán thất bại",
+      "evidence_submitted": "Đã nộp chứng từ",
+      "approval_recorded": "Đã ghi nhận phê duyệt"
     },
-    "dlqTruncated": "Có hàng đợi vượt giới hạn 1.000 mục hiển thị."
+    "dlqTruncated": "Có hàng đợi vượt giới hạn 1.000 mục hiển thị.",
+    "anchorList": "Mốc neo đã ghi"
   }
 }

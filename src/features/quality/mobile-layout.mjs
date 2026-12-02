@@ -15,18 +15,7 @@ import { setTimeout as wait } from "node:timers/promises";
 
 const ROOT = process.cwd();
 const DIST_DIR = resolve(ROOT, "dist");
-// The bundled permission matrix answers GET /permissions/effective, as identity serves it now.
-const BUNDLED_MATRIX = JSON.parse(
-  await readFile(resolve(ROOT, "packages/contracts/permissions.json"), "utf8"),
-);
-const EFFECTIVE_MATRIX = {
-  version: 1,
-  roles: BUNDLED_MATRIX.roles,
-  maxScope: Object.fromEntries(
-    BUNDLED_MATRIX.roles.map((role) => [role, "all"]),
-  ),
-  modules: BUNDLED_MATRIX.modules,
-};
+const CDP_TIMEOUT_MS = 45_000;
 const OUT_DIR = resolve(
   ROOT,
   process.env.MOBILE_SCREENSHOT_DIR || "docs/bao-cao/anh-giao-dien",
@@ -63,6 +52,10 @@ const FIXTURE_USER = {
     "disputes:read",
     "disputes:open",
     "audit-entries:read",
+    "audit:read",
+    "audit-entries:verify",
+    "anchors:read",
+    "exceptions:read",
     "notifications:read",
   ],
 };
@@ -168,7 +161,23 @@ function apiStub(urlPath) {
   const path = urlPath.replace(/^\/api\/v1/, "").split("?")[0];
   if (path === "/auth/me") return { success: true, data: FIXTURE_USER };
   if (path === "/permissions/effective")
-    return { success: true, data: EFFECTIVE_MATRIX };
+    return {
+      success: true,
+      data: {
+        version: 1,
+        roles: [FIXTURE_USER.role],
+        maxScope: { [FIXTURE_USER.role]: "all" },
+        modules: [
+          {
+            key: "mobile",
+            permissions: FIXTURE_USER.permissions.map((key) => ({
+              key,
+              grants: { [FIXTURE_USER.role]: "all" },
+            })),
+          },
+        ],
+      },
+    };
   if (path === "/auth/providers")
     return { success: true, data: { providers: ["github", "google"] } };
   if (path === "/auth/demo-accounts")
@@ -278,6 +287,45 @@ function apiStub(urlPath) {
       success: true,
       data: { unreadNotifications: 2, auditEntries: 12, deadLetters: 0 },
     };
+  if (path === "/executions/c-1")
+    return {
+      success: true,
+      data: {
+        milestones: [
+          {
+            id: "m-1",
+            contractId: "c-1",
+            sequence: 1,
+            dueDate: "2026-12-15",
+            plannedVnd: "1250500000",
+            status: "PENDING_EVALUATION",
+            pending: [],
+          },
+        ],
+      },
+    };
+  if (path === "/audit/verify")
+    return {
+      success: true,
+      data: {
+        chains: [
+          {
+            source: "identity",
+            ok: true,
+            sealed: 4,
+            unsealed: 1,
+            head: { seq: 4, hash: "a".repeat(64) },
+            firstBroken: null,
+            anchor: "MATCH",
+          },
+        ],
+      },
+    };
+  if (path === "/audit/anchors")
+    return {
+      success: true,
+      data: { items: [], total: 0, page: 1, limit: 10, totalPages: 0 },
+    };
   if (path === "/tasks")
     return {
       success: true,
@@ -292,6 +340,9 @@ function apiStub(urlPath) {
             milestoneId: "m-1",
             sequence: 1,
             dueDate: "2026-12-15",
+            href: "/execution/contracts/c-1",
+            overdueDays: 0,
+            badge: null,
           },
         ],
         total: 1,
@@ -401,7 +452,7 @@ try {
       const timer = setTimeout(() => {
         ws.removeEventListener("message", onMsg);
         rejectCall(new Error(`CDP timeout: ${method}`));
-      }, 10000);
+      }, CDP_TIMEOUT_MS);
       function onMsg(msg) {
         const reply = JSON.parse(msg.data);
         if (reply.id !== id) return;
@@ -444,7 +495,30 @@ try {
   const routes = [
     { path: "/login", file: "login-390.png", auth: false },
     { path: "/register", file: "register-390.png", auth: false },
-    { path: "/home", file: "home-390.png", auth: true },
+    {
+      path: "/dashboard",
+      file: "dashboard-390.png",
+      auth: true,
+      ready: '[data-testid="welcome-banner"]',
+    },
+    {
+      path: "/integrity",
+      file: "integrity-390.png",
+      auth: true,
+      ready: '[data-testid="integrity-chains"]',
+    },
+    {
+      path: "/exceptions",
+      file: "exceptions-390.png",
+      auth: true,
+      ready: '[data-testid="exceptions-unavailable"]',
+    },
+    {
+      path: "/guide",
+      file: "guide-390.png",
+      auth: true,
+      ready: '[role="region"] article',
+    },
     { path: "/contracts", file: "contracts-390.png", auth: true },
     { path: "/contracts/new", file: "contract-new-390.png", auth: true },
     { path: "/contracts/c-1", file: "contract-review-390.png", auth: true },
@@ -500,6 +574,15 @@ try {
     });
     await cdp("Page.navigate", { url: `${baseUrl}${route.path}` });
     await wait(1200);
+    if (route.ready) {
+      await until(async () => {
+        const result = await cdp("Runtime.evaluate", {
+          returnByValue: true,
+          expression: `!!document.querySelector(${JSON.stringify(route.ready)})`,
+        });
+        return result.result.value;
+      }, `${route.path} did not render ${route.ready}`);
+    }
 
     const evalRes = await cdp("Runtime.evaluate", {
       returnByValue: true,
