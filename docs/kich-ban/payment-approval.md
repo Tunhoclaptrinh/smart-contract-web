@@ -11,9 +11,10 @@ Màn `/approvals/:contractId?/:milestoneNo?`, chép từ `PaymentApprovalPage` c
 | Mã mốc cho `POST /payment-orders` | **Chưa xác minh được.** Payment ghi execution dùng `<hợp đồng>:<số mốc>`, web và dữ liệu mẫu dùng `MS0412`, execution chưa có mã để đối chiếu. Nút "Lập lệnh chi" bị **khoá** (`MILESTONE_ID_VERIFIED = false`) |
 | Phê duyệt, từ chối, yêu cầu bổ sung, tiến độ vai trò | Chưa có API: giao diện giữ nguyên, nút bị khoá |
 | Gửi lại ngân hàng, hạn thanh toán, lãi chậm trả | Chưa có API: giao diện giữ nguyên, ghi "Chưa hỗ trợ" |
+| `GET /permissions/effective` | **Không có trên stack** (identity `main` chưa có endpoint): giao diện không nhận quyền nào, nên mọi màn có quyền hiện "bị chặn" cho **mọi** vai trò |
 | Tài khoản `FINANCE_APPROVER` trong dữ liệu demo | **Không có** (chỉ owner, controller, supplier, admin, sysadmin, auditor) |
 
-Vì không có tài khoản tài chính, các bước 1–7 được kiểm bằng test tự động với MSW (`PaymentApprovalPage.test.tsx`, `PaymentApprovalCreate.test.tsx`, `EvidenceViewer.test.tsx`) và ảnh `test:mobile` (dữ liệu stub), **chưa chụp, chưa xác nhận trên stack thật**. Bước 8–10 (bị chặn quyền) chạy được trên stack thật.
+Vì không có tài khoản tài chính, các bước 1–7 được kiểm bằng test tự động với MSW (`PaymentApprovalPage.test.tsx`, `PaymentApprovalCreate.test.tsx`, `EvidenceViewer.test.tsx`) và ảnh `test:mobile` (dữ liệu stub), **chưa chụp, chưa xác nhận trên stack thật**. Bước 8–10 (bị chặn quyền): **giao diện hiện màn chặn nhưng do thiếu ma trận quyền ở stack, không phải do vai trò**, nên ảnh stack thật của các bước này không chứng minh việc chặn theo vai trò. Bằng chứng chặn theo vai trò: API thật `GET /payment-orders` qua gateway trả `403 PERMISSION_DENIED` cho owner, supplier, auditor (kiểm bằng curl), và test MSW của màn.
 
 ## Tài khoản
 
@@ -37,7 +38,7 @@ Vì không có tài khoản tài chính, các bước 1–7 được kiểm bằ
 6. Bấm Từ chối, Yêu cầu bổ sung, Phê duyệt. **Mong đợi:** không có gì xảy ra (nút bị khoá), không có request nào tới `/payment-orders`.
 7. Tìm nút "Lập lệnh chi". **Mong đợi (hiện tại):** nút bị khoá kèm cảnh báo "Chưa xác định được mã mốc tương thích"; bấm không mở hộp xác nhận, không gửi request. Khi hai bên chốt mã mốc và bỏ khoá: bấm nút, xác nhận, nhận một `POST /payment-orders` với `Idempotency-Key` và thân `{ "milestoneId": <mã execution trả> }`; 201 hiện lệnh chi; 503 hiện "Không có lệnh chi nào được tạo", bấm lại dùng cùng khoá.
 
-## Kịch bản bị chặn quyền (chạy được trên stack thật)
+## Kịch bản bị chặn quyền (xem lưu ý về ma trận quyền ở trên)
 
 8. Đăng nhập `owner@novaan.vn`, mở `/approvals`. **Mong đợi:** màn "Bạn không có quyền mở màn này", không có dữ liệu lệnh chi, không gọi `/payment-orders`.
 9. Mở `/approvals/CT0103/2`. **Mong đợi:** như bước 8.
@@ -86,4 +87,4 @@ Bản CodeCash được chạy từ **một bản sao tạm** của repo (cài p
 | 6. Tạo lệnh khi mã mốc đã xác nhận | Không: mã mốc chưa xác minh, execution chưa có API | `PaymentApprovalCreate.test.tsx` mở khoá bằng mock; sản phẩm đang khoá |
 | 7. Kiểm tra 503 | Không | Test: thông báo, không tạo lệnh giả |
 | 8. Kiểm tra `Idempotency-Key` | Không | Test: một khoá cho một mốc, thử lại giữ khoá, bấm đôi chỉ gửi một request |
-| 9. Người không có quyền | **Có** (owner, supplier, auditor) | Chạy thật: bước 8–10 phía trên |
+| 9. Người không có quyền | **Một phần**: API thật trả 403 cho owner, supplier, auditor; giao diện bị chặn nhưng do thiếu ma trận quyền (mọi vai trò đều bị chặn) | Test MSW: người thiếu `payments:transfer` không thấy dữ liệu và không gọi API |
