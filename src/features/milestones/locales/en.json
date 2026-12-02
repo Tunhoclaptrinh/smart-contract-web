@@ -557,7 +557,8 @@
     "interest": "Late-payment interest",
     "interestValue": "{{amount}} ({{rate}}% a year × {{late}} days)",
     "total": "Total to transfer",
-    "totalValue": "{{amount}}"
+    "totalValue": "{{amount}}",
+    "createdBy": "Created by"
   },
   "evidenceDocument": {
     "signed": "Signed",
@@ -635,7 +636,8 @@
       "issueDate": "Issue date",
       "sellerTaxCode": "Seller tax code",
       "amountMillion": "Total, VAT included (million VND)",
-      "reference": "Symbol · number"
+      "reference": "Symbol · number",
+      "amountVnd": "Total, VAT included"
     },
     "hints": {
       "symbol": "Seven characters under Circular 78/2021/TT-BTC, for example {{example}}.",
@@ -815,5 +817,99 @@
     "amendmentsTab": "Amendments (—)",
     "permissionDenied": "You do not have permission to perform this action.",
     "conflict": "The data or state has changed. Reload and review before trying again."
+  },
+  "payment": {
+    "unsupported": "Not supported yet",
+    "notConnected": {
+      "title": "Execution and decision are not connected",
+      "body": "A payment order needs the milestone confirmed by execution and the decision from decision. Those services are not connected, so the backend answers 503; no payment order was created."
+    },
+    "figures": {
+      "noData": "No data yet",
+      "noPenalty": "Penalty is computed by decision; the API does not return it",
+      "noPayable": "No payment order yet"
+    },
+    "explain": {
+      "none": "This milestone has no payment order. The decision result (RELEASE, PENALTY) shows only once decision and payment are connected.",
+      "order": "Payment order created from a {{decision}} decision. Amount to pay:"
+    },
+    "milestoneInfo": {
+      "unavailable": "Milestone details could not be read from execution; payment orders can still be viewed by milestone id {{id}}.",
+      "unknownId": "No milestone id compatible with payment could be determined, so this milestone's payment order cannot be looked up. Open the payment order list instead."
+    },
+    "documents": {
+      "unavailable": "The milestone's evidence list has no API yet. When execution returns evidence it appears here.",
+      "state": {
+        "BLOCKING": "Blocking",
+        "WAITING": "Waiting",
+        "DONE": "Done"
+      }
+    },
+    "progress": {
+      "title": "Approval roles",
+      "unavailable": "Approval progress by role has no backend API yet."
+    },
+    "vote": {
+      "locked": "Approve, reject and request info are a voting workflow the backend does not support yet, so these actions are locked. The \"Create payment order\" button below is a separate action and does not replace approval."
+    },
+    "create": {
+      "title": "Create payment order",
+      "hint": "Sends milestone id {{id}} to payment. Amount, decision and members are confirmed by execution and decision, never taken from the browser.",
+      "action": "Create payment order",
+      "exists": "This milestone already has a payment order; none is created again.",
+      "noPermission": "Only the buyer's finance approver can create a payment order.",
+      "done": "Payment order created for milestone {{id}}.",
+      "confirm": {
+        "title": "Confirm payment order",
+        "body": "Create the payment order for milestone {{id}}. The system confirms the amount from the current decision.",
+        "submit": "Create payment order",
+        "cancel": "Back"
+      },
+      "idUnverified": {
+        "title": "No compatible milestone id yet",
+        "body": "Execution has no API to confirm the milestone id, and payment, execution and the sample data use different id forms (<contract>:<sequence> and MS0412). No id is sent to payment until both sides agree."
+      }
+    },
+    "order": {
+      "title": "Payment order",
+      "state": {
+        "APPROVED": "Payment order created from the decision; not sent to the bank yet.",
+        "SENT": "Payment order sent to the bank.",
+        "PENDING": "Payment order waiting for the bank.",
+        "FAILED": "Sending the payment order to the bank failed."
+      },
+      "createdBy": "Created by {{by}} at {{at}}",
+      "retryUnsupported": "Resending to the bank has no API yet.",
+      "lateUnsupported": "Due date and late-payment interest are not supported: payment does not compute interest and awaits a business decision.",
+      "partiesUnknown": "Buyer: {{buyer}}",
+      "retry": "Resend payment order",
+      "status": {
+        "APPROVED": "Created",
+        "SENT": "Sent",
+        "PENDING": "Pending",
+        "FAILED": "Failed"
+      }
+    },
+    "list": {
+      "title": "Payment orders of the organization",
+      "empty": "No payment orders yet.",
+      "open": "Open",
+      "hint": "Pick an order to see its details. New orders are created from the milestone screen."
+    },
+    "errors": {
+      "UPSTREAM_UNAVAILABLE": "Execution or decision cannot be reached. No payment order was created.",
+      "UPSTREAM_ERROR": "The confirmation from execution or decision was incomplete. No payment order was created.",
+      "PERMISSION_DENIED": "You are not allowed to do this.",
+      "AUTHENTICATION_REQUIRED": "Your session has ended. Sign in again.",
+      "INVALID_SESSION": "Your session has ended. Sign in again.",
+      "ORDER_EXISTS": "This milestone already has a payment order.",
+      "DECISION_NOT_PAYABLE": "The current decision does not allow paying this milestone.",
+      "IDEMPOTENCY_IN_PROGRESS": "The earlier request is still being processed. Reload the payment orders and try later.",
+      "IDEMPOTENCY_KEY_REUSED": "The request key was used with other content. Try again.",
+      "RECORD_NOT_FOUND": "Payment order not found.",
+      "VALIDATION_ERROR": "The milestone id is not valid.",
+      "NETWORK": "The server cannot be reached. Check the network and try again.",
+      "UNKNOWN": "That did not work. Try again later."
+    }
   }
 }

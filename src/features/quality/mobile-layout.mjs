@@ -43,6 +43,7 @@ const FIXTURE_USER = {
   permissions: [
     "organizations:read",
     "contracts:read",
+    "payments:transfer",
     "contracts:draft-write",
     "contracts:digitize",
     "execution:read",
@@ -268,6 +269,36 @@ function apiStub(urlPath) {
         total: 1,
         page: 1,
         limit: 10,
+      },
+    };
+  if (path === "/payment-orders")
+    return {
+      success: true,
+      data: {
+        items: [
+          {
+            id: "9f3c1d8e-0000-4000-8000-000000000001",
+            version: 1,
+            createdAt: "2026-12-02T03:00:00.000Z",
+            updatedAt: "2026-12-02T03:00:00.000Z",
+            organizationId: "B010",
+            createdBy: "u-owner",
+            members: [{ userId: "u-owner" }],
+            contractId: "c-1",
+            milestoneId: "c-1:1",
+            amountVnd: "1250500000",
+            decision: {
+              evaluationId: "ev-1",
+              decision: "RELEASE",
+              decisionSha256: "a".repeat(64),
+            },
+            status: "APPROVED",
+          },
+        ],
+        total: 1,
+        page: 1,
+        limit: 20,
+        totalPages: 1,
       },
     };
   if (path === "/executions/c-1")
@@ -556,6 +587,13 @@ try {
       auth: true,
     },
     { path: "/tasks", file: "tasks-390.png", auth: true },
+    { path: "/approvals", file: "approvals-390.png", auth: true },
+    {
+      path: "/approvals/c-1/1",
+      file: "approval-milestone-390.png",
+      auth: true,
+      ready: "[data-testid='payment-instruction']",
+    },
     { path: "/audit/overview", file: "audit-390.png", auth: true },
     { path: "/account", file: "account-390.png", auth: true },
   ];

@@ -557,7 +557,8 @@
     "interest": "Lãi chậm trả",
     "interestValue": "{{amount}} ({{rate}}%/năm × {{late}} ngày)",
     "total": "Tổng chuyển",
-    "totalValue": "{{amount}}"
+    "totalValue": "{{amount}}",
+    "createdBy": "Lập bởi"
   },
   "evidenceDocument": {
     "signed": "Đã ký",
@@ -635,7 +636,8 @@
       "issueDate": "Ngày lập",
       "sellerTaxCode": "Mã số thuế người bán",
       "amountMillion": "Tổng tiền thanh toán, đã gồm VAT (VND)",
-      "reference": "Ký hiệu · số"
+      "reference": "Ký hiệu · số",
+      "amountVnd": "Tổng tiền thanh toán, đã gồm VAT"
     },
     "hints": {
       "symbol": "7 ký tự theo Thông tư 78/2021/TT-BTC, ví dụ {{example}}.",
@@ -815,5 +817,99 @@
     "amendmentsTab": "Phụ lục (—)",
     "permissionDenied": "Bạn không có quyền thực hiện thao tác này.",
     "conflict": "Dữ liệu đã thay đổi hoặc trạng thái không còn cho phép. Hãy tải lại và kiểm tra trước khi thử tiếp."
+  },
+  "payment": {
+    "unsupported": "Chưa hỗ trợ",
+    "notConnected": {
+      "title": "Chưa nối execution và decision",
+      "body": "Lệnh chi cần xác nhận mốc từ execution và quyết định từ decision. Hai dịch vụ này chưa nối nên backend trả 503; không có lệnh chi nào được tạo."
+    },
+    "figures": {
+      "noData": "Chưa có dữ liệu",
+      "noPenalty": "Phạt do decision tính; API chưa trả",
+      "noPayable": "Chưa có lệnh chi"
+    },
+    "explain": {
+      "none": "Mốc này chưa có lệnh chi. Kết quả quyết định (RELEASE, PENALTY) chỉ hiện khi decision và payment đã nối.",
+      "order": "Lệnh chi tạo từ quyết định {{decision}}. Số tiền chi:"
+    },
+    "milestoneInfo": {
+      "unavailable": "Chưa đọc được thông tin mốc từ execution; vẫn có thể xem lệnh chi theo mã mốc {{id}}.",
+      "unknownId": "Chưa xác định được mã mốc tương thích với payment nên chưa tra được lệnh chi của mốc này. Mở danh sách lệnh chi để xem."
+    },
+    "documents": {
+      "unavailable": "Danh sách bằng chứng của mốc chưa có API. Khi execution trả bằng chứng, chúng hiện ở đây.",
+      "state": {
+        "BLOCKING": "Đang chặn",
+        "WAITING": "Đang chờ",
+        "DONE": "Đã đạt"
+      }
+    },
+    "progress": {
+      "title": "Vai trò phê duyệt",
+      "unavailable": "Tiến độ phê duyệt theo vai trò chưa có API ở backend."
+    },
+    "vote": {
+      "locked": "Phê duyệt, từ chối và yêu cầu bổ sung là nghiệp vụ bỏ phiếu, backend chưa hỗ trợ nên các thao tác này bị khóa. Nút \"Lập lệnh chi\" bên dưới là việc khác và không thay cho phê duyệt."
+    },
+    "create": {
+      "title": "Lập lệnh chi",
+      "hint": "Gửi mã mốc {{id}} cho payment. Số tiền, quyết định và người liên quan do execution và decision xác nhận, không lấy từ trình duyệt.",
+      "action": "Lập lệnh chi",
+      "exists": "Mốc này đã có lệnh chi, không lập thêm.",
+      "noPermission": "Chỉ người phê duyệt tài chính của bên mua được lập lệnh chi.",
+      "done": "Đã lập lệnh chi cho mốc {{id}}.",
+      "confirm": {
+        "title": "Xác nhận lập lệnh chi",
+        "body": "Lập lệnh chi cho mốc {{id}}. Số tiền theo quyết định hiện hành sẽ do hệ thống xác nhận.",
+        "submit": "Lập lệnh chi",
+        "cancel": "Quay lại"
+      },
+      "idUnverified": {
+        "title": "Chưa xác định được mã mốc tương thích",
+        "body": "Execution chưa có API để xác nhận mã mốc, và payment, execution, dữ liệu mẫu đang dùng ba dạng mã khác nhau (<hợp đồng>:<số mốc> và MS0412). Chưa gửi mã nào cho payment cho tới khi hai bên chốt."
+      }
+    },
+    "order": {
+      "title": "Lệnh chi",
+      "state": {
+        "APPROVED": "Lệnh chi đã lập từ quyết định; chưa gửi sang ngân hàng.",
+        "SENT": "Lệnh chi đã gửi sang ngân hàng.",
+        "PENDING": "Lệnh chi đang chờ ngân hàng.",
+        "FAILED": "Lệnh chi gửi ngân hàng chưa thành công."
+      },
+      "createdBy": "Lập bởi {{by}} lúc {{at}}",
+      "retryUnsupported": "Gửi lại sang ngân hàng chưa có API.",
+      "lateUnsupported": "Hạn thanh toán và lãi chậm trả chưa hỗ trợ: payment chưa tính lãi và chờ quyết định nghiệp vụ.",
+      "partiesUnknown": "Bên mua: {{buyer}}",
+      "retry": "Gửi lại lệnh chi",
+      "status": {
+        "APPROVED": "Đã lập",
+        "SENT": "Đã gửi",
+        "PENDING": "Đang chờ",
+        "FAILED": "Lỗi"
+      }
+    },
+    "list": {
+      "title": "Lệnh chi của tổ chức",
+      "empty": "Chưa có lệnh chi nào.",
+      "open": "Mở",
+      "hint": "Chọn một lệnh để xem chi tiết. Lệnh chi mới được lập từ màn của mốc."
+    },
+    "errors": {
+      "UPSTREAM_UNAVAILABLE": "Chưa kết nối được execution hoặc decision. Không có lệnh chi nào được tạo.",
+      "UPSTREAM_ERROR": "Xác nhận từ execution hoặc decision không đầy đủ. Không có lệnh chi nào được tạo.",
+      "PERMISSION_DENIED": "Bạn không có quyền thực hiện thao tác này.",
+      "AUTHENTICATION_REQUIRED": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
+      "INVALID_SESSION": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
+      "ORDER_EXISTS": "Mốc này đã có lệnh chi.",
+      "DECISION_NOT_PAYABLE": "Quyết định hiện tại không cho phép chi tiền cho mốc này.",
+      "IDEMPOTENCY_IN_PROGRESS": "Yêu cầu trước đó vẫn đang xử lý. Đọc lại danh sách lệnh chi rồi thử lại sau.",
+      "IDEMPOTENCY_KEY_REUSED": "Khoá yêu cầu đã dùng cho nội dung khác. Thử lại.",
+      "RECORD_NOT_FOUND": "Không tìm thấy lệnh chi.",
+      "VALIDATION_ERROR": "Mã mốc không hợp lệ.",
+      "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+      "UNKNOWN": "Không thực hiện được. Thử lại sau."
+    }
   }
 }

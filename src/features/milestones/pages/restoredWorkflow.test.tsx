@@ -7,20 +7,15 @@ import { fail, http, ok, server } from "@/test/server";
 import i18n from "@/i18n";
 import { contract, milestone } from "../test/fixtures";
 import MilestoneDecisionPage from "./MilestoneDecisionPage";
-import PaymentApprovalPage from "./PaymentApprovalPage";
 
+// The /approvals screen is the payment-orders page (PaymentApprovalPage.test.tsx); the copied
+// trace, event columns and replay frame belong to the decision page and are covered here.
 for (const [mode, Page, path, route] of [
   [
     "decision",
     MilestoneDecisionPage,
     "/contracts/c-live/milestones/1/decision",
     "/contracts/:contractId/milestones/:milestoneNo/decision",
-  ],
-  [
-    "approval",
-    PaymentApprovalPage,
-    "/approvals/c-live/1",
-    "/approvals/:contractId/:milestoneNo",
   ],
 ] as const) {
   const show = (permissions = ["contracts:read"]) =>

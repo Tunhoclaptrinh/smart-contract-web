@@ -47,9 +47,15 @@ function StageIcon({ state }: { state: ReturnType<typeof stateOf> }) {
 export function MilestoneJourney({
   milestone,
   current,
+  links: overrides,
 }: {
   milestone: Milestone;
   current?: JourneyStage;
+  /**
+   * Where a stage leads, when its screen is not the default one: a screen that owns a stage (for
+   * example payment approval) points it there. Omit it and every stage keeps its default link.
+   */
+  links?: Partial<Record<JourneyStage, string>>;
 }) {
   const { t } = useTranslation("execution");
   const mayReadDisputes = usePermission("disputes:read");
@@ -58,7 +64,7 @@ export function MilestoneJourney({
     ["approvals:approve", "payments:transfer"],
     "any",
   );
-  const links = {
+  const defaults: Record<JourneyStage, string | undefined> = {
     evidence: milestoneActionPath(milestone.id),
     approval: `${milestoneActionPath(milestone.id)}#approval`,
     dispute: mayReadDisputes
@@ -72,6 +78,7 @@ export function MilestoneJourney({
         ? `/approvals/${encodeURIComponent(milestone.contractId)}/${milestone.sequence}`
         : undefined,
   };
+  const links = { ...defaults, ...overrides };
   return (
     <nav
       className={styles.journey}

@@ -3,6 +3,7 @@ import { matchPath } from "react-router-dom";
 import {
   AuditOutlined,
   CheckSquareOutlined,
+  DollarOutlined,
   FileTextOutlined,
   SafetyCertificateOutlined,
   ScheduleOutlined,
@@ -25,6 +26,7 @@ export type NavKey =
   | "audit"
   | "execution"
   | "executionTasks"
+  | "approvals"
   | "guide";
 
 export interface NavChild {
@@ -146,10 +148,18 @@ const verify: NavItem = {
   labelKey: "nav.verify",
 };
 
+/** Payment approval and payment orders (TV5, payment service). */
+const approvals: NavItem = {
+  key: "approvals",
+  to: "/approvals",
+  icon: DollarOutlined,
+  labelKey: "approvals:nav",
+};
+
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
-    items: [home, contracts, verify, execution, executionTasks],
+    items: [home, contracts, verify, execution, executionTasks, approvals],
   },
   { labelKey: "nav.groups.data", items: [platform, guide] },
 ];
@@ -185,6 +195,7 @@ export const navByRole = Object.fromEntries(
  */
 export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/tasks", "tasks:read"],
+  ["/approvals", "payments:transfer"],
   ["/activity-log", "audit-entries:read"],
   ["/platform/permissions", "administration:update"],
   ["/audit/overview", "audit-entries:read"],

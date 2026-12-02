@@ -1,0 +1,89 @@
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { renderWithApp } from "@/test/render";
+import type { Milestone } from "../api";
+import { JourneyUnavailable } from "./JourneyUnavailable";
+import { MilestoneJourney } from "./MilestoneJourney";
+
+const milestone: Milestone = {
+  id: "MS0412",
+  contractId: "CT0103",
+  sequence: 2,
+  name: "Giao phần cứng",
+  status: "WAITING_APPROVAL",
+  dueDate: "2026-10-12",
+  plannedVnd: "10000000",
+  pending: [
+    {
+      key: "EVIDENCE:INVOICE",
+      kind: "EVIDENCE",
+      state: "DONE",
+      side: "SUPPLIER",
+      subject: "INVOICE",
+    },
+    {
+      key: "APPROVAL:FINANCE_APPROVER",
+      kind: "APPROVAL",
+      state: "BLOCKING",
+      side: "BUYER",
+      subject: "FINANCE_APPROVER",
+    },
+  ],
+};
+
+const stage = (name: RegExp) =>
+  screen.getByText(name).closest("a, span[data-state]") as HTMLElement;
+
+describe("milestone journey (shared with execution)", () => {
+  it("keeps the links of the execution screens when no link is given", () => {
+    renderWithApp(
+      <MilestoneJourney milestone={milestone} current="decision" />,
+    );
+    expect(screen.getByTestId("milestone-journey")).toBeInTheDocument();
+    expect(stage(/^Chứng từ$/)).toHaveAttribute("href", "/submissions/MS0412");
+    expect(stage(/^Phê duyệt$/)).toHaveAttribute(
+      "href",
+      "/submissions/MS0412#approval",
+    );
+  });
+
+  it("leads a stage where its own screen is when a link is given, and only that stage", () => {
+    renderWithApp(
+      <MilestoneJourney
+        milestone={milestone}
+        current="evidence"
+        links={{ approval: "/approvals/CT0103/2" }}
+      />,
+    );
+    expect(stage(/^Phê duyệt$/)).toHaveAttribute("href", "/approvals/CT0103/2");
+    // The stage being viewed is not a link, as before.
+    expect(stage(/^Chứng từ$/).tagName).toBe("SPAN");
+  });
+
+  it("shows what execution says about each stage", () => {
+    renderWithApp(
+      <MilestoneJourney milestone={milestone} current="approval" />,
+    );
+    const nav = screen.getByTestId("milestone-journey");
+    expect(within(nav).getByText("Hoàn tất")).toBeInTheDocument();
+    expect(within(nav).getByText("Đang chặn")).toBeInTheDocument();
+    expect(nav.querySelector("[aria-current='page']")).toHaveTextContent(
+      /Phê duyệt/,
+    );
+  });
+});
+
+describe("milestone journey without execution data", () => {
+  it("keeps all five stages and says there is no data, with no link and no state", () => {
+    renderWithApp(<JourneyUnavailable current="approval" />);
+    const nav = screen.getByTestId("milestone-journey-unavailable");
+    expect(within(nav).getAllByRole("listitem")).toHaveLength(5);
+    expect(within(nav).getAllByText("Chưa có dữ liệu")).toHaveLength(5);
+    expect(within(nav).queryByRole("link")).not.toBeInTheDocument();
+    for (const word of ["Hoàn tất", "Đang chặn", "Đang chờ"])
+      expect(within(nav).queryByText(word)).not.toBeInTheDocument();
+    expect(nav.querySelector("[aria-current='page']")).toHaveTextContent(
+      /Phê duyệt/,
+    );
+  });
+});
