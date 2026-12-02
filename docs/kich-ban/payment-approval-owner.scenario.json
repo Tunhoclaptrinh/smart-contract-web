@@ -1,0 +1,15 @@
+{
+  "name": "payment-approval-owner",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/approvals" },
+    { "waitFor": "css=[data-testid=forbidden]" },
+    { "expectNoText": "Unable to display" },
+    { "screenshot": "danh-sach-bi-chan" },
+    { "goto": "/approvals/CT0103/2" },
+    { "waitFor": "css=[data-testid=forbidden]" },
+    { "screenshot": "mot-moc-bi-chan" }
+  ]
+}

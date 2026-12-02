@@ -106,6 +106,12 @@ function pages() {
       lazy: () =>
         import("@/features/milestones/pages/MilestoneActionPage").then(asRoute),
     },
+    // Payment approval (TV5, payment service): the organization's payment orders, or one milestone's.
+    {
+      path: "/approvals/:contractId?/:milestoneNo?",
+      lazy: () =>
+        import("@/features/milestones/pages/PaymentApprovalPage").then(asRoute),
+    },
     // Platform base: the generic CRUD screen for every resource and the permission matrix.
     // Business screens are added here, one lazy route each, as they are moved in.
     {

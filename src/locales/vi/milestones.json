@@ -1,0 +1,265 @@
+{
+  "common": {
+    "pdf": "PDF"
+  },
+  "approve": {
+    "title": "Phê duyệt chi · Mốc {{no}} · {{name}}",
+    "proposal": {
+      "title": "Kết quả nếu bạn phê duyệt",
+      "milestoneValue": "Giá trị mốc",
+      "penalty": "Tiền phạt",
+      "payable": "Đủ điều kiện chi",
+      "preview_zero": "Nếu bạn phê duyệt: {{reason}}.",
+      "preview_one": "Nếu bạn phê duyệt: {{reason}}, trễ {{count}} ngày.",
+      "preview_other": "Nếu bạn phê duyệt: {{reason}}, trễ {{count}} ngày.",
+      "current": "Hiện tại: {{reason}}.",
+      "trace": "Xem truy vết quyết định",
+      "currentTitle": "Kết quả hiện tại của mốc"
+    },
+    "documents": {
+      "title": "Bằng chứng hợp lệ",
+      "recorded": "{{by}} · {{at}}",
+      "missing": "Chưa có bằng chứng hợp lệ; {{side}} cần nộp."
+    },
+    "progress": {
+      "title": "Vai trò phê duyệt ({{quorum}}/{{roles}} cần đạt)",
+      "you": "Bạn",
+      "state": {
+        "CURRENT_YOU": "Đang chờ bạn",
+        "WAITING": "Chưa duyệt",
+        "APPROVED": "Đã duyệt {{time}}",
+        "REJECTED": "Đã từ chối {{time}}"
+      }
+    },
+    "note": {
+      "label": "Ghi chú",
+      "hint": "bắt buộc khi từ chối hoặc yêu cầu bổ sung",
+      "required": "Nhập ghi chú.",
+      "placeholder": "Nêu căn cứ phê duyệt, từ chối hoặc tài liệu cần bổ sung (tối đa 2.000 ký tự)."
+    },
+    "actions": {
+      "reject": "Từ chối",
+      "requestInfo": "Yêu cầu bổ sung",
+      "approve": "Phê duyệt"
+    },
+    "pageTitle": "Phê duyệt chi"
+  },
+  "instruction": {
+    "decision": "Quyết định",
+    "amount": "Số tiền",
+    "digest": "Mã băm quyết định",
+    "parties": "Bên mua",
+    "createdBy": "Lập bởi",
+    "due": "Hạn thanh toán",
+    "interest": "Lãi chậm trả",
+    "total": "Tổng chuyển"
+  },
+  "journey": {
+    "label": "Các bước xử lý của mốc",
+    "stage": {
+      "evidence": "Chứng từ",
+      "approval": "Phê duyệt",
+      "dispute": "Tranh chấp",
+      "decision": "Quyết định",
+      "payment": "Lệnh chi"
+    },
+    "evidenceCount": "{{done}}/{{total}} đã đạt",
+    "approvalCount": "{{done}}/{{quorum}} vai trò",
+    "disputeOpen_one": "{{count}} đang mở",
+    "disputeOpen_other": "{{count}} đang mở",
+    "disputeNone": "Không có tranh chấp mở",
+    "paymentDone": "Đã chi",
+    "paymentWaiting": "Chờ duyệt chi",
+    "pendingCount": "{{done}}/{{total}} đã đạt",
+    "approvalUnknown": "Chưa có API phiếu duyệt",
+    "decisionUnknown": "Chưa có quyết định",
+    "none": "Chưa có dữ liệu",
+    "paymentStage": "Theo dõi lệnh chi"
+  },
+  "invoice": {
+    "form": {
+      "title": "Thông tin hoá đơn",
+      "submit": "Đính kèm hoá đơn"
+    },
+    "fields": {
+      "symbol": "Ký hiệu hoá đơn",
+      "number": "Số hoá đơn",
+      "issueDate": "Ngày lập",
+      "sellerTaxCode": "Mã số thuế người bán",
+      "reference": "Ký hiệu · số",
+      "amountVnd": "Tổng tiền thanh toán, đã gồm VAT"
+    },
+    "hints": {
+      "symbol": "7 ký tự theo Thông tư 78/2021/TT-BTC, ví dụ {{example}}.",
+      "sellerTaxCode": "10 chữ số, 10 chữ số kèm mã chi nhánh (-001), hoặc 12 chữ số.",
+      "sellerOnRecord": "Phải trùng mã số thuế của nhà cung cấp trong hồ sơ: {{taxCode}}."
+    },
+    "summary": "Hoá đơn {{reference}}",
+    "matches": "Khớp giá trị mốc",
+    "mismatch": "Lệch giá trị mốc"
+  },
+  "evidenceViewer": {
+    "open": "Xem",
+    "intact": "Tệp còn nguyên vẹn, có chữ ký của {{name}} lúc {{at}}.",
+    "broken": "Tệp đã thay đổi hoặc không còn trong kho; không dựa vào chứng từ này.",
+    "event": "Mã sự kiện",
+    "documentId": "Mã tài liệu",
+    "noFile": {
+      "DATA_PACK": "Chứng từ từ dữ liệu mẫu của ban tổ chức, không kèm tệp",
+      "SEED": "Chứng từ của hợp đồng demo dựng sẵn, không kèm tệp",
+      "APP": "Chứng từ ghi trước khi hệ thống lưu tệp, không kèm tệp"
+    },
+    "noFileHint": "Chỉ có mã tài liệu ({{fileName}}). Đối chiếu với bản giấy hoặc hệ thống của bên nộp trước khi duyệt."
+  },
+  "workLite": {
+    "approve": {
+      "blocked": {
+        "MILESTONE_CLOSED": "Mốc đã chốt.",
+        "NOT_APPROVER": "Bạn chỉ xem được mốc này.",
+        "APPROVAL_NOT_REQUIRED": "Mốc này không cần phê duyệt.",
+        "NOT_REQUIRED_ROLE": "Vai trò của bạn không bắt buộc duyệt; vẫn có thể từ chối.",
+        "ALREADY_APPROVED": "Bạn đã phê duyệt mốc này."
+      },
+      "demoNote": "Đã đối chiếu chứng từ và điều kiện thanh toán của {{milestone}}."
+    }
+  },
+  "nav": {
+    "approvals": "Duyệt chi"
+  },
+  "payment": {
+    "unsupported": "Chưa hỗ trợ",
+    "notConnected": {
+      "title": "Chưa nối execution và decision",
+      "body": "Lệnh chi cần xác nhận mốc từ execution và quyết định từ decision. Hai dịch vụ này chưa nối nên backend trả 503; không có lệnh chi nào được tạo."
+    },
+    "figures": {
+      "noData": "Chưa có dữ liệu",
+      "noPenalty": "Phạt do decision tính; API chưa trả",
+      "noPayable": "Chưa có lệnh chi"
+    },
+    "explain": {
+      "none": "Mốc này chưa có lệnh chi. Kết quả quyết định (RELEASE, PENALTY) chỉ hiện khi decision và payment đã nối.",
+      "order": "Lệnh chi tạo từ quyết định {{decision}}. Số tiền chi:"
+    },
+    "milestoneInfo": {
+      "unavailable": "Chưa đọc được thông tin mốc từ execution; vẫn có thể xem lệnh chi theo mã mốc {{id}}.",
+      "unknownId": "Chưa xác định được mã mốc tương thích với payment nên chưa tra được lệnh chi của mốc này. Mở danh sách lệnh chi để xem."
+    },
+    "documents": {
+      "unavailable": "Danh sách bằng chứng của mốc chưa có API. Khi execution trả bằng chứng, chúng hiện ở đây.",
+      "state": {
+        "BLOCKING": "Đang chặn",
+        "WAITING": "Đang chờ",
+        "DONE": "Đã đạt"
+      }
+    },
+    "progress": {
+      "title": "Vai trò phê duyệt",
+      "unavailable": "Tiến độ phê duyệt theo vai trò chưa có API ở backend."
+    },
+    "vote": {
+      "locked": "Phê duyệt, từ chối và yêu cầu bổ sung là nghiệp vụ bỏ phiếu, backend chưa hỗ trợ nên các thao tác này bị khóa. Nút \"Lập lệnh chi\" bên dưới là việc khác và không thay cho phê duyệt."
+    },
+    "create": {
+      "title": "Lập lệnh chi",
+      "hint": "Gửi mã mốc {{id}} cho payment. Số tiền, quyết định và người liên quan do execution và decision xác nhận, không lấy từ trình duyệt.",
+      "action": "Lập lệnh chi",
+      "exists": "Mốc này đã có lệnh chi, không lập thêm.",
+      "noPermission": "Chỉ người phê duyệt tài chính của bên mua được lập lệnh chi.",
+      "done": "Đã lập lệnh chi cho mốc {{id}}.",
+      "confirm": {
+        "title": "Xác nhận lập lệnh chi",
+        "body": "Lập lệnh chi cho mốc {{id}}. Số tiền theo quyết định hiện hành sẽ do hệ thống xác nhận.",
+        "submit": "Lập lệnh chi",
+        "cancel": "Quay lại"
+      },
+      "idUnverified": {
+        "title": "Chưa xác định được mã mốc tương thích",
+        "body": "Execution chưa có API để xác nhận mã mốc, và payment, execution, dữ liệu mẫu đang dùng ba dạng mã khác nhau (<hợp đồng>:<số mốc> và MS0412). Chưa gửi mã nào cho payment cho tới khi hai bên chốt."
+      }
+    },
+    "order": {
+      "title": "Lệnh chi",
+      "state": {
+        "APPROVED": "Lệnh chi đã lập từ quyết định; chưa gửi sang ngân hàng.",
+        "SENT": "Lệnh chi đã gửi sang ngân hàng.",
+        "PENDING": "Lệnh chi đang chờ ngân hàng.",
+        "FAILED": "Lệnh chi gửi ngân hàng chưa thành công."
+      },
+      "createdBy": "Lập bởi {{by}} lúc {{at}}",
+      "retryUnsupported": "Gửi lại sang ngân hàng chưa có API.",
+      "lateUnsupported": "Hạn thanh toán và lãi chậm trả chưa hỗ trợ: payment chưa tính lãi và chờ quyết định nghiệp vụ.",
+      "partiesUnknown": "Bên mua: {{buyer}}",
+      "retry": "Gửi lại lệnh chi",
+      "status": {
+        "APPROVED": "Đã lập",
+        "SENT": "Đã gửi",
+        "PENDING": "Đang chờ",
+        "FAILED": "Lỗi"
+      }
+    },
+    "list": {
+      "title": "Lệnh chi của tổ chức",
+      "empty": "Chưa có lệnh chi nào.",
+      "open": "Mở",
+      "hint": "Chọn một lệnh để xem chi tiết. Lệnh chi mới được lập từ màn của mốc."
+    },
+    "errors": {
+      "UPSTREAM_UNAVAILABLE": "Chưa kết nối được execution hoặc decision. Không có lệnh chi nào được tạo.",
+      "UPSTREAM_ERROR": "Xác nhận từ execution hoặc decision không đầy đủ. Không có lệnh chi nào được tạo.",
+      "PERMISSION_DENIED": "Bạn không có quyền thực hiện thao tác này.",
+      "AUTHENTICATION_REQUIRED": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
+      "INVALID_SESSION": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
+      "ORDER_EXISTS": "Mốc này đã có lệnh chi.",
+      "DECISION_NOT_PAYABLE": "Quyết định hiện tại không cho phép chi tiền cho mốc này.",
+      "IDEMPOTENCY_IN_PROGRESS": "Yêu cầu trước đó vẫn đang xử lý. Đọc lại danh sách lệnh chi rồi thử lại sau.",
+      "IDEMPOTENCY_KEY_REUSED": "Khoá yêu cầu đã dùng cho nội dung khác. Thử lại.",
+      "RECORD_NOT_FOUND": "Không tìm thấy lệnh chi.",
+      "VALIDATION_ERROR": "Mã mốc không hợp lệ.",
+      "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+      "UNKNOWN": "Không thực hiện được. Thử lại sau."
+    }
+  },
+  "pending": {
+    "title": "Việc còn lại để mốc được chi",
+    "summary": "{{blocking}} việc đang chặn · {{waiting}} việc chờ sau",
+    "nothing": "Không còn việc nào: mốc đã khép.",
+    "showDone_one": "Đã xong {{count}} việc",
+    "showDone_other": "Đã xong {{count}} việc",
+    "hideDone": "Ẩn việc đã xong",
+    "hint": {
+      "BLOCKING": "Mốc đang bị giữ vì việc này.",
+      "WAITING": "Cần làm sau khi các việc đang chặn đã xong.",
+      "DONE": "Đã đạt."
+    },
+    "field": {
+      "party": "Bên phải làm",
+      "role": "Vai trò",
+      "people": "Người có thể làm",
+      "rule": "Luật liên quan",
+      "waited": "Đã chờ",
+      "deadline": "Hạn",
+      "done": "Đã làm",
+      "progress": "Tiến độ phê duyệt",
+      "grace": "Hết ân hạn"
+    },
+    "noPeople": "Chưa có tài khoản nào giữ vai trò này",
+    "ruleValue": "Luật {{priority}} · {{reason}}",
+    "waited_one": "{{count}} ngày",
+    "waited_other": "{{count}} ngày",
+    "waitedToday": "từ hôm nay",
+    "waitedShort_one": "chờ {{count}} ngày",
+    "waitedShort_other": "chờ {{count}} ngày",
+    "due": "Hạn {{date}}",
+    "overdue_one": "quá hạn {{count}} ngày",
+    "overdue_other": "quá hạn {{count}} ngày",
+    "doneBy": "{{name}} · {{at}}",
+    "progress": "{{done}}/{{quorum}} vai trò đã duyệt",
+    "waitingOn": "Đang chờ:",
+    "whoActs": "Ai đang được chờ?",
+    "nobodyWaiting": "Không chờ ai",
+    "loading": "Đang tải…",
+    "graceUntil": "ân hạn đến {{date}}",
+    "open": "Mở màn xử lý"
+  }
+}

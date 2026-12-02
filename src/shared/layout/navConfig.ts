@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import {
   AuditOutlined,
   CheckSquareOutlined,
+  DollarOutlined,
   FileTextOutlined,
   ScheduleOutlined,
   HomeOutlined,
@@ -22,6 +23,7 @@ export type NavKey =
   | "audit"
   | "execution"
   | "executionTasks"
+  | "approvals"
   | "guide";
 
 export interface NavChild {
@@ -136,10 +138,18 @@ const executionTasks: NavItem = {
   labelKey: "nav.tasks",
 };
 
+/** Payment approval and payment orders (TV5, payment service). */
+const approvals: NavItem = {
+  key: "approvals",
+  to: "/approvals",
+  icon: DollarOutlined,
+  labelKey: "milestones:nav.approvals",
+};
+
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
-    items: [home, contracts, execution, executionTasks],
+    items: [home, contracts, execution, executionTasks, approvals],
   },
   { labelKey: "nav.groups.data", items: [platform, guide] },
 ];
@@ -175,6 +185,7 @@ export const navByRole = Object.fromEntries(
  */
 export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/tasks", "tasks:read"],
+  ["/approvals", "payments:transfer"],
   ["/activity-log", "audit-entries:read"],
   ["/platform/permissions", "administration:update"],
   ["/audit/overview", "audit-entries:read"],

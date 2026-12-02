@@ -1,0 +1,265 @@
+{
+  "common": {
+    "pdf": "PDF"
+  },
+  "approve": {
+    "title": "Payment approval · Milestone {{no}} · {{name}}",
+    "proposal": {
+      "title": "Result if you approve",
+      "milestoneValue": "Milestone value",
+      "penalty": "Penalty",
+      "payable": "Eligible",
+      "preview_zero": "If you approve: {{reason}}.",
+      "preview_one": "If you approve: {{reason}}, {{count}} day late.",
+      "preview_other": "If you approve: {{reason}}, {{count}} days late.",
+      "current": "Now: {{reason}}.",
+      "trace": "Open the decision trace",
+      "currentTitle": "Current result of the milestone"
+    },
+    "documents": {
+      "title": "Valid evidence",
+      "recorded": "{{by}} · {{at}}",
+      "missing": "No valid evidence yet; the {{side}} must submit it."
+    },
+    "progress": {
+      "title": "Approval roles ({{quorum}}/{{roles}} required)",
+      "you": "You",
+      "state": {
+        "CURRENT_YOU": "Waiting for you",
+        "WAITING": "Not approved yet",
+        "APPROVED": "Approved {{time}}",
+        "REJECTED": "Rejected {{time}}"
+      }
+    },
+    "note": {
+      "label": "Note",
+      "hint": "required to reject or request info",
+      "required": "Write a note.",
+      "placeholder": "Explain the decision or requested documents (up to 2,000 characters)."
+    },
+    "actions": {
+      "reject": "Reject",
+      "requestInfo": "Request info",
+      "approve": "Approve"
+    },
+    "pageTitle": "Payment approval"
+  },
+  "instruction": {
+    "decision": "Decision",
+    "amount": "Amount",
+    "digest": "Decision digest",
+    "parties": "Buyer",
+    "createdBy": "Created by",
+    "due": "Payment due",
+    "interest": "Late-payment interest",
+    "total": "Total to transfer"
+  },
+  "journey": {
+    "label": "Milestone steps",
+    "stage": {
+      "evidence": "Evidence",
+      "approval": "Approval",
+      "dispute": "Dispute",
+      "decision": "Decision",
+      "payment": "Payment"
+    },
+    "evidenceCount": "{{done}}/{{total}} met",
+    "approvalCount": "{{done}}/{{quorum}} roles",
+    "disputeOpen_one": "{{count}} open",
+    "disputeOpen_other": "{{count}} open",
+    "disputeNone": "No open dispute",
+    "paymentDone": "Paid",
+    "paymentWaiting": "Awaiting approval",
+    "pendingCount": "{{done}}/{{total}} done",
+    "approvalUnknown": "No approval API yet",
+    "decisionUnknown": "No decision yet",
+    "none": "No data yet",
+    "paymentStage": "Payment order tracking"
+  },
+  "invoice": {
+    "form": {
+      "title": "Invoice details",
+      "submit": "Attach invoice"
+    },
+    "fields": {
+      "symbol": "Invoice symbol",
+      "number": "Invoice number",
+      "issueDate": "Issue date",
+      "sellerTaxCode": "Seller tax code",
+      "reference": "Symbol · number",
+      "amountVnd": "Total, VAT included"
+    },
+    "hints": {
+      "symbol": "Seven characters under Circular 78/2021/TT-BTC, for example {{example}}.",
+      "sellerTaxCode": "10 digits, 10 digits with a branch suffix (-001), or 12 digits.",
+      "sellerOnRecord": "Must match the supplier's tax code on record: {{taxCode}}."
+    },
+    "summary": "Invoice {{reference}}",
+    "matches": "Matches the milestone value",
+    "mismatch": "Differs from the milestone value"
+  },
+  "evidenceViewer": {
+    "open": "View",
+    "intact": "The file is intact and signed by {{name}} at {{at}}.",
+    "broken": "The file changed or is no longer stored; do not rely on this document.",
+    "event": "Event ID",
+    "documentId": "Document ID",
+    "noFile": {
+      "DATA_PACK": "From the organiser's sample data, no file attached",
+      "SEED": "From a prepared demo contract, no file attached",
+      "APP": "Recorded before files were kept, no file attached"
+    },
+    "noFileHint": "Only the document reference is known ({{fileName}}). Check the paper copy or the submitter's system before approving."
+  },
+  "workLite": {
+    "approve": {
+      "blocked": {
+        "MILESTONE_CLOSED": "This milestone is closed.",
+        "NOT_APPROVER": "You can only view this milestone.",
+        "APPROVAL_NOT_REQUIRED": "This milestone needs no approval.",
+        "NOT_REQUIRED_ROLE": "Your role is not required to approve; you can still reject.",
+        "ALREADY_APPROVED": "You already approved this milestone."
+      },
+      "demoNote": "Documents and payment conditions of {{milestone}} have been checked."
+    }
+  },
+  "nav": {
+    "approvals": "Payment approval"
+  },
+  "payment": {
+    "unsupported": "Not supported yet",
+    "notConnected": {
+      "title": "Execution and decision are not connected",
+      "body": "A payment order needs the milestone confirmed by execution and the decision from decision. Those services are not connected, so the backend answers 503; no payment order was created."
+    },
+    "figures": {
+      "noData": "No data yet",
+      "noPenalty": "Penalty is computed by decision; the API does not return it",
+      "noPayable": "No payment order yet"
+    },
+    "explain": {
+      "none": "This milestone has no payment order. The decision result (RELEASE, PENALTY) shows only once decision and payment are connected.",
+      "order": "Payment order created from a {{decision}} decision. Amount to pay:"
+    },
+    "milestoneInfo": {
+      "unavailable": "Milestone details could not be read from execution; payment orders can still be viewed by milestone id {{id}}.",
+      "unknownId": "No milestone id compatible with payment could be determined, so this milestone's payment order cannot be looked up. Open the payment order list instead."
+    },
+    "documents": {
+      "unavailable": "The milestone's evidence list has no API yet. When execution returns evidence it appears here.",
+      "state": {
+        "BLOCKING": "Blocking",
+        "WAITING": "Waiting",
+        "DONE": "Done"
+      }
+    },
+    "progress": {
+      "title": "Approval roles",
+      "unavailable": "Approval progress by role has no backend API yet."
+    },
+    "vote": {
+      "locked": "Approve, reject and request info are a voting workflow the backend does not support yet, so these actions are locked. The \"Create payment order\" button below is a separate action and does not replace approval."
+    },
+    "create": {
+      "title": "Create payment order",
+      "hint": "Sends milestone id {{id}} to payment. Amount, decision and members are confirmed by execution and decision, never taken from the browser.",
+      "action": "Create payment order",
+      "exists": "This milestone already has a payment order; none is created again.",
+      "noPermission": "Only the buyer's finance approver can create a payment order.",
+      "done": "Payment order created for milestone {{id}}.",
+      "confirm": {
+        "title": "Confirm payment order",
+        "body": "Create the payment order for milestone {{id}}. The system confirms the amount from the current decision.",
+        "submit": "Create payment order",
+        "cancel": "Back"
+      },
+      "idUnverified": {
+        "title": "No compatible milestone id yet",
+        "body": "Execution has no API to confirm the milestone id, and payment, execution and the sample data use different id forms (<contract>:<sequence> and MS0412). No id is sent to payment until both sides agree."
+      }
+    },
+    "order": {
+      "title": "Payment order",
+      "state": {
+        "APPROVED": "Payment order created from the decision; not sent to the bank yet.",
+        "SENT": "Payment order sent to the bank.",
+        "PENDING": "Payment order waiting for the bank.",
+        "FAILED": "Sending the payment order to the bank failed."
+      },
+      "createdBy": "Created by {{by}} at {{at}}",
+      "retryUnsupported": "Resending to the bank has no API yet.",
+      "lateUnsupported": "Due date and late-payment interest are not supported: payment does not compute interest and awaits a business decision.",
+      "partiesUnknown": "Buyer: {{buyer}}",
+      "retry": "Resend payment order",
+      "status": {
+        "APPROVED": "Created",
+        "SENT": "Sent",
+        "PENDING": "Pending",
+        "FAILED": "Failed"
+      }
+    },
+    "list": {
+      "title": "Payment orders of the organization",
+      "empty": "No payment orders yet.",
+      "open": "Open",
+      "hint": "Pick an order to see its details. New orders are created from the milestone screen."
+    },
+    "errors": {
+      "UPSTREAM_UNAVAILABLE": "Execution or decision cannot be reached. No payment order was created.",
+      "UPSTREAM_ERROR": "The confirmation from execution or decision was incomplete. No payment order was created.",
+      "PERMISSION_DENIED": "You are not allowed to do this.",
+      "AUTHENTICATION_REQUIRED": "Your session has ended. Sign in again.",
+      "INVALID_SESSION": "Your session has ended. Sign in again.",
+      "ORDER_EXISTS": "This milestone already has a payment order.",
+      "DECISION_NOT_PAYABLE": "The current decision does not allow paying this milestone.",
+      "IDEMPOTENCY_IN_PROGRESS": "The earlier request is still being processed. Reload the payment orders and try later.",
+      "IDEMPOTENCY_KEY_REUSED": "The request key was used with other content. Try again.",
+      "RECORD_NOT_FOUND": "Payment order not found.",
+      "VALIDATION_ERROR": "The milestone id is not valid.",
+      "NETWORK": "The server cannot be reached. Check the network and try again.",
+      "UNKNOWN": "That did not work. Try again later."
+    }
+  },
+  "pending": {
+    "title": "What is left before this milestone can be paid",
+    "summary": "{{blocking}} blocking · {{waiting}} later",
+    "nothing": "Nothing left: the milestone is closed.",
+    "showDone_one": "{{count}} item done",
+    "showDone_other": "{{count}} items done",
+    "hideDone": "Hide done items",
+    "hint": {
+      "BLOCKING": "The milestone is held because of this.",
+      "WAITING": "Needed once the blocking items are done.",
+      "DONE": "Met."
+    },
+    "field": {
+      "party": "Party to act",
+      "role": "Role",
+      "people": "Who can do it",
+      "rule": "Related rule",
+      "waited": "Waiting for",
+      "deadline": "Deadline",
+      "done": "Done",
+      "progress": "Approval progress",
+      "grace": "Grace ends"
+    },
+    "noPeople": "No account holds this role yet",
+    "ruleValue": "Rule {{priority}} · {{reason}}",
+    "waited_one": "{{count}} day",
+    "waited_other": "{{count}} days",
+    "waitedToday": "since today",
+    "waitedShort_one": "waiting {{count}} day",
+    "waitedShort_other": "waiting {{count}} days",
+    "due": "Due {{date}}",
+    "overdue_one": "{{count}} day overdue",
+    "overdue_other": "{{count}} days overdue",
+    "doneBy": "{{name}} · {{at}}",
+    "progress": "{{done}}/{{quorum}} roles approved",
+    "waitingOn": "Waiting for:",
+    "whoActs": "Who is it waiting for?",
+    "nobodyWaiting": "Nobody",
+    "loading": "Loading…",
+    "graceUntil": "grace until {{date}}",
+    "open": "Open the screen"
+  }
+}

@@ -1,0 +1,324 @@
+/* Decision headline inside the side card. */
+.bannerHeadline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.bannerHeadline h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bannerHeadline h2[data-tone="warning"] {
+  color: var(--color-warning);
+}
+
+.bannerHeadline h2[data-tone="success"] {
+  color: var(--color-success);
+}
+
+.bannerHeadline h2[data-tone="danger"] {
+  color: var(--color-danger);
+}
+
+.reason {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.projected {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--color-success);
+}
+
+.next {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.next b {
+  color: var(--color-text);
+}
+
+/* Actions sit on the right edge of the column, the main one last. */
+.bannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ruleTable {
+  min-width: 0;
+}
+
+.panelNote {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+/* Secondary details */
+
+.more {
+  margin-top: -4px;
+}
+
+.more :global(.ant-collapse-header),
+.more :global(.ant-collapse-body),
+.trace :global(.ant-collapse-header) {
+  padding-inline: 0 !important;
+}
+
+.trace {
+  padding: 4px 20px;
+}
+
+.traceHeading {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.matchedRule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.selectionNote {
+  margin-top: 8px;
+}
+
+.ruleToggle {
+  padding-inline: 0;
+  height: auto;
+}
+
+@media (max-width: 760px) {
+  .bannerActions {
+    justify-content: stretch;
+  }
+  .bannerActions > * {
+    flex: 1 1 auto;
+    white-space: normal;
+    height: auto;
+    min-height: 32px;
+  }
+}
+
+/* "What is left": who must do what next (PendingItems.tsx). */
+
+.pendingList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pendingRow {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+
+.pendingRow[data-state="BLOCKING"] {
+  background: var(--color-warning-soft);
+  border-color: color-mix(in srgb, var(--color-warning) 18%, transparent);
+}
+
+.pendingRow[data-state="DONE"] .pendingTitle {
+  color: var(--color-text-muted);
+}
+
+.pendingRow > :global(.anticon) {
+  margin-top: 3px;
+  font-size: 16px;
+}
+
+.pendingIconBlocking {
+  color: var(--color-warning);
+}
+
+.pendingIconWaiting {
+  color: var(--color-text-faint);
+}
+
+.pendingIconDone {
+  color: var(--color-success);
+}
+
+.pendingMain {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pendingTitleLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+/* Looks like text, behaves like a link: dotted underline, solid on hover and focus. */
+.pendingTitle {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: underline dotted var(--color-text-faint);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pendingTitle:hover,
+.pendingTitle:focus-visible {
+  color: var(--color-primary);
+  text-decoration: underline solid var(--color-primary);
+  outline: none;
+}
+
+.pendingWho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  font-size: 13px;
+}
+
+.pendingPeople {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pendingWhen {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.pendingWhen[data-overdue] {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.pendingMuted {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.pendingToggle {
+  padding-inline: 0 !important;
+}
+
+.pendingCard {
+  max-width: 340px;
+  font-size: 13px;
+}
+
+.pendingCardStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pendingCardHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.pendingCardHint {
+  margin: 2px 0 8px 24px;
+  color: var(--color-text-muted);
+}
+
+.pendingCardRows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.pendingCardRows > div {
+  display: contents;
+}
+
+.pendingCardRows dt {
+  color: var(--color-text-muted);
+}
+
+.pendingCardRows dd {
+  margin: 0;
+  color: var(--color-text);
+}
+
+.pendingPreview {
+  width: min(420px, calc(100vw - 48px));
+}
+
+@media (max-width: 480px) {
+  .pendingRow {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+
+  .pendingRow > :last-child:not(.pendingMain) {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.pendingLink {
+  padding-inline: 0 !important;
+  /* Readable on the amber row of a blocking item in both themes. */
+  color: var(--color-primary-dark) !important;
+}
+
+/* The event a link points at (activity log ?event=): a tinted row inside a thin primary frame. */
+.focusRow > td {
+  background: var(--color-primary-soft) !important;
+  box-shadow:
+    inset 0 1px 0 var(--color-primary-soft-border),
+    inset 0 -1px 0 var(--color-primary-soft-border);
+}
+
+.focusRow > td:first-child {
+  box-shadow:
+    inset 1px 0 0 var(--color-primary-soft-border),
+    inset 0 1px 0 var(--color-primary-soft-border),
+    inset 0 -1px 0 var(--color-primary-soft-border);
+}
+
+.focusRow > td:last-child {
+  box-shadow:
+    inset -1px 0 0 var(--color-primary-soft-border),
+    inset 0 1px 0 var(--color-primary-soft-border),
+    inset 0 -1px 0 var(--color-primary-soft-border);
+}
