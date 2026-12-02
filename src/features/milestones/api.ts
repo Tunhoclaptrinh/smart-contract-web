@@ -30,6 +30,7 @@ export interface Milestone {
   contractId: string;
   sequence: number;
   name: string;
+  type?: string;
   status: string;
   dueDate: string | null;
   plannedVnd: string;
@@ -275,3 +276,34 @@ export const refreshWorkflow = async (client: QueryClient) => {
     ].map((key) => client.invalidateQueries({ queryKey: [key] })),
   );
 };
+
+/** Optional authoring terms enrich the execution UI without changing the signed binding. */
+export const getContractTerms = (id: string, signal?: AbortSignal) =>
+  platform.get<import("@/features/contracts/types").Contract>(
+    `/contracts/${encodeURIComponent(id)}`,
+    signal,
+  );
+
+/** Evidence rows are read only when their contract tab is opened, in bounded batches. */
+export async function getContractEvidence(
+  milestones: Milestone[],
+  signal?: AbortSignal,
+) {
+  const records: (EvidenceRecord & {
+    milestoneId: string;
+    sequence: number;
+  })[] = [];
+  for (let index = 0; index < milestones.length; index += 8) {
+    const batch = await Promise.all(
+      milestones.slice(index, index + 8).map(async (row) =>
+        (await listEvidence(row.id, signal)).map((record) => ({
+          ...record,
+          milestoneId: row.id,
+          sequence: row.sequence,
+        })),
+      ),
+    );
+    records.push(...batch.flat());
+  }
+  return records;
+}

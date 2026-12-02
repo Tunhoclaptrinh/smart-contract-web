@@ -1,0 +1,14 @@
+$ vitest run --maxWorkers=1
+
+ RUN  v5.1.1 /workspace/btl-frontend-restore-milestones
+
+Not implemented: navigation to another Document
+Not implemented: navigation to another Document
+
+ Test Files  56 passed (56)
+      Tests  349 passed (349)
+   Start at  10:55:09
+   Duration  128.65s (setup 50%, tests 34%, environment 14%, import 1%, transform 1%)
+
+    Isolate  56 workers spawned · ~385ms startup each (spawn + environment, per file)
+             at least ~21.15s faster with isolate: false — reuses workers across files instead of one per file

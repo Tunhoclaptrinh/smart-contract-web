@@ -53,14 +53,24 @@ export function MilestoneJourney({
 }) {
   const { t } = useTranslation("execution");
   const mayReadDisputes = usePermission("disputes:read");
+  const mayRead = usePermission("contracts:read");
+  const mayApprove = usePermission(
+    ["approvals:approve", "payments:transfer"],
+    "any",
+  );
   const links = {
     evidence: milestoneActionPath(milestone.id),
     approval: `${milestoneActionPath(milestone.id)}#approval`,
     dispute: mayReadDisputes
       ? disputePath(milestone.contractId, milestone.sequence)
       : undefined,
-    decision: undefined,
-    payment: undefined,
+    decision: mayRead
+      ? `/contracts/${encodeURIComponent(milestone.contractId)}/milestones/${milestone.sequence}/decision`
+      : undefined,
+    payment:
+      mayRead && mayApprove
+        ? `/approvals/${encodeURIComponent(milestone.contractId)}/${milestone.sequence}`
+        : undefined,
   };
   return (
     <nav

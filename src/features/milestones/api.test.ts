@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  getContractTerms,
+  getContractEvidence,
   decideException,
   importSignedContract,
   listExecutions,
@@ -112,5 +114,51 @@ describe("execution API", () => {
         note: "Please correct",
       },
     });
+  });
+
+  it("reads authoring terms by the encoded contract ID", async () => {
+    let path = "";
+    server.use(
+      http.get("*/api/v1/contracts/*", ({ request }) => {
+        path = new URL(request.url).pathname;
+        return ok({ id: "C/1", ruleSetId: "R_SERVICE_STD" });
+      }),
+    );
+    expect((await getContractTerms("C/1")).ruleSetId).toBe("R_SERVICE_STD");
+    expect(path).toBe("/api/v1/contracts/C%2F1");
+  });
+  it("reads real evidence in batches of at most eight without synthesizing actors or decisions", async () => {
+    const { milestone } = await import("./test/fixtures");
+    let active = 0;
+    let peak = 0;
+    server.use(
+      http.get("*/api/v1/milestones/:id/evidence", async ({ params }) => {
+        active++;
+        peak = Math.max(peak, active);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        active--;
+        return ok([
+          {
+            id: "ev-" + params.id,
+            eventType: "DELIVERY",
+            fileName: "Proof.pdf",
+            sha256: "ab".repeat(32),
+            submittedAt: "2026-12-01T00:00:00Z",
+            verificationStatus: "UNVERIFIED",
+          },
+        ]);
+      }),
+    );
+    const records = await getContractEvidence(
+      Array.from({ length: 9 }, (_, index) => ({
+        ...milestone,
+        id: "m-" + index,
+        sequence: index + 1,
+      })),
+    );
+    expect(records).toHaveLength(9);
+    expect(peak).toBe(8);
+    expect(records[8]).toMatchObject({ milestoneId: "m-8", sequence: 9 });
+    expect(records[8]).not.toHaveProperty("actor");
   });
 });

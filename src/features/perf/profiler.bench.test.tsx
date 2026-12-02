@@ -8,7 +8,7 @@ import ContractDetailPage from "@/features/milestones/pages/ContractDetailPage";
 import ContractListPage from "@/features/contracts/pages/ContractListPage";
 import ActivityLogPage from "@/features/audit/ActivityLogPage";
 import { renderWithApp, testUser } from "@/test/render";
-import { http, ok, server } from "@/test/server";
+import { fail, http, ok, server } from "@/test/server";
 
 interface CommitRecord {
   id: string;
@@ -101,6 +101,9 @@ function summarize(key: string, records: CommitRecord[]) {
 beforeEach(() => {
   server.use(
     http.get("*/api/v1/permissions/effective", () => ok(permissionsMatrix)),
+    http.get("*/api/v1/contracts/CT-1000", () =>
+      fail(404, "CONTRACT_NOT_FOUND"),
+    ),
   );
 });
 
@@ -172,7 +175,7 @@ describe("P5 React Profiler 1,000-row benchmark", () => {
       });
       await waitFor(() =>
         expect(
-          screen.getByText(/990\. Mốc thanh toán số 990/),
+          screen.getByText(/Mốc 990 · Mốc thanh toán số 990/),
         ).toBeInTheDocument(),
       );
     } else {
