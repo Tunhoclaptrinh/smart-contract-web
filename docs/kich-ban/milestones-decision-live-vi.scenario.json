@@ -1,0 +1,59 @@
+{
+  "name": "decision-live-vi",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/execution/contracts/c-1"
+    },
+    {
+      "expectText": "1.250.500.001"
+    },
+    {
+      "click": "css=[data-testid='milestone-trace']"
+    },
+    {
+      "expectText": "abababababababababababababababababababababababababababababababab"
+    },
+    {
+      "goto": "/contracts/c-1/milestones/1/decision"
+    },
+    {
+      "expectText": "Bộ luật"
+    },
+    {
+      "expectText": "R_GOODS_STD"
+    },
+    {
+      "expectText": "1.0.0"
+    },
+    {
+      "expectText": "abababababababababababababababababababababababababababababababab"
+    },
+    {
+      "screenshot": "decision"
+    },
+    {
+      "click": "css=[data-testid='technical-details'] .ant-collapse-header"
+    },
+    {
+      "expectText": "0.95"
+    },
+    {
+      "click": "css=[data-testid='trace-details'] .ant-collapse-header"
+    },
+    {
+      "expectText": "planned_payment_vnd_mn"
+    },
+    {
+      "expectText": "e-1"
+    },
+    {
+      "click": "text=open_dispute"
+    },
+    {
+      "screenshot": "trace"
+    }
+  ]
+}

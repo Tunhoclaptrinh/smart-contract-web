@@ -269,10 +269,10 @@
       "noPenalty": "Mốc không áp phạt",
       "raw": "Phạt thô trước làm tròn",
       "payable": "Đủ điều kiện chi",
-      "note": "Số tiền tính bằng số thập phân chính xác (Decimal), không dùng số thực dấu phẩy động. Đủ điều kiện chi không phải số tiền đã chi.",
+      "note": "Tiền là số nguyên đồng. Tiền phạt được engine làm tròn half-up đúng một lần ở cuối; giá trị chính xác trước làm tròn hiển thị dưới dạng tỷ số. Đủ điều kiện chi không phải số tiền đã chi.",
       "formula": "Phạt theo số ngày trễ",
-      "formulaValue_one": "{{rate}}% × {{count}} ngày × {{planned}} = {{penalty}}",
-      "formulaValue_other": "{{rate}}% × {{count}} ngày × {{planned}} = {{penalty}}",
+      "formulaValue_one": "Tỷ lệ {{rate}}% mỗi ngày · {{count}} ngày · kế hoạch {{planned}}; giá trị sau trần trước làm tròn: {{penalty}} đồng.",
+      "formulaValue_other": "Tỷ lệ {{rate}}% mỗi ngày · {{count}} ngày · kế hoạch {{planned}}; giá trị sau trần trước làm tròn: {{penalty}} đồng.",
       "cap": "Phạt tối đa (trần {{cap}}%)"
     },
     "rules": {
@@ -805,7 +805,11 @@
       "exceptions": "Chưa có API đọc đề xuất ngoại lệ và hồ sơ quyền sự kiện. Đề xuất mới được ghi qua execution.",
       "payment": "Chưa có model lệnh chi và dự kiến quyết định sau phê duyệt.",
       "replay": "Chưa có API phát lại lịch sử đánh giá mốc.",
-      "lifecycle": "Đã có trạng thái hiện tại và thời điểm niêm phong; chưa có lịch sử chi tiết từng bước từ API."
+      "lifecycle": "Đã có trạng thái hiện tại và thời điểm niêm phong; chưa có lịch sử chi tiết từng bước từ API.",
+      "decisionEvents": "Decision trả mã chứng cứ và fact phân loại, chưa có hồ sơ đầy đủ về sự kiện, người thực hiện và tài liệu.",
+      "decisionHistory": "API mới trả lần chấm mới nhất; lịch sử chuyển trạng thái và các lần chấm trước chưa có.",
+      "decisionPending": "Chưa có read model người chịu trách nhiệm và từng việc chờ theo lần chấm. Điều kiện từ execution vẫn được giữ.",
+      "approvalPreview": "Chưa có API xem trước ảnh hưởng của phiếu phê duyệt. Web không tự chấm hay dựng facts để tạo bản xem trước."
     },
     "paymentInstruction": "Lệnh chi",
     "decisionTitle": "Truy vết quyết định",
@@ -910,6 +914,36 @@
       "VALIDATION_ERROR": "Mã mốc không hợp lệ.",
       "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
       "UNKNOWN": "Không thực hiện được. Thử lại sau."
+    }
+  },
+  "liveDecision": {
+    "notEvaluated": "Mốc chưa được chấm",
+    "temporary": "Dịch vụ quyết định tạm thời gián đoạn. Vui lòng thử lại.",
+    "failed": "Không thể tải quyết định.",
+    "missingValue": "Chưa có dữ liệu",
+    "milestoneMissing": "Không tìm thấy mốc này trong dữ liệu thực hiện.",
+    "changed": "Lần chấm mới đã thay đổi. Tải lại để xem quyết định và vết luật cùng lần chấm.",
+    "ruleSet": "Bộ luật",
+    "version": "Phiên bản bộ luật",
+    "sha256": "SHA-256 bộ luật",
+    "confidence": "Độ tin cậy",
+    "factsSha256": "SHA-256 dữ kiện",
+    "decisionSha256": "SHA-256 quyết định",
+    "engineBuild": "Mã băm bản dựng engine",
+    "legalWarning": "Điều khoản phạt của hợp đồng có mức trần trên 8%. Cần rà soát pháp lý; kết quả vẫn theo điều khoản hợp đồng.",
+    "ruleDefinitionsMissing": "Chưa có định nghĩa luật khớp ID, phiên bản và mã băm của lần chấm. Vết kết quả luật vẫn được giữ nguyên.",
+    "exactPenalty": "Giá trị phạt chính xác trước làm tròn (tử/mẫu đồng)",
+    "evidenceIds": "Mã chứng cứ được engine tính hợp lệ:",
+    "variables": {
+      "planned_payment_vnd_mn": "Số tiền kế hoạch (đồng)",
+      "penalty_amount_vnd_mn": "Tiền phạt (đồng)",
+      "due_date": "Ngày đến hạn",
+      "grace_period_days": "Số ngày gia hạn",
+      "days_late_after_grace": "Số ngày chậm sau gia hạn",
+      "penalty_rate_pct_per_day": "Tỷ lệ phạt mỗi ngày (%)",
+      "max_penalty_pct": "Trần phạt (%)",
+      "open_dispute": "Có tranh chấp mở",
+      "all_required_conditions_met": "Đủ điều kiện bắt buộc"
     }
   }
 }

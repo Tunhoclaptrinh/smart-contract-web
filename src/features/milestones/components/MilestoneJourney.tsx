@@ -15,6 +15,7 @@ import {
   type PendingItem,
 } from "../api";
 import { PendingCard } from "./PendingItems";
+import type { Evaluation } from "../types";
 import styles from "./MilestoneJourney.module.css";
 
 export type JourneyStage =
@@ -48,9 +49,11 @@ export function MilestoneJourney({
   milestone,
   current,
   links: overrides,
+  evaluation,
 }: {
   milestone: Milestone;
   current?: JourneyStage;
+  evaluation?: Evaluation;
   /**
    * Where a stage leads, when its screen is not the default one: a screen that owns a stage (for
    * example payment approval) points it there. Omit it and every stage keeps its default link.
@@ -90,7 +93,8 @@ export function MilestoneJourney({
           const items = milestone.pending.filter((item) =>
             KINDS[stage].includes(item.kind),
           );
-          const state = stateOf(items);
+          const state =
+            stage === "decision" && evaluation ? "done" : stateOf(items);
           const href = links[stage];
           const here = current === stage;
           const content = (
@@ -100,7 +104,9 @@ export function MilestoneJourney({
                 <span className={styles.name}>{t(`journey.${stage}`)}</span>
                 <span className={styles.status}>
                   {stage === "decision"
-                    ? t(`status.${milestone.status}`)
+                    ? evaluation
+                      ? t(`domain:decision.${evaluation.decision}`)
+                      : t(`status.${milestone.status}`)
                     : t(`journeyState.${state}`)}
                 </span>
               </span>
