@@ -1,4 +1,11 @@
-import type { EventType, Member, Party, Signer } from "../types";
+import type {
+  ApprovalPolicy,
+  EventType,
+  Member,
+  Party,
+  Signer,
+} from "../types";
+import { APPROVAL_ROLES } from "./digitize";
 
 /** One member as the editor shows it: duties split into the milestones executed and approved. */
 export interface MemberRow {
@@ -210,4 +217,20 @@ export function signersForRoles(
     const kept = current[index];
     return kept && kept.party === party ? kept : { party, userId: pick(role) };
   });
+}
+
+/**
+ * The roles the approval policy needs to approve the milestones that no buyer member holds yet:
+ * execution waits on each of them, so the service refuses SUBMIT_REVIEW without them (422
+ * APPROVAL_ROLE_MISSING). None when the policy is automatic or every milestone waives approval.
+ */
+export function missingApprovalRoles(
+  rows: Pick<MemberRow, "party" | "role">[],
+  policy: ApprovalPolicy | undefined,
+  milestones: { approval?: string }[],
+): string[] {
+  if (!policy || milestones.every((m) => m.approval === "NONE")) return [];
+  return APPROVAL_ROLES[policy].filter(
+    (role) => !rows.some((row) => row.party === "BUYER" && row.role === role),
+  );
 }

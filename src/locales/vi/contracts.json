@@ -384,7 +384,8 @@
       "pickDocuments": "Chọn chứng từ",
       "signersByTemplate": "Mẫu hợp đồng quy định ai ký và thứ tự ký; chọn người cho từng lượt. Người ký phải là thành viên của bên mình, đúng vai trò của lượt nếu đã gán vai trò ở bảng trên.",
       "signerTurns": "{{count}} lượt ký theo mẫu \"{{name}}\"",
-      "pickRole": "Chọn vai trò"
+      "pickRole": "Chọn vai trò",
+      "approvalRolesMissing": "Chính sách phê duyệt \"{{policy}}\" cần người bên mua giữ vai trò: {{roles}}. Gán vai trò ở cột \"Vai trò\" (thêm người nếu cần), nếu không mốc sẽ không có ai duyệt."
     },
     "toReview": "Xem và gửi rà soát"
   },
@@ -425,7 +426,8 @@
     "CONFIRMATION_RESET": "Điều khoản vừa đổi sang bản mới. Hãy đọc lại rồi xác nhận.",
     "REASON_REQUIRED": "Hãy ghi rõ cần sửa gì.",
     "SIGNER_ORDER_MISMATCH": "Người ký chưa đúng thứ tự vai trò ký của mẫu hợp đồng.",
-    "ROLE_WRONG_SIDE": "Vai trò này thuộc bên kia: nhà cung cấp chỉ giữ vai trò Nhà cung cấp, các vai trò ký, duyệt khác là của bên mua."
+    "ROLE_WRONG_SIDE": "Vai trò này thuộc bên kia: nhà cung cấp chỉ giữ vai trò Nhà cung cấp, các vai trò ký, duyệt khác là của bên mua.",
+    "APPROVAL_ROLE_MISSING": "Chính sách phê duyệt cần vai trò duyệt mốc mà chưa thành viên bên mua nào giữ."
   },
   "review": {
     "agreement": {

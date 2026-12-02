@@ -10,6 +10,7 @@ import {
   suggestTeam,
   fitsTurn,
   isOtherSideRole,
+  missingApprovalRoles,
   signersForRoles,
 } from "./members";
 
@@ -240,5 +241,39 @@ describe("member roles", () => {
       "u-supplier",
     );
     expect(rows.map((row) => row.role)).toEqual(["CONTRACT_OWNER", "SUPPLIER"]);
+  });
+});
+
+describe("missingApprovalRoles", () => {
+  const owner = { party: "BUYER" as const, role: "CONTRACT_OWNER" };
+  const needs = [{ approval: "CONTRACT" }, { approval: "NONE" }];
+
+  it("names the policy's roles no buyer member holds", () => {
+    expect(missingApprovalRoles([owner], "FINANCE_PLUS_OWNER", needs)).toEqual([
+      "FINANCE_APPROVER",
+    ]);
+    expect(
+      missingApprovalRoles(
+        [owner, { party: "SUPPLIER", role: "FINANCE_APPROVER" }],
+        "FINANCE_PLUS_OWNER",
+        needs,
+      ),
+    ).toEqual(["FINANCE_APPROVER"]);
+    expect(
+      missingApprovalRoles(
+        [owner, { party: "BUYER", role: "FINANCE_APPROVER" }],
+        "FINANCE_PLUS_OWNER",
+        needs,
+      ),
+    ).toEqual([]);
+  });
+
+  it("needs nobody under the automatic policy or when every milestone waives approval", () => {
+    expect(missingApprovalRoles([], "AUTO_IF_ALL_CONDITIONS", needs)).toEqual(
+      [],
+    );
+    expect(
+      missingApprovalRoles([], "DUAL_APPROVAL", [{ approval: "NONE" }]),
+    ).toEqual([]);
   });
 });

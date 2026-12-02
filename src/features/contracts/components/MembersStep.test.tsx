@@ -107,3 +107,39 @@ describe("members step: roles", () => {
     expect(screen.getByText(/Vai trò này thuộc bên kia/)).toBeInTheDocument();
   });
 });
+
+describe("members step: approval policy", () => {
+  const milestones = [
+    { sequence: 1, approval: "CONTRACT" },
+  ] as unknown as Parameters<typeof MembersStep>[0]["milestones"];
+
+  it("names the roles the policy still needs, and goes once a buyer member holds them", async () => {
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={milestones}
+        approvalPolicy="FINANCE_PLUS_OWNER"
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [],
+          },
+          { userId: "u-fin", party: "BUYER", duties: [] },
+        ]}
+      />,
+    );
+    expect(screen.getByTestId("approval-role-gap")).toHaveTextContent(
+      "Phê duyệt tài chính",
+    );
+    const [, finRole] = screen.getAllByTestId("member-role");
+    await user.click(within(finRole).getByRole("combobox"));
+    const option = (await screen.findAllByText("Phê duyệt tài chính")).find(
+      (node) => node.closest(".ant-select-item-option"),
+    );
+    await user.click(option!);
+    expect(screen.queryByTestId("approval-role-gap")).toBeNull();
+  });
+});

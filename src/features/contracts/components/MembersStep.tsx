@@ -21,6 +21,7 @@ import {
   MEMBER_ROLES,
   fitsTurn,
   isOtherSideRole,
+  missingApprovalRoles,
   isMemberSigner,
   move,
   signersForRoles,
@@ -31,6 +32,7 @@ import {
 } from "../lib/members";
 import {
   EVENT_TYPES,
+  type ApprovalPolicy,
   type Member,
   type Milestone,
   type Party,
@@ -50,6 +52,8 @@ interface Props {
   signerRoles?: string;
   /** The template's name, shown with its turns. */
   templateName?: string;
+  /** The approval policy: the roles that approve each milestone, which buyer members must hold. */
+  approvalPolicy?: ApprovalPolicy;
   problems: { members: Problems; signers: Problems };
   busy: boolean;
   onSubmit: (rows: MemberRow[], signers: Signer[]) => void;
@@ -80,6 +84,7 @@ export function MembersStep({
   signers,
   signerRoles,
   templateName,
+  approvalPolicy,
   problems,
   busy,
   onSubmit,
@@ -195,7 +200,30 @@ export function MembersStep({
       ? "SIGNER_ORDER_MISMATCH"
       : undefined;
   };
+  const missingRoles = missingApprovalRoles(rows, approvalPolicy, milestones);
+  // Said before sending (the service checks it on SUBMIT_REVIEW): red once it refused the draft.
+  const roleGap =
+    approvalPolicy && missingRoles.length ? (
+      <Alert
+        type={
+          problems.members[-1]?.row === "APPROVAL_ROLE_MISSING"
+            ? "error"
+            : "warning"
+        }
+        showIcon
+        style={{ marginBottom: 12 }}
+        data-testid="approval-role-gap"
+        title={t("draft.members.approvalRolesMissing", {
+          policy: td(`policy.${approvalPolicy}`),
+          roles: missingRoles
+            .map((role) => tc(`roles.${role}.name`))
+            .join(", "),
+        })}
+      />
+    ) : null;
   const listAlert = (list: Problems) => {
+    // The policy's missing roles are said by `roleGap`, which names them.
+    if (list[-1]?.row === "APPROVAL_ROLE_MISSING") return null;
     const text = errorText(list[-1]?.row);
     return text ? (
       <Alert type="error" showIcon title={text} style={{ marginBottom: 12 }} />
@@ -210,6 +238,7 @@ export function MembersStep({
         <Flex justify="flex-end" style={{ marginTop: -36, marginBottom: 8 }}>
           <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
         </Flex>
+        {roleGap}
         {listAlert(problems.members)}
         <Table<MemberRow>
           size="small"
