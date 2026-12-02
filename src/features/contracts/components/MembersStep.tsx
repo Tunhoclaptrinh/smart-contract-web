@@ -18,6 +18,9 @@ import { useErrorText } from "../lib/errorText";
 import {
   EVENT_SIDE,
   MAX_SIGNERS,
+  MEMBER_ROLES,
+  fitsTurn,
+  isOtherSideRole,
   isMemberSigner,
   move,
   signersForRoles,
@@ -129,7 +132,13 @@ export function MembersStep({
     );
     const ids = new Set(sample.rows.map((row) => row.userId));
     setRows((current) => [
-      ...sample.rows,
+      // A role already given stays (the drafter's choice, or the creator's own).
+      ...sample.rows.map((row) => ({
+        ...row,
+        role:
+          current.find((item) => item.userId.trim() === row.userId)?.role ??
+          row.role,
+      })),
       ...current.filter(
         (row) => row.userId.trim() && !ids.has(row.userId.trim()),
       ),
@@ -152,13 +161,40 @@ export function MembersStep({
       value,
       label: td(`eventType.${value}`),
     }));
-  const membersOf = (party: Party) =>
+  // The roles of the member's party; a role outside the list (an organisation's own) stays shown.
+  const roleOptions = (row: MemberRow) =>
+    [
+      ...MEMBER_ROLES[row.party],
+      ...(row.role && !MEMBER_ROLES[row.party].includes(row.role)
+        ? [row.role]
+        : []),
+    ].map((value) => ({
+      value,
+      label: tc(`roles.${value}.name`, { defaultValue: value }),
+    }));
+  // A template's turn takes only members who fit it (party, and role when they have one).
+  const membersOf = (party: Party, role?: string) =>
     rows
-      .filter((row) => row.party === party && row.userId.trim())
+      .filter(
+        (row) =>
+          row.party === party &&
+          row.userId.trim() &&
+          (!role || fitsTurn(row, role)),
+      )
       .map((row) => ({
         value: row.userId.trim(),
-        label: who(row.userId.trim()),
+        label: row.role
+          ? `${who(row.userId.trim())} · ${tc(`roles.${row.role}.name`, { defaultValue: row.role })}`
+          : who(row.userId.trim()),
       }));
+  const turnProblem = (signer: Signer, index: number) => {
+    if (!signer.userId) return undefined;
+    if (!isMemberSigner(signer, rows)) return "INVALID_SIGNER";
+    const member = rows.find((row) => row.userId.trim() === signer.userId);
+    return fixed && member && !fitsTurn(member, roles[index])
+      ? "SIGNER_ORDER_MISMATCH"
+      : undefined;
+  };
   const listAlert = (list: Problems) => {
     const text = errorText(list[-1]?.row);
     return text ? (
@@ -180,7 +216,9 @@ export function MembersStep({
           rowKey={(_, index) => String(index)}
           dataSource={rows}
           pagination={false}
-          scroll={{ x: 1000 }}
+          // Every column keeps its width; the table scrolls sideways when the page is narrower.
+          tableLayout="fixed"
+          scroll={{ x: "max-content" }}
           columns={[
             {
               key: "userId",
@@ -207,23 +245,45 @@ export function MembersStep({
             {
               key: "party",
               title: t("draft.members.party"),
-              width: 150,
+              width: 140,
               render: (_, row, index) => (
                 <Select
                   value={row.party}
                   options={partyOptions}
                   aria-label={t("draft.members.party")}
                   style={{ width: "100%" }}
-                  // Documents of the other party no longer fit (BR-A06).
+                  // Documents and roles of the other party no longer fit (BR-A06).
                   onChange={(party: Party) =>
                     changeMember(index, {
                       party,
+                      role: isOtherSideRole(row.role, party)
+                        ? undefined
+                        : row.role,
                       eventTypes: row.eventTypes.filter(
                         (event) => EVENT_SIDE[event] === party,
                       ),
                     })
                   }
                 />
+              ),
+            },
+            {
+              key: "role",
+              title: t("draft.members.role"),
+              width: 170,
+              render: (_, row, index) => (
+                <FieldError code={memberProblem(index, "role")}>
+                  <Select
+                    value={row.role}
+                    allowClear
+                    placeholder={t("draft.members.pickRole")}
+                    options={roleOptions(row)}
+                    aria-label={t("draft.members.role")}
+                    style={{ width: "100%" }}
+                    onChange={(role?: string) => changeMember(index, { role })}
+                    data-testid="member-role"
+                  />
+                </FieldError>
               ),
             },
             {
@@ -353,15 +413,15 @@ export function MembersStep({
               )}
               <FieldError
                 code={
-                  signerProblem(index, "userId") ??
-                  (signer.userId && !isMemberSigner(signer, rows)
-                    ? "INVALID_SIGNER"
-                    : undefined)
+                  signerProblem(index, "userId") ?? turnProblem(signer, index)
                 }
               >
                 <Select
                   value={signer.userId || undefined}
-                  options={membersOf(signer.party)}
+                  options={membersOf(
+                    signer.party,
+                    fixed ? roles[index] : undefined,
+                  )}
                   style={{ width: "100%" }}
                   placeholder={t("draft.members.signerPick")}
                   aria-label={t("draft.members.userId")}

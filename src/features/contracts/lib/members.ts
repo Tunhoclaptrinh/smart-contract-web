@@ -102,7 +102,8 @@ const sideOf = (eventTypes: EventType[] | undefined): Party =>
   EVENT_SIDE[eventTypes?.[0] as EventType] ?? "BUYER";
 
 /**
- * A sample team that passes BR-A06 and BR-A07, for the "fill sample" button: each milestone is
+ * A sample team that passes BR-A06 and BR-A07, for the "fill sample" button, the buyer as contract
+ * owner and the supplier as supplier: each milestone is
  * carried out by the party whose documents complete it, the buyer approves the milestones the
  * supplier carries out (never their own), each submits the documents of their side, and both sign,
  * buyer first. Only a suggestion: the drafter edits it and the service checks it again.
@@ -132,6 +133,7 @@ export function suggestTeam(
       {
         userId: buyerId,
         party: "BUYER",
+        role: "CONTRACT_OWNER",
         executes: by("BUYER").map((m) => m.sequence),
         approves: by("SUPPLIER")
           .filter((m) => m.approval !== "NONE")
@@ -141,6 +143,7 @@ export function suggestTeam(
       {
         userId: supplierId,
         party: "SUPPLIER",
+        role: "SUPPLIER",
         executes: by("SUPPLIER").map((m) => m.sequence),
         approves: [],
         eventTypes: documents("SUPPLIER"),
@@ -161,6 +164,36 @@ export function suggestTeam(
 /** The party a signing role belongs to: the supplier's own role, every other one the buyer's. */
 export const partyOfRole = (role: string): Party =>
   role === "SUPPLIER" ? "SUPPLIER" : "BUYER";
+
+/**
+ * The roles a member may hold on a contract, by party (`ROLE_PARTY` of the service, which answers
+ * 422 ROLE_WRONG_SIDE to a role of the other party): the template's signing order and the approval
+ * policy name people by these roles.
+ */
+export const MEMBER_ROLES: Record<Party, string[]> = {
+  BUYER: [
+    "CONTRACT_OWNER",
+    "LEGAL_REVIEWER",
+    "FINANCE_APPROVER",
+    "SECONDARY_APPROVER",
+  ],
+  SUPPLIER: ["SUPPLIER"],
+};
+
+/** Whether a role is one of the other party's, so a member of `party` cannot hold it. */
+export const isOtherSideRole = (role: string | undefined, party: Party) =>
+  !!role &&
+  MEMBER_ROLES[party === "BUYER" ? "SUPPLIER" : "BUYER"].includes(role);
+
+/**
+ * Whether a member may take a template's signing turn: of the role's party, and of that role when
+ * the member has one (the service checks the same on SUBMIT_REVIEW, SIGNER_ORDER_MISMATCH).
+ */
+export const fitsTurn = (
+  member: Pick<MemberRow, "party" | "role">,
+  role: string,
+) =>
+  member.party === partyOfRole(role) && (!member.role || member.role === role);
 
 /**
  * The signers a template's signing order asks for (`signerRoles`, "SUPPLIER;CONTRACT_OWNER"): one

@@ -8,6 +8,8 @@ import {
   toMembers,
   toSigners,
   suggestTeam,
+  fitsTurn,
+  isOtherSideRole,
   signersForRoles,
 } from "./members";
 
@@ -205,5 +207,38 @@ describe("signing turns of the template", () => {
       { party: "BUYER", userId: "" },
       { party: "BUYER", userId: "u-owner" },
     ]);
+  });
+});
+
+describe("member roles", () => {
+  it("a role of the other party is flagged; the party's own and unknown ones are not", () => {
+    expect(isOtherSideRole("SUPPLIER", "BUYER")).toBe(true);
+    expect(isOtherSideRole("FINANCE_APPROVER", "SUPPLIER")).toBe(true);
+    expect(isOtherSideRole("FINANCE_APPROVER", "BUYER")).toBe(false);
+    expect(isOtherSideRole("ORG_ADMIN", "BUYER")).toBe(false);
+    expect(isOtherSideRole(undefined, "SUPPLIER")).toBe(false);
+  });
+
+  it("a member fits a signing turn of their party, of its role when they have one", () => {
+    expect(fitsTurn({ party: "BUYER" }, "FINANCE_APPROVER")).toBe(true);
+    expect(
+      fitsTurn(
+        { party: "BUYER", role: "FINANCE_APPROVER" },
+        "FINANCE_APPROVER",
+      ),
+    ).toBe(true);
+    expect(
+      fitsTurn({ party: "BUYER", role: "CONTRACT_OWNER" }, "FINANCE_APPROVER"),
+    ).toBe(false);
+    expect(fitsTurn({ party: "SUPPLIER" }, "CONTRACT_OWNER")).toBe(false);
+  });
+
+  it("the sample team names the buyer contract owner and the supplier supplier", () => {
+    const { rows } = suggestTeam(
+      [{ sequence: 1, eventTypes: ["DELIVERY"] }],
+      "u-owner",
+      "u-supplier",
+    );
+    expect(rows.map((row) => row.role)).toEqual(["CONTRACT_OWNER", "SUPPLIER"]);
   });
 });

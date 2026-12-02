@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithApp } from "@/test/render";
 import { MembersStep } from "./MembersStep";
 
@@ -39,5 +40,70 @@ describe("members step: signing turns", () => {
     renderWithApp(<MembersStep {...props} />);
     expect(screen.queryByTestId("signer-role")).toBeNull();
     expect(screen.getByTestId("signer-add")).toBeEnabled();
+  });
+});
+
+describe("members step: roles", () => {
+  const team = [
+    {
+      userId: "u-owner",
+      party: "BUYER" as const,
+      role: "CONTRACT_OWNER",
+      duties: [],
+    },
+    { userId: "u-fin", party: "BUYER" as const, duties: [] },
+    {
+      userId: "u-supplier",
+      party: "SUPPLIER" as const,
+      role: "SUPPLIER",
+      duties: [],
+    },
+  ];
+
+  it("offers the buyer's roles to a buyer member and only Supplier to a supplier member", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<MembersStep {...props} members={team} />);
+    const [, finRole, supplierRole] = screen.getAllByTestId("member-role");
+    await user.click(within(finRole).getByRole("combobox"));
+    const buyerList = await screen.findByRole("listbox");
+    expect(
+      within(buyerList.parentElement!).getByText("Phê duyệt tài chính"),
+    ).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(within(supplierRole).getByRole("combobox"));
+    const lists = await screen.findAllByRole("listbox");
+    const supplierList = lists.at(-1)!.parentElement!;
+    expect(within(supplierList).getByText("Nhà cung cấp")).toBeInTheDocument();
+    expect(within(supplierList).queryByText("Chủ hợp đồng")).toBeNull();
+  });
+
+  it("marks a signer whose role is not the turn's", () => {
+    renderWithApp(
+      <MembersStep
+        {...props}
+        members={team}
+        signerRoles="FINANCE_APPROVER;SUPPLIER"
+        signers={[
+          { party: "BUYER", userId: "u-owner" },
+          { party: "SUPPLIER", userId: "u-supplier" },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByText(
+        "Người ký chưa đúng thứ tự vai trò ký của mẫu hợp đồng.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("the service's ROLE_WRONG_SIDE shows on the member's role", () => {
+    renderWithApp(
+      <MembersStep
+        {...props}
+        members={team}
+        problems={{ members: { 1: { role: "ROLE_WRONG_SIDE" } }, signers: {} }}
+      />,
+    );
+    expect(screen.getByText(/Vai trò này thuộc bên kia/)).toBeInTheDocument();
   });
 });

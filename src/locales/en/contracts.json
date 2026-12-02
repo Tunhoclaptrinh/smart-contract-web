@@ -382,8 +382,9 @@
       "userIdPlaceholder": "User code, e.g. u-supplier",
       "pickMilestones": "Pick milestones",
       "pickDocuments": "Pick documents",
-      "signersByTemplate": "The contract template sets who signs and in which order; pick the person for each turn. A signer must be a member of their party.",
-      "signerTurns": "{{count}} signing turns of the template \"{{name}}\""
+      "signersByTemplate": "The contract template sets who signs and in what order; pick a person for each turn. A signer is a member of their party, and of the turn's role when the table above gives them one.",
+      "signerTurns": "{{count}} signing turns of the template \"{{name}}\"",
+      "pickRole": "Pick a role"
     },
     "toReview": "View and send for review"
   },
@@ -423,7 +424,8 @@
     "INVALID_TRANSITION": "The contract is no longer at a step that allows this. The latest state is loaded.",
     "CONFIRMATION_RESET": "The terms just changed to a new version. Read them again, then confirm.",
     "REASON_REQUIRED": "Say what needs to change.",
-    "SIGNER_ORDER_MISMATCH": "The signers do not follow the template's signing order."
+    "SIGNER_ORDER_MISMATCH": "The signers do not follow the template's signing order.",
+    "ROLE_WRONG_SIDE": "This role belongs to the other party: a supplier member only holds the Supplier role, the other signing and approval roles are the buyer's."
   },
   "review": {
     "agreement": {
