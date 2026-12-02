@@ -1,0 +1,17 @@
+diff --git a/workspace/codecash/apps/web/src/features/milestones/components/PdfTile.tsx b/workspace/btl-frontend/src/features/milestones/components/PdfTile.tsx
+index 317058b..3271809 100644
+--- a/workspace/codecash/apps/web/src/features/milestones/components/PdfTile.tsx
++++ b/workspace/btl-frontend/src/features/milestones/components/PdfTile.tsx
+@@ -7,10 +7,8 @@ interface PdfTileProps {
+ 
+ /** Small "PDF" marker shown next to document names. */
+ export function PdfTile({ variant }: PdfTileProps) {
+-  const { t } = useTranslation("milestones");
++  const { t } = useTranslation("execution");
+   return (
+-    <span className={[styles.tile, styles[variant]].join(" ")}>
+-      {t("common.pdf")}
+-    </span>
++    <span className={[styles.tile, styles[variant]].join(" ")}>{t("pdf")}</span>
+   );
+ }
