@@ -6,6 +6,7 @@ import {
 } from "@scw/contracts";
 import { platform } from "@/shared/api/platform";
 import { listParams, toListPage } from "./lib/listing";
+import { toTemplateBody } from "./lib/templates";
 import type {
   Contract,
   ContractPage,
@@ -115,3 +116,43 @@ export const listOrganizations = () =>
   platform
     .resource<Entity & { name?: string; kind?: string }>("organizations")
     .list({ page: 1, limit: MAX_PAGE_SIZE });
+
+/** What an administrator sets on a template (POST and PATCH /templates). */
+export interface TemplateInput {
+  code: string;
+  name: string;
+  description?: string;
+  contractType: ContractTemplate["contractType"];
+  approvalPolicy: ContractTemplate["approvalPolicy"];
+  valueVnd: string;
+  graceDays: number;
+  penaltyRatePct: string;
+  maxPenaltyPct: string;
+  signerRoles: string;
+  ruleSetId?: string;
+  documentBody?: string;
+  active: boolean;
+}
+
+/** Every template, retired ones too when the caller administers them (`includeInactive`). */
+export const listTemplatesForAdmin = (includeInactive: boolean) =>
+  platform.get<{ contractTemplates: ContractTemplate[] }>(
+    includeInactive ? "/templates?includeInactive=true" : "/templates",
+  );
+
+/** A new shared template (system administrator). */
+export const createTemplate = (input: TemplateInput) =>
+  platform.post<ContractTemplate>("/templates", toTemplateBody(input));
+
+/** An edit of a template at the version read; the code never changes. */
+export const updateTemplate = (
+  id: string,
+  version: number,
+  input: TemplateInput,
+) => {
+  const { code: _code, ...terms } = input;
+  return platform.patch<ContractTemplate>(
+    `/templates/${encodeURIComponent(id)}`,
+    { ...toTemplateBody(terms), version },
+  );
+};
