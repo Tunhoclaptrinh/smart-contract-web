@@ -78,3 +78,75 @@ export function move<T>(rows: T[], index: number, by: -1 | 1): T[] {
   [next[index], next[target]] = [next[target], next[index]];
   return next;
 }
+
+/**
+ * The party that submits each business document (BR-A06), as the service checks it
+ * (`members.ts` `EVENT_SIDE`, decision policy pack): the buyer confirms, the supplier delivers.
+ */
+export const EVENT_SIDE: Record<EventType, Party> = {
+  CONTRACT_SIGNED: "BUYER",
+  KICKOFF_CONFIRMED: "BUYER",
+  REQUIREMENTS_APPROVED: "BUYER",
+  UAT_PASSED: "BUYER",
+  ACCEPTANCE: "BUYER",
+  DELIVERY: "SUPPLIER",
+  INVOICE: "SUPPLIER",
+  GO_LIVE: "SUPPLIER",
+  SERVICE_ACTIVATED: "SUPPLIER",
+  SERVICE_COMPLETED: "SUPPLIER",
+  WARRANTY_COMPLETED: "SUPPLIER",
+};
+
+/** The party whose documents complete a milestone: the side of its first required document. */
+const sideOf = (eventTypes: EventType[] | undefined): Party =>
+  EVENT_SIDE[eventTypes?.[0] as EventType] ?? "BUYER";
+
+/**
+ * A sample team that passes BR-A06 and BR-A07, for the "fill sample" button: each milestone is
+ * carried out by the party whose documents complete it, the buyer approves the milestones the
+ * supplier carries out (never their own), each submits the documents of their side, and both sign,
+ * buyer first. Only a suggestion: the drafter edits it and the service checks it again.
+ */
+export function suggestTeam(
+  milestones: {
+    sequence: number;
+    eventTypes?: EventType[];
+    approval?: string;
+  }[],
+  buyerId: string,
+  supplierId: string,
+): { rows: MemberRow[]; signers: Signer[] } {
+  const by = (party: Party) =>
+    milestones.filter((m) => sideOf(m.eventTypes) === party);
+  const documents = (party: Party) => [
+    ...new Set(
+      by(party).flatMap((m) =>
+        (m.eventTypes ?? []).filter((event) => EVENT_SIDE[event] === party),
+      ),
+    ),
+  ];
+  return {
+    rows: [
+      {
+        userId: buyerId,
+        party: "BUYER",
+        executes: by("BUYER").map((m) => m.sequence),
+        approves: by("SUPPLIER")
+          .filter((m) => m.approval !== "NONE")
+          .map((m) => m.sequence),
+        eventTypes: documents("BUYER"),
+      },
+      {
+        userId: supplierId,
+        party: "SUPPLIER",
+        executes: by("SUPPLIER").map((m) => m.sequence),
+        approves: [],
+        eventTypes: documents("SUPPLIER"),
+      },
+    ],
+    signers: [
+      { party: "BUYER", userId: buyerId },
+      { party: "SUPPLIER", userId: supplierId },
+    ],
+  };
+}
