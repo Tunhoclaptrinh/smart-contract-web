@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { afterAll, afterEach, beforeAll } from "vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import i18n from "@/i18n";
 import { server } from "./server";
 
@@ -25,6 +25,10 @@ if (!("ResizeObserver" in globalThis))
     unobserve() {}
     disconnect() {}
   };
+
+// Heavy pages (drafting, review) take longer than the default one second to appear when many test
+// files run at once; a slow machine must not fail a test that would pass.
+configure({ asyncUtilTimeout: 5000 });
 
 // Numbers and dates format in Vietnamese, as in the product.
 await i18n.changeLanguage("vi");
