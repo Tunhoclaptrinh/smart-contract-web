@@ -90,24 +90,6 @@ export const postComment = (id: string, text: string) =>
   platform.post<ContractComment>(`${contractPath(id)}/comments`, { text });
 
 /**
- * Every contract the caller sees, page by page (the service counts no facets): the list's state
- * tiles count them. Stops at the total, so a few hundred contracts are a few requests.
- */
-export async function listAllContracts(
-  signal?: AbortSignal,
-): Promise<ContractSummary[]> {
-  const all: ContractSummary[] = [];
-  for (let page = 1; ; page++) {
-    const { items, total } = await platform.get<ContractPage>(
-      `/contracts?page=${page}&pageSize=${MAX_PAGE_SIZE}`,
-      signal,
-    );
-    all.push(...items);
-    if (!items.length || all.length >= total) return all;
-  }
-}
-
-/**
  * Company names by id, for the roles that may read organizations (`organizations:read`); the
  * others see the ids the contract holds.
  */

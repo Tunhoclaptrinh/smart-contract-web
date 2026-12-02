@@ -45,7 +45,8 @@
       "hold_other": "{{count}} held",
       "penalty_one": "{{count}} penalty",
       "penalty_other": "{{count}} penalties",
-      "none": "No milestones yet"
+      "none": "No milestones yet",
+      "noExecution": "No execution data yet"
     },
     "waiting": {
       "you": "You:",
@@ -104,10 +105,13 @@
       "cancelled": "Signing cancelled; the contract is a draft again",
       "openPage": "Open the detail page",
       "paymentTerms": "Payment term",
-      "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year"
+      "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year",
+      "noExecution": "Not carried out yet",
+      "noExecutionHint": "Payment figures (eligible, held, transferred) appear once the contract runs; execution fills them after signing."
     },
     "supplierNotice": "You only see the contracts the buyer sent you for review.",
-    "newDraft": "Draft a contract"
+    "newDraft": "Draft a contract",
+    "retry": "Retry"
   },
   "contractUpload": {
     "form": {
