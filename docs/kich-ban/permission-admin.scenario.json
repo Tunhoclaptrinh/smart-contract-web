@@ -1,0 +1,74 @@
+{
+  "name": "permission-admin",
+  "login": "sysadmin@scw.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/platform/permissions" },
+    { "waitFor": "css=#permission-module" },
+    { "expectText": "Lịch sử thay đổi" },
+    { "screenshot": "ma-tran" },
+    { "click": "css=.ant-select:has(#permission-module)" },
+    { "click": "css=.ant-select-item-option[title='Hợp đồng']" },
+    { "screenshot": "loc-phan-he-hop-dong" },
+    {
+      "waitFor": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read']) .ant-select-content[title='Của mình']"
+    },
+    {
+      "click": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read'])"
+    },
+    { "screenshot": "chon-pham-vi" },
+    { "click": "css=.ant-select-item-option[title='Không cấp']" },
+    { "expectText": "Xác nhận thay đổi phạm vi" },
+    {
+      "type": {
+        "into": "css=#permission-reason",
+        "text": "Kịch bản phân quyền: thu quyền xem hợp đồng của nhà cung cấp"
+      }
+    },
+    { "screenshot": "xac-nhan-co-ly-do" },
+    { "click": "text=Lưu thay đổi" },
+    {
+      "waitFor": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read']) .ant-select-content[title='Không cấp']"
+    },
+    { "expectNoText": "Xác nhận thay đổi phạm vi" },
+    { "goto": "/platform/permissions" },
+    {
+      "waitFor": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read']) .ant-select-content[title='Không cấp']"
+    },
+    {
+      "click": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read'])"
+    },
+    { "press": "Escape" },
+    { "wait": 400 },
+    { "screenshot": "tai-lai-doc-lai" },
+    {
+      "expectText": "Kịch bản phân quyền: thu quyền xem hợp đồng của nhà cung cấp"
+    },
+    { "expectText": "Trịnh Hoài Phương (Quản trị hệ thống)" },
+    { "expectNoText": "u-sysadmin" },
+    { "click": "text=Kịch bản phân quyền: thu quyền" },
+    { "screenshot": "lich-su" },
+    { "click": "text=Khôi phục mặc định" },
+    { "click": "text=Tiếp tục xác nhận" },
+    {
+      "type": {
+        "into": "css=#permission-reason",
+        "text": "Kịch bản phân quyền: trả lại mặc định"
+      }
+    },
+    { "screenshot": "khoi-phuc-xac-nhan" },
+    { "click": "text=Lưu thay đổi" },
+    {
+      "waitFor": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read']) .ant-select-content[title='Của mình']"
+    },
+    { "expectNoText": "Xác nhận lần cuối" },
+    {
+      "click": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read'])"
+    },
+    { "press": "Escape" },
+    { "wait": 400 },
+    { "screenshot": "da-khoi-phuc" },
+    { "expectNoText": "Unable to display" }
+  ]
+}
