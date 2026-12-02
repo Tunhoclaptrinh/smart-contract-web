@@ -427,7 +427,8 @@
     "REASON_REQUIRED": "Hãy ghi rõ cần sửa gì.",
     "SIGNER_ORDER_MISMATCH": "Người ký chưa đúng thứ tự vai trò ký của mẫu hợp đồng.",
     "ROLE_WRONG_SIDE": "Vai trò này thuộc bên kia: nhà cung cấp chỉ giữ vai trò Nhà cung cấp, các vai trò ký, duyệt khác là của bên mua.",
-    "APPROVAL_ROLE_MISSING": "Chính sách phê duyệt cần vai trò duyệt mốc mà chưa thành viên bên mua nào giữ."
+    "APPROVAL_ROLE_MISSING": "Chính sách phê duyệt cần vai trò duyệt mốc mà chưa thành viên bên mua nào giữ.",
+    "EXECUTOR_WRONG_SIDE": "Có mốc cần chứng từ của một bên mà chưa ai bên đó thực hiện mốc (mốc giao hàng cần người bên nhà cung cấp; mốc kèm hoá đơn cần cả người bên nhà cung cấp)."
   },
   "review": {
     "agreement": {

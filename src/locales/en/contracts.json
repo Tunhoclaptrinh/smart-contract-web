@@ -427,7 +427,8 @@
     "REASON_REQUIRED": "Say what needs to change.",
     "SIGNER_ORDER_MISMATCH": "The signers do not follow the template's signing order.",
     "ROLE_WRONG_SIDE": "This role belongs to the other party: a supplier member only holds the Supplier role, the other signing and approval roles are the buyer's.",
-    "APPROVAL_ROLE_MISSING": "The approval policy needs a milestone approval role that no buyer member holds."
+    "APPROVAL_ROLE_MISSING": "The approval policy needs a milestone approval role that no buyer member holds.",
+    "EXECUTOR_WRONG_SIDE": "A milestone needs documents of a party nobody of that party carries it out for (a delivery, or a milestone with an invoice, needs someone of the supplier)."
   },
   "review": {
     "agreement": {

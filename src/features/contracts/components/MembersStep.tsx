@@ -20,6 +20,7 @@ import {
   MAX_SIGNERS,
   MEMBER_ROLES,
   fitsTurn,
+  canExecute,
   isOtherSideRole,
   missingApprovalRoles,
   isMemberSigner,
@@ -118,14 +119,22 @@ export function MembersStep({
       ),
     );
   // "MS2 · Giao hàng": the milestone as the drafter knows it, not a bare number.
-  const sequenceOptions = (taken: number[]) =>
+  // `party` set: the milestones that member may carry out (BR-A06); the others are greyed out,
+  // except one already chosen (an older draft), which stays removable.
+  const sequenceOptions = (
+    taken: number[],
+    party?: Party,
+    chosen: number[] = [],
+  ) =>
     milestones.map((m) => ({
       value: m.sequence,
       label: t("draft.members.milestoneLabel", {
         no: m.sequence,
         name: td(`milestoneType.${m.type}`, { defaultValue: m.name }),
       }),
-      disabled: taken.includes(m.sequence),
+      disabled:
+        taken.includes(m.sequence) ||
+        (!!party && !canExecute(party, m) && !chosen.includes(m.sequence)),
     }));
   /** Fills a team that passes BR-A06 and BR-A07; the people already listed stay. */
   const fillSample = () => {
@@ -281,10 +290,16 @@ export function MembersStep({
                   options={partyOptions}
                   aria-label={t("draft.members.party")}
                   style={{ width: "100%" }}
-                  // Documents and roles of the other party no longer fit (BR-A06).
+                  // Milestones, documents and roles of the other party no longer fit (BR-A06).
                   onChange={(party: Party) =>
                     changeMember(index, {
                       party,
+                      executes: row.executes.filter((sequence) =>
+                        milestones.some(
+                          (m) =>
+                            m.sequence === sequence && canExecute(party, m),
+                        ),
+                      ),
                       role: isOtherSideRole(row.role, party)
                         ? undefined
                         : row.role,
@@ -324,7 +339,11 @@ export function MembersStep({
                   mode="multiple"
                   value={row.executes}
                   placeholder={t("draft.members.pickMilestones")}
-                  options={sequenceOptions(row.approves)}
+                  options={sequenceOptions(
+                    row.approves,
+                    row.party,
+                    row.executes,
+                  )}
                   aria-label={t("draft.members.executes")}
                   style={{ width: "100%" }}
                   onChange={(executes: number[]) =>

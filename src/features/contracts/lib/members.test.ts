@@ -9,6 +9,7 @@ import {
   toSigners,
   suggestTeam,
   fitsTurn,
+  canExecute,
   isOtherSideRole,
   missingApprovalRoles,
   signersForRoles,
@@ -172,6 +173,26 @@ describe("suggestTeam", () => {
     expect(rows.flatMap(sodClash)).toEqual([]);
   });
 
+  it("a milestone with both parties' documents goes to both; the buyer does not approve it", () => {
+    const { rows } = suggestTeam(
+      [
+        {
+          sequence: 1,
+          eventTypes: ["UAT_PASSED", "INVOICE"],
+          approval: "CONTRACT",
+        },
+      ],
+      "u-owner",
+      "u-supplier",
+    );
+    expect(rows.map((row) => row.executes)).toEqual([[1], [1]]);
+    expect(rows[0].approves).toEqual([]);
+    expect(rows.map((row) => row.eventTypes)).toEqual([
+      ["UAT_PASSED"],
+      ["INVOICE"],
+    ]);
+  });
+
   it("both parties sign, buyer first", () => {
     expect(suggestTeam(goods, "u-owner", "u-supplier").signers).toEqual([
       { party: "BUYER", userId: "u-owner" },
@@ -275,5 +296,15 @@ describe("missingApprovalRoles", () => {
     expect(
       missingApprovalRoles([], "DUAL_APPROVAL", [{ approval: "NONE" }]),
     ).toEqual([]);
+  });
+});
+
+describe("canExecute", () => {
+  it("leaves a milestone to the party whose documents complete it, any party when it has none", () => {
+    const delivery = { eventTypes: ["DELIVERY" as const, "INVOICE" as const] };
+    expect(canExecute("SUPPLIER", delivery)).toBe(true);
+    expect(canExecute("BUYER", delivery)).toBe(false);
+    expect(canExecute("BUYER", { eventTypes: ["ACCEPTANCE"] })).toBe(true);
+    expect(canExecute("SUPPLIER", { eventTypes: [] })).toBe(true);
   });
 });

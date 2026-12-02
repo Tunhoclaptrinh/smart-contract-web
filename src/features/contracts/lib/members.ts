@@ -104,16 +104,12 @@ export const EVENT_SIDE: Record<EventType, Party> = {
   WARRANTY_COMPLETED: "SUPPLIER",
 };
 
-/** The party whose documents complete a milestone: the side of its first required document. */
-const sideOf = (eventTypes: EventType[] | undefined): Party =>
-  EVENT_SIDE[eventTypes?.[0] as EventType] ?? "BUYER";
-
 /**
  * A sample team that passes BR-A06 and BR-A07, for the "fill sample" button, the buyer as contract
  * owner and the supplier as supplier: each milestone is
- * carried out by the party whose documents complete it, the buyer approves the milestones the
- * supplier carries out (never their own), each submits the documents of their side, and both sign,
- * buyer first. Only a suggestion: the drafter edits it and the service checks it again.
+ * carried out by every party with documents on it (a UAT with an invoice by both; one without
+ * documents by the buyer), the buyer approves the milestones only the supplier carries out (never
+ * their own), each submits the documents of their side, and both sign, buyer first. Only a suggestion: the drafter edits it and the service checks it again.
  */
 export function suggestTeam(
   milestones: {
@@ -126,8 +122,13 @@ export function suggestTeam(
   /** The template's signing order; both parties, buyer first, when the draft has none. */
   signerRoles: string[] = ["CONTRACT_OWNER", "SUPPLIER"],
 ): { rows: MemberRow[]; signers: Signer[] } {
+  const sidesOf = (m: { eventTypes?: EventType[] }) =>
+    new Set((m.eventTypes ?? []).map((event) => EVENT_SIDE[event]));
   const by = (party: Party) =>
-    milestones.filter((m) => sideOf(m.eventTypes) === party);
+    milestones.filter((m) => {
+      const sides = sidesOf(m);
+      return sides.size ? sides.has(party) : party === "BUYER";
+    });
   const documents = (party: Party) => [
     ...new Set(
       by(party).flatMap((m) =>
@@ -143,7 +144,7 @@ export function suggestTeam(
         role: "CONTRACT_OWNER",
         executes: by("BUYER").map((m) => m.sequence),
         approves: by("SUPPLIER")
-          .filter((m) => m.approval !== "NONE")
+          .filter((m) => m.approval !== "NONE" && !sidesOf(m).has("BUYER"))
           .map((m) => m.sequence),
         eventTypes: documents("BUYER"),
       },
@@ -233,4 +234,19 @@ export function missingApprovalRoles(
   return APPROVAL_ROLES[policy].filter(
     (role) => !rows.some((row) => row.party === "BUYER" && row.role === role),
   );
+}
+
+/**
+ * Whether a member of `party` may carry out a milestone: one whose documents belong to the other
+ * party is that party's work (a delivery is the supplier's, BR-A06; the service needs someone of
+ * the documents' party on it, 422 EXECUTOR_WRONG_SIDE). Without documents, either party may.
+ */
+export function canExecute(
+  party: Party,
+  milestone: { eventTypes?: EventType[] },
+): boolean {
+  const sides = new Set(
+    (milestone.eventTypes ?? []).map((event) => EVENT_SIDE[event]),
+  );
+  return sides.size === 0 || sides.has(party);
 }

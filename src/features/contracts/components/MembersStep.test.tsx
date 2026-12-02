@@ -143,3 +143,43 @@ describe("members step: approval policy", () => {
     expect(screen.queryByTestId("approval-role-gap")).toBeNull();
   });
 });
+
+describe("members step: who carries out a milestone", () => {
+  const milestones = [
+    {
+      sequence: 1,
+      type: "SIGNING",
+      name: "Ký",
+      eventTypes: ["CONTRACT_SIGNED"],
+    },
+    { sequence: 2, type: "DELIVERY", name: "Giao", eventTypes: ["DELIVERY"] },
+  ] as unknown as Parameters<typeof MembersStep>[0]["milestones"];
+
+  it("greys out a delivery for a buyer member but not the signing milestone", async () => {
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={milestones}
+        members={[
+          { userId: "u-owner", party: "BUYER", duties: [] },
+          {
+            userId: "u-x",
+            party: "SUPPLIER",
+            duties: [{ sequence: 2, duty: "EXECUTOR" }],
+          },
+        ]}
+      />,
+    );
+    const executes = screen.getAllByLabelText("Thực hiện mốc");
+    await user.click(executes[0]);
+    const options = await screen.findAllByRole("option");
+    const list = options[0].closest(".ant-select-dropdown")!;
+    const item = (text: RegExp) =>
+      within(list as HTMLElement)
+        .getByText(text)
+        .closest(".ant-select-item-option");
+    expect(item(/^MS2/)).toHaveClass("ant-select-item-option-disabled");
+    expect(item(/^MS1/)).not.toHaveClass("ant-select-item-option-disabled");
+  });
+});
