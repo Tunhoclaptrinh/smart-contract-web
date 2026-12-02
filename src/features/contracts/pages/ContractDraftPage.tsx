@@ -312,6 +312,8 @@ function ContractDraftPage() {
               milestones={contract.data.milestones}
               members={contract.data.members}
               signers={contract.data.signers}
+              signerRoles={contract.data.templateSnapshot?.signerRoles}
+              templateName={contract.data.templateSnapshot?.name}
               problems={{
                 members: listProblems(issues, "members"),
                 signers: listProblems(issues, "signers"),

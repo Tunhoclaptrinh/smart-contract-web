@@ -381,7 +381,9 @@
       "you": "Bạn · {{name}}",
       "userIdPlaceholder": "Mã người dùng, vd u-supplier",
       "pickMilestones": "Chọn mốc",
-      "pickDocuments": "Chọn chứng từ"
+      "pickDocuments": "Chọn chứng từ",
+      "signersByTemplate": "Mẫu hợp đồng quy định ai ký và thứ tự ký; chọn người cho từng lượt. Người ký phải là thành viên của bên mình.",
+      "signerTurns": "{{count}} lượt ký theo mẫu \"{{name}}\""
     },
     "toReview": "Xem và gửi rà soát"
   },
@@ -420,7 +422,8 @@
     "TOO_LONG": "Tối đa {{max}} ký tự.",
     "INVALID_TRANSITION": "Hợp đồng không còn ở bước cho phép thao tác này. Màn đã tải trạng thái mới nhất.",
     "CONFIRMATION_RESET": "Điều khoản vừa đổi sang bản mới. Hãy đọc lại rồi xác nhận.",
-    "REASON_REQUIRED": "Hãy ghi rõ cần sửa gì."
+    "REASON_REQUIRED": "Hãy ghi rõ cần sửa gì.",
+    "SIGNER_ORDER_MISMATCH": "Người ký chưa đúng thứ tự vai trò ký của mẫu hợp đồng."
   },
   "review": {
     "agreement": {

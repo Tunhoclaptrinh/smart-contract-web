@@ -20,6 +20,7 @@ import {
   MAX_SIGNERS,
   isMemberSigner,
   move,
+  signersForRoles,
   sodClash,
   suggestTeam,
   toMemberRows,
@@ -42,6 +43,10 @@ interface Props {
   milestones: Milestone[];
   members: Member[];
   signers: Signer[];
+  /** The template's signing order ("SUPPLIER;CONTRACT_OWNER"); none on drafts made before it was kept. */
+  signerRoles?: string;
+  /** The template's name, shown with its turns. */
+  templateName?: string;
   problems: { members: Problems; signers: Problems };
   busy: boolean;
   onSubmit: (rows: MemberRow[], signers: Signer[]) => void;
@@ -70,6 +75,8 @@ export function MembersStep({
   milestones,
   members,
   signers,
+  signerRoles,
+  templateName,
   problems,
   busy,
   onSubmit,
@@ -77,10 +84,16 @@ export function MembersStep({
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  const { t: tc } = useTranslation("common");
   const errorText = useErrorText();
   const user = useCurrentUser();
   const [rows, setRows] = useState(() => toMemberRows(members));
-  const [order, setOrder] = useState<Signer[]>(signers);
+  // The template fixes the turns (CodeCash): one per role, in its order; only the people are picked.
+  const roles = signerRoles ? signerRoles.split(";") : [];
+  const fixed = roles.length > 0;
+  const [order, setOrder] = useState<Signer[]>(() =>
+    fixed ? signersForRoles(roles, signers) : signers,
+  );
 
   const memberProblem = (index: number, field: string) =>
     problems.members[index]?.[field];
@@ -108,7 +121,12 @@ export function MembersStep({
     }));
   /** Fills a team that passes BR-A06 and BR-A07; the people already listed stay. */
   const fillSample = () => {
-    const sample = suggestTeam(milestones, user.id, DEMO_SUPPLIER_ID);
+    const sample = suggestTeam(
+      milestones,
+      user.id,
+      DEMO_SUPPLIER_ID,
+      fixed ? roles : undefined,
+    );
     const ids = new Set(sample.rows.map((row) => row.userId));
     setRows((current) => [
       ...sample.rows,
@@ -116,7 +134,9 @@ export function MembersStep({
         (row) => row.userId.trim() && !ids.has(row.userId.trim()),
       ),
     ]);
-    setOrder((current) => (current.length ? current : sample.signers));
+    setOrder((current) =>
+      current.some((signer) => signer.userId) ? current : sample.signers,
+    );
   };
   const who = (userId: string) =>
     userId === user.id
@@ -298,7 +318,9 @@ export function MembersStep({
 
       <StepSection title={t("draft.members.signersTitle")}>
         <Typography.Paragraph type="secondary">
-          {t("draft.members.signersHint")}
+          {fixed
+            ? t("draft.members.signersByTemplate")
+            : t("draft.members.signersHint")}
         </Typography.Paragraph>
         {listAlert(problems.signers)}
         <Space orientation="vertical" size={12} style={{ width: "100%" }}>
@@ -312,14 +334,23 @@ export function MembersStep({
               >
                 {index + 1}
               </span>
-              <Select
-                value={signer.party}
-                options={partyOptions}
-                aria-label={t("draft.members.party")}
-                onChange={(party: Party) =>
-                  changeSigner(index, { party, userId: "" })
-                }
-              />
+              {fixed ? (
+                <span className={styles.role} data-testid="signer-role">
+                  {tc(`roles.${roles[index]}.name`)}
+                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                    {td(`side.${signer.party}`)}
+                  </Typography.Text>
+                </span>
+              ) : (
+                <Select
+                  value={signer.party}
+                  options={partyOptions}
+                  aria-label={t("draft.members.party")}
+                  onChange={(party: Party) =>
+                    changeSigner(index, { party, userId: "" })
+                  }
+                />
+              )}
               <FieldError
                 code={
                   signerProblem(index, "userId") ??
@@ -337,21 +368,26 @@ export function MembersStep({
                   onChange={(userId: string) => changeSigner(index, { userId })}
                 />
               </FieldError>
-              <SignerOrderActions
-                first={index === 0}
-                last={index === order.length - 1}
-                onUp={() => setOrder((current) => move(current, index, -1))}
-                onDown={() => setOrder((current) => move(current, index, 1))}
-                onRemove={() =>
-                  setOrder((current) => current.filter((_, i) => i !== index))
-                }
-              />
+              {fixed ? (
+                <span />
+              ) : (
+                <SignerOrderActions
+                  first={index === 0}
+                  last={index === order.length - 1}
+                  onUp={() => setOrder((current) => move(current, index, -1))}
+                  onDown={() => setOrder((current) => move(current, index, 1))}
+                  onRemove={() =>
+                    setOrder((current) => current.filter((_, i) => i !== index))
+                  }
+                />
+              )}
             </div>
           ))}
           <div className={styles.footer}>
             <Button
               icon={<PlusOutlined />}
-              disabled={order.length >= MAX_SIGNERS}
+              style={fixed ? { visibility: "hidden" } : undefined}
+              disabled={fixed || order.length >= MAX_SIGNERS}
               onClick={() =>
                 setOrder((current) => [
                   ...current,
@@ -363,10 +399,15 @@ export function MembersStep({
               {t("draft.members.addSigner")}
             </Button>
             <Typography.Text type="secondary" data-testid="signer-count">
-              {t("draft.members.signerCount", {
-                count: order.length,
-                max: MAX_SIGNERS,
-              })}
+              {fixed
+                ? t("draft.members.signerTurns", {
+                    count: order.length,
+                    name: templateName,
+                  })
+                : t("draft.members.signerCount", {
+                    count: order.length,
+                    max: MAX_SIGNERS,
+                  })}
             </Typography.Text>
           </div>
         </Space>

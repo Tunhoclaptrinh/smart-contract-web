@@ -381,7 +381,9 @@
       "you": "You · {{name}}",
       "userIdPlaceholder": "User code, e.g. u-supplier",
       "pickMilestones": "Pick milestones",
-      "pickDocuments": "Pick documents"
+      "pickDocuments": "Pick documents",
+      "signersByTemplate": "The contract template sets who signs and in which order; pick the person for each turn. A signer must be a member of their party.",
+      "signerTurns": "{{count}} signing turns of the template \"{{name}}\""
     },
     "toReview": "View and send for review"
   },
@@ -420,7 +422,8 @@
     "TOO_LONG": "At most {{max}} characters.",
     "INVALID_TRANSITION": "The contract is no longer at a step that allows this. The latest state is loaded.",
     "CONFIRMATION_RESET": "The terms just changed to a new version. Read them again, then confirm.",
-    "REASON_REQUIRED": "Say what needs to change."
+    "REASON_REQUIRED": "Say what needs to change.",
+    "SIGNER_ORDER_MISMATCH": "The signers do not follow the template's signing order."
   },
   "review": {
     "agreement": {
