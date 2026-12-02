@@ -13,7 +13,12 @@ import {
   Tabs,
   Typography,
 } from "antd";
-import { EditOutlined, OrderedListOutlined } from "@ant-design/icons";
+import {
+  AuditOutlined,
+  EditOutlined,
+  HighlightOutlined,
+  OrderedListOutlined,
+} from "@ant-design/icons";
 import { PageContainer } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
@@ -57,6 +62,8 @@ function ContractReviewPage() {
   const user = useCurrentUser();
   const canDraft = usePermission("contracts:draft-write");
   const canDigitize = usePermission("contracts:digitize");
+  const canSignSlots = usePermission("contracts:signature-slots");
+  const canVerifySigning = usePermission("signing:verify");
   const queryClient = useQueryClient();
   const nameOf = useOrganizationNames();
   const [problem, setProblem] = useState<Problem>();
@@ -162,6 +169,47 @@ function ContractReviewPage() {
                     data-testid="review-digitize"
                   >
                     {t("digitize.open")}
+                  </Button>
+                ) : null}
+                {party === "BUYER" &&
+                canSignSlots &&
+                data.state === "AGREED" ? (
+                  <Button
+                    icon={<HighlightOutlined />}
+                    onClick={() =>
+                      navigate(
+                        `/contracts/${encodeURIComponent(data.id)}/sign-positions`,
+                      )
+                    }
+                    data-testid="review-sign-positions"
+                  >
+                    {t("review.actions.signPositions")}
+                  </Button>
+                ) : null}
+                {(data.state === "AGREED" || data.state === "SIGNING") &&
+                canVerifySigning ? (
+                  <Button
+                    type="primary"
+                    icon={<HighlightOutlined />}
+                    onClick={() =>
+                      navigate(
+                        `/contracts/${encodeURIComponent(data.id)}/signing`,
+                      )
+                    }
+                    data-testid="review-signing"
+                  >
+                    {t("list.actions.signNow")}
+                  </Button>
+                ) : null}
+                {data.state === "ACTIVE" && canVerifySigning ? (
+                  <Button
+                    icon={<AuditOutlined />}
+                    onClick={() =>
+                      navigate(`/verify/${encodeURIComponent(data.id)}`)
+                    }
+                    data-testid="review-verify"
+                  >
+                    {t("list.actions.verify")}
                   </Button>
                 ) : null}
                 <ReviewActions

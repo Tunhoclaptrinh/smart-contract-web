@@ -2,6 +2,7 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **feat(signing): port CodeCash signing and verification screens** — chuyển nguyên 5 màn ký (`SignaturePositionsPage`, `SigningFlowPage`, `SigningMethodPage`, `SignatureVerificationPage`, `DevicePage`) kèm `ContractSideLayout`, `ContractPreviewPane`, `WizardStepper`, `SignaturePlacementPreview`, `RemoteWaiting`, `SignedPreviewModal` và trang tra cứu công khai `/public/verify`; nối API thật của `btl-backend-signing` (`/signing-sessions/*`, `/documents/*`, `/verifications`, `/public/verify`), giữ nguyên nút huỷ yêu cầu và thiết bị từ xa ở trạng thái khoá kèm chú thích chưa khả dụng; hiển thị tiền qua `<Money>`, áp dụng `withPermission` + `ROUTE_PERMISSIONS`, thêm dịch `vi`/`en`, 34 unit test MSW/Vitest và kịch bản `docs/kich-ban/signing-flow.md`
 - **feat(execution): port CodeCash milestone workspaces** — Khôi phục chi tiết thực hiện, chứng từ và tranh chấp, thêm số việc đến lượt và kịch bản kiểm trên stack.
 - **feat(tv6): chuyển Tổng quan, Toàn vẹn, Ngoại lệ và Hướng dẫn từ CodeCash** — kết nối dữ liệu BTL theo quyền, giữ tiền nguyên đồng và thêm kịch bản kiểm thử bốn màn.
 
