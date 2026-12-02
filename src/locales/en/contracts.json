@@ -609,5 +609,25 @@
       "saved": "Rule set changed."
     },
     "open": "Digitise milestones"
+  },
+  "templates": {
+    "search": "Search code, template name",
+    "saved": "Contract template saved.",
+    "create": "Add a contract template",
+    "edit": "Edit the contract template",
+    "active": "In use",
+    "retired": "Retired",
+    "penaltyValue": "{{grace}} days grace, {{rate}}%/day, cap {{cap}}%",
+    "fields": {
+      "valueVnd": "Default value (VND)",
+      "penalty": "Late penalty",
+      "ruleSet": "Rule set"
+    },
+    "codeHint": "Letters, digits, underscore or hyphen; the template's code, fixed once created.",
+    "codeFixed": "The template code cannot change.",
+    "capHint": "At most the legal cap of 8% (Commercial Law 2005, Article 301).",
+    "signerHint": "Signing order from top to bottom; at most 4 roles.",
+    "ruleSetHint": "A rule set of the same contract type; leave empty for the type's standard one. The system pins the version.",
+    "ruleSetDefault": "The type's standard rule set"
   }
 }

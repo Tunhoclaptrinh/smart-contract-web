@@ -98,6 +98,14 @@ function pages() {
       lazy: () =>
         import("@/features/platform/PermissionMatrixPage").then(asRoute),
     },
+    // Contract templates (TV2, contract service), before the generic administration pages.
+    {
+      path: "/platform/contract-templates",
+      lazy: () =>
+        import("@/features/contracts/pages/ContractTemplatesPage").then(
+          asRoute,
+        ),
+    },
     {
       path: "/platform/:resource?",
       lazy: () => import("@/features/platform/ResourcePage").then(asRoute),

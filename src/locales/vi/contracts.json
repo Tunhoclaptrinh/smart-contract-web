@@ -609,5 +609,25 @@
       "saved": "Đã đổi bộ luật."
     },
     "open": "Số hoá mốc"
+  },
+  "templates": {
+    "search": "Tìm mã, tên mẫu",
+    "saved": "Đã lưu mẫu hợp đồng.",
+    "create": "Thêm mẫu hợp đồng",
+    "edit": "Chỉnh sửa mẫu hợp đồng",
+    "active": "Đang dùng",
+    "retired": "Ngừng dùng",
+    "penaltyValue": "Ân hạn {{grace}} ngày, {{rate}}%/ngày, trần {{cap}}%",
+    "fields": {
+      "valueVnd": "Giá trị mặc định (VND)",
+      "penalty": "Phạt chậm",
+      "ruleSet": "Bộ luật"
+    },
+    "codeHint": "Chữ, số, gạch dưới hoặc gạch ngang; là mã của mẫu, không đổi được sau khi tạo.",
+    "codeFixed": "Mã mẫu không đổi được.",
+    "capHint": "Không quá trần luật định 8% (Luật Thương mại 2005, Điều 301).",
+    "signerHint": "Thứ tự người ký từ trên xuống; tối đa 4 vai trò.",
+    "ruleSetHint": "Bộ luật của cùng loại hợp đồng; để trống thì dùng bộ luật chuẩn của loại. Hệ thống ghim phiên bản.",
+    "ruleSetDefault": "Bộ luật chuẩn của loại"
   }
 }
