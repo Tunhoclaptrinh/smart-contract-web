@@ -481,7 +481,7 @@
       "noPayment": "No late payment terms",
       "version": "Terms version",
       "valueVnd": "{{value}} VND",
-      "ruleSet": "Rule set"
+      "ruleSet": "Milestone rule set"
     },
     "milestones": {
       "title": "Payment milestones",
@@ -607,8 +607,8 @@
     "back": "Back",
     "continue": "Go to the review",
     "ruleSet": {
-      "title": "Rule set",
-      "hint": "The rule set decides how each milestone's payment conditions are checked when the contract runs. Only rule sets of templates of the same contract type can be chosen; the system pins the version.",
+      "title": "Milestone rule set",
+      "hint": "Once the contract runs, each milestone asking for payment is checked against this rule set (documents, lateness, penalty). It follows the contract type; its version is fixed so later rule changes do not affect the contract.",
       "none": "No rule set yet",
       "version": "Version {{version}}",
       "pick": "Pick a rule set",
@@ -628,14 +628,15 @@
     "fields": {
       "valueVnd": "Default value (VND)",
       "penalty": "Late penalty",
-      "ruleSet": "Rule set"
+      "ruleSet": "Milestone rule set"
     },
     "codeHint": "Letters, digits, underscore or hyphen; the template's code, fixed once created.",
     "codeFixed": "The template code cannot change.",
     "capHint": "At most the legal cap of 8% (Commercial Law 2005, Article 301).",
     "signerHint": "Signing order from top to bottom; at most 4 roles.",
-    "ruleSetHint": "A rule set of the same contract type; leave empty for the type's standard one. The system pins the version.",
+    "ruleSetHint": "Pick a rule set of the same contract type; leave empty for the type's standard one. It decides each milestone's payment conditions and late penalty.",
     "ruleSetDefault": "The type's standard rule set",
-    "ruleSetByType": "Follows the contract type: each type has one rule set for now; the system pins the version."
+    "ruleSetByType": "Follows the contract type. Decides whether each milestone may be paid and how much late penalty applies.",
+    "ruleSetTip": "Once the contract runs, each milestone asking for payment is checked against this rule set: documents complete, how late, what penalty. Its version is fixed when both parties agree, so later rule changes do not affect signed contracts."
   }
 }

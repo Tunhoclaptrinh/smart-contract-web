@@ -481,7 +481,7 @@
       "noPayment": "Không có điều khoản trả chậm",
       "version": "Bản điều khoản",
       "valueVnd": "{{value}} VND",
-      "ruleSet": "Bộ luật"
+      "ruleSet": "Bộ luật chấm mốc"
     },
     "milestones": {
       "title": "Mốc thanh toán",
@@ -607,8 +607,8 @@
     "back": "Quay lại",
     "continue": "Sang trang rà soát",
     "ruleSet": {
-      "title": "Bộ luật áp dụng",
-      "hint": "Bộ luật quyết định cách xét điều kiện thanh toán từng mốc khi hợp đồng chạy. Chỉ chọn được bộ luật của mẫu cùng loại hợp đồng; phiên bản do hệ thống ghim.",
+      "title": "Bộ luật chấm mốc",
+      "hint": "Khi hợp đồng chạy, mỗi mốc xin chi tiền được xét theo bộ luật này (đủ chứng từ chưa, trễ hạn, phạt bao nhiêu). Bộ luật đi theo loại hợp đồng; phiên bản được chốt để luật đổi sau này không ảnh hưởng hợp đồng.",
       "none": "Chưa có bộ luật",
       "version": "Phiên bản {{version}}",
       "pick": "Chọn bộ luật",
@@ -628,14 +628,15 @@
     "fields": {
       "valueVnd": "Giá trị mặc định (VND)",
       "penalty": "Phạt chậm",
-      "ruleSet": "Bộ luật"
+      "ruleSet": "Bộ luật chấm mốc"
     },
     "codeHint": "Chữ, số, gạch dưới hoặc gạch ngang; là mã của mẫu, không đổi được sau khi tạo.",
     "codeFixed": "Mã mẫu không đổi được.",
     "capHint": "Không quá trần luật định 8% (Luật Thương mại 2005, Điều 301).",
     "signerHint": "Thứ tự người ký từ trên xuống; tối đa 4 vai trò.",
-    "ruleSetHint": "Bộ luật của cùng loại hợp đồng; để trống thì dùng bộ luật chuẩn của loại. Hệ thống ghim phiên bản.",
+    "ruleSetHint": "Chọn bộ luật cùng loại hợp đồng; để trống thì dùng bộ chuẩn của loại. Dùng để xét điều kiện chi tiền và phạt chậm của từng mốc.",
     "ruleSetDefault": "Bộ luật chuẩn của loại",
-    "ruleSetByType": "Theo loại hợp đồng: mỗi loại hiện có một bộ luật; hệ thống ghim phiên bản."
+    "ruleSetByType": "Tự theo loại hợp đồng. Dùng để xét mỗi mốc đã đủ điều kiện chi tiền chưa và phạt chậm bao nhiêu.",
+    "ruleSetTip": "Khi hợp đồng chạy, mỗi lần một mốc xin chi tiền, hệ thống xét theo bộ luật này: đủ chứng từ chưa, trễ hạn bao lâu, phạt bao nhiêu. Phiên bản được chốt lúc hai bên thống nhất, nên luật đổi sau này không ảnh hưởng hợp đồng đã ký."
   }
 }

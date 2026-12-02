@@ -398,6 +398,7 @@ function ContractTemplatesPage() {
                 <Form.Item
                   name="ruleSetId"
                   label={t("templates.fields.ruleSet")}
+                  tooltip={t("templates.ruleSetTip")}
                 >
                   <RuleSetSelect
                     templates={templates.data?.contractTemplates ?? []}
@@ -469,7 +470,12 @@ function RuleSetSelect({
     const id = value ?? ids[0];
     return (
       <div data-testid="template-rule-set">
-        <Typography.Text strong>{id ? label(id) : "—"}</Typography.Text>
+        {/* The readable name; the code a technical reader may want sits in the tooltip. */}
+        <Tooltip title={id}>
+          <Typography.Text strong>
+            {id ? td(`ruleSet.${id}`, { defaultValue: id }) : "—"}
+          </Typography.Text>
+        </Tooltip>
         {pinnedVersion && id === value ? (
           <Tag bordered={false} color="blue" style={{ marginInlineStart: 8 }}>
             {t("digitize.ruleSet.version", { version: pinnedVersion })}
