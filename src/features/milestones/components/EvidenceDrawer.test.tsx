@@ -8,7 +8,7 @@ import {
   EvidenceViewerButton,
   InvoiceCard,
   type EvidenceEvent,
-} from "./EvidenceViewer";
+} from "./EvidenceDrawer";
 
 const invoiceEvent: EvidenceEvent = {
   id: "EV1",

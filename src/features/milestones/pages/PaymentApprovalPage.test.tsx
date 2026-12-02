@@ -212,6 +212,77 @@ describe("payment approval: one milestone", () => {
   });
 });
 
+describe("payment approval: the journey and the blocks of the old screen", () => {
+  it("draws the journey from execution, with the approval stage pointing at this screen", async () => {
+    execution();
+    server.use(http.get("*/api/v1/payment-orders", () => ok(page())));
+    openMilestone();
+    const nav = await screen.findByTestId("milestone-journey");
+    expect(nav.querySelector("[aria-current='page']")).toHaveTextContent(
+      /Phê duyệt/,
+    );
+    expect(screen.queryByTestId("milestone-journey-unavailable")).toBeNull();
+    // The other stages keep their execution screens.
+    expect(
+      within(nav)
+        .getByText(/^Chứng từ$/)
+        .closest("a"),
+    ).toHaveAttribute("href", "/submissions/MS0412");
+  });
+
+  it.each([
+    ["execution answers", () => execution()],
+    ["execution is down", () => executionDown()],
+  ])("keeps every block of the screen when %s", async (_name, setup) => {
+    setup();
+    server.use(http.get("*/api/v1/payment-orders", () => ok(page())));
+    openMilestone();
+    expect(await screen.findByTestId("vote-locked")).toBeInTheDocument();
+    expect(screen.getByTestId("create-payment-order")).toBeInTheDocument();
+    expect(screen.getByTestId("create-locked")).toBeInTheDocument();
+    for (const id of ["vote-reject", "vote-request-info", "approve-payment"])
+      expect(screen.getByTestId(id)).toBeDisabled();
+    for (const text of [
+      /Kết quả nếu bạn phê duyệt/,
+      /Danh sách bằng chứng của mốc chưa có API/,
+      /Tiến độ phê duyệt theo vai trò chưa có API/,
+      /Lập lệnh chi/,
+    ])
+      expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+  });
+
+  it("shows the journey without data, not nothing, when execution is down", async () => {
+    executionDown();
+    server.use(http.get("*/api/v1/payment-orders", () => ok(page())));
+    openMilestone();
+    const nav = await screen.findByTestId("milestone-journey-unavailable");
+    expect(within(nav).getAllByText("Chưa có dữ liệu")).toHaveLength(5);
+    expect(screen.queryByTestId("milestone-journey")).toBeNull();
+  });
+
+  it("calls only APIs the backend contract has: no approval, workflow or decision route", async () => {
+    execution();
+    const urls: string[] = [];
+    const listener = ({ request }: { request: Request }) => {
+      urls.push(`${request.method} ${new URL(request.url).pathname}`);
+    };
+    server.events.on("request:start", listener);
+    server.use(http.get("*/api/v1/payment-orders", () => ok(page())));
+    openMilestone();
+    await screen.findByTestId("vote-locked");
+    for (const id of ["vote-reject", "vote-request-info", "approve-payment"])
+      await userEvent.click(screen.getByTestId(id));
+    await userEvent.click(screen.getByTestId("create-payment-order"));
+    server.events.removeListener("request:start", listener);
+    expect(urls.filter((u) => !u.startsWith("GET "))).toEqual([]);
+    expect(
+      urls.filter((u) =>
+        /workflow|approval|vote|decisions|evaluations|rule-sets/.test(u),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("payment approval: permissions", () => {
   it("shows no payment data and makes no payment call without payments:transfer", async () => {
     let called = 0;

@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { matchPath } from "react-router-dom";
 import {
   AuditOutlined,
   CheckSquareOutlined,
@@ -136,6 +137,7 @@ const executionTasks: NavItem = {
   to: "/tasks",
   icon: CheckSquareOutlined,
   labelKey: "nav.tasks",
+  badge: true,
 };
 
 /** Payment approval and payment orders (TV5, payment service). */
@@ -197,6 +199,7 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/execution/contracts", "contracts:read"],
   ["/submissions", "contracts:read"],
   ["/contracts/new", "contracts:draft-write"],
+  ["/contracts/:contractId/milestones/:no/dispute", "disputes:read"],
   ["/contracts", "contracts:read"],
   ["/account/invite", "users:create"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [
@@ -207,8 +210,8 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
 
 /** Whether the signed-in user may open a screen: the first (most specific) matching entry decides. */
 export function routeAllowed(path: string, permissions: readonly string[]) {
-  const entry = ROUTE_PERMISSIONS.find(
-    ([prefix]) => path === prefix || path.startsWith(`${prefix}/`),
+  const entry = ROUTE_PERMISSIONS.find(([prefix]) =>
+    matchPath({ path: prefix, end: false }, path),
   );
   return !entry || permissions.includes(entry[1]);
 }

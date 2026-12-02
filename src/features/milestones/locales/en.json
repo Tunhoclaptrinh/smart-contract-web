@@ -1,7 +1,4 @@
 {
-  "common": {
-    "pdf": "PDF"
-  },
   "approve": {
     "title": "Payment approval · Milestone {{no}} · {{name}}",
     "proposal": {
@@ -53,28 +50,6 @@
     "due": "Payment due",
     "interest": "Late-payment interest",
     "total": "Total to transfer"
-  },
-  "journey": {
-    "label": "Milestone steps",
-    "stage": {
-      "evidence": "Evidence",
-      "approval": "Approval",
-      "dispute": "Dispute",
-      "decision": "Decision",
-      "payment": "Payment"
-    },
-    "evidenceCount": "{{done}}/{{total}} met",
-    "approvalCount": "{{done}}/{{quorum}} roles",
-    "disputeOpen_one": "{{count}} open",
-    "disputeOpen_other": "{{count}} open",
-    "disputeNone": "No open dispute",
-    "paymentDone": "Paid",
-    "paymentWaiting": "Awaiting approval",
-    "pendingCount": "{{done}}/{{total}} done",
-    "approvalUnknown": "No approval API yet",
-    "decisionUnknown": "No decision yet",
-    "none": "No data yet",
-    "paymentStage": "Payment order tracking"
   },
   "invoice": {
     "form": {
@@ -216,47 +191,5 @@
       "NETWORK": "The server cannot be reached. Check the network and try again.",
       "UNKNOWN": "That did not work. Try again later."
     }
-  },
-  "pending": {
-    "title": "What is left before this milestone can be paid",
-    "summary": "{{blocking}} blocking · {{waiting}} later",
-    "nothing": "Nothing left: the milestone is closed.",
-    "showDone_one": "{{count}} item done",
-    "showDone_other": "{{count}} items done",
-    "hideDone": "Hide done items",
-    "hint": {
-      "BLOCKING": "The milestone is held because of this.",
-      "WAITING": "Needed once the blocking items are done.",
-      "DONE": "Met."
-    },
-    "field": {
-      "party": "Party to act",
-      "role": "Role",
-      "people": "Who can do it",
-      "rule": "Related rule",
-      "waited": "Waiting for",
-      "deadline": "Deadline",
-      "done": "Done",
-      "progress": "Approval progress",
-      "grace": "Grace ends"
-    },
-    "noPeople": "No account holds this role yet",
-    "ruleValue": "Rule {{priority}} · {{reason}}",
-    "waited_one": "{{count}} day",
-    "waited_other": "{{count}} days",
-    "waitedToday": "since today",
-    "waitedShort_one": "waiting {{count}} day",
-    "waitedShort_other": "waiting {{count}} days",
-    "due": "Due {{date}}",
-    "overdue_one": "{{count}} day overdue",
-    "overdue_other": "{{count}} days overdue",
-    "doneBy": "{{name}} · {{at}}",
-    "progress": "{{done}}/{{quorum}} roles approved",
-    "waitingOn": "Waiting for:",
-    "whoActs": "Who is it waiting for?",
-    "nobodyWaiting": "Nobody",
-    "loading": "Loading…",
-    "graceUntil": "grace until {{date}}",
-    "open": "Open the screen"
   }
 }

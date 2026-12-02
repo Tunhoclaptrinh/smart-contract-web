@@ -18,12 +18,13 @@ import { ToneTag } from "@/shared/ui/ToneTag";
 import type { PendingItem } from "../api";
 import { useMilestoneRef } from "../hooks/useMilestoneRef";
 import { ContractSideLayout } from "../components/ContractSideLayout";
+import { JourneyUnavailable } from "../components/JourneyUnavailable";
 import { MilestoneJourney } from "../components/MilestoneJourney";
 import { PaymentInstructionPanel } from "../components/PaymentInstructionPanel";
 import {
   EvidenceViewerButton,
   type EvidenceEvent,
-} from "../components/EvidenceViewer";
+} from "../components/EvidenceDrawer";
 import { PdfTile } from "../components/PdfTile";
 import {
   createPaymentOrder,
@@ -345,11 +346,18 @@ function ApprovalWorkspace({
         </>
       }
       nav={
-        <MilestoneJourney
-          contractId={contractId}
-          sequence={sequence}
-          current="approval"
-        />
+        detail ? (
+          <MilestoneJourney
+            milestone={detail}
+            current="approval"
+            // The approval stage belongs to this screen, not to the execution one.
+            links={{
+              approval: `/approvals/${encodeURIComponent(contractId)}/${sequence}`,
+            }}
+          />
+        ) : (
+          <JourneyUnavailable current="approval" />
+        )
       }
     >
       {execution.isError || !detail || !milestoneId ? (

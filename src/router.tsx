@@ -112,6 +112,17 @@ function pages() {
       lazy: () =>
         import("@/features/milestones/pages/PaymentApprovalPage").then(asRoute),
     },
+    {
+      path: "/submissions/:contractId/:no",
+      lazy: () =>
+        import("@/features/milestones/pages/EvidenceSubmissionPage").then(
+          asRoute,
+        ),
+    },
+    {
+      path: "/contracts/:contractId/milestones/:no/dispute",
+      lazy: () => import("@/features/disputes/pages/DisputePage").then(asRoute),
+    },
     // Platform base: the generic CRUD screen for every resource and the permission matrix.
     // Business screens are added here, one lazy route each, as they are moved in.
     {
