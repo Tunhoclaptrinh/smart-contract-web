@@ -101,6 +101,8 @@ export async function getDashboard(
     execution: execution && {
       ...summarize(execution.contracts, execution.milestones, today),
       capped: execution.capped,
+      records: execution.contracts,
+      milestoneRecords: execution.milestones,
     },
     unread: overview.unreadNotifications,
     notifications: notifications.items,
