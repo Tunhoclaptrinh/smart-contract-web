@@ -628,6 +628,7 @@
     "capHint": "At most the legal cap of 8% (Commercial Law 2005, Article 301).",
     "signerHint": "Signing order from top to bottom; at most 4 roles.",
     "ruleSetHint": "A rule set of the same contract type; leave empty for the type's standard one. The system pins the version.",
-    "ruleSetDefault": "The type's standard rule set"
+    "ruleSetDefault": "The type's standard rule set",
+    "ruleSetByType": "Follows the contract type: each type has one rule set for now; the system pins the version."
   }
 }

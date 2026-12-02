@@ -138,6 +138,14 @@ describe("contract templates", () => {
     );
     const cap = await screen.findByTestId("template-cap");
     expect(screen.getByTestId("template-code")).toBeDisabled();
+    // One rule set for goods: shown with its pinned version, nothing to choose.
+    expect(screen.getByTestId("template-rule-set")).toHaveTextContent(
+      "Hàng hoá tiêu chuẩn · R_GOODS_STD",
+    );
+    expect(screen.getByTestId("template-rule-set")).toHaveTextContent(
+      "Phiên bản 1.0.0",
+    );
+    expect(screen.queryByRole("combobox", { name: "Bộ luật" })).toBeNull();
     await user.clear(cap);
     await user.type(cap, "9");
     await user.click(screen.getByRole("button", { name: /Lưu/ }));

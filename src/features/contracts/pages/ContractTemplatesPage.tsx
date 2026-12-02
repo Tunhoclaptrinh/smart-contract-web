@@ -398,10 +398,10 @@ function ContractTemplatesPage() {
                 <Form.Item
                   name="ruleSetId"
                   label={t("templates.fields.ruleSet")}
-                  extra={t("templates.ruleSetHint")}
                 >
                   <RuleSetSelect
                     templates={templates.data?.contractTemplates ?? []}
+                    pinnedVersion={editor?.ruleSetVersion}
                   />
                 </Form.Item>
               </Col>
@@ -447,10 +447,13 @@ function ContractTemplatesPage() {
  */
 function RuleSetSelect({
   templates,
+  pinnedVersion,
   value,
   onChange,
 }: {
   templates: ContractTemplate[];
+  /** The version the service pinned on the template being edited, if any. */
+  pinnedVersion?: string;
   value?: string;
   onChange?: (value: string) => void;
 }) {
@@ -459,19 +462,42 @@ function RuleSetSelect({
   // Follows the type picked in the same form.
   const type = Form.useWatch<ContractType | undefined>("contractType");
   const ids = type ? ruleSetChoices(type, templates) : [];
+  const label = (id: string) =>
+    `${td(`ruleSet.${id}`, { defaultValue: id })} · ${id}`;
+  // One rule set for the type (the usual case): nothing to choose, so it is shown, not asked.
+  if (ids.length <= 1) {
+    const id = value ?? ids[0];
+    return (
+      <div data-testid="template-rule-set">
+        <Typography.Text strong>{id ? label(id) : "—"}</Typography.Text>
+        {pinnedVersion && id === value ? (
+          <Tag bordered={false} color="blue" style={{ marginInlineStart: 8 }}>
+            {t("digitize.ruleSet.version", { version: pinnedVersion })}
+          </Tag>
+        ) : null}
+        <div>
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+            {t("templates.ruleSetByType")}
+          </Typography.Text>
+        </div>
+      </div>
+    );
+  }
   return (
-    <Select
-      value={value}
-      onChange={onChange}
-      allowClear
-      placeholder={t("templates.ruleSetDefault")}
-      aria-label={t("templates.fields.ruleSet")}
-      options={ids.map((id) => ({
-        value: id,
-        label: `${td(`ruleSet.${id}`, { defaultValue: id })} · ${id}`,
-      }))}
-      data-testid="template-rule-set"
-    />
+    <>
+      <Select
+        value={value}
+        onChange={onChange}
+        allowClear
+        placeholder={t("templates.ruleSetDefault")}
+        aria-label={t("templates.fields.ruleSet")}
+        options={ids.map((id) => ({ value: id, label: label(id) }))}
+        data-testid="template-rule-set"
+      />
+      <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+        {t("templates.ruleSetHint")}
+      </Typography.Text>
+    </>
   );
 }
 

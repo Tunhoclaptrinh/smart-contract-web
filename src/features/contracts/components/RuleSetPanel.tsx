@@ -75,7 +75,9 @@ export function RuleSetPanel({
           title={errorText(problemOf(save.error).code)}
         />
       ) : null}
-      {locked ? null : (
+      {/* Nothing to choose when the type has one rule set: the current one is all there is. */}
+      {locked ||
+      (options.length <= 1 && options[0] === contract.ruleSetId) ? null : (
         <Space wrap>
           <Select
             value={chosen}

@@ -628,6 +628,7 @@
     "capHint": "Không quá trần luật định 8% (Luật Thương mại 2005, Điều 301).",
     "signerHint": "Thứ tự người ký từ trên xuống; tối đa 4 vai trò.",
     "ruleSetHint": "Bộ luật của cùng loại hợp đồng; để trống thì dùng bộ luật chuẩn của loại. Hệ thống ghim phiên bản.",
-    "ruleSetDefault": "Bộ luật chuẩn của loại"
+    "ruleSetDefault": "Bộ luật chuẩn của loại",
+    "ruleSetByType": "Theo loại hợp đồng: mỗi loại hiện có một bộ luật; hệ thống ghim phiên bản."
   }
 }
