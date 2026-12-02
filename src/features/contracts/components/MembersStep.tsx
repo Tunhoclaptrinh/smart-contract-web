@@ -11,13 +11,17 @@ import {
   Typography,
 } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { useCurrentUser } from "@/shared/auth/session";
+import { DemoFillButton } from "@/shared/ui/DemoFillButton";
 import { SignerOrderActions } from "@/shared/ui/SignerOrderActions";
 import { useErrorText } from "../lib/errorText";
 import {
+  EVENT_SIDE,
   MAX_SIGNERS,
   isMemberSigner,
   move,
   sodClash,
+  suggestTeam,
   toMemberRows,
   type MemberRow,
 } from "../lib/members";
@@ -46,6 +50,8 @@ interface Props {
 }
 
 const PARTIES: Party[] = ["BUYER", "SUPPLIER"];
+/** The supplier account of the demo data, proposed by the sample button. */
+const DEMO_SUPPLIER_ID = "u-supplier";
 const emptyMember = (): MemberRow => ({
   userId: "",
   party: "SUPPLIER",
@@ -72,6 +78,7 @@ export function MembersStep({
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
   const errorText = useErrorText();
+  const user = useCurrentUser();
   const [rows, setRows] = useState(() => toMemberRows(members));
   const [order, setOrder] = useState<Signer[]>(signers);
 
@@ -89,24 +96,49 @@ export function MembersStep({
         i === index ? { ...signer, ...patch } : signer,
       ),
     );
+  // "MS2 · Giao hàng": the milestone as the drafter knows it, not a bare number.
   const sequenceOptions = (taken: number[]) =>
     milestones.map((m) => ({
       value: m.sequence,
-      label: t("draft.members.milestoneNo", { no: m.sequence }),
+      label: t("draft.members.milestoneLabel", {
+        no: m.sequence,
+        name: td(`milestoneType.${m.type}`, { defaultValue: m.name }),
+      }),
       disabled: taken.includes(m.sequence),
     }));
+  /** Fills a team that passes BR-A06 and BR-A07; the people already listed stay. */
+  const fillSample = () => {
+    const sample = suggestTeam(milestones, user.id, DEMO_SUPPLIER_ID);
+    const ids = new Set(sample.rows.map((row) => row.userId));
+    setRows((current) => [
+      ...sample.rows,
+      ...current.filter(
+        (row) => row.userId.trim() && !ids.has(row.userId.trim()),
+      ),
+    ]);
+    setOrder((current) => (current.length ? current : sample.signers));
+  };
+  const who = (userId: string) =>
+    userId === user.id
+      ? t("draft.members.you", { name: user.displayName })
+      : userId;
   const partyOptions = PARTIES.map((value) => ({
     value,
     label: td(`side.${value}`),
   }));
-  const eventOptions = EVENT_TYPES.map((value) => ({
-    value,
-    label: td(`eventType.${value}`),
-  }));
+  // Only the documents of the member's own party (BR-A06): a wrong side cannot be picked.
+  const eventOptions = (party: Party) =>
+    EVENT_TYPES.filter((value) => EVENT_SIDE[value] === party).map((value) => ({
+      value,
+      label: td(`eventType.${value}`),
+    }));
   const membersOf = (party: Party) =>
     rows
       .filter((row) => row.party === party && row.userId.trim())
-      .map((row) => ({ value: row.userId.trim(), label: row.userId.trim() }));
+      .map((row) => ({
+        value: row.userId.trim(),
+        label: who(row.userId.trim()),
+      }));
   const listAlert = (list: Problems) => {
     const text = errorText(list[-1]?.row);
     return text ? (
@@ -119,8 +151,12 @@ export function MembersStep({
       <Alert type="info" showIcon title={t("draft.members.intro")} />
 
       <StepSection title={t("draft.members.membersTitle")}>
+        <Flex justify="flex-end" style={{ marginTop: -36, marginBottom: 8 }}>
+          <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
+        </Flex>
         {listAlert(problems.members)}
         <Table<MemberRow>
+          size="small"
           rowKey={(_, index) => String(index)}
           dataSource={rows}
           pagination={false}
@@ -129,16 +165,22 @@ export function MembersStep({
             {
               key: "userId",
               title: t("draft.members.userId"),
-              width: 170,
+              width: 190,
               render: (_, row, index) => (
                 <FieldError code={memberProblem(index, "userId")}>
                   <Input
                     value={row.userId}
+                    placeholder={t("draft.members.userIdPlaceholder")}
                     aria-label={t("draft.members.userId")}
                     onChange={(e) =>
                       changeMember(index, { userId: e.target.value })
                     }
                   />
+                  {row.userId.trim() === user.id ? (
+                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                      {who(user.id)}
+                    </Typography.Text>
+                  ) : null}
                 </FieldError>
               ),
             },
@@ -152,18 +194,27 @@ export function MembersStep({
                   options={partyOptions}
                   aria-label={t("draft.members.party")}
                   style={{ width: "100%" }}
-                  onChange={(party) => changeMember(index, { party })}
+                  // Documents of the other party no longer fit (BR-A06).
+                  onChange={(party: Party) =>
+                    changeMember(index, {
+                      party,
+                      eventTypes: row.eventTypes.filter(
+                        (event) => EVENT_SIDE[event] === party,
+                      ),
+                    })
+                  }
                 />
               ),
             },
             {
               key: "executes",
               title: t("draft.members.executes"),
-              width: 200,
+              width: 230,
               render: (_, row, index) => (
                 <Select
                   mode="multiple"
                   value={row.executes}
+                  placeholder={t("draft.members.pickMilestones")}
                   options={sequenceOptions(row.approves)}
                   aria-label={t("draft.members.executes")}
                   style={{ width: "100%" }}
@@ -187,6 +238,7 @@ export function MembersStep({
                   <Select
                     mode="multiple"
                     value={row.approves}
+                    placeholder={t("draft.members.pickMilestones")}
                     options={sequenceOptions(row.executes)}
                     aria-label={t("draft.members.approves")}
                     style={{ width: "100%" }}
@@ -208,7 +260,8 @@ export function MembersStep({
                     value={row.eventTypes}
                     aria-label={t("draft.members.eventTypes")}
                     style={{ width: "100%" }}
-                    options={eventOptions}
+                    placeholder={t("draft.members.pickDocuments")}
+                    options={eventOptions(row.party)}
                     onChange={(eventTypes) =>
                       changeMember(index, { eventTypes })
                     }

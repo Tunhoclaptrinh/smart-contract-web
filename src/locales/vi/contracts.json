@@ -376,7 +376,12 @@
       "save": "Lưu thành viên & người ký",
       "signerOrder": "Lượt ký {{order}}",
       "signerPick": "Chọn thành viên ký",
-      "signerCount": "{{count}}/{{max}} người ký"
+      "signerCount": "{{count}}/{{max}} người ký",
+      "milestoneLabel": "MS{{no}} · {{name}}",
+      "you": "Bạn · {{name}}",
+      "userIdPlaceholder": "Mã người dùng, vd u-supplier",
+      "pickMilestones": "Chọn mốc",
+      "pickDocuments": "Chọn chứng từ"
     },
     "toReview": "Xem và gửi rà soát"
   },
@@ -426,7 +431,8 @@
       "waiting": "Chưa xác nhận",
       "notSent": "Chưa gửi rà soát",
       "agreed": "Hai bên đã thống nhất điều khoản bản {{version}}.",
-      "hint": "Mỗi lần sửa điều khoản, các xác nhận cũ bị huỷ và hai bên xác nhận lại."
+      "hint": "Mỗi lần sửa điều khoản, các xác nhận cũ bị huỷ và hai bên xác nhận lại.",
+      "draftHint": "Bản nháp chưa gửi: gửi rà soát để bên bán xem, rồi hai bên lần lượt xác nhận điều khoản."
     },
     "actions": {
       "SUBMIT_REVIEW": "Gửi bên bán rà soát",

@@ -376,7 +376,12 @@
       "save": "Save members & signers",
       "signerOrder": "Signing turn {{order}}",
       "signerPick": "Pick the member who signs",
-      "signerCount": "{{count}}/{{max}} signers"
+      "signerCount": "{{count}}/{{max}} signers",
+      "milestoneLabel": "MS{{no}} · {{name}}",
+      "you": "You · {{name}}",
+      "userIdPlaceholder": "User code, e.g. u-supplier",
+      "pickMilestones": "Pick milestones",
+      "pickDocuments": "Pick documents"
     },
     "toReview": "View and send for review"
   },
@@ -426,7 +431,8 @@
       "waiting": "Not confirmed yet",
       "notSent": "Not sent for review",
       "agreed": "Both parties agreed on the terms of version {{version}}.",
-      "hint": "Any change to the terms voids the confirmations; both parties confirm again."
+      "hint": "Any change to the terms voids the confirmations; both parties confirm again.",
+      "draftHint": "Not sent yet: send it for review so the supplier sees it, then both parties confirm the terms."
     },
     "actions": {
       "SUBMIT_REVIEW": "Send to the supplier for review",
