@@ -74,6 +74,11 @@ export default defineConfig({
     // Component and hook tests run in a browser-like DOM; pure helpers need none.
     environment: "jsdom",
     testTimeout: 15_000,
+    // A lazy route chunk can finish loading after its test and the environment are gone; the
+    // import then fails with a teardown error that no test can handle. Every other error counts.
+    onUnhandledError(error) {
+      if (error.name === "EnvironmentTeardownError") return false;
+    },
     include: ["src/**/*.test.{ts,tsx}"],
     setupFiles: ["src/test/setup.ts"],
     coverage: {
