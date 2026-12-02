@@ -1,6 +1,6 @@
 # Diff stat từng tệp đối chiếu
 
-Lệnh mỗi mục: `git diff --no-index --stat <tệp nguồn cũ> <tệp đích>`. Mã thoát 1 là có khác biệt, không phải lỗi kiểm tra.
+Lệnh mỗi mục: `git diff --no-index --stat <tệp nguồn cũ> <tệp đích>`. Exit 1 nghĩa là có khác biệt. Tệp BTL được bảo vệ vẫn được đối chiếu, không chép đè.
 
 ### `components/DueCalendar.module.css`
 
@@ -84,6 +84,28 @@ Lệnh mỗi mục: `git diff --no-index --stat <tệp nguồn cũ> <tệp đíc
 ### `pages/DashboardPage.tsx`
 
 ```text
-.../src/features/dashboard/pages/DashboardPage.tsx | 1054 +++++++++++---------
- 1 file changed, 605 insertions(+), 449 deletions(-)
+.../src/features/dashboard/pages/DashboardPage.tsx | 1065 +++++++++++---------
+ 1 file changed, 613 insertions(+), 452 deletions(-)
+```
+
+### Toàn thư mục
+
+```text
+.../src/features/dashboard/api.test.ts}            |   60 ++
+ .../src/features/dashboard/api.ts}                 |  132 +++
+ .../features/dashboard/components/DueCalendar.tsx  |   18 +-
+ .../dashboard/components/WelcomeBanner.tsx         |  114 +--
+ .../src/features/dashboard/components/charts.tsx   |    4 +-
+ .../src/features/dashboard/lib/months.test.ts      |   46 +-
+ .../src/features/dashboard/lib/months.ts           |   36 +-
+ .../src/features/dashboard/lib/overview.test.ts}   |   62 ++
+ .../src/features/dashboard/lib/overview.ts}        |  133 +++
+ .../dashboard/lib/report-unavailable.test.ts}      |   26 +
+ .../src/features/dashboard/lib/report.test.ts      |   40 +-
+ .../src/features/dashboard/lib/report.ts           |   53 +-
+ .../dashboard/pages/DashboardPage.test.tsx}        |  145 +++
+ .../src/features/dashboard/pages/DashboardPage.tsx | 1065 +++++++++++---------
+ .../src/features/dashboard/test/fixtures.ts}       |   35 +
+ .../features/dashboard/tools/visual-server.mjs}    |  402 ++++++++
+ 16 files changed, 1779 insertions(+), 592 deletions(-)
 ```

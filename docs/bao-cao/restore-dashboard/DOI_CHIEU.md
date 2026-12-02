@@ -16,6 +16,6 @@ Baseline `879fdc4`; số dòng là trước/sau khi hợp nhất. Mọi tệp c�
 | `lib/report.test.ts` | 100 | 0 | 100 | chép khung, đổi API/tiền/quyền/i18n | Money/chuỗi đồng nguyên; API thật nếu có; i18n; quyền; lỗi RFC 9457 |
 | `lib/report.ts` | 98 | 0 | 93 | chép khung, đổi API/tiền/quyền/i18n | Money/chuỗi đồng nguyên; API thật nếu có; i18n; quyền; lỗi RFC 9457 |
 | `pages/DashboardPage.module.css` | 460 | 460 | 460 | đủ, nguyên văn | Money/chuỗi đồng nguyên; API thật nếu có; i18n; quyền; lỗi RFC 9457 |
-| `pages/DashboardPage.tsx` | 877 | 266 | 1033 | chép khung, đổi API/tiền/quyền/i18n | API thật, quyền ma trận; lỗi tải task; KPI execution/unread; ước tính lịch; Money/BigInt; query refresh cả task; 390 px/a11y |
+| `pages/DashboardPage.tsx` | 877 | 266 | 1038 | chép khung, đổi API/tiền/quyền/i18n | API thật, quyền ma trận; lỗi tải task; KPI execution/unread; ước tính lịch; Money/BigInt; query refresh cả task; 390 px/a11y |
 
 Các phần bổ sung chỉ có ở BTL (api.ts, test, test fixture, công cụ chụp, các Execution* để giữ hành vi) được giữ; không xóa test. Xem CHECKLIST.md cho từng cột/tab/panel và nguồn dữ liệu.

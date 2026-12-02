@@ -20,3 +20,7 @@
 | Test cũ | Giữ tất cả | Chép thêm hai test report, hai test tháng; thêm hồi quy thiếu nguồn/quyền/lỗi và tương tác |
 
 Không suy diễn bộ luật/tiền/đánh giá ở trình duyệt. Các lệnh gọi thật nằm ở api.ts và API audit/tasks đang có; endpoint tổng hợp quyết định, nguyên nhân giữ tiền, tổng thanh toán và POST audit export chưa có. Không gửi request tới endpoint giả.
+
+Bổ sung kiểm tra liên kết: audit tổng quát hoạt động; audit theo hợp đồng bị chặn vì màn audit hiện chưa nhận bộ lọc hợp đồng. Không thay đổi feature audit. Nút xác minh chưa có route nên giữ trạng thái chưa khả dụng.
+
+Inbox BTL chưa hỗ trợ bộ lọc dueMonth; chú thích biểu đồ tháng ghi rõ giới hạn này. Khi task request lỗi, KPI không bị biến thành 0 và thông báo lỗi được giữ.

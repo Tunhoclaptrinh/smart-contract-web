@@ -1,0 +1,23 @@
+{
+  "name": "restore-dashboard-guest-vi",
+  "login": null,
+  "lang": "vi",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "steps": [
+    {
+      "goto": "/dashboard"
+    },
+    {
+      "waitFor": "css=input[type=\"password\"]"
+    },
+    {
+      "expectText": "Đăng nhập"
+    },
+    {
+      "screenshot": "login-required"
+    }
+  ]
+}
