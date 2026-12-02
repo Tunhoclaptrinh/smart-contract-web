@@ -2,17 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Alert,
-  App,
-  Button,
-  Col,
-  Flex,
-  Row,
-  Space,
-  Tabs,
-  Typography,
-} from "antd";
+import { Alert, App, Button, Col, Row, Space, Tabs, Typography } from "antd";
 import { EditOutlined, OrderedListOutlined } from "@ant-design/icons";
 import { PageContainer } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
@@ -99,13 +89,61 @@ function ContractReviewPage() {
     !!data && party === "BUYER" && canDraft && isEditableDraft(data.state);
   const codes = [...new Set((problem?.issues ?? []).map((item) => item.code))];
 
+  // The page's steps: the main one (send, confirm) in colour, editing beside it.
+  const headerActions = data ? (
+    <Space wrap>
+      {editable ? (
+        <Button
+          icon={<EditOutlined />}
+          onClick={() =>
+            navigate(
+              `/contracts/new?draft=${encodeURIComponent(data.id)}&step=0`,
+            )
+          }
+          data-testid="review-edit"
+        >
+          {t("review.actions.edit")}
+        </Button>
+      ) : null}
+      {party === "BUYER" && canDigitize ? (
+        <Button
+          icon={<OrderedListOutlined />}
+          onClick={() =>
+            navigate(`/contracts/${encodeURIComponent(data.id)}/digitize`)
+          }
+          data-testid="review-digitize"
+        >
+          {t("digitize.open")}
+        </Button>
+      ) : null}
+      <ReviewActions
+        actions={actions}
+        version={data.version}
+        busy={step.isPending ? step.variables?.action : undefined}
+        onAct={(action, version, reason) =>
+          step.mutateAsync({ action, version, reason })
+        }
+      />
+    </Space>
+  ) : null;
+
   return (
     <AppPage
       active="contracts"
       breadcrumb={[
         { label: t("breadcrumb.contracts"), to: "/contracts" },
-        { label: data?.code ?? t("breadcrumb.review") },
+        {
+          label: data ? `${data.code} · ${data.title}` : t("breadcrumb.review"),
+        },
       ]}
+      tags={
+        data ? (
+          <ToneTag tone={STATE_TONE[data.state]}>
+            {t(`status.${data.state}`)}
+          </ToneTag>
+        ) : null
+      }
+      extra={headerActions}
     >
       <PageContainer>
         {/* A failed reload keeps the page shown; only a first load that failed replaces it. */}
@@ -120,60 +158,10 @@ function ContractReviewPage() {
           <PageState kind="loading" />
         ) : (
           <Space orientation="vertical" size={20} style={{ width: "100%" }}>
-            <Flex justify="space-between" align="flex-start" gap={16} wrap>
-              <Space orientation="vertical" size={4}>
-                <Space size={12} wrap>
-                  <Typography.Title level={4} style={{ margin: 0 }}>
-                    {data.code} · {data.title}
-                  </Typography.Title>
-                  <ToneTag tone={STATE_TONE[data.state]}>
-                    {t(`status.${data.state}`)}
-                  </ToneTag>
-                </Space>
-                <Typography.Text type="secondary">
-                  {t("review.parties", {
-                    buyer,
-                    supplier: supplierLabel,
-                  })}
-                </Typography.Text>
-              </Space>
-              <Space wrap>
-                {editable ? (
-                  <Button
-                    icon={<EditOutlined />}
-                    onClick={() =>
-                      navigate(
-                        `/contracts/new?draft=${encodeURIComponent(data.id)}&step=0`,
-                      )
-                    }
-                    data-testid="review-edit"
-                  >
-                    {t("review.actions.edit")}
-                  </Button>
-                ) : null}
-                {party === "BUYER" && canDigitize ? (
-                  <Button
-                    icon={<OrderedListOutlined />}
-                    onClick={() =>
-                      navigate(
-                        `/contracts/${encodeURIComponent(data.id)}/digitize`,
-                      )
-                    }
-                    data-testid="review-digitize"
-                  >
-                    {t("digitize.open")}
-                  </Button>
-                ) : null}
-                <ReviewActions
-                  actions={actions}
-                  version={data.version}
-                  busy={step.isPending ? step.variables?.action : undefined}
-                  onAct={(action, version, reason) =>
-                    step.mutateAsync({ action, version, reason })
-                  }
-                />
-              </Space>
-            </Flex>
+            {/* The title, state and steps sit in the page header, as on CodeCash's contract page. */}
+            <Typography.Text type="secondary" data-testid="review-parties">
+              {t("review.parties", { buyer, supplier: supplierLabel })}
+            </Typography.Text>
 
             {problem ? (
               <Alert

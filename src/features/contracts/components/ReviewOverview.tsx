@@ -29,7 +29,7 @@ export function ReviewSummary({ contract }: { contract: Contract }) {
     [t("review.overview.confirmed"), `${confirmed}/2`],
   ];
   return (
-    <Row gutter={[16, 16]} data-testid="review-summary">
+    <Row gutter={[16, 16]} align="top" data-testid="review-summary">
       <Col xs={24} xl={12}>
         <Card className={styles.card} title={t("review.overview.money")}>
           <dl className={styles.pairs}>
@@ -61,9 +61,12 @@ export function ReviewSummary({ contract }: { contract: Contract }) {
             {contract.ruleSetId ? (
               <Term label={t("review.terms.ruleSet")}>
                 <span data-testid="review-rule-set">
+                  {td(`ruleSet.${contract.ruleSetId}`, {
+                    defaultValue: contract.ruleSetId,
+                  })}
                   {contract.ruleSetVersion
-                    ? `${contract.ruleSetId} · ${contract.ruleSetVersion}`
-                    : contract.ruleSetId}
+                    ? ` · ${contract.ruleSetVersion}`
+                    : ""}
                 </span>
               </Term>
             ) : null}

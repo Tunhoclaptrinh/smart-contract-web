@@ -39,6 +39,7 @@
   border: 2px solid var(--color-border-strong);
   color: var(--color-text-faint);
   background: var(--color-surface);
+  font-weight: 600;
 }
 
 .confirmed .mark {
