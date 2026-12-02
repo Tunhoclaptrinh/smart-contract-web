@@ -13,7 +13,7 @@ import {
   Tabs,
   Typography,
 } from "antd";
-import { EditOutlined } from "@ant-design/icons";
+import { EditOutlined, OrderedListOutlined } from "@ant-design/icons";
 import { PageContainer } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
@@ -56,6 +56,7 @@ function ContractReviewPage() {
   const navigate = useNavigate();
   const user = useCurrentUser();
   const canDraft = usePermission("contracts:draft-write");
+  const canDigitize = usePermission("contracts:digitize");
   const queryClient = useQueryClient();
   const nameOf = useOrganizationNames();
   const [problem, setProblem] = useState<Problem>();
@@ -148,6 +149,19 @@ function ContractReviewPage() {
                     data-testid="review-edit"
                   >
                     {t("review.actions.edit")}
+                  </Button>
+                ) : null}
+                {party === "BUYER" && canDigitize ? (
+                  <Button
+                    icon={<OrderedListOutlined />}
+                    onClick={() =>
+                      navigate(
+                        `/contracts/${encodeURIComponent(data.id)}/digitize`,
+                      )
+                    }
+                    data-testid="review-digitize"
+                  >
+                    {t("digitize.open")}
                   </Button>
                 ) : null}
                 <ReviewActions

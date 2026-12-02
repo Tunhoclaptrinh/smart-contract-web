@@ -553,5 +553,61 @@
     "article1Body": "Party B carries out the work named in the contract, milestone by milestone. Only documents of this contract and of the right event type are assessed.",
     "article2": "Article 2. Late penalty",
     "article2Body": "Beyond {{grace}} days of grace, Party B pays {{rate}}% of the milestone value per day late, at most {{cap}}% of the milestone value (Commercial Law 2005, Article 301)."
+  },
+  "digitize": {
+    "breadcrumb": "Milestone digitising",
+    "title_one": "Digitised: {{count}} payment milestone",
+    "title_other": "Digitised: {{count}} payment milestones",
+    "milestoneCode": "MS{{no}}",
+    "columns": {
+      "milestone": "Milestone",
+      "value": "Value (VND)",
+      "dueDate": "Due",
+      "documents": "Required documents",
+      "approval": "Approval",
+      "penalty": "Late penalty",
+      "source": "Source"
+    },
+    "noApproval": "Not needed",
+    "penalty": {
+      "NONE": "None",
+      "RATE_GRACE": "{{rate}}%/day after {{grace}} days of grace, cap {{cap}}%"
+    },
+    "source": {
+      "WORKFLOW": "From the workflow",
+      "EDITED": "Edited by hand"
+    },
+    "edit": {
+      "open": "Edit milestones",
+      "save": "Save changes",
+      "cancel": "Cancel",
+      "origin": "Milestones are built from the workflow of the contract type, not read from the text. Check them against the text and edit where they differ.",
+      "edited": "Some milestones were edited by hand; rows marked \"Edited by hand\" differ from the workflow.",
+      "notice": "Match the contract text: payment share, due date, required documents, late penalty and approval of each milestone. The number and kind of milestones follow the workflow; due dates go in order, within the contract term."
+    },
+    "saved": "Digitised milestones saved.",
+    "sourceToggle": "Clauses of the workflow sample (illustrative)",
+    "clause": {
+      "location": "Article {{article}} of the sample text",
+      "vnd": "{{value}} VND",
+      "TOTAL_VALUE": "The contract value is <mark>{{value}}</mark>, paid over {{milestones}} milestones.",
+      "DELIVERY": "Delivery milestone: <mark>{{value}}</mark>, due <mark>{{date}}</mark>. Documents: {{documents}}.",
+      "LATE_PENALTY": "Beyond {{grace}} days of grace, late delivery costs <mark>{{rate}}% of the milestone value per day</mark>, at most <mark>{{cap}}% of the milestone value</mark>.",
+      "APPROVALS": "Each payment needs the approval of <mark>{{approvers}} buyer roles</mark>."
+    },
+    "lockNote": "Milestones lock when the contract is sent for review.",
+    "locked": "Sent for review: the milestones and the rule set are locked.",
+    "back": "Back",
+    "continue": "Go to the review",
+    "ruleSet": {
+      "title": "Rule set",
+      "hint": "The rule set decides how each milestone's payment conditions are checked when the contract runs. Only rule sets of templates of the same contract type can be chosen; the system pins the version.",
+      "none": "No rule set yet",
+      "version": "Version {{version}}",
+      "pick": "Pick a rule set",
+      "save": "Apply the rule set",
+      "saved": "Rule set changed."
+    },
+    "open": "Digitise milestones"
   }
 }

@@ -134,6 +134,11 @@ function pages() {
         import("@/features/contracts/pages/ContractReviewPage").then(asRoute),
     },
     {
+      path: "/contracts/:id/digitize",
+      lazy: () =>
+        import("@/features/contracts/pages/DigitizeReviewPage").then(asRoute),
+    },
+    {
       path: "/account",
       lazy: () => import("@/shared/auth/AccountPage").then(asRoute),
     },
