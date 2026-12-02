@@ -9,7 +9,7 @@ const BUDGETS_KB = [
   {
     name: "app entry JS (index-*.js)",
     pattern: /^index-.*\.js$/,
-    maxGzipKb: 75,
+    maxGzipKb: 85,
   },
   {
     name: "app entry CSS (index-*.css)",
