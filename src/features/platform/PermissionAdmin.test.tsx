@@ -8,6 +8,7 @@ import { permissionMatrixKey } from "@/shared/api/permissions.api";
 import { Can, usePermission, withPermission } from "@/shared/auth/Can";
 import { ApiForbiddenBoundary } from "@/shared/auth/Forbidden";
 import { navByRole, navFor, routeAllowed } from "@/shared/layout/navConfig";
+import { formatDateTime } from "@/shared/lib/format";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import fixture from "@/test/fixtures/permissions.json";
@@ -177,13 +178,10 @@ describe("permission administration", () => {
     mount();
     const ui = userEvent.setup();
     await screen.findByText("Xem hợp đồng");
-    await ui.click(screen.getByRole("combobox", { name: "Phân hệ" }));
-    await ui.click(
-      screen.getByText("Quản trị", {
-        selector: ".ant-select-item-option-content",
-      }),
+    await ui.click(screen.getByRole("tab", { name: "Quản trị" }));
+    await waitFor(() =>
+      expect(screen.queryByText("Xem hợp đồng")).not.toBeInTheDocument(),
     );
-    expect(screen.queryByText("Xem hợp đồng")).not.toBeInTheDocument();
   });
   it("reset needs two confirmations and a reason before sending the version", async () => {
     mount();
@@ -341,5 +339,89 @@ describe("live authorization layers", () => {
     expectTypeOf<
       ReturnType<typeof usePermission<"users:read" | "users:create">>
     >().toEqualTypeOf<boolean>();
+  });
+});
+
+describe("permission history and narrow screens", () => {
+  const revision = {
+    id: "revision-7",
+    version: 7,
+    createdAt: "2026-12-01T10:00:00Z",
+    actorId: "u-sysadmin",
+    actorRole: "SYSTEM_ADMIN",
+    reason: "Quarterly review",
+    changes: [],
+  };
+  function history(user: ReturnType<typeof testUser>) {
+    server.use(
+      http.get("*/api/v1/permissions/matrix/history", () => ok([revision])),
+    );
+    return renderWithApp(<PermissionMatrixPage />, {
+      user,
+      path: "/platform/permissions",
+    });
+  }
+  it("names who changed a permission and writes the date like other tables", async () => {
+    const asked: string[] = [];
+    server.use(
+      http.get("*/api/v1/resources/users", ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get("filters") ?? "");
+        return ok({
+          items: [{ id: "u-sysadmin", displayName: "Trịnh Hoài Phương" }],
+          total: 1,
+          page: 1,
+          limit: 100,
+          totalPages: 1,
+        });
+      }),
+    );
+    history(
+      testUser({
+        role: "SYSTEM_ADMIN",
+        permissions: ["administration:update", "users:read"],
+      }),
+    );
+    expect(
+      await screen.findByText("Trịnh Hoài Phương (Quản trị hệ thống)"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(formatDateTime(revision.createdAt)),
+    ).toBeInTheDocument();
+    // One lookup names the actor; the other lists every account to count holders.
+    expect(asked).toContain('{"id":["u-sysadmin"]}');
+  });
+  it("keeps the recorded id for someone who may not read accounts", async () => {
+    history(admin);
+    expect(
+      await screen.findByText("u-sysadmin (Quản trị hệ thống)"),
+    ).toBeInTheDocument();
+  });
+  it("pins the permission column on a wide screen", async () => {
+    const stub = window.matchMedia;
+    window.matchMedia = (query: string) => ({ ...stub(query), matches: true });
+    try {
+      mount();
+      await screen.findByText("Xem hợp đồng");
+      expect(document.querySelector("table col")).toHaveStyle({
+        width: "240px",
+      });
+    } finally {
+      window.matchMedia = stub;
+    }
+  });
+  it("lists the matrix as cards on a phone, as CodeCash does", async () => {
+    const stub = window.matchMedia;
+    window.matchMedia = (query: string) => ({ ...stub(query), matches: false });
+    try {
+      mount();
+      expect(await screen.findByText("Xem hợp đồng")).toBeInTheDocument();
+      expect(
+        screen.getByRole("combobox", {
+          name: /Nhà cung cấp · contracts:read$/,
+        }),
+      ).toBeInTheDocument();
+    } finally {
+      window.matchMedia = stub;
+    }
   });
 });

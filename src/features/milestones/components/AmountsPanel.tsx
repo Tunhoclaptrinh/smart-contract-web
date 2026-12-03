@@ -1,22 +1,30 @@
+import type { ReactNode } from "react";
 import { formatMoney } from "@/shared/lib/format";
-import { Money } from "@/shared/ui/Money";
 import { UnavailablePanel } from "./UnavailablePanel";
 import { ExecutionAmounts } from "./ExecutionAmounts";
 import type { Milestone } from "../api";
-import { Collapse } from "antd";
+import { Collapse, Typography } from "antd";
 import { useTranslation } from "react-i18next";
-import type { MilestoneDetail } from "../types";
-import {
-  formatDate,
-  formatDateTime,
-  formatDecimalString,
-} from "@/shared/lib/format";
+import type { Evaluation, EvaluationTrace } from "../types";
+import { formatDate, formatDateTime } from "@/shared/lib/format";
 import { InfoGrid, SideSection } from "@/shared/ui/SidePanel";
 import styles from "./MilestoneDecision.module.css";
 
 /** Deadline, completion and lateness behind the amounts; the calculation is folded away. */
-function AmountsPanelAvailable({ money }: { money: MilestoneDetail["money"] }) {
+function AmountsPanelAvailable({
+  evaluation,
+  trace,
+}: {
+  evaluation: Evaluation;
+  trace: EvaluationTrace;
+}) {
   const { t } = useTranslation("milestones");
+  const vars = trace.variables;
+  const unknown = t("liveDecision.missingValue");
+  const value = (name: string) =>
+    typeof vars[name] === "string" ? vars[name] : unknown;
+  const due = typeof vars.due_date === "string" ? vars.due_date : null;
+  const late = evaluation.facts.daysLate;
   return (
     <SideSection title={t("decisionLite.amounts.title")}>
       <InfoGrid
@@ -24,48 +32,55 @@ function AmountsPanelAvailable({ money }: { money: MilestoneDetail["money"] }) {
           {
             key: "due",
             label: t("decision.amounts.deadline"),
-            value: money.dueDate
+            value: due
               ? t("decision.amounts.deadlineValue", {
-                  due: formatDate(money.dueDate),
-                  grace: money.graceDays,
-                  deadline: formatDate(money.deadline),
+                  due: formatDate(due),
+                  grace: value("grace_period_days"),
+                  deadline: unknown,
                 })
-              : t("decision.amounts.noDue"),
+              : unknown,
           },
           {
             key: "completed",
             label: t("decision.amounts.completed"),
-            value: money.completedAt
-              ? formatDateTime(money.completedAt)
-              : t("decision.amounts.notCompleted"),
+            value:
+              evaluation.facts.completedAt === undefined
+                ? unknown
+                : evaluation.facts.completedAt
+                  ? formatDateTime(evaluation.facts.completedAt)
+                  : t("decision.amounts.notCompleted"),
           },
           {
             key: "late",
             label: t("decision.amounts.lateDays"),
-            value: t("decision.amounts.lateDaysValue", {
-              count: money.daysLate,
-            }),
+            value:
+              late !== undefined
+                ? t("decision.amounts.lateDaysValue", { count: late })
+                : unknown,
           },
-          ...(money.latePenalty
+          ...(vars.late_penalty_applicable !== false
             ? [
                 {
                   key: "rate",
                   label: t("decision.amounts.rate"),
                   value: t("decision.amounts.rateValue", {
-                    rate: formatDecimalString(money.penaltyRatePct),
+                    rate: value("penalty_rate_pct_per_day"),
                   }),
                 },
                 // The worked formula, so the penalty never has to be inferred from the cap.
-                ...(money.daysLate > 0
+                ...(late !== undefined && late > 0
                   ? [
                       {
                         key: "formula",
                         label: t("decision.amounts.formula"),
                         value: t("decision.amounts.formulaValue", {
-                          rate: formatDecimalString(money.penaltyRatePct),
-                          count: money.daysLate,
-                          planned: formatMoney(money.plannedVnd, "full"),
-                          penalty: formatMoney(money.rawPenaltyVnd, "full"),
+                          rate: value("penalty_rate_pct_per_day"),
+                          count: late,
+                          planned: formatMoney(
+                            evaluation.amounts.plannedVnd,
+                            "full",
+                          ),
+                          penalty: trace.penalty?.exact ?? unknown,
                         }),
                       },
                     ]
@@ -73,9 +88,9 @@ function AmountsPanelAvailable({ money }: { money: MilestoneDetail["money"] }) {
                 {
                   key: "cap",
                   label: t("decision.amounts.cap", {
-                    cap: formatDecimalString(money.maxPenaltyPct),
+                    cap: value("max_penalty_pct"),
                   }),
-                  value: <Money value={money.capVnd} context="full" />,
+                  value: unknown,
                 },
               ]
             : [
@@ -101,9 +116,11 @@ function AmountsPanelAvailable({ money }: { money: MilestoneDetail["money"] }) {
                   items={[
                     {
                       key: "raw",
-                      label: t("decision.amounts.raw"),
+                      label: t("liveDecision.exactPenalty"),
                       value: (
-                        <Money value={money.rawPenaltyVnd} context="full" />
+                        <Typography.Text code>
+                          {trace.penalty?.exact ?? unknown}
+                        </Typography.Text>
                       ),
                     },
                   ]}
@@ -121,14 +138,25 @@ function AmountsPanelAvailable({ money }: { money: MilestoneDetail["money"] }) {
 }
 
 export function AmountsPanel({
-  money,
+  evaluation,
+  trace,
   milestone,
+  placeholder,
 }: {
-  money?: MilestoneDetail["money"];
+  evaluation?: Evaluation;
+  trace?: EvaluationTrace;
   milestone?: Milestone;
+  placeholder?: ReactNode;
 }) {
-  return money ? (
-    <AmountsPanelAvailable money={money} />
+  const { t } = useTranslation("milestones");
+  if (placeholder !== undefined && (!evaluation || !trace))
+    return (
+      <SideSection title={t("decisionLite.amounts.title")}>
+        {placeholder}
+      </SideSection>
+    );
+  return evaluation && trace ? (
+    <AmountsPanelAvailable evaluation={evaluation} trace={trace} />
   ) : (
     <>
       {milestone ? <ExecutionAmounts milestone={milestone} /> : null}

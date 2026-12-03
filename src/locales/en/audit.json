@@ -321,6 +321,11 @@
     "mine": "Mine ({{count}})"
   },
   "tv6": {
+    "csvDownload": "Download CSV",
+    "csvStarted": "CSV download started.",
+    "csvDenied": "Audit export permission is required.",
+    "csvTooLarge": "The CSV exceeds 10,000 records. Filter by source and try again.",
+    "csvFailed": "Could not download the audit CSV. Try again.",
     "group": "Audit",
     "entries": "Audit journal",
     "integrity": "Integrity check",

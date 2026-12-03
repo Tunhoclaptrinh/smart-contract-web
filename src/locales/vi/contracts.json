@@ -570,50 +570,89 @@
     "days_other": "{{count}} ngày"
   },
   "digitize": {
-    "breadcrumb": "Số hoá mốc",
-    "title_one": "Bản số hoá: {{count}} mốc thanh toán",
-    "title_other": "Bản số hoá: {{count}} mốc thanh toán",
-    "milestoneCode": "MS{{no}}",
-    "columns": {
-      "milestone": "Mốc",
-      "value": "Giá trị (VND)",
-      "dueDate": "Hạn",
-      "documents": "Chứng từ bắt buộc",
-      "approval": "Phê duyệt",
-      "penalty": "Phạt chậm",
-      "source": "Nguồn"
-    },
-    "noApproval": "Không cần",
-    "penalty": {
-      "NONE": "Không",
-      "RATE_GRACE": "{{rate}}%/ngày sau {{grace}} ngày ân hạn, trần {{cap}}%"
+    "breadcrumb": {
+      "parent": "Vị trí ký",
+      "current": "Số hóa và rà soát điều khoản"
     },
     "source": {
-      "WORKFLOW": "Theo quy trình mẫu",
-      "EDITED": "Đã chỉnh tay"
+      "location": "Điều {{article}} của văn bản mẫu",
+      "vnd": "{{value}}",
+      "clause": {
+        "TOTAL_VALUE": "Tổng giá trị hợp đồng là <mark>{{value}}</mark>, thanh toán theo {{milestones}} mốc.",
+        "DELIVERY": "Mốc giao hàng: <mark>{{value}}</mark>, hạn giao <mark>{{date}}</mark>. Chứng từ gồm {{documents}}.",
+        "LATE_PENALTY": "Giao chậm bị phạt <mark>{{rate}}% giá trị mốc mỗi ngày</mark>, tổng mức phạt không quá <mark>{{cap}}% giá trị mốc</mark>.",
+        "APPROVALS": "Mỗi lần thanh toán cần phê duyệt của <mark>{{approvers}} vai trò</mark> phía Bên mua."
+      },
+      "locationPage": "Điều {{article}} · trang {{page}} của tệp",
+      "quote": "Trích từ tệp: “{{quote}}”"
+    },
+    "result": {
+      "title_other": "Bản số hóa: {{count}} mốc thanh toán",
+      "columns": {
+        "milestone": "Mốc",
+        "value": "Giá trị",
+        "dueDate": "Hạn",
+        "documents": "Chứng từ bắt buộc",
+        "penalty": "Phạt chậm",
+        "source": "Nguồn",
+        "approval": "Phê duyệt"
+      },
+      "milestoneCode": "MS{{no}}",
+      "dueUnknown": "Chưa rõ",
+      "penalty": {
+        "NONE": "Không",
+        "RATE": "{{rate}}%/ngày, trần {{cap}}%",
+        "RATE_GRACE": "{{rate}}%/ngày sau {{grace}} ngày ân hạn, trần {{cap}}%"
+      },
+      "sourceStatus": {
+        "MATCH": "Theo quy trình mẫu",
+        "NEEDS_CONFIRMATION": "Cần xác nhận",
+        "CONFIRMED": "Đã xác nhận",
+        "EDITED": "Đã chỉnh tay"
+      },
+      "noApproval": "Không cần",
+      "documentBy": "{{document}} ({{side}})",
+      "title_one": "Bản số hóa: {{count}} mốc thanh toán"
+    },
+    "ambiguity": {
+      "title": "MS{{no}}: hợp đồng chỉ ghi \"sau {{months}} tháng bảo hành\"",
+      "label": "Hạn MS{{no}}",
+      "invalid": "Ngày không hợp lệ.",
+      "loadSuggestion": "Nạp ngày gợi ý",
+      "placeholder": "Ví dụ {{example}}"
+    },
+    "approvers": {
+      "title": "Người phê duyệt theo hợp đồng",
+      "none": "Không cần phê duyệt"
+    },
+    "total": {
+      "title": "Tổng các mốc",
+      "value": "{{value}}",
+      "mismatch": "Không khớp với giá trị hợp đồng ({{value}})."
+    },
+    "footer": {
+      "back": "Quay lại",
+      "confirm": "Xác nhận bản số hoá và quay lại hợp đồng",
+      "continue": "Về trang hợp đồng"
     },
     "edit": {
       "open": "Chỉnh sửa mốc",
       "save": "Lưu chỉnh sửa",
       "cancel": "Huỷ",
+      "reset": "Khôi phục theo quy trình",
+      "saved": "Đã lưu bản số hoá đã chỉnh.",
+      "percent": "Tỷ lệ",
+      "total": "Tổng tỷ lệ: {{total}}% (phải đúng 100%)",
+      "notice": "Sửa cho khớp văn bản hợp đồng: tỷ lệ thanh toán, hạn, chứng từ bắt buộc, áp phạt và phê duyệt của từng mốc. Số mốc và loại mốc theo quy trình đã chọn. Hạn phải theo thứ tự mốc, trong thời hạn hợp đồng; để trống hạn nếu văn bản chưa ghi ngày (mốc sẽ chờ phụ lục).",
       "origin": "Mốc được dựng từ quy trình mẫu của loại hợp đồng, không đọc từ văn bản. Đối chiếu với văn bản và chỉnh sửa nếu khác.",
-      "edited": "Có mốc đã chỉnh tay; các dòng \"Đã chỉnh tay\" khác đề xuất của quy trình.",
-      "notice": "Sửa cho khớp văn bản hợp đồng: tỷ lệ thanh toán, hạn, chứng từ bắt buộc, áp phạt và phê duyệt của từng mốc. Số mốc và loại mốc theo quy trình đã chọn; hạn theo thứ tự mốc, trong thời hạn hợp đồng."
+      "editedBy": "Bên mua đã chỉnh tay bản số hoá (cập nhật lúc {{at}}). Các dòng \"Đã chỉnh tay\" khác đề xuất của quy trình.",
+      "approval": {
+        "CONTRACT": "Theo chính sách",
+        "NONE": "Không cần duyệt"
+      },
+      "resetUnavailable": "Dịch vụ hợp đồng chưa có thao tác khôi phục theo quy trình: sửa lại từng mốc, hoặc đổi loại hợp đồng ở bước 1 để dựng lại."
     },
-    "saved": "Đã lưu bản số hoá đã chỉnh.",
-    "sourceToggle": "Điều khoản theo mẫu quy trình (minh hoạ)",
-    "clause": {
-      "location": "Điều {{article}} của văn bản mẫu",
-      "vnd": "{{value}} đồng",
-      "TOTAL_VALUE": "Tổng giá trị hợp đồng là <mark>{{value}}</mark>, thanh toán theo {{milestones}} mốc.",
-      "DELIVERY": "Mốc giao hàng: <mark>{{value}}</mark>, hạn giao <mark>{{date}}</mark>. Chứng từ gồm {{documents}}.",
-      "LATE_PENALTY": "Quá {{grace}} ngày ân hạn, giao chậm bị phạt <mark>{{rate}}% giá trị mốc mỗi ngày</mark>, tổng mức phạt không quá <mark>{{cap}}% giá trị mốc</mark>.",
-      "APPROVALS": "Mỗi lần thanh toán cần phê duyệt của <mark>{{approvers}} vai trò</mark> phía Bên mua."
-    },
-    "lockNote": "Mốc khoá khi hợp đồng được gửi rà soát.",
-    "locked": "Hợp đồng đã gửi rà soát: mốc và bộ luật đã khoá.",
-    "back": "Quay lại",
-    "continue": "Sang trang rà soát",
+    "open": "Số hoá mốc",
     "ruleSet": {
       "title": "Bộ luật chấm mốc",
       "hint": "Khi hợp đồng chạy, mỗi mốc xin chi tiền được xét theo bộ luật này (đủ chứng từ chưa, trễ hạn, phạt bao nhiêu). Bộ luật đi theo loại hợp đồng; phiên bản được chốt để luật đổi sau này không ảnh hưởng hợp đồng.",
@@ -622,8 +661,7 @@
       "pick": "Chọn bộ luật",
       "save": "Áp dụng bộ luật",
       "saved": "Đã đổi bộ luật."
-    },
-    "open": "Số hoá mốc"
+    }
   },
   "templates": {
     "search": "Tìm mã, tên mẫu",
@@ -646,5 +684,53 @@
     "ruleSetDefault": "Bộ luật chuẩn của loại",
     "ruleSetByType": "Tự theo loại hợp đồng. Dùng để xét mỗi mốc đã đủ điều kiện chi tiền chưa và phạt chậm bao nhiêu.",
     "ruleSetTip": "Khi hợp đồng chạy, mỗi lần một mốc xin chi tiền, hệ thống xét theo bộ luật này: đủ chứng từ chưa, trễ hạn bao lâu, phạt bao nhiêu. Phiên bản được chốt lúc hai bên thống nhất, nên luật đổi sau này không ảnh hưởng hợp đồng đã ký."
+  },
+  "prepLite": {
+    "digitize": {
+      "sourceToggle": "Điều khoản theo mẫu quy trình (minh họa)",
+      "ambiguityHint": "Để trống: mốc này chờ đến khi có ngày. Ngày gợi ý theo lịch chuẩn của quy trình (mốc cuối rơi vào ngày kết thúc hợp đồng); hạn phải nằm sau mốc liền trước.",
+      "totalMatch": "Khớp giá trị hợp đồng",
+      "lockNote": "Bản số hoá bị khoá khi gửi bên bán rà soát.",
+      "locked": "Đã gửi rà soát: bản số hoá bị khoá."
+    }
+  },
+  "contractRules": {
+    "title": "Luật riêng của hợp đồng",
+    "edit": "Thêm hoặc sửa luật riêng",
+    "add": "Thêm câu",
+    "save": "Lưu luật riêng",
+    "cancel": "Huỷ",
+    "remove": "Bỏ câu này",
+    "saved": "Đã lưu luật riêng. Hệ thống đã kiểm an toàn: không câu nào cho trả tiền khi đang tranh chấp, bị từ chối, thiếu chứng từ hay chưa đủ phê duyệt.",
+    "notice": "Siết hoặc nới luật chung cho riêng hợp đồng này (ví dụ khách quen được bỏ qua trễ vài ngày). Luật chung không đổi; khi khoá điều khoản, các câu được ghép vào bộ luật của hợp đồng và hai bên ký lên đó.",
+    "editedBy": "{{name}} đặt luật riêng lúc {{at}}.",
+    "empty": "Hợp đồng dùng nguyên luật chung.",
+    "template": "Câu mẫu",
+    "milestone": "Áp cho mốc",
+    "value": "Giá trị",
+    "kind": {
+      "TIGHTEN": "Siết",
+      "LOOSEN": "Nới"
+    },
+    "unit": {
+      "DAYS": "ngày",
+      "APPROVALS": "người",
+      "MILLION_VND": "triệu"
+    },
+    "name": {
+      "LATE_REVIEW": "Trễ quá n ngày thì giữ tiền để xem xét",
+      "MIN_APPROVALS": "Cần ít nhất n phê duyệt",
+      "LARGE_REVIEW": "Mốc trên n triệu thì giữ để xem xét",
+      "WAIVE_SHORT_DELAY": "Trễ không quá n ngày thì không phạt",
+      "HALF_PENALTY": "Trễ hạn chỉ phạt một nửa"
+    },
+    "sentence": {
+      "LATE_REVIEW": "Mốc {{milestone}}: trễ quá {{n}} ngày sau ân hạn thì giữ tiền để xem xét.",
+      "MIN_APPROVALS": "Mốc {{milestone}}: chưa đủ {{n}} phê duyệt hợp lệ thì giữ tiền.",
+      "LARGE_REVIEW": "Mốc {{milestone}}: nếu trên {{n}} triệu đồng thì giữ tiền để xem xét.",
+      "WAIVE_SHORT_DELAY": "Mốc {{milestone}}: trễ không quá {{n}} ngày sau ân hạn thì vẫn trả đủ, không phạt.",
+      "HALF_PENALTY": "Mốc {{milestone}}: trễ hạn thì chỉ phạt một nửa mức của hợp đồng."
+    },
+    "unavailable": "Dịch vụ quyết định của BTL chưa nhận luật riêng theo hợp đồng: hợp đồng chấm mốc theo bộ luật đã chọn ở trên."
   }
 }
