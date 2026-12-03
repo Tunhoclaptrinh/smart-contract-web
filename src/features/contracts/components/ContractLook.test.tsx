@@ -1,12 +1,11 @@
-// The CodeCash look of the contract screens: the paper preview, the milestone summary and the
-// review overview, each rendered on its own.
+// The CodeCash look of the contract screens: the paper preview and the milestone summary, each
+// rendered on its own.
 import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";
 import { renderWithApp } from "@/test/render";
 import type { Contract, Milestone } from "../types";
 import { ContractPreview } from "./ContractPreview";
 import { MilestoneBuilder } from "./MilestoneBuilder";
-import { MilestoneTimeline, ReviewSummary } from "./ReviewOverview";
 
 const milestone = (
   sequence: number,
@@ -131,55 +130,5 @@ describe("milestone summary", () => {
     expect(screen.getByTestId("milestone-match")).toHaveTextContent(
       "Tổng phải đúng 100,00%",
     );
-  });
-});
-
-describe("review overview", () => {
-  it("counts the milestones, those with a penalty and the parties who confirmed this version", () => {
-    renderWithApp(<ReviewSummary contract={contract()} />);
-    const summary = screen.getByTestId("review-summary");
-    expect(summary).toHaveTextContent("1.000.000.000");
-    expect(summary).toHaveTextContent("1/2");
-    expect(screen.getByRole("progressbar")).toHaveAttribute(
-      "aria-valuenow",
-      "1",
-    );
-  });
-
-  it("shows the rule set pinned to the contract, with its version", () => {
-    renderWithApp(
-      <ReviewSummary
-        contract={contract({
-          ruleSetId: "R_GOODS_STD",
-          ruleSetVersion: "1.0.0",
-        })}
-      />,
-    );
-    // The readable name of the rule set, with the version pinned.
-    expect(screen.getByTestId("review-rule-set")).toHaveTextContent(
-      "Hàng hoá tiêu chuẩn · 1.0.0",
-    );
-  });
-
-  it("an older contract without a rule set shows no such line", () => {
-    renderWithApp(<ReviewSummary contract={contract()} />);
-    expect(screen.queryByTestId("review-rule-set")).not.toBeInTheDocument();
-  });
-
-  it("an older confirmation does not count for the version shown", () => {
-    renderWithApp(<ReviewSummary contract={contract({ version: 3 })} />);
-    expect(screen.getByTestId("review-summary")).toHaveTextContent("0/2");
-  });
-
-  it("lists each milestone with its share, amount, due date and documents", () => {
-    renderWithApp(<MilestoneTimeline contract={contract()} />);
-    const items = within(screen.getByTestId("milestone-timeline")).getAllByRole(
-      "listitem",
-    );
-    expect(items).toHaveLength(2);
-    expect(items[0]).toHaveTextContent("40.00%");
-    expect(items[0]).toHaveTextContent("Không phạt chậm");
-    expect(items[1]).toHaveTextContent("Hạn 12/03/2027");
-    expect(items[1]).toHaveTextContent("Đã sửa");
   });
 });
