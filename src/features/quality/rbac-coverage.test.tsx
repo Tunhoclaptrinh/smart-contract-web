@@ -71,6 +71,16 @@ const MENU = [
     "organizations:read",
     "platform:resources.organizations",
   ],
+  // The contract templates ship with the contracts branch; cover the menu when the route is present.
+  ...(registeredPaths(router.routes).includes("/platform/contract-templates")
+    ? [
+        [
+          "/platform/contract-templates",
+          "contract-templates:read",
+          "platform:resources.contract-templates",
+        ] as const,
+      ]
+    : []),
   ["/platform/users", "users:read", "platform:resources.users"],
   ["/platform/settings", "settings:read", "platform:resources.settings"],
   ["/platform/audit", "audit:read", "platform:resources.audit"],

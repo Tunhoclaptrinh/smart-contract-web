@@ -603,7 +603,8 @@
         "EDITED": "Đã chỉnh tay"
       },
       "noApproval": "Không cần",
-      "documentBy": "{{document}} ({{side}})"
+      "documentBy": "{{document}} ({{side}})",
+      "title_one": "Bản số hóa: {{count}} mốc thanh toán"
     },
     "ambiguity": {
       "title": "MS{{no}}: hợp đồng chỉ ghi \"sau {{months}} tháng bảo hành\"",
