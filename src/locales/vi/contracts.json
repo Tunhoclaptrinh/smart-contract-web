@@ -483,8 +483,6 @@
       "noPayment": "Không có điều khoản trả chậm",
       "ruleSet": "Bộ luật chấm mốc"
     },
-    "milestones": {},
-    "people": {},
     "comments": {
       "title": "Trao đổi",
       "empty": "Chưa có trao đổi. Ghi câu hỏi hoặc đề xuất về điều khoản ở đây.",
@@ -493,9 +491,7 @@
       "closed": "Trao đổi đã đóng vì hợp đồng không còn ở giai đoạn thương lượng.",
       "you": "Bạn"
     },
-    "notFound": "Không tìm thấy hợp đồng này, hoặc bạn không thuộc hợp đồng.",
-    "overview": {},
-    "tabs": {}
+    "notFound": "Không tìm thấy hợp đồng này, hoặc bạn không thuộc hợp đồng."
   },
   "preview": {
     "title": "Văn bản hợp đồng",

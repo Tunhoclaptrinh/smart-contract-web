@@ -483,8 +483,6 @@
       "noPayment": "No late payment terms",
       "ruleSet": "Milestone rule set"
     },
-    "milestones": {},
-    "people": {},
     "comments": {
       "title": "Discussion",
       "empty": "No discussion yet. Ask a question or suggest a change to the terms here.",
@@ -493,9 +491,7 @@
       "closed": "The discussion is closed: the contract is no longer being negotiated.",
       "you": "You"
     },
-    "notFound": "This contract was not found, or you are not one of its members.",
-    "overview": {},
-    "tabs": {}
+    "notFound": "This contract was not found, or you are not one of its members."
   },
   "preview": {
     "title": "Contract document",
