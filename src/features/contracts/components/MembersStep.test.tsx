@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithApp } from "@/test/render";
-import { MembersStep } from "./MembersStep";
+import { fail, http, ok, server } from "@/test/server";
+import { MembersStep, matchesPerson } from "./MembersStep";
 
 const props = {
   milestones: [],
@@ -217,5 +218,155 @@ describe("members step: CodeCash's signing setup", () => {
       { party: "SUPPLIER", userId: "u-supplier" },
       { party: "BUYER", userId: "u-owner" },
     ]);
+  });
+});
+
+describe("members step: people from the directory", () => {
+  const nova = [
+    {
+      userId: "u-owner",
+      name: "Nguyễn Văn An",
+      email: "owner@novaan.vn",
+      role: "CONTRACT_OWNER",
+      title: "",
+    },
+    {
+      userId: "u-novaan-finance",
+      name: "Lê Thu Trang",
+      email: "finance@novaan.vn",
+      role: "FINANCE_APPROVER",
+      title: "Kế toán trưởng",
+    },
+  ];
+  const phuMinh = [
+    {
+      userId: "u-supplier",
+      name: "Vũ Thanh Hà",
+      email: "supplier@phuminh.vn",
+      role: "SUPPLIER",
+      title: "",
+    },
+  ];
+  const serveDirectory = () =>
+    server.use(
+      http.get("*/api/v1/directory/people", ({ request }) => {
+        const org = new URL(request.url).searchParams.get("organizationId");
+        return org === "S015"
+          ? ok({
+              organization: { id: "S015", name: "Phú Minh", kind: "SUPPLIER" },
+              items: phuMinh,
+              total: 1,
+            })
+          : ok({
+              organization: { id: "B010", name: "Nova An", kind: "BUYER" },
+              items: nova,
+              total: 2,
+            });
+      }),
+    );
+
+  it("picks a buyer member by email and fills their role", async () => {
+    serveDirectory();
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        members={[]}
+        supplierId="S015"
+        onSubmit={onSubmit}
+      />,
+    );
+    await user.click(screen.getByTestId("member-add"));
+    const [party] = screen.getAllByLabelText("Bên");
+    await user.click(party);
+    await user.click(await screen.findByTitle("Bên mua"));
+    const person = await screen.findByTestId("member-person");
+    await user.click(within(person).getByRole("combobox"));
+    await user.keyboard("finance");
+    const option = await screen.findByText(
+      "finance@novaan.vn · Kế toán trưởng",
+    );
+    await user.click(option);
+    // The box keeps the name only; the email shows on hover.
+    expect(person).toHaveTextContent("Lê Thu Trang");
+    expect(person).not.toHaveTextContent("finance@novaan.vn");
+    await user.click(screen.getByTestId("members-submit"));
+    expect(onSubmit.mock.calls[0][0][0]).toMatchObject({
+      userId: "u-novaan-finance",
+      party: "BUYER",
+      role: "FINANCE_APPROVER",
+    });
+  });
+
+  it("offers the supplier's people to a supplier row and names the signers", async () => {
+    serveDirectory();
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        supplierId="S015"
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [],
+          },
+          {
+            userId: "u-supplier",
+            party: "SUPPLIER",
+            role: "SUPPLIER",
+            duties: [],
+          },
+        ]}
+        signers={[
+          { party: "SUPPLIER", userId: "u-supplier" },
+          { party: "BUYER", userId: "u-owner" },
+        ]}
+      />,
+    );
+    const [, supplierRow] = await screen.findAllByTestId("member-person");
+    expect(supplierRow).toHaveTextContent("Vũ Thanh Hà");
+    expect(supplierRow).not.toHaveTextContent("supplier@phuminh.vn");
+    await user.click(within(supplierRow).getByRole("combobox"));
+    const list = (await screen.findAllByRole("listbox")).at(-1)!.parentElement!;
+    expect(within(list).queryByText(/finance@novaan.vn/)).toBeNull();
+    await user.keyboard("{Escape}");
+    // Vũ Thanh Hà is already a member: a new supplier row cannot name her again.
+    await user.click(screen.getByTestId("member-add"));
+    const added = screen.getAllByTestId("member-person").at(-1)!;
+    await user.click(within(added).getByRole("combobox"));
+    const options = (await screen.findAllByRole("listbox")).at(
+      -1,
+    )!.parentElement!;
+    expect(
+      within(options).getByText("Vũ Thanh Hà").closest(".ant-select-item"),
+    ).toHaveClass("ant-select-item-option-disabled");
+    expect(screen.getByTestId("signer-list")).toHaveTextContent("Vũ Thanh Hà");
+  });
+
+  it("falls back to typing the id when the directory cannot be read", async () => {
+    server.use(
+      http.get("*/api/v1/directory/people", () =>
+        fail(403, "PERMISSION_DENIED"),
+      ),
+    );
+    renderWithApp(<MembersStep {...props} supplierId="S015" />);
+    expect(
+      await screen.findByPlaceholderText("Mã người dùng, vd u-supplier"),
+    ).toHaveValue("u-owner");
+    expect(screen.queryByTestId("member-person")).toBeNull();
+  });
+});
+
+describe("matchesPerson", () => {
+  it("finds a person by any words of the name or email, without accents or case", () => {
+    const text = "Vũ Thanh Hà supplier@phuminh.vn";
+    expect(matchesPerson(text, "vu ha")).toBe(true);
+    expect(matchesPerson(text, "VŨ")).toBe(true);
+    expect(matchesPerson(text, "phuminh")).toBe(true);
+    expect(matchesPerson("Đỗ Minh Khoa", "do khoa")).toBe(true);
+    expect(matchesPerson(text, "trang")).toBe(false);
   });
 });

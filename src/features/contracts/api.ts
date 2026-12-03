@@ -116,6 +116,28 @@ export const transitionContract = (
     ...(reason ? { reason } : {}),
   });
 
+/** One person a drafter may name as a member or signer (identity `GET /directory/people`). */
+export interface DirectoryPerson {
+  userId: string;
+  name: string;
+  email: string;
+  role: string;
+  title: string;
+}
+
+/**
+ * The active people of the caller's own company, or of the supplier given, by name. Needs
+ * `contracts:draft-write`; another buyer or an unknown company is 404 ORGANIZATION_NOT_FOUND.
+ */
+export const listPeople = (organizationId?: string) =>
+  platform.get<{
+    organization: { id: string; name: string; kind: string };
+    items: DirectoryPerson[];
+    total: number;
+  }>(
+    `/directory/people${organizationId ? `?organizationId=${encodeURIComponent(organizationId)}` : ""}`,
+  );
+
 /** The review thread, oldest first. */
 export const listComments = (id: string) =>
   platform.get<ContractComment[]>(`${contractPath(id)}/comments`);

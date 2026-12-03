@@ -354,6 +354,7 @@ function ContractDraftPage() {
               }
               templateName={contract.data.templateSnapshot?.name}
               approvalPolicy={contract.data.approvalPolicy}
+              supplierId={contract.data.supplierId}
               problems={{
                 members: listProblems(issues, "members"),
                 signers: listProblems(issues, "signers"),

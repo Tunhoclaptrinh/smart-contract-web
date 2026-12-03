@@ -396,7 +396,9 @@
       "signersByTemplate": "The contract template sets who signs and in what order; pick a person for each turn. A signer is a member of their party, and of the turn's role when the table above gives them one.",
       "signerTurns": "{{count}} signing turns of the template \"{{name}}\"",
       "pickRole": "Pick a role",
-      "approvalRolesMissing": "The approval policy \"{{policy}}\" needs buyer members holding: {{roles}}. Give the role in the Role column (add a person if needed), or the milestones will have nobody to approve them."
+      "approvalRolesMissing": "The approval policy \"{{policy}}\" needs buyer members holding: {{roles}}. Give the role in the Role column (add a person if needed), or the milestones will have nobody to approve them.",
+      "person": "Person",
+      "pickPerson": "Search by name or email"
     },
     "toReview": "View and send for review"
   },
