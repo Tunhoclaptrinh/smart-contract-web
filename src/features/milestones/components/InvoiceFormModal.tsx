@@ -12,6 +12,7 @@ export function InvoiceFormModal({
   plannedVnd,
   pending,
   error,
+  submitLabel,
   onCancel,
   onSubmit,
 }: {
@@ -19,6 +20,7 @@ export function InvoiceFormModal({
   plannedVnd: string;
   pending: boolean;
   error?: string;
+  submitLabel?: string;
   onCancel: () => void;
   onSubmit: (invoice: InvoiceInput) => void;
 }) {
@@ -38,7 +40,7 @@ export function InvoiceFormModal({
       onCancel={onCancel}
       onOk={() => form.submit()}
       confirmLoading={pending}
-      okText={t("submitEvidence")}
+      okText={submitLabel ?? t("submitEvidence")}
       destroyOnHidden
     >
       {error && <Alert type="error" showIcon title={error} />}

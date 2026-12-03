@@ -57,6 +57,7 @@ describe("milestone dispute", () => {
     );
     show();
     expect(await screen.findByText(dispute.note)).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Số tiền" })).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Giải quyết" }),
     ).not.toBeInTheDocument();

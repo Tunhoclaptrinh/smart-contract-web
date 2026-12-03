@@ -1,9 +1,15 @@
-import { useState, type DragEvent } from "react";
-import { Alert, Button, Input, Select, Space, Tag } from "antd";
+import { useEffect, useRef, useState } from "react";
+import { Alert, Button, Input, Space, Tag } from "antd";
 import { ApiError } from "@scw/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useLocation, useParams } from "react-router-dom";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { Can, usePermission, withPermission } from "@/shared/auth/Can";
 import { useSession } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
@@ -15,11 +21,11 @@ import {
   executionQuery,
   getMilestone,
   listEvidence,
+  milestoneDecisionPath,
   refreshWorkflow,
   rejectMilestone,
   submitEvidence,
   type EvidenceInput,
-  type InvoiceInput,
   type Milestone,
 } from "../api";
 import { AmountsPanel } from "../components/AmountsPanel";
@@ -27,8 +33,12 @@ import { ConditionsPanel } from "../components/ConditionsPanel";
 import { EvidenceViewer } from "../components/EvidenceViewer";
 import { InvoiceFormModal } from "../components/InvoiceFormModal";
 import { MilestoneJourney } from "../components/MilestoneJourney";
-import { PdfTile } from "../components/PdfTile";
-import layout from "./ContractDetailPage.module.css";
+import { ContractSideLayout } from "../components/ContractSideLayout";
+import { tv4WorkflowDemo } from "../lib/dependencyFixtures";
+import { demoPaymentHash, demoPaymentReadiness } from "../lib/workflowDemo";
+import { capabilities } from "../legacyApi";
+import { EvidenceSlot, type EvidenceDraft } from "./EvidenceSlot";
+import "../i18n";
 import styles from "./EvidenceSubmissionPage.module.css";
 
 export const evidenceOptions = (milestone: Milestone, side?: string) => [
@@ -56,12 +66,12 @@ async function fileMetadata(
     sha256: Array.from(new Uint8Array(digest), (byte) =>
       byte.toString(16).padStart(2, "0"),
     ).join(""),
-    mediaType: file.type || "application/pdf",
+    ...(file.type && { mediaType: file.type }),
   };
 }
 
 function EvidenceSubmissionPage() {
-  const { t } = useTranslation(["execution", "domain"]);
+  const { t } = useTranslation(["execution", "domain", "milestones"]);
   const { milestoneId, contractId = "", no } = useParams();
   const execution = useQuery({
     ...executionQuery(contractId),
@@ -113,8 +123,10 @@ function EvidenceSubmissionPage() {
 }
 
 function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
-  const { t } = useTranslation(["execution", "domain"]);
+  const { t } = useTranslation(["execution", "domain", "milestones"]);
   const { hash } = useLocation();
+  const navigate = useNavigate();
+  const approvalSection = useRef<HTMLDivElement>(null);
   const { user } = useSession();
   const client = useQueryClient();
   const canSubmit = usePermission("evidence:submit");
@@ -137,17 +149,32 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
         item.state === "BLOCKING" &&
         item.subject === user?.role,
     );
-  const [selected, setSelected] = useState("");
-  const [file, setFile] = useState<File>();
-  const [invalidFile, setInvalidFile] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const [editInvoice, setEditInvoice] = useState(false);
+  const demoPaymentReady =
+    tv4WorkflowDemo &&
+    !capabilities.paymentInstruction &&
+    demoPaymentReadiness(milestone, false) === "ready";
+  useEffect(() => {
+    if (hash === "#approval" && !locked) {
+      approvalSection.current?.scrollIntoView?.({ block: "start" });
+    }
+  }, [hash, locked]);
+  const [search] = useSearchParams();
+  const [drafts, setDrafts] = useState<Record<string, EvidenceDraft>>({});
+  const [invoiceFile, setInvoiceFile] = useState<File>();
   const [note, setNote] = useState("");
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     text: string;
   }>();
-  const eventType = options.includes(selected) ? selected : options[0];
+  const ready = Object.entries(drafts).filter(([eventType]) =>
+    options.includes(eventType),
+  );
+  const remove = (eventType: string) =>
+    setDrafts((existing) =>
+      Object.fromEntries(
+        Object.entries(existing).filter(([key]) => key !== eventType),
+      ),
+    );
   const recorded = useQuery({
     queryKey: ["milestone-evidence", milestone.id],
     queryFn: ({ signal }) => listEvidence(milestone.id, signal),
@@ -157,26 +184,19 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
       ? t(`errors.${error.code}`, { defaultValue: t("actionUnexpectedError") })
       : t("actionUnexpectedError");
   const submission = useMutation({
-    mutationFn: async ({
-      file,
-      eventType,
-      invoice,
-    }: {
-      file: File;
-      eventType: string;
-      invoice?: InvoiceInput;
-    }) =>
-      submitEvidence(milestone.id, {
-        eventType,
-        ...(await fileMetadata(file)),
-        ...(invoice && { invoice }),
-      }),
-    onSuccess: async () => {
-      setEditInvoice(false);
-      setFile(undefined);
-      setFeedback({ type: "success", text: t("actionSubmitted") });
-      await refreshWorkflow(client);
+    mutationFn: async (items: [string, EvidenceDraft][]) => {
+      for (const [eventType, { file, invoice }] of items) {
+        await submitEvidence(milestone.id, {
+          eventType,
+          ...(await fileMetadata(file)),
+          ...(invoice && { invoice }),
+        });
+        remove(eventType);
+      }
     },
+    onSuccess: () =>
+      setFeedback({ type: "success", text: t("actionSubmitted") }),
+    onSettled: () => refreshWorkflow(client),
   });
   const vote = useMutation({
     mutationFn: (kind: "approve" | "reject") =>
@@ -193,137 +213,64 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
     },
     onError: (error) => setFeedback({ type: "error", text: errorText(error) }),
   });
-  const choose = (candidate?: File) => {
-    if (!candidate) return;
-    const invalid =
-      candidate.size === 0 ||
-      (candidate.type !== "application/pdf" &&
-        !(candidate.type === "" && /\.pdf$/i.test(candidate.name)));
-    setInvalidFile(invalid);
-    setFile(invalid ? undefined : candidate);
+  const choose = (eventType: string, file: File) => {
     submission.reset();
-  };
-  const onDrop = (event: DragEvent<HTMLLabelElement>) => {
-    event.preventDefault();
-    setDragging(false);
-    choose(event.dataTransfer.files[0]);
-  };
-  const send = (invoice?: InvoiceInput) => {
-    if (file && eventType) submission.mutate({ file, eventType, invoice });
+    setFeedback(undefined);
+    if (eventType === "INVOICE") {
+      setInvoiceFile(file);
+      return;
+    }
+    setDrafts((existing) => ({ ...existing, [eventType]: { file } }));
   };
 
   return (
-    <div className={layout.page}>
-      <MilestoneJourney
-        milestone={milestone}
-        current={hash === "#approval" ? "approval" : "evidence"}
-      />
-      {feedback && (
-        <Alert type={feedback.type} showIcon title={feedback.text} />
-      )}
-      {submission.isError && !editInvoice && (
-        <Alert type="error" showIcon title={errorText(submission.error)} />
-      )}
-      <div className={`${layout.grid} ${layout.workspaceGrid}`}>
-        <SideCard>
-          <SideSection title={t("submitEvidence")}>
-            {!locked && eventType ? (
-              <Space
-                orientation="vertical"
-                size="middle"
-                style={{ width: "100%" }}
-              >
-                <Select
-                  aria-label={t("evidenceType")}
-                  value={eventType}
-                  style={{ width: "100%" }}
-                  onChange={(value) => {
-                    setSelected(value);
-                    setFile(undefined);
-                    setInvalidFile(false);
-                    submission.reset();
-                  }}
-                  options={options.map((value) => ({
-                    value,
-                    label: t(`condition.${value}`, {
-                      defaultValue: t("condition.unknown"),
-                    }),
-                  }))}
-                />
-                <label
-                  className={`${styles.dropzone} ${dragging ? styles.dropzoneActive : ""}`}
-                  onDragOver={(event) => {
-                    event.preventDefault();
-                    setDragging(true);
-                  }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={onDrop}
-                >
-                  <input
-                    key={eventType}
-                    className={styles.fileInput}
-                    type="file"
-                    accept=".pdf,application/pdf"
-                    aria-label={t("choosePdf")}
-                    onChange={(event) => {
-                      choose(event.target.files?.[0]);
-                      event.target.value = "";
-                    }}
-                  />
-                  {t("choosePdf")}
-                </label>
-                {invalidFile && (
-                  <Alert type="error" showIcon title={t("invalidPdf")} />
-                )}
-                {file && (
-                  <div className={`${styles.file} ${styles.fileActive}`}>
-                    <div className={styles.fileRow}>
-                      <PdfTile variant="unsigned" />
-                      <div
-                        className={styles.fileInfo}
-                        style={{ overflowWrap: "anywhere" }}
-                      >
-                        {file.name}
-                      </div>
-                      <button
-                        type="button"
-                        className={styles.textButton}
-                        onClick={() => setFile(undefined)}
-                      >
-                        {t("removeFile")}
-                      </button>
-                    </div>
-                  </div>
-                )}
-                <Alert type="info" showIcon title={t("evidenceMetadataOnly")} />
-                <div className={styles.actions}>
-                  <Button
-                    type="primary"
-                    disabled={!file}
-                    loading={submission.isPending}
-                    onClick={() =>
-                      eventType === "INVOICE" ? setEditInvoice(true) : send()
-                    }
-                  >
-                    {t(
-                      eventType === "INVOICE"
-                        ? "invoiceDetails"
-                        : "submitEvidence",
-                    )}
-                  </Button>
-                </div>
-                <InvoiceFormModal
-                  open={editInvoice}
-                  plannedVnd={milestone.plannedVnd}
-                  pending={submission.isPending}
-                  error={
-                    submission.isError ? errorText(submission.error) : undefined
+    <ContractSideLayout
+      contractId={milestone.contractId}
+      context={
+        <>
+          {milestone.contractId}
+          {side && <> · {t(`domain:side.${side}`)}</>}
+        </>
+      }
+      nav={
+        <MilestoneJourney
+          milestone={milestone}
+          current={hash === "#approval" ? "approval" : "evidence"}
+        />
+      }
+    >
+      <SideCard>
+        {feedback && (
+          <Alert type={feedback.type} showIcon title={feedback.text} />
+        )}
+        {submission.isError && (
+          <Alert type="error" showIcon title={errorText(submission.error)} />
+        )}
+        <SideSection title={t("milestones:submit.required.title")}>
+          <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
+            {milestone.pending
+              .filter((item) => item.kind === "EVIDENCE" && item.subject)
+              .map((item) => (
+                <EvidenceSlot
+                  key={item.key}
+                  item={item}
+                  draft={
+                    options.includes(item.subject ?? "")
+                      ? drafts[item.subject ?? ""]
+                      : undefined
                   }
-                  onCancel={() => setEditInvoice(false)}
-                  onSubmit={send}
+                  showSide={item.side !== side}
+                  enabled={!locked && options.includes(item.subject ?? "")}
+                  busy={submission.isPending}
+                  focused={search.get("type") === item.subject}
+                  label={
+                    options.length === 1 ? t("chooseEvidenceFile") : undefined
+                  }
+                  onPick={(file) => choose(item.subject ?? "", file)}
+                  onRemove={() => remove(item.subject ?? "")}
                 />
-              </Space>
-            ) : (
+              ))}
+            {(locked || !options.length) && (
               <Alert
                 type="info"
                 showIcon
@@ -332,64 +279,123 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
                 )}
               />
             )}
-          </SideSection>
-          <SideSection title={t("recordedEvidence")}>
-            {recorded.isPending && <PageState kind="loading" />}
-            {recorded.isError && (
-              <PageState kind="error" onRetry={() => void recorded.refetch()} />
+            {!!options.length && !locked && (
+              <Alert type="info" showIcon title={t("evidenceMetadataOnly")} />
             )}
-            {recorded.data && (
-              <Space orientation="vertical" style={{ width: "100%" }}>
-                <EvidenceViewer records={recorded.data} />
-              </Space>
-            )}
-          </SideSection>
-          <Can permission="approvals:vote">
-            {!locked && (
-              <div id="approval">
-                <SideSection title={t("approvalTitle")}>
-                  <Space orientation="vertical" style={{ width: "100%" }}>
-                    <Input.TextArea
-                      aria-label={t("note")}
-                      placeholder={t("note")}
-                      maxLength={4000}
-                      rows={3}
-                      value={note}
-                      onChange={(event) => setNote(event.target.value)}
-                    />
-                    <div className={styles.actions}>
-                      <Button
-                        danger
-                        disabled={!note.trim() || vote.isPending}
-                        loading={vote.isPending && vote.variables === "reject"}
-                        onClick={() => vote.mutate("reject")}
-                      >
-                        {t("reject")}
-                      </Button>
-                      <Button
-                        type="primary"
-                        disabled={!mayApprove || vote.isPending}
-                        loading={vote.isPending && vote.variables === "approve"}
-                        onClick={() => vote.mutate("approve")}
-                      >
-                        {t("approve")}
-                      </Button>
-                    </div>
-                  </Space>
-                </SideSection>
-              </div>
-            )}
-          </Can>
-        </SideCard>
-        <SideCard>
-          <SideSection title={t("status.title")}>
-            <Tag>{t(`status.${milestone.status}`)}</Tag>
-          </SideSection>
-          <AmountsPanel milestone={milestone} />
-          <ConditionsPanel items={milestone.pending} />
-        </SideCard>
-      </div>
-    </div>
+          </Space>
+          <InvoiceFormModal
+            open={!!invoiceFile}
+            plannedVnd={milestone.plannedVnd}
+            pending={false}
+            submitLabel={t("milestones:invoice.form.submit")}
+            onCancel={() => setInvoiceFile(undefined)}
+            onSubmit={(invoice) => {
+              if (invoiceFile)
+                setDrafts((existing) => ({
+                  ...existing,
+                  INVOICE: { file: invoiceFile, invoice },
+                }));
+              setInvoiceFile(undefined);
+            }}
+          />
+        </SideSection>
+        <SideSection title={t("recordedEvidence")}>
+          {recorded.isPending && <PageState kind="loading" />}
+          {recorded.isError && (
+            <PageState kind="error" onRetry={() => void recorded.refetch()} />
+          )}
+          {recorded.data && (
+            <Space orientation="vertical" style={{ width: "100%" }}>
+              <EvidenceViewer records={recorded.data} />
+            </Space>
+          )}
+        </SideSection>
+        <Can permission="approvals:vote">
+          {!locked && (
+            <div
+              id="approval"
+              ref={approvalSection}
+              style={{ scrollMarginTop: 72 }}
+            >
+              <SideSection title={t("approvalTitle")}>
+                <Space orientation="vertical" style={{ width: "100%" }}>
+                  {demoPaymentReady && (
+                    <Can permission="contracts:read">
+                      <Alert
+                        type="success"
+                        showIcon
+                        title={t("milestones:workflowDemo.approvalComplete")}
+                        description={
+                          <Button
+                            type="primary"
+                            onClick={() =>
+                              navigate(
+                                `${milestoneDecisionPath(milestone.contractId, milestone.sequence)}${demoPaymentHash}`,
+                              )
+                            }
+                          >
+                            {t("milestones:workflowDemo.openPayment")}
+                          </Button>
+                        }
+                      />
+                    </Can>
+                  )}
+                  <Input.TextArea
+                    aria-label={t("note")}
+                    placeholder={t("note")}
+                    maxLength={4000}
+                    rows={3}
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
+                  />
+                  <div className={styles.actions}>
+                    <Button
+                      danger
+                      disabled={!note.trim() || vote.isPending}
+                      loading={vote.isPending && vote.variables === "reject"}
+                      onClick={() => vote.mutate("reject")}
+                    >
+                      {t("reject")}
+                    </Button>
+                    <Button
+                      type="primary"
+                      disabled={!mayApprove || vote.isPending}
+                      loading={vote.isPending && vote.variables === "approve"}
+                      onClick={() => vote.mutate("approve")}
+                    >
+                      {t("approve")}
+                    </Button>
+                  </div>
+                </Space>
+              </SideSection>
+            </div>
+          )}
+        </Can>
+        <SideSection title={t("status.title")}>
+          <Tag>{t(`status.${milestone.status}`)}</Tag>
+        </SideSection>
+        <AmountsPanel milestone={milestone} />
+        <ConditionsPanel items={milestone.pending} />
+        <SideSection>
+          <div className={styles.actions}>
+            <Link to="/tasks">{t("milestones:submit.later")}</Link>
+            <Button
+              type="primary"
+              disabled={!ready.length || locked}
+              loading={submission.isPending}
+              onClick={() => {
+                setFeedback(undefined);
+                submission.mutate(ready);
+              }}
+            >
+              {ready.length > 1
+                ? t("milestones:submit.submit", { count: ready.length })
+                : t("submitEvidence")}
+            </Button>
+          </div>
+        </SideSection>
+      </SideCard>
+    </ContractSideLayout>
   );
 }
 

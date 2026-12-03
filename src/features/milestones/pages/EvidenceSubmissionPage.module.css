@@ -151,3 +151,15 @@
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+@media (max-width: 480px) {
+  .fileSigned,
+  .fileExtra,
+  .fileRow {
+    flex-wrap: wrap;
+  }
+
+  .fileInfo {
+    flex: 1 1 120px;
+  }
+}
