@@ -1,0 +1,59 @@
+{
+  "name": "contracts-detail",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "steps": [
+    {
+      "goto": "/contracts/B010-2026-0020"
+    },
+    {
+      "waitFor": "css=[data-testid=\"review-summary\"]"
+    },
+    {
+      "expectText": "Tổng quan thanh toán"
+    },
+    {
+      "expectText": "Tài liệu gốc"
+    },
+    {
+      "expectText": "Chưa thực hiện"
+    },
+    {
+      "screenshot": "milestones"
+    },
+    {
+      "click": "css=.ant-tabs-tab[data-node-key=\"history\"] [role=\"tab\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"lifecycle\"]"
+    },
+    {
+      "expectText": "Tạo bản nháp"
+    },
+    {
+      "screenshot": "history"
+    },
+    {
+      "click": "css=.ant-tabs-tab[data-node-key=\"signing\"] [role=\"tab\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"signing-panel\"]"
+    },
+    {
+      "screenshot": "signing"
+    },
+    {
+      "click": "css=.ant-tabs-tab[data-node-key=\"participants\"] [role=\"tab\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"review-member\"]"
+    },
+    {
+      "screenshot": "participants"
+    }
+  ]
+}
