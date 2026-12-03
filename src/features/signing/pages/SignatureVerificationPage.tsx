@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Select, Tag, Tooltip, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
@@ -20,9 +20,10 @@ import {
 import { ContractSideLayout } from "../components/ContractSideLayout";
 import { cx, formatMonthYear, isCertificateExpired } from "../lib/helpers";
 import { toneClass } from "../lib/tone";
+import { SigningError } from "../components/SigningError";
 import type {
   FileCheckResult,
-  VerificationResult,
+  SigningVerificationResult,
   VerifiedSignature,
 } from "../types";
 import shared from "../components/shared.module.css";
@@ -34,17 +35,33 @@ function SignatureVerificationScreen() {
   const navigate = useNavigate();
   const routeId = useParams().contractId;
   const contractId = routeId ?? "";
+  const client = useQueryClient();
+  const [verificationRound, setVerificationRound] = useState(0);
+  const verificationKey = [
+    ...signingKeys.verification(contractId),
+    verificationRound,
+  ];
 
   const list = useQuery({
     queryKey: signingKeys.list(),
-    queryFn: listSigningSessions,
+    queryFn: ({ signal }) => listSigningSessions(signal),
   });
   const sessions = list.data ?? [];
 
   const verification = useQuery({
-    queryKey: signingKeys.verification(contractId),
-    queryFn: () => getVerification(contractId),
+    queryKey: verificationKey,
+    queryFn: () =>
+      getVerification(
+        contractId,
+        client.getQueryData<SigningVerificationResult>(verificationKey)
+          ?.verificationId,
+        client.getQueryData<SigningVerificationResult>(verificationKey)
+          ?.documentSha256,
+      ),
     enabled: !!routeId,
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.data?.verificationStatus === "VERIFYING" ? 1000 : false,
   });
 
   if (!routeId && list.data) {
@@ -88,8 +105,18 @@ function SignatureVerificationScreen() {
           data-testid="verify-contract"
         />
       </div>
+      {routeId ? (
+        <Button
+          loading={verification.isFetching}
+          onClick={() => setVerificationRound((round) => round + 1)}
+          data-testid="verification-start"
+        >
+          {t("btl.runVerification")}
+        </Button>
+      ) : null}
       {verification.data ? (
         <ContractSideLayout contractId={contractId}>
+          <SigningError error={verification.data.verificationError} />
           <Verification contractId={contractId} result={verification.data} />
         </ContractSideLayout>
       ) : routeId ? (
@@ -115,7 +142,7 @@ function Verification({
   result,
 }: {
   contractId: string;
-  result: VerificationResult;
+  result: SigningVerificationResult;
 }) {
   const { t } = useTranslation("signing");
   const navigate = useNavigate();
@@ -181,6 +208,13 @@ function Verification({
             )}
           </div>
         </div>
+        {result.certificateStatus === "NOT_CHECKED" ? (
+          <Alert
+            type="info"
+            showIcon
+            title={t("btl.certificateStates.NOT_CHECKED")}
+          />
+        ) : null}
         {download.isError ? (
           <Alert type="error" title={t("errors.UNKNOWN")} />
         ) : null}
@@ -214,7 +248,11 @@ function Verification({
       <SideSection title={t("verify.signatures.title")}>
         <div className={styles.signatures} data-testid="verification-layout">
           {result.signatures.map((signature) => (
-            <SignatureCard key={signature.stepNo} signature={signature} />
+            <SignatureCard
+              key={signature.stepNo}
+              signature={signature}
+              certificateStatus={result.certificateStatus}
+            />
           ))}
         </div>
       </SideSection>
@@ -224,19 +262,28 @@ function Verification({
   );
 }
 
-function SignatureCard({ signature }: { signature: VerifiedSignature }) {
+function SignatureCard({
+  signature,
+  certificateStatus,
+}: {
+  signature: VerifiedSignature;
+  certificateStatus?: SigningVerificationResult["certificateStatus"];
+}) {
   const { t } = useTranslation("signing");
+  const hasExpiry =
+    signature.certExpiryMonth > 0 && signature.certExpiryYear > 0;
   const expiry = formatMonthYear(
     signature.certExpiryMonth,
     signature.certExpiryYear,
   );
-  const expired = isCertificateExpired(
-    signature.certExpiryMonth,
-    signature.certExpiryYear,
-  );
+  const expired =
+    hasExpiry &&
+    isCertificateExpired(signature.certExpiryMonth, signature.certExpiryYear);
   const valid = signature.status === "VALID";
   const external = signature.status === "UNVERIFIED";
   const problems = [
+    certificateStatus === "REVOKED" ? t("errors.CERTIFICATE_REVOKED") : null,
+    certificateStatus === "EXPIRED" ? t("errors.CERTIFICATE_EXPIRED") : null,
     expired ? t("verify.signatures.certificateExpired", { expiry }) : null,
     external || signature.contentIntact
       ? null
@@ -290,6 +337,13 @@ function SignatureCard({ signature }: { signature: VerifiedSignature }) {
       <TechnicalDetails
         items={[
           {
+            key: "certificate",
+            label: t("parity.certificateTitle"),
+            value: certificateStatus
+              ? t(`btl.certificateStates.${certificateStatus}`)
+              : t("btl.certificateStates.NOT_CHECKED"),
+          },
+          {
             key: "key",
             label: t("localProof.key"),
             value: signature.keyFingerprint ? (
@@ -329,11 +383,12 @@ export function FileCheckSection() {
     run(event.dataTransfer.files[0]);
   };
 
-  const outcome = check.isError ? "NOT_PDF" : check.data?.outcome;
+  const outcome = check.data?.outcome;
 
   return (
     <SideSection title={t("verify.check.title")}>
       <div className={styles.checkDescription}>{t("lite.checkHint")}</div>
+      <SigningError error={check.error} />
       <label
         className={cx(styles.dropzone, dragging && styles.dropzoneOn)}
         onDragOver={(event) => {
@@ -369,9 +424,7 @@ export function FileCheckSection() {
               )}
             >
               {outcome === "VALID"
-                ? t("verify.check.result.VALID", {
-                    count: check.data?.signatureCount ?? 0,
-                  })
+                ? t("btl.publicMatched")
                 : t(`verify.check.result.${outcome}`)}
             </span>
           ) : null}

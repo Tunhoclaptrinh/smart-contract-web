@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { Alert, Button, Form, Input, Typography } from "antd";
+import { Alert, Button, Form, Input } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { requestPasswordReset } from "../api/auth.api";
 import { useDocumentTitle } from "../layout/useDocumentTitle";
-import { AuthShell, errorCode } from "./AuthShell";
+import { AuthFooter, AuthShell, errorCode } from "./AuthShell";
 
 /**
  * Asks for a reset code. The same confirmation shows whether or not the email has an account,
@@ -32,6 +32,7 @@ export default function ForgotPasswordPage() {
       ) : (
         <Form<{ email: string }>
           layout="vertical"
+          size="large"
           requiredMark={false}
           onFinish={async ({ email }) => {
             setBusy(true);
@@ -77,9 +78,9 @@ export default function ForgotPasswordPage() {
           </Button>
         </Form>
       )}
-      <Typography.Paragraph style={{ marginTop: 16, textAlign: "center" }}>
+      <AuthFooter>
         <Link to="/login">{t("auth.backToLogin")}</Link>
-      </Typography.Paragraph>
+      </AuthFooter>
     </AuthShell>
   );
 }

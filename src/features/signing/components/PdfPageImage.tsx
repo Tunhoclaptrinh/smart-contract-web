@@ -1,41 +1,93 @@
-import { useEffect } from "react";
-import type { SigningConfig } from "../types";
-import { DraftPageContent } from "./DraftPageContent";
+import { useEffect, useRef, useState } from "react";
+import { Alert, Spin } from "antd";
+import { useTranslation } from "react-i18next";
+import { openSigningPdf } from "../lib/pdf";
 
-/**
- * Document page surface rendered inside the 520-unit page box.
- * The backend stores raw PDF bytes (`GET /documents/:id/content`) without a server-side PNG
- * page rasterizer, so the page layout renders the structured contract sheet and signals readiness
- * immediately.
- */
+/** Same PDF surface as CodeCash; the service supplies PDF bytes rather than raster endpoints. */
 export function PdfPageImage({
-  config,
+  documentId,
   page,
   onReady,
 }: {
+  config?: import("../types").SigningConfig;
   contractId: string;
   documentId: string;
   page: number;
-  config?: SigningConfig;
   onReady?: (ready: boolean) => void;
 }) {
+  const { t } = useTranslation("signing");
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
   useEffect(() => {
-    onReady?.(true);
-  }, [page, onReady]);
-
+    const abort = new AbortController();
+    let active = true;
+    let document: Awaited<ReturnType<typeof openSigningPdf>> | undefined;
+    setState("loading");
+    onReady?.(false);
+    void (async () => {
+      document = await openSigningPdf(documentId, abort.signal);
+      if (!active) {
+        await document.loadingTask.destroy();
+        return;
+      }
+      const pdfPage = await document.getPage(page);
+      if (!active || !canvas.current) return;
+      const viewport = pdfPage.getViewport({ scale: 1.5 });
+      canvas.current.width = viewport.width;
+      canvas.current.height = viewport.height;
+      await pdfPage.render({ canvas: canvas.current, viewport }).promise;
+      if (active) {
+        setState("ready");
+        onReady?.(true);
+      }
+    })().catch(() => {
+      if (active) {
+        setState("error");
+        onReady?.(false);
+      }
+    });
+    return () => {
+      active = false;
+      abort.abort();
+      void document?.loadingTask.destroy();
+    };
+  }, [documentId, page, onReady]);
   return (
-    <div
-      data-testid="real-pdf-page"
-      style={{
-        position: "absolute",
-        inset: 0,
-        width: "100%",
-        height: "100%",
-        pointerEvents: "none",
-        userSelect: "none",
-      }}
-    >
-      {config ? <DraftPageContent config={config} page={page} /> : null}
-    </div>
+    <>
+      <canvas
+        ref={canvas}
+        role="img"
+        aria-label={t("positions.pdfPage", { page })}
+        data-testid="real-pdf-page"
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          pointerEvents: "none",
+        }}
+      />
+      {state === "loading" ? (
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "grid",
+            placeItems: "center",
+            background: "white",
+          }}
+        >
+          <Spin />
+        </div>
+      ) : null}
+      {state === "error" ? (
+        <Alert
+          type="error"
+          showIcon
+          title={t("positions.pdfError")}
+          style={{ position: "absolute", inset: 16 }}
+        />
+      ) : null}
+    </>
   );
 }

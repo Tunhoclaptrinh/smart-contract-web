@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "../test/mock-pdf";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
@@ -19,6 +20,7 @@ function mockSetupHandlers(options?: {
   let docGenerated = Boolean(options?.documentId);
 
   server.use(
+    http.post("*/api/v1/signing-sessions", () => ok({ id: "sess-1" })),
     http.get("*/api/v1/signing-sessions/:id", () =>
       options?.frozen
         ? ok({
@@ -195,6 +197,29 @@ function renderPositions(user = owner) {
 }
 
 describe("SignaturePositionsPage", () => {
+  it("uses the signed-in account name without changing the signer ID", async () => {
+    mockSetupHandlers();
+    server.use(
+      http.get("*/api/v1/signing-sessions/contracts/:contractId/setup", () =>
+        ok({
+          status: "AGREED",
+          signers: [
+            {
+              stepNo: 1,
+              signerUserId: "u-owner",
+              signerName: "u-owner",
+              party: "BUYER",
+              organizationId: "B010",
+            },
+          ],
+        }),
+      ),
+    );
+    renderPositions();
+    await screen.findByTestId("positions-save");
+    expect(screen.getAllByText(/Nguyễn Văn An/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/u-owner/)).not.toBeInTheDocument();
+  });
   it("renders permission guard when user lacks contracts:signature-slots", () => {
     renderPositions(testUser({ permissions: ["contracts:read"] }));
     expect(screen.queryByTestId("signature-canvas")).toBeNull();

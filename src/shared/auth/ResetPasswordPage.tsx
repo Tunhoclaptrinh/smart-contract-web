@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { Alert, Button, Form, Typography } from "antd";
+import { Alert, Button, Form } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { resetPassword } from "../api/auth.api";
 import { useDocumentTitle } from "../layout/useDocumentTitle";
-import { AuthShell, NewPasswordFields, errorCode } from "./AuthShell";
+import {
+  AuthFooter,
+  AuthShell,
+  NewPasswordFields,
+  errorCode,
+} from "./AuthShell";
 
 /** Sets a new password with the code of the reset link (`?token=`); then the user signs in. */
 export default function ResetPasswordPage() {
@@ -29,6 +34,7 @@ export default function ResetPasswordPage() {
       ) : token ? (
         <Form<{ password: string; confirm: string }>
           layout="vertical"
+          size="large"
           requiredMark={false}
           onFinish={async ({ password }) => {
             setBusy(true);
@@ -55,11 +61,11 @@ export default function ResetPasswordPage() {
           </Button>
         </Form>
       ) : null}
-      <Typography.Paragraph style={{ marginTop: 16, textAlign: "center" }}>
+      <AuthFooter>
         <Link to={done ? "/login" : "/forgot-password"}>
           {done ? t("auth.backToLogin") : t("auth.reset.again")}
         </Link>
-      </Typography.Paragraph>
+      </AuthFooter>
     </AuthShell>
   );
 }

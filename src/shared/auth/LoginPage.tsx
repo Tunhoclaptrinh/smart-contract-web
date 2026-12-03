@@ -11,12 +11,9 @@ import {
   Typography,
 } from "antd";
 import {
-  AuditOutlined,
   DownOutlined,
-  FileProtectOutlined,
   LockOutlined,
   MailOutlined,
-  SafetyCertificateOutlined,
   UserSwitchOutlined,
 } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
@@ -40,14 +37,8 @@ import { useOnboarding } from "../onboarding/OnboardingContext";
 import { BrandMark } from "../ui/BrandMark";
 import { OAuthProviderButtons } from "./OAuthProviderButtons";
 import { useSession } from "./session";
-import { authErrorText, errorCode } from "./AuthShell";
+import { AuthBrandPanel, authErrorText, errorCode } from "./AuthShell";
 import styles from "./LoginPage.module.css";
-
-const HIGHLIGHTS = [
-  { key: "sign", icon: <SafetyCertificateOutlined /> },
-  { key: "evidence", icon: <FileProtectOutlined /> },
-  { key: "audit", icon: <AuditOutlined /> },
-] as const;
 
 export default function LoginPage() {
   const { t } = useTranslation("common");
@@ -131,24 +122,7 @@ export default function LoginPage() {
   );
   return (
     <div className={styles.page}>
-      <aside className={styles.brandPanel}>
-        <div className={styles.brand}>
-          <BrandMark size={40} inverse />
-          <span>
-            <b>{t("brand.name")}</b>
-            <small>{t("brand.product")}</small>
-          </span>
-        </div>
-        <p className={styles.tagline}>{t("login.subtitle")}</p>
-        <ul className={styles.highlights}>
-          {HIGHLIGHTS.map((item) => (
-            <li key={item.key}>
-              <span className={styles.highlightIcon}>{item.icon}</span>
-              {t(`login.highlights.${item.key}`)}
-            </li>
-          ))}
-        </ul>
-      </aside>
+      <AuthBrandPanel />
       <main className={styles.formPanel}>
         <div
           className={styles.toolbar}

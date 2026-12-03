@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "../test/mock-pdf";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
@@ -105,7 +106,14 @@ describe("SignatureVerificationPage", () => {
       http.get("*/api/v1/signing-sessions/:id", () =>
         ok(buildCompletedSession()),
       ),
-      http.get("*/api/v1/contracts/:id", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({
+          id: "c-1",
+          code: "HD-001",
+          state: "ACTIVE",
+          activatedAt: "2026-12-01T11:00:00Z",
+        }),
+      ),
       http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
       http.post("*/api/v1/verifications", () =>
         ok({
@@ -216,7 +224,7 @@ describe("SignatureVerificationPage", () => {
     await user.upload(input, pdfFile);
 
     await waitFor(() =>
-      expect(screen.getByText(/Tìm thấy 1 chữ ký trong tệp/)).toBeTruthy(),
+      expect(screen.getByText(/Tài liệu khớp mã băm/)).toBeTruthy(),
     );
   });
 

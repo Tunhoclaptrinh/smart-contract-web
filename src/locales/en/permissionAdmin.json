@@ -10,6 +10,7 @@
   "actor": "Changed by",
   "changes": "Changes",
   "reason": "Reason (required)",
+  "reasonColumn": "Reason",
   "editLabel": "{{role}} · {{permission}}",
   "reset": "Restore defaults",
   "confirmEdit": "Confirm scope change",
