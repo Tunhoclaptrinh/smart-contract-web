@@ -1,0 +1,89 @@
+{
+  "passed": true,
+  "resumedAt": "public-verification",
+  "contractId": "B010-2026-0019",
+  "mockDeviceScreens": false,
+  "checks": [
+    {
+      "screen": "create-session",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "screen": "create-session",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "positions",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "screen": "positions",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "positions-suggested",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "screen": "positions-suggested",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "sequence",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "screen": "sequence",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "method",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "screen": "method",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "verification",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "screen": "verification",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "device",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "screen": "device",
+      "width": 390,
+      "overflow": 0
+    },
+    {
+      "screen": "public",
+      "width": 1280,
+      "overflow": 0
+    },
+    {
+      "screen": "public",
+      "width": 390,
+      "overflow": 0
+    }
+  ],
+  "errors": []
+}

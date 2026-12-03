@@ -43,9 +43,12 @@ it("downloads the server CSV for the selected journal source", async () => {
   expect(await screen.findByText("CSV download started.")).toBeVisible();
   expect(query).toBe("?source=decision");
   expect(downloadBlob).toHaveBeenCalledExactlyOnceWith(
-    expect.any(Blob),
+    expect.objectContaining({ type: "text/csv" }),
     "audit-entries.csv",
   );
+  // Fetch and jsdom can expose different Blob constructors; verify the actual CSV bytes.
+  const [csv] = downloadBlob.mock.calls[0] as [Blob, string];
+  expect(await csv.text()).toBe("source,action\r\ndecision,decision.made\r\n");
 });
 
 it("disables export for a journal reader without export permission", async () => {

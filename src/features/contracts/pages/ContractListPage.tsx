@@ -1,3 +1,4 @@
+import { demoContractTitle } from "../lib/demo-contract-title";
 import { TableRowActions } from "@/shared/ui/TableRowActions";
 import { ClickableCell } from "@/shared/ui/ClickableCell";
 import { STAT_TONE } from "@/shared/ui/statTone";
@@ -225,7 +226,7 @@ function ContractListPage() {
             </Typography.Text>
             <OriginTag origin="APP" />
           </Space>
-          <div>{c.title}</div>
+          <div>{demoContractTitle(c.title, c.id)}</div>
           <Typography.Text type="secondary" style={{ fontSize: 13 }}>
             {td(`contractType.${c.type}`)}
           </Typography.Text>

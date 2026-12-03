@@ -1,5 +1,8 @@
 import { type CSSProperties } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCurrentUser } from "@/shared/auth/session";
+import { signerDisplayName } from "../lib/signer-display-name";
+import { SigningError } from "../components/SigningError";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { withPermission } from "@/shared/auth/Can";
@@ -22,9 +25,17 @@ import styles from "../components/SignaturePositions.module.css";
 function SignaturePositionsPage() {
   const { t } = useTranslation("signing");
   const contractId = useParams().contractId ?? "";
+  const client = useQueryClient();
   const config = useQuery({
     queryKey: signingKeys.config(contractId),
-    queryFn: () => getSigningConfig(contractId),
+    queryFn: () =>
+      getSigningConfig(
+        contractId,
+        client.getQueryData<SigningScreenConfig>(signingKeys.config(contractId))
+          ?.documentId,
+      ),
+    staleTime: Infinity,
+    retry: false,
   });
 
   return (
@@ -44,6 +55,8 @@ function SignaturePositionsPage() {
           contractId={contractId}
           config={config.data}
         />
+      ) : config.isError ? (
+        <SigningError error={config.error} />
       ) : (
         <PageState
           kind={config.isError ? "error" : "loading"}
@@ -60,6 +73,15 @@ interface EditorProps {
 }
 
 function Editor({ contractId, config }: EditorProps) {
+  const user = useCurrentUser();
+  const { t } = useTranslation("signing");
+  config = {
+    ...config,
+    steps: config.steps.map((step) => ({
+      ...step,
+      signerName: signerDisplayName(step, user, t("btl.signerNameUnavailable")),
+    })),
+  };
   const navigate = useNavigate();
   const editor = useSlotEditor(contractId, config);
   const { boxes, looks, page, imageReady, save, reset } = editor;

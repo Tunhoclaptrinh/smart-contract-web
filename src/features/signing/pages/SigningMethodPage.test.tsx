@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "../test/mock-pdf";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
@@ -97,7 +98,9 @@ describe("SigningMethodPage", () => {
       http.get("*/api/v1/signing-sessions/:id", () =>
         ok(buildSession({ step1Status: "SIGNED", step2Status: "CURRENT" })),
       ),
-      http.get("*/api/v1/contracts/:id", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
+      ),
       http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
     );
 
@@ -110,7 +113,9 @@ describe("SigningMethodPage", () => {
       http.get("*/api/v1/signing-sessions/:id", () =>
         ok(buildSession({ step1Status: "CURRENT", step2Status: "WAITING" })),
       ),
-      http.get("*/api/v1/contracts/:id", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
+      ),
       http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
     );
 
@@ -131,7 +136,9 @@ describe("SigningMethodPage", () => {
 
     server.use(
       http.get("*/api/v1/signing-sessions/:id", () => ok(initial)),
-      http.get("*/api/v1/contracts/:id", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
+      ),
       http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
       http.post(
         "*/api/v1/signing-sessions/:id/steps/:step/sign",
@@ -162,7 +169,9 @@ describe("SigningMethodPage", () => {
 
     server.use(
       http.get("*/api/v1/signing-sessions/:id", () => ok(session)),
-      http.get("*/api/v1/contracts/:id", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
+      ),
       http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
       http.post("*/api/v1/signing-sessions/:id/steps/:step/sign", () =>
         ok(
@@ -213,7 +222,9 @@ describe("SigningMethodPage", () => {
 
     server.use(
       http.get("*/api/v1/signing-sessions/:id", () => ok(session)),
-      http.get("*/api/v1/contracts/:id", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
+      ),
       http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
       http.post(
         "*/api/v1/signing-sessions/:id/steps/:step/reject",

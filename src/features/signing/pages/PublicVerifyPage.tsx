@@ -4,6 +4,7 @@ import { Alert, Button, Card, Input, Space, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { publicVerifyHash } from "../api";
+import { SigningError } from "../components/SigningError";
 import { SideCard } from "@/shared/ui/SidePanel";
 import type { PublicVerifyResponse } from "../types";
 import { FileCheckSection } from "./SignatureVerificationPage";
@@ -77,9 +78,11 @@ export default function PublicVerifyPage() {
             style={{ marginTop: 12 }}
             type={verify.data.status === "VALID" ? "success" : "warning"}
             showIcon
-            title={t(`verify.check.result.${verify.data.status}`, {
-              count: 1,
-            })}
+            title={
+              verify.data.status === "VALID"
+                ? t("btl.publicMatched")
+                : t(`verify.check.result.${verify.data.status}`)
+            }
             description={
               verify.data.contractId
                 ? `${verify.data.contractId} · ${verify.data.sha256}`
@@ -87,12 +90,7 @@ export default function PublicVerifyPage() {
             }
           />
         ) : verify.isError ? (
-          <Alert
-            style={{ marginTop: 12 }}
-            type="error"
-            showIcon
-            title={t("errors.INVALID_HASH")}
-          />
+          <SigningError error={verify.error} />
         ) : null}
       </Card>
 

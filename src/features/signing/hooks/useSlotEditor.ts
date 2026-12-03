@@ -7,7 +7,11 @@ import {
 } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { getDefaultSignatureSlots, saveSignatureSlots } from "../api";
+import {
+  createSigningSession,
+  getDefaultSignatureSlots,
+  saveSignatureSlots,
+} from "../api";
 import {
   KEY_STEP,
   PAGE_WIDTH,
@@ -43,12 +47,16 @@ export function useSlotEditor(contractId: string, config: SigningScreenConfig) {
   const drag = useRef<DragState | null>(null);
 
   const save = useMutation({
-    mutationFn: () =>
-      saveSignatureSlots(
+    mutationFn: async () => {
+      const document = await saveSignatureSlots(
         contractId,
         mergeSlots(steps, boxes, looks),
         config.documentId,
-      ),
+      );
+      if (!config.sessionId)
+        await createSigningSession({ contractId, documentId: document.id });
+      return document;
+    },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["signing"] });
       void navigate(`/contracts/${encodeURIComponent(contractId)}/signing`);
