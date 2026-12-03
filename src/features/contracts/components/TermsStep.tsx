@@ -248,20 +248,6 @@ export function TermsStep({
 
       <StepSection title={t("draft.terms.penalty")}>
         <Row gutter={16}>
-          <Col span={24}>
-            <Form.Item
-              name="approvalPolicy"
-              label={t("draft.terms.approvalPolicy")}
-              rules={[required]}
-            >
-              <Select
-                options={POLICIES.map((value) => ({
-                  value,
-                  label: td(`policy.${value}`),
-                }))}
-              />
-            </Form.Item>
-          </Col>
           <Col {...third}>
             <Form.Item
               name="graceDays"
@@ -303,6 +289,22 @@ export function TermsStep({
       </StepSection>
 
       <StepSection title={t("draft.terms.payment")}>
+        <Row gutter={16}>
+          <Col span={24}>
+            <Form.Item
+              name="approvalPolicy"
+              label={t("draft.terms.approvalPolicy")}
+              rules={[required]}
+            >
+              <Select
+                options={POLICIES.map((value) => ({
+                  value,
+                  label: td(`policy.${value}`),
+                }))}
+              />
+            </Form.Item>
+          </Col>
+        </Row>
         <Form.Item
           name="paymentTerms"
           label={t("draft.terms.paymentTerms")}

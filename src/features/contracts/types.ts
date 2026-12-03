@@ -98,6 +98,11 @@ export interface ContractTemplate {
   penaltyRatePct: string;
   maxPenaltyPct: string;
   active: boolean;
+  /** The template text a draft copies (may be empty). */
+  documentBody?: string;
+  /** Seeded with the service, or added by the administration. */
+  origin?: "SEED" | "APP";
+  updatedAt?: string;
 }
 
 export interface Signer {

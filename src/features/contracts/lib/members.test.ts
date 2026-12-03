@@ -7,6 +7,7 @@ import {
   toMemberRows,
   toMembers,
   toSigners,
+  suggestTeam,
 } from "./members";
 
 describe("members", () => {
@@ -118,5 +119,59 @@ describe("signers", () => {
       [-1]: { row: "SIGNER_COUNT" },
       1: { userId: "INVALID_SIGNER" },
     });
+  });
+});
+
+describe("suggestTeam", () => {
+  const goods = [
+    {
+      sequence: 1,
+      eventTypes: ["CONTRACT_SIGNED" as const],
+      approval: "CONTRACT",
+    },
+    {
+      sequence: 2,
+      eventTypes: ["DELIVERY" as const, "INVOICE" as const],
+      approval: "CONTRACT",
+    },
+    { sequence: 3, eventTypes: ["ACCEPTANCE" as const], approval: "CONTRACT" },
+    {
+      sequence: 4,
+      eventTypes: ["WARRANTY_COMPLETED" as const],
+      approval: "NONE",
+    },
+  ];
+
+  it("gives each milestone to the party whose documents complete it (BR-A06)", () => {
+    const { rows } = suggestTeam(goods, "u-owner", "u-supplier");
+    expect(rows[0]).toMatchObject({
+      userId: "u-owner",
+      party: "BUYER",
+      executes: [1, 3],
+    });
+    expect(rows[1]).toMatchObject({
+      userId: "u-supplier",
+      party: "SUPPLIER",
+      executes: [2, 4],
+    });
+    expect(rows[0].eventTypes).toEqual(["CONTRACT_SIGNED", "ACCEPTANCE"]);
+    expect(rows[1].eventTypes).toEqual([
+      "DELIVERY",
+      "INVOICE",
+      "WARRANTY_COMPLETED",
+    ]);
+  });
+
+  it("the buyer approves only what the supplier does, never their own work (BR-A07)", () => {
+    const { rows } = suggestTeam(goods, "u-owner", "u-supplier");
+    expect(rows[0].approves).toEqual([2]);
+    expect(rows.flatMap(sodClash)).toEqual([]);
+  });
+
+  it("both parties sign, buyer first", () => {
+    expect(suggestTeam(goods, "u-owner", "u-supplier").signers).toEqual([
+      { party: "BUYER", userId: "u-owner" },
+      { party: "SUPPLIER", userId: "u-supplier" },
+    ]);
   });
 });
