@@ -64,6 +64,11 @@ export interface Overview {
 }
 
 export const auditApi = {
+  exportEntries: (source?: Source) =>
+    platform.download(
+      "/audit-entries/export" +
+        (source ? `?${new URLSearchParams({ source })}` : ""),
+    ),
   list: (page: number, source?: Source) =>
     platform.get<Page<Entry>>(
       "/audit-entries?" +

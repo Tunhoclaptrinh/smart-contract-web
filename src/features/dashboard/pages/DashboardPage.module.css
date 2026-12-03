@@ -151,6 +151,11 @@
   .dashboard {
     --tile-pad: 14px;
   }
+
+  .tileCaption {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .grid {
     gap: 12px;
   }

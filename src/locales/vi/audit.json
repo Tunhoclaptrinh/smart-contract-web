@@ -321,6 +321,11 @@
     "mine": "Do tôi ({{count}})"
   },
   "tv6": {
+    "csvDownload": "Tải CSV",
+    "csvStarted": "Đã bắt đầu tải tệp CSV.",
+    "csvDenied": "Cần quyền xuất nhật ký kiểm toán.",
+    "csvTooLarge": "CSV vượt quá 10.000 mục. Hãy lọc theo nguồn rồi thử lại.",
+    "csvFailed": "Không tải được CSV nhật ký. Hãy thử lại.",
     "group": "Kiểm toán",
     "entries": "Nhật ký",
     "integrity": "Kiểm tra toàn vẹn",

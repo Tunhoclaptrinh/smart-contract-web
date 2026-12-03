@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
-import { Button, Select, Tag } from "antd";
-import type { DataTableColumn } from "@scw/ui";
-import { EyeOutlined } from "@ant-design/icons";
-import { useQuery } from "@tanstack/react-query";
+import { Alert, Button, Select, Tag, Tooltip } from "antd";
+import { downloadBlob, type DataTableColumn } from "@scw/ui";
+import { ApiError } from "@scw/api-client";
+import { DownloadOutlined, EyeOutlined } from "@ant-design/icons";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { usePermission } from "@/shared/auth/Can";
 import { formatDateTime } from "@/shared/lib/format";
 import { auditApi, sources, type Entry, type Source } from "./api";
 import {
@@ -21,6 +23,13 @@ function ActivityLogPage() {
   const [page, setPage] = useState(1);
   const [source, setSource] = useState<Source>();
   const [detail, setDetail] = useState<Entry | null>(null);
+  const mayExport = usePermission(["audit:export", "audit-entries:read"]);
+  const csv = useMutation({
+    mutationFn: async (selectedSource?: Source) => {
+      const file = await auditApi.exportEntries(selectedSource);
+      downloadBlob(file, "audit-entries.csv");
+    },
+  });
   const entries = useQuery({
     queryKey: ["audit", "entries", page, source],
     queryFn: () => auditApi.list(page, source),
@@ -88,7 +97,32 @@ function ActivityLogPage() {
             setSource(value === "*" ? undefined : value);
           }}
         />
+        <Tooltip title={mayExport ? undefined : t("tv6.csvDenied")}>
+          <Button
+            icon={<DownloadOutlined aria-hidden />}
+            disabled={!mayExport}
+            loading={csv.isPending}
+            onClick={() => csv.mutate(source)}
+            data-testid="audit-csv-download"
+          >
+            {t("tv6.csvDownload")}
+          </Button>
+        </Tooltip>
       </div>
+      {csv.isSuccess && (
+        <Alert type="success" showIcon title={t("tv6.csvStarted")} />
+      )}
+      {csv.isError && (
+        <Alert
+          type="error"
+          showIcon
+          title={t(
+            csv.error instanceof ApiError && csv.error.status === 413
+              ? "tv6.csvTooLarge"
+              : "tv6.csvFailed",
+          )}
+        />
+      )}
       <Result
         pending={entries.isPending}
         failed={entries.isError}

@@ -138,6 +138,11 @@ function pages() {
           asRoute,
         ),
     },
+    {
+      path: "/platform/organization-profile",
+      lazy: () =>
+        import("@/features/platform/OrganizationProfilePage").then(asRoute),
+    },
     // Platform base: the generic CRUD screen for every resource and the permission matrix.
     // Business screens are added here, one lazy route each, as they are moved in.
     {
