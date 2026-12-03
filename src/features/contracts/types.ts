@@ -1,3 +1,4 @@
+import type { ListPage } from "@scw/contracts";
 import type { Side } from "@scw/contracts";
 
 /**
@@ -38,14 +39,23 @@ export interface ContractSummary {
   endDate: string;
   version: number;
   updatedAt: string;
+  /** Names stored with the contract (null on older rows), the policy and the caller's turn. */
+  buyerName?: string | null;
+  supplierName?: string | null;
+  approvalPolicy?: ApprovalPolicy;
+  yourTurn?: boolean;
 }
 
-/** One page of `GET /contracts`, as the service sends it. */
+/** One page of `GET /contracts`, as the service sends it (the shared list query). */
 export interface ContractPage {
   items: ContractSummary[];
   total: number;
   page: number;
   pageSize: number;
+  limit?: number;
+  totalPages?: number;
+  scopeTotal?: number;
+  facets?: ListPage<ContractSummary>["facets"];
 }
 
 export type ApprovalPolicy =
