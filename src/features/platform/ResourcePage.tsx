@@ -1,6 +1,8 @@
 import { TableRowActions } from "@/shared/ui/TableRowActions";
 import { DemoFormFill } from "@/shared/ui/DemoFillButton";
 import { resourceDemoInput } from "./lib/demoInput";
+import { loadDefinitions } from "./lib/definitions";
+import { useAccountCounts } from "./lib/useAccountCounts";
 import { SigningRolePicker } from "@/shared/ui/SigningRolePicker";
 import { useMemo, useState, type Key, type ReactNode } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -47,7 +49,6 @@ import type {
   Entity,
   ImportValidationReport,
   Origin,
-  ResourceDefinition,
   ResourceField,
 } from "@scw/contracts";
 import { fieldProblem, ORG_ADMIN_ASSIGNABLE } from "@scw/contracts";
@@ -137,7 +138,7 @@ function ResourceView({ resource }: { resource: string }) {
   const [exporting, setExporting] = useState(false);
   const definitions = useQuery({
     queryKey: ["definitions"],
-    queryFn: () => platform.get<ResourceDefinition[]>("/resources"),
+    queryFn: loadDefinitions,
   });
   const organizations = useQuery({
     queryKey: ["resource", "organizations", "lookup"],
@@ -192,6 +193,11 @@ function ResourceView({ resource }: { resource: string }) {
         }),
     })),
   });
+
+  // How many accounts each organization has, for those who may read accounts.
+  const showAccounts =
+    resource === "organizations" && hasPermission("users:read");
+  const accountsOf = useAccountCounts(showAccounts);
 
   /** A field's name on this resource: an override when the shared word misleads (users.title). */
   const fieldLabel = (key: string) =>
@@ -359,6 +365,18 @@ function ResourceView({ resource }: { resource: string }) {
       // Long text is read in the detail view, not squeezed into a cell.
       field.type !== "textarea" && !(auditDigest && field.key === "actorId"),
   );
+  const accountsColumn = {
+    key: "accounts",
+    title: fieldLabel("accounts"),
+    width: 110,
+    align: "right" as const,
+    // Counted from the accounts, not a field of the organization: not exported.
+    exportHidden: true,
+    render: (_: unknown, record: Entity) => {
+      const count = accountsOf(record.id);
+      return count === undefined ? "—" : formatNumber(count);
+    },
+  };
   const columns = [
     ...(resource === "audit"
       ? [
@@ -380,9 +398,9 @@ function ResourceView({ resource }: { resource: string }) {
           },
         ]
       : []),
-    ...shownFields.map((field) => {
+    ...shownFields.flatMap((field) => {
       const options = columnFilters(field);
-      return {
+      const column = {
         ...state.column(field.key),
         dataIndex: field.key,
         title: fieldLabel(field.key),
@@ -397,6 +415,10 @@ function ResourceView({ resource }: { resource: string }) {
           : {}),
         render: (value: unknown) => renderValue(field, value),
       };
+      // The account count sits beside the organization's kind, in view on a laptop screen.
+      return showAccounts && field.key === "kind"
+        ? [column, accountsColumn]
+        : [column];
     }),
     ...(resource === "audit"
       ? [
@@ -632,6 +654,9 @@ function ResourceView({ resource }: { resource: string }) {
       <PageContainer>
         {state.query.isError ? (
           <Alert type="error" showIcon title={state.query.error.message} />
+        ) : null}
+        {definitions.isError ? (
+          <Alert type="error" showIcon title={t("definitionsError")} />
         ) : null}
         {resource === "contract-drafts" && !readOnly && can("update") ? (
           <Alert type="info" showIcon title={t("managedDraftsNote")} />

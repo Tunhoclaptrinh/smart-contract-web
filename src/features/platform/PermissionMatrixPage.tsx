@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
   Button,
+  Grid,
   Input,
   Modal,
   Select,
@@ -17,6 +18,7 @@ import type { Role, PermissionScope } from "@scw/contracts";
 import { ApiError } from "@scw/api-client";
 import { useTranslation } from "react-i18next";
 import { AppPage } from "@/shared/layout/AppPage";
+import { formatDateTime } from "@/shared/lib/format";
 import { useCurrentUser } from "@/shared/auth/session";
 import { Can, withPermission } from "@/shared/auth/Can";
 import { Forbidden } from "@/shared/auth/Forbidden";
@@ -28,6 +30,7 @@ import {
   updatePermission,
   type EditableScope,
 } from "@/shared/api/permissions.api";
+import { useActorNames } from "./lib/useActorNames";
 import styles from "./PermissionMatrixPage.module.css";
 
 interface Row {
@@ -51,10 +54,14 @@ const color = {
 };
 
 function PermissionMatrixPage() {
-  const { t, i18n } = useTranslation("permissionAdmin");
+  const { t } = useTranslation("permissionAdmin");
   const { t: tp } = useTranslation("platform");
   const { t: tc } = useTranslation("common");
   const user = useCurrentUser();
+  // On a phone the pinned permission column must leave room for at least one whole role column.
+  const narrow = Grid.useBreakpoint().md === false;
+  const nameWidth = narrow ? 132 : 240;
+  const roleWidth = narrow ? 156 : 180;
   const client = useQueryClient();
   const matrixKey = ["permission-admin", user.id];
   const historyKey = ["permission-admin-history", user.id];
@@ -63,6 +70,9 @@ function PermissionMatrixPage() {
     queryKey: historyKey,
     queryFn: getPermissionHistory,
   });
+  const actorName = useActorNames(
+    history.data?.map((revision) => revision.actorId) ?? [],
+  );
   const [module, setModule] = useState<string>("all");
   const [edit, setEdit] = useState<Edit | null>(null);
   const [reason, setReason] = useState("");
@@ -123,13 +133,13 @@ function PermissionMatrixPage() {
       title: t("permission"),
       dataIndex: "key",
       fixed: "left",
-      width: 240,
+      width: nameWidth,
       render: (key: string) => permissionName(key),
     },
     ...(matrix.data?.roles ?? []).map((role) => ({
       title: roleName(role),
       key: role,
-      width: 180,
+      width: roleWidth,
       render: (_: unknown, row: Row) => {
         const current = row.grants[role] ?? "none";
         return (
@@ -139,6 +149,8 @@ function PermissionMatrixPage() {
                 allowed ? (
                   <Select<EditableScope>
                     className={styles.scopeSelect}
+                    // The list is as wide as its longest scope, not as the narrow cell.
+                    popupMatchSelectWidth={false}
                     aria-label={t("editLabel", {
                       role: roleName(role),
                       permission: row.key,
@@ -231,7 +243,7 @@ function PermissionMatrixPage() {
             }
             rowKey="key"
             pagination={{ pageSize: 15 }}
-            scroll={{ x: 240 + matrix.data.roles.length * 180 }}
+            scroll={{ x: nameWidth + matrix.data.roles.length * roleWidth }}
           />
           <Typography.Title level={2}>{t("history")}</Typography.Title>
           {history.isError ? (
@@ -254,15 +266,14 @@ function PermissionMatrixPage() {
                   title: t("time"),
                   dataIndex: "createdAt",
                   width: 190,
-                  render: (value: string) =>
-                    new Date(value).toLocaleString(i18n.language),
+                  render: (value: string) => formatDateTime(value),
                 },
                 {
                   title: t("actor"),
                   key: "actor",
                   width: 180,
                   render: (_, row) =>
-                    `${row.actorId} (${roleName(row.actorRole)})`,
+                    `${actorName(row.actorId)} (${roleName(row.actorRole)})`,
                 },
                 {
                   title: t("changes"),

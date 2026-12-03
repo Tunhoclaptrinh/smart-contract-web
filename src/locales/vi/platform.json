@@ -1,4 +1,5 @@
 {
+  "definitionsError": "Không tải được mô tả cột của bảng. Vui lòng tải lại trang.",
   "title": "Quản trị hệ thống",
   "theme": "Đổi giao diện sáng/tối",
   "yes": "Có",
@@ -19,6 +20,7 @@
     "contract-templates": "Mẫu hợp đồng"
   },
   "fields": {
+    "accounts": "Tài khoản",
     "name": "Tên",
     "code": "Mã",
     "kind": "Loại",

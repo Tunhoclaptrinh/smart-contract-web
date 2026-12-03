@@ -1,0 +1,29 @@
+{
+  "name": "platform-organizations",
+  "login": "sysadmin@scw.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/platform/organizations" },
+    { "expectText": "Nova An Business JSC" },
+    { "expectText": "contact@novaan.vn" },
+    { "expectText": "Mã số thuế" },
+    { "expectText": "Tài khoản" },
+    { "expectNoText": "Không tải được mô tả cột" },
+    { "expectNoText": "Hợp đồng nháp" },
+    { "expectNoText": "Mẫu mốc thực hiện" },
+    { "screenshot": "bang" },
+    { "click": "css=[data-testid=resource-stat-SUPPLIER]" },
+    { "expectText": "Phú Minh" },
+    { "expectNoText": "Nova An Business JSC" },
+    { "screenshot": "loc-nha-cung-cap" },
+    { "goto": "/platform/users" },
+    { "expectText": "sysadmin@scw.vn" },
+    { "expectText": "Vai trò" },
+    { "screenshot": "bang-nguoi-dung" },
+    { "goto": "/platform/settings" },
+    { "expectText": "Chưa có bản ghi nào trong Cấu hình" },
+    { "expectNoText": "Không tải được mô tả cột" },
+    { "screenshot": "bang-cau-hinh" }
+  ]
+}

@@ -1,4 +1,5 @@
 {
+  "definitionsError": "The table's column definitions could not be loaded. Please reload the page.",
   "title": "Administration",
   "theme": "Toggle light/dark theme",
   "yes": "Yes",
@@ -19,6 +20,7 @@
     "contract-templates": "Contract templates"
   },
   "fields": {
+    "accounts": "Accounts",
     "name": "Name",
     "code": "Code",
     "kind": "Kind",
