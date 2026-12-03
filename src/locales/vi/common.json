@@ -467,6 +467,7 @@
       "ORGANIZATION_NOT_FOUND": "Không tìm thấy tổ chức.",
       "PERMISSION_DENIED": "Bạn không có quyền làm việc này.",
       "PROVIDER_DISABLED": "Phương thức đăng nhập này hiện chưa được bật.",
+      "OAUTH_ACCESS_DENIED": "Bạn đã từ chối cấp quyền ở trang của nhà cung cấp nên chưa đăng nhập. Có thể thử lại hoặc đăng nhập bằng email.",
       "OAUTH_EMAIL_UNVERIFIED": "Email từ nhà cung cấp chưa được xác minh nên không thể đăng nhập.",
       "INVALID_OAUTH_STATE": "Phiên xác thực đã hết hạn hoặc không hợp lệ. Vui lòng thử lại.",
       "INVALID_OAUTH_CODE": "Mã xác thực từ nhà cung cấp không hợp lệ hoặc đã dùng.",

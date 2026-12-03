@@ -247,7 +247,7 @@
     "title": "Ma trận phân quyền",
     "columns": {
       "permission": "Quyền",
-      "module": "Module",
+      "module": "Phân hệ",
       "holders": "Người nắm quyền"
     },
     "modules": {
@@ -261,7 +261,9 @@
       "administration": "Quản trị",
       "controls": "Kiểm soát ngoại lệ",
       "trust": "Niêm phong và phiên bản luật",
-      "contract-templates": "Mẫu hợp đồng"
+      "contract-templates": "Mẫu hợp đồng",
+      "audit-service": "Kiểm toán",
+      "execution": "Thực hiện hợp đồng"
     },
     "scope": {
       "all": "Tất cả",
@@ -276,7 +278,7 @@
       "assigned": "Chỉ bước được giao cho người dùng"
     },
     "notGranted": "Không có quyền",
-    "allModules": "Tất cả module",
+    "allModules": "Tất cả phân hệ",
     "grantedTo": "Vai trò có quyền",
     "detail": "Chi tiết quyền",
     "usersHolding": "Người dùng đang có quyền này",
@@ -357,7 +359,13 @@
       "contract-templates:import": "Nhập mẫu hợp đồng",
       "contract-templates:export": "Xuất mẫu hợp đồng",
       "contracts:amend": "Lập và trả lời phụ lục hợp đồng",
-      "contracts:liquidate": "Lập và xác nhận thanh lý hợp đồng"
+      "contracts:liquidate": "Lập và xác nhận thanh lý hợp đồng",
+      "administration:read": "Xem cấu hình quản trị",
+      "administration:update": "Quản trị phân quyền và cấu hình",
+      "audit-entries:read": "Xem nhật ký kiểm toán",
+      "audit-entries:verify": "Kiểm tra chuỗi băm nhật ký",
+      "dlq:manage": "Xử lý hàng đợi lỗi",
+      "contract-imports:create": "Nhập hợp đồng đã kích hoạt vào thực hiện"
     },
     "scopeLabel": "Phạm vi",
     "searchPlaceholder": "Tìm theo tên quyền, mã quyền, nhóm (không cần dấu)"
