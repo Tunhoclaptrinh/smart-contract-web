@@ -12,7 +12,6 @@ import { PageState } from "@/shared/ui/PageState";
 import { SideCard, SideSection } from "@/shared/ui/SidePanel";
 import {
   correctSigningSession,
-  createSigningSession,
   errorCodeOf,
   generateContractDocument,
   getSigningOverview,
@@ -44,7 +43,7 @@ function SigningFlowScreen() {
   const user = useCurrentUser();
   const overview = useQuery({
     queryKey: signingKeys.overview(contractId, user.id),
-    queryFn: () => getSigningOverview(contractId, user.id),
+    queryFn: () => getSigningOverview(contractId, user.id, false),
   });
 
   return (
@@ -92,18 +91,6 @@ function Flow({
     overview.currentStepNo !== null &&
     overview.currentStepNo === overview.myStepNo;
 
-  const startSession = useMutation({
-    mutationFn: () =>
-      createSigningSession({
-        contractId,
-        documentId: overview.documentId,
-        digitalSignatureRequired: overview.digitalSignatureRequired,
-      }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: signingKeys.all });
-    },
-  });
-
   const correctSession = useMutation({
     mutationFn: async () => {
       if (!overview.sessionId) throw new Error("SIGNING_NOT_FOUND");
@@ -148,17 +135,14 @@ function Flow({
             {overview.supplierName} ·{" "}
             <Money value={overview.valueVnd} context="compact" />
           </div>
-          {startSession.error || correctSession.error ? (
+          {correctSession.error ? (
             <Alert
               type="error"
               showIcon
               style={{ marginTop: 10 }}
-              title={t(
-                `errors.${errorCodeOf(startSession.error ?? correctSession.error)}`,
-                {
-                  defaultValue: t("errors.UNKNOWN"),
-                },
-              )}
+              title={t(`errors.${errorCodeOf(correctSession.error)}`, {
+                defaultValue: t("errors.UNKNOWN"),
+              })}
             />
           ) : null}
           {changesRequired ? (
@@ -168,6 +152,9 @@ function Flow({
               style={{ marginTop: 10 }}
               title={t("errors.SIGNING_CHANGES_REQUIRED")}
             />
+          ) : null}
+          {overview.sourceContractMissing ? (
+            <Alert type="warning" showIcon title={t("btl.legacySession")} />
           ) : null}
         </SideSection>
 
@@ -200,20 +187,20 @@ function Flow({
               <Button
                 type="primary"
                 loading={correctSession.isPending}
+                disabled={overview.sourceContractMissing}
                 onClick={() => correctSession.mutate()}
                 data-testid="correct-signing-session"
               >
                 {t("flow.actions.correctDocument")}
               </Button>
             ) : !overview.sessionId && overview.canStartSession && canSign ? (
-              <Button
-                type="primary"
-                loading={startSession.isPending}
-                onClick={() => startSession.mutate()}
+              <Link
+                to={`/contracts/${encodeURIComponent(contractId)}/sign-positions`}
                 data-testid="start-signing-session"
+                className={shared.btnPrimary}
               >
                 {t("flow.actions.startSigning")}
-              </Button>
+              </Link>
             ) : myTurn && canSign ? (
               <Link
                 to={`/contracts/${encodeURIComponent(contractId)}/signing/${overview.currentStepNo}`}
@@ -222,6 +209,20 @@ function Flow({
               >
                 {t("flow.actions.signNow")}
               </Link>
+            ) : canSign && overview.sessionId ? (
+              <Tooltip
+                title={t(
+                  overview.sourceContractMissing
+                    ? "btl.legacySession"
+                    : "btl.waitTurn",
+                )}
+              >
+                <span>
+                  <Button disabled data-testid="flow-sign-disabled">
+                    {t("flow.actions.signNow")}
+                  </Button>
+                </span>
+              </Tooltip>
             ) : null}
           </div>
         </SideSection>

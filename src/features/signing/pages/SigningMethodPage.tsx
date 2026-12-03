@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Modal, Tag, Tooltip, Input } from "antd";
+import { Alert, Button, Checkbox, Modal, Tag, Tooltip, Input } from "antd";
+import { ContractSigningDeviceDock } from "../device/ContractSigningDeviceDock";
+import { SigningError } from "../components/SigningError";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { withPermission } from "@/shared/auth/Can";
@@ -123,6 +125,8 @@ function MethodSelection({
     void queryClient.invalidateQueries({ queryKey: ["signing"] });
   }, [current?.status, contractId, navigate, queryClient, userId]);
 
+  const [deviceApproval, setDeviceApproval] = useState(false);
+  const operationKeys = useRef(new Map<string, string>());
   const sign = useMutation({
     mutationFn: async () => {
       const sessionId =
@@ -134,11 +138,25 @@ function MethodSelection({
             digitalSignatureRequired: overview.digitalSignatureRequired,
           })
         ).id;
+      const identity = JSON.stringify([
+        sessionId,
+        stepNo,
+        selected,
+        overview.documentSha256,
+        deviceApproval,
+      ]);
+      let operationKey = operationKeys.current.get(identity);
+      if (!operationKey) {
+        operationKey = crypto.randomUUID();
+        operationKeys.current.set(identity, operationKey);
+      }
       const result = await signSigningStep({
         sessionId,
         stepNo,
         method: selected,
         documentSha256: overview.documentSha256,
+        deviceApproval,
+        operationKey,
       });
       if (result.status === "SIGNED") {
         const nextPending = result.session.steps.some(
@@ -211,7 +229,11 @@ function MethodSelection({
       <Navigate to={`/verify/${encodeURIComponent(contractId)}`} replace />
     );
   }
-  const turnIsOpen = step.status === "CURRENT" && overview.myStepNo === stepNo;
+  const turnIsOpen =
+    step.status === "CURRENT" &&
+    overview.myStepNo === stepNo &&
+    overview.currentStepNo === stepNo &&
+    overview.sessionStatus === "IN_PROGRESS";
   if (!turnIsOpen && !completed.current && current?.status !== "COMPLETED") {
     return <Navigate to={sequencePath} replace />;
   }
@@ -247,6 +269,7 @@ function MethodSelection({
         </Tooltip>
       </div>
 
+      <SigningError error={pollRequest.error ?? approveChallenge.error} />
       <div className={styles.layout}>
         {waiting && current ? (
           <RemoteWaiting
@@ -254,6 +277,7 @@ function MethodSelection({
             resending={sign.isPending}
             approving={approveChallenge.isPending}
             onResend={() => {
+              operationKeys.current.clear();
               setSelected(current.method);
               sign.mutate();
             }}
@@ -305,6 +329,12 @@ function MethodSelection({
               </p>
             ) : null}
             <SignaturePlacementPreview config={overview} stepNo={step.stepNo} />
+            <Checkbox
+              checked={deviceApproval}
+              onChange={(event) => setDeviceApproval(event.target.checked)}
+            >
+              {t("btl.deviceApproval")}
+            </Checkbox>
             <SigningSubject overview={overview} />
             <div className={styles.footer}>
               {stepNo >= 2 && overview.sessionId ? (
@@ -359,6 +389,13 @@ function MethodSelection({
           data-testid="signing-reject-reason"
         />
       </Modal>
+      {overview.sessionId ? (
+        <ContractSigningDeviceDock
+          sessionId={overview.sessionId}
+          stepNo={stepNo}
+          pending={waiting && deviceApproval}
+        />
+      ) : null}
     </ContractSideLayout>
   );
 }

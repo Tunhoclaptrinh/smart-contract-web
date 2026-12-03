@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import "../test/mock-pdf";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
@@ -22,6 +23,10 @@ function renderFlow(user = buyer) {
         element={<p>Signing method route</p>}
       />
       <Route path="/verify/:contractId" element={<p>Verification route</p>} />
+      <Route
+        path="/contracts/:contractId/sign-positions"
+        element={<p>Signature positions route</p>}
+      />
     </Routes>,
     { user, path: "/contracts/c-1/signing" },
   );
@@ -87,7 +92,7 @@ describe("SigningFlowPage", () => {
     expect(screen.queryByTestId("flow-sign-now")).toBeNull();
   });
 
-  it("starts a new signing session from setup when AGREED contract has no session yet", async () => {
+  it("opens position confirmation before creating a session for an AGREED contract", async () => {
     let created = false;
     server.use(
       http.get("*/api/v1/signing-sessions/:id", () =>
@@ -155,7 +160,8 @@ describe("SigningFlowPage", () => {
     const startBtn = await screen.findByTestId("start-signing-session");
     await user.click(startBtn);
 
-    expect(await screen.findByTestId("flow-sign-now")).toBeTruthy();
+    expect(await screen.findByText("Signature positions route")).toBeTruthy();
+    expect(created).toBe(false);
   });
 
   it("displays whole-VND amount via Money and disabled cancel button with unavailable tooltip", async () => {
@@ -208,7 +214,9 @@ describe("SigningFlowPage", () => {
             : sessionPayload({ status: "CHANGES_REQUIRED" }),
         ),
       ),
-      http.get("*/api/v1/contracts/:id", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({ id: "c-1", state: "SIGNING", valueVnd: "1500000000" }),
+      ),
       http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
       http.post("*/api/v1/signing-sessions/contracts/:id/document", () =>
         ok({
