@@ -383,7 +383,11 @@
       "you": "You · {{name}}",
       "userIdPlaceholder": "User code, e.g. u-supplier",
       "pickMilestones": "Pick milestones",
-      "pickDocuments": "Pick documents"
+      "pickDocuments": "Pick documents",
+      "signersByTemplate": "The contract template sets who signs and in what order; pick a person for each turn. A signer is a member of their party, and of the turn's role when the table above gives them one.",
+      "signerTurns": "{{count}} signing turns of the template \"{{name}}\"",
+      "pickRole": "Pick a role",
+      "approvalRolesMissing": "The approval policy \"{{policy}}\" needs buyer members holding: {{roles}}. Give the role in the Role column (add a person if needed), or the milestones will have nobody to approve them."
     },
     "toReview": "View and send for review"
   },
@@ -422,7 +426,11 @@
     "TOO_LONG": "At most {{max}} characters.",
     "INVALID_TRANSITION": "The contract is no longer at a step that allows this. The latest state is loaded.",
     "CONFIRMATION_RESET": "The terms just changed to a new version. Read them again, then confirm.",
-    "REASON_REQUIRED": "Say what needs to change."
+    "REASON_REQUIRED": "Say what needs to change.",
+    "SIGNER_ORDER_MISMATCH": "The signers do not follow the template's signing order.",
+    "ROLE_WRONG_SIDE": "This role belongs to the other party: a supplier member only holds the Supplier role, the other signing and approval roles are the buyer's.",
+    "APPROVAL_ROLE_MISSING": "The approval policy needs a milestone approval role that no buyer member holds.",
+    "EXECUTOR_WRONG_SIDE": "A milestone needs documents of a party nobody of that party carries it out for (a delivery, or a milestone with an invoice, needs someone of the supplier)."
   },
   "review": {
     "agreement": {

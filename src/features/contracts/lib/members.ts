@@ -1,4 +1,11 @@
-import type { EventType, Member, Party, Signer } from "../types";
+import type {
+  ApprovalPolicy,
+  EventType,
+  Member,
+  Party,
+  Signer,
+} from "../types";
+import { APPROVAL_ROLES } from "./digitize";
 
 /** One member as the editor shows it: duties split into the milestones executed and approved. */
 export interface MemberRow {
@@ -97,15 +104,12 @@ export const EVENT_SIDE: Record<EventType, Party> = {
   WARRANTY_COMPLETED: "SUPPLIER",
 };
 
-/** The party whose documents complete a milestone: the side of its first required document. */
-const sideOf = (eventTypes: EventType[] | undefined): Party =>
-  EVENT_SIDE[eventTypes?.[0] as EventType] ?? "BUYER";
-
 /**
- * A sample team that passes BR-A06 and BR-A07, for the "fill sample" button: each milestone is
- * carried out by the party whose documents complete it, the buyer approves the milestones the
- * supplier carries out (never their own), each submits the documents of their side, and both sign,
- * buyer first. Only a suggestion: the drafter edits it and the service checks it again.
+ * A sample team that passes BR-A06 and BR-A07, for the "fill sample" button, the buyer as contract
+ * owner and the supplier as supplier: each milestone is
+ * carried out by every party with documents on it (a UAT with an invoice by both; one without
+ * documents by the buyer), the buyer approves the milestones only the supplier carries out (never
+ * their own), each submits the documents of their side, and both sign, buyer first. Only a suggestion: the drafter edits it and the service checks it again.
  */
 export function suggestTeam(
   milestones: {
@@ -115,9 +119,16 @@ export function suggestTeam(
   }[],
   buyerId: string,
   supplierId: string,
+  /** The template's signing order; both parties, buyer first, when the draft has none. */
+  signerRoles: string[] = ["CONTRACT_OWNER", "SUPPLIER"],
 ): { rows: MemberRow[]; signers: Signer[] } {
+  const sidesOf = (m: { eventTypes?: EventType[] }) =>
+    new Set((m.eventTypes ?? []).map((event) => EVENT_SIDE[event]));
   const by = (party: Party) =>
-    milestones.filter((m) => sideOf(m.eventTypes) === party);
+    milestones.filter((m) => {
+      const sides = sidesOf(m);
+      return sides.size ? sides.has(party) : party === "BUYER";
+    });
   const documents = (party: Party) => [
     ...new Set(
       by(party).flatMap((m) =>
@@ -130,23 +141,112 @@ export function suggestTeam(
       {
         userId: buyerId,
         party: "BUYER",
+        role: "CONTRACT_OWNER",
         executes: by("BUYER").map((m) => m.sequence),
         approves: by("SUPPLIER")
-          .filter((m) => m.approval !== "NONE")
+          .filter((m) => m.approval !== "NONE" && !sidesOf(m).has("BUYER"))
           .map((m) => m.sequence),
         eventTypes: documents("BUYER"),
       },
       {
         userId: supplierId,
         party: "SUPPLIER",
+        role: "SUPPLIER",
         executes: by("SUPPLIER").map((m) => m.sequence),
         approves: [],
         eventTypes: documents("SUPPLIER"),
       },
     ],
-    signers: [
-      { party: "BUYER", userId: buyerId },
-      { party: "SUPPLIER", userId: supplierId },
-    ],
+    // The template's turns: the supplier's by the supplier, the owner's by the buyer; other
+    // buyer roles (finance, second approver) are left for the drafter to pick.
+    signers: signersForRoles(signerRoles, [], (role) =>
+      role === "SUPPLIER"
+        ? supplierId
+        : role === "CONTRACT_OWNER"
+          ? buyerId
+          : "",
+    ),
   };
+}
+
+/** The party a signing role belongs to: the supplier's own role, every other one the buyer's. */
+export const partyOfRole = (role: string): Party =>
+  role === "SUPPLIER" ? "SUPPLIER" : "BUYER";
+
+/**
+ * The roles a member may hold on a contract, by party (`ROLE_PARTY` of the service, which answers
+ * 422 ROLE_WRONG_SIDE to a role of the other party): the template's signing order and the approval
+ * policy name people by these roles.
+ */
+export const MEMBER_ROLES: Record<Party, string[]> = {
+  BUYER: [
+    "CONTRACT_OWNER",
+    "LEGAL_REVIEWER",
+    "FINANCE_APPROVER",
+    "SECONDARY_APPROVER",
+  ],
+  SUPPLIER: ["SUPPLIER"],
+};
+
+/** Whether a role is one of the other party's, so a member of `party` cannot hold it. */
+export const isOtherSideRole = (role: string | undefined, party: Party) =>
+  !!role &&
+  MEMBER_ROLES[party === "BUYER" ? "SUPPLIER" : "BUYER"].includes(role);
+
+/**
+ * Whether a member may take a template's signing turn: of the role's party, and of that role when
+ * the member has one (the service checks the same on SUBMIT_REVIEW, SIGNER_ORDER_MISMATCH).
+ */
+export const fitsTurn = (
+  member: Pick<MemberRow, "party" | "role">,
+  role: string,
+) =>
+  member.party === partyOfRole(role) && (!member.role || member.role === role);
+
+/**
+ * The signers a template's signing order asks for (`signerRoles`, "SUPPLIER;CONTRACT_OWNER"): one
+ * turn per role, of its party, filled from `current` where a signer of that turn already sits and
+ * otherwise from `pick` (or left empty for the drafter to choose).
+ */
+export function signersForRoles(
+  roles: string[],
+  current: Signer[],
+  pick: (role: string) => string = () => "",
+): Signer[] {
+  return roles.map((role, index) => {
+    const party = partyOfRole(role);
+    const kept = current[index];
+    return kept && kept.party === party ? kept : { party, userId: pick(role) };
+  });
+}
+
+/**
+ * The roles the approval policy needs to approve the milestones that no buyer member holds yet:
+ * execution waits on each of them, so the service refuses SUBMIT_REVIEW without them (422
+ * APPROVAL_ROLE_MISSING). None when the policy is automatic or every milestone waives approval.
+ */
+export function missingApprovalRoles(
+  rows: Pick<MemberRow, "party" | "role">[],
+  policy: ApprovalPolicy | undefined,
+  milestones: { approval?: string }[],
+): string[] {
+  if (!policy || milestones.every((m) => m.approval === "NONE")) return [];
+  return APPROVAL_ROLES[policy].filter(
+    (role) => !rows.some((row) => row.party === "BUYER" && row.role === role),
+  );
+}
+
+/**
+ * Whether a member of `party` may carry out a milestone: one whose documents belong to the other
+ * party is that party's work (a delivery is the supplier's, BR-A06; the service needs someone of
+ * the documents' party on it, 422 EXECUTOR_WRONG_SIDE). Without documents, either party may.
+ */
+export function canExecute(
+  party: Party,
+  milestone: { eventTypes?: EventType[] },
+): boolean {
+  const sides = new Set(
+    (milestone.eventTypes ?? []).map((event) => EVENT_SIDE[event]),
+  );
+  return sides.size === 0 || sides.has(party);
 }

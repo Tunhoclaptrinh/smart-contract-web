@@ -1,0 +1,185 @@
+import { describe, expect, it } from "vitest";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { renderWithApp } from "@/test/render";
+import { MembersStep } from "./MembersStep";
+
+const props = {
+  milestones: [],
+  members: [{ userId: "u-owner", party: "BUYER" as const, duties: [] }],
+  signers: [],
+  problems: { members: {}, signers: {} },
+  busy: false,
+  onSubmit: () => undefined,
+};
+
+describe("members step: signing turns", () => {
+  it("shows one turn per role of the template, in its order, with no way to add or reorder", () => {
+    renderWithApp(
+      <MembersStep
+        {...props}
+        signerRoles="SUPPLIER;FINANCE_APPROVER;CONTRACT_OWNER"
+        templateName="Ba người ký"
+      />,
+    );
+    const roles = screen
+      .getAllByTestId("signer-role")
+      .map((n) => n.textContent);
+    expect(roles).toEqual([
+      expect.stringContaining("Nhà cung cấp"),
+      expect.stringContaining("Phê duyệt tài chính"),
+      expect.stringContaining("Chủ hợp đồng"),
+    ]);
+    expect(screen.getByTestId("signer-count")).toHaveTextContent(
+      '3 lượt ký theo mẫu "Ba người ký"',
+    );
+    expect(screen.queryByTestId("signer-up")).toBeNull();
+  });
+
+  it("an older draft without the template's order keeps free signers", () => {
+    renderWithApp(<MembersStep {...props} />);
+    expect(screen.queryByTestId("signer-role")).toBeNull();
+    expect(screen.getByTestId("signer-add")).toBeEnabled();
+  });
+});
+
+describe("members step: roles", () => {
+  const team = [
+    {
+      userId: "u-owner",
+      party: "BUYER" as const,
+      role: "CONTRACT_OWNER",
+      duties: [],
+    },
+    { userId: "u-fin", party: "BUYER" as const, duties: [] },
+    {
+      userId: "u-supplier",
+      party: "SUPPLIER" as const,
+      role: "SUPPLIER",
+      duties: [],
+    },
+  ];
+
+  it("offers the buyer's roles to a buyer member and only Supplier to a supplier member", async () => {
+    const user = userEvent.setup();
+    renderWithApp(<MembersStep {...props} members={team} />);
+    const [, finRole, supplierRole] = screen.getAllByTestId("member-role");
+    await user.click(within(finRole).getByRole("combobox"));
+    const buyerList = await screen.findByRole("listbox");
+    expect(
+      within(buyerList.parentElement!).getByText("Phê duyệt tài chính"),
+    ).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(within(supplierRole).getByRole("combobox"));
+    const lists = await screen.findAllByRole("listbox");
+    const supplierList = lists.at(-1)!.parentElement!;
+    expect(within(supplierList).getByText("Nhà cung cấp")).toBeInTheDocument();
+    expect(within(supplierList).queryByText("Chủ hợp đồng")).toBeNull();
+  });
+
+  it("marks a signer whose role is not the turn's", () => {
+    renderWithApp(
+      <MembersStep
+        {...props}
+        members={team}
+        signerRoles="FINANCE_APPROVER;SUPPLIER"
+        signers={[
+          { party: "BUYER", userId: "u-owner" },
+          { party: "SUPPLIER", userId: "u-supplier" },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByText(
+        "Người ký chưa đúng thứ tự vai trò ký của mẫu hợp đồng.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("the service's ROLE_WRONG_SIDE shows on the member's role", () => {
+    renderWithApp(
+      <MembersStep
+        {...props}
+        members={team}
+        problems={{ members: { 1: { role: "ROLE_WRONG_SIDE" } }, signers: {} }}
+      />,
+    );
+    expect(screen.getByText(/Vai trò này thuộc bên kia/)).toBeInTheDocument();
+  });
+});
+
+describe("members step: approval policy", () => {
+  const milestones = [
+    { sequence: 1, approval: "CONTRACT" },
+  ] as unknown as Parameters<typeof MembersStep>[0]["milestones"];
+
+  it("names the roles the policy still needs, and goes once a buyer member holds them", async () => {
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={milestones}
+        approvalPolicy="FINANCE_PLUS_OWNER"
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [],
+          },
+          { userId: "u-fin", party: "BUYER", duties: [] },
+        ]}
+      />,
+    );
+    expect(screen.getByTestId("approval-role-gap")).toHaveTextContent(
+      "Phê duyệt tài chính",
+    );
+    const [, finRole] = screen.getAllByTestId("member-role");
+    await user.click(within(finRole).getByRole("combobox"));
+    const option = (await screen.findAllByText("Phê duyệt tài chính")).find(
+      (node) => node.closest(".ant-select-item-option"),
+    );
+    await user.click(option!);
+    expect(screen.queryByTestId("approval-role-gap")).toBeNull();
+  });
+});
+
+describe("members step: who carries out a milestone", () => {
+  const milestones = [
+    {
+      sequence: 1,
+      type: "SIGNING",
+      name: "Ký",
+      eventTypes: ["CONTRACT_SIGNED"],
+    },
+    { sequence: 2, type: "DELIVERY", name: "Giao", eventTypes: ["DELIVERY"] },
+  ] as unknown as Parameters<typeof MembersStep>[0]["milestones"];
+
+  it("greys out a delivery for a buyer member but not the signing milestone", async () => {
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={milestones}
+        members={[
+          { userId: "u-owner", party: "BUYER", duties: [] },
+          {
+            userId: "u-x",
+            party: "SUPPLIER",
+            duties: [{ sequence: 2, duty: "EXECUTOR" }],
+          },
+        ]}
+      />,
+    );
+    const executes = screen.getAllByLabelText("Thực hiện mốc");
+    await user.click(executes[0]);
+    const options = await screen.findAllByRole("option");
+    const list = options[0].closest(".ant-select-dropdown")!;
+    const item = (text: RegExp) =>
+      within(list as HTMLElement)
+        .getByText(text)
+        .closest(".ant-select-item-option");
+    expect(item(/^MS2/)).toHaveClass("ant-select-item-option-disabled");
+    expect(item(/^MS1/)).not.toHaveClass("ant-select-item-option-disabled");
+  });
+});

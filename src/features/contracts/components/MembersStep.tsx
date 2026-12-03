@@ -18,8 +18,14 @@ import { useErrorText } from "../lib/errorText";
 import {
   EVENT_SIDE,
   MAX_SIGNERS,
+  MEMBER_ROLES,
+  fitsTurn,
+  canExecute,
+  isOtherSideRole,
+  missingApprovalRoles,
   isMemberSigner,
   move,
+  signersForRoles,
   sodClash,
   suggestTeam,
   toMemberRows,
@@ -27,6 +33,7 @@ import {
 } from "../lib/members";
 import {
   EVENT_TYPES,
+  type ApprovalPolicy,
   type Member,
   type Milestone,
   type Party,
@@ -42,6 +49,12 @@ interface Props {
   milestones: Milestone[];
   members: Member[];
   signers: Signer[];
+  /** The template's signing order ("SUPPLIER;CONTRACT_OWNER"); none on drafts made before it was kept. */
+  signerRoles?: string;
+  /** The template's name, shown with its turns. */
+  templateName?: string;
+  /** The approval policy: the roles that approve each milestone, which buyer members must hold. */
+  approvalPolicy?: ApprovalPolicy;
   problems: { members: Problems; signers: Problems };
   busy: boolean;
   onSubmit: (rows: MemberRow[], signers: Signer[]) => void;
@@ -70,6 +83,9 @@ export function MembersStep({
   milestones,
   members,
   signers,
+  signerRoles,
+  templateName,
+  approvalPolicy,
   problems,
   busy,
   onSubmit,
@@ -77,10 +93,16 @@ export function MembersStep({
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  const { t: tc } = useTranslation("common");
   const errorText = useErrorText();
   const user = useCurrentUser();
   const [rows, setRows] = useState(() => toMemberRows(members));
-  const [order, setOrder] = useState<Signer[]>(signers);
+  // The template fixes the turns (CodeCash): one per role, in its order; only the people are picked.
+  const roles = signerRoles ? signerRoles.split(";") : [];
+  const fixed = roles.length > 0;
+  const [order, setOrder] = useState<Signer[]>(() =>
+    fixed ? signersForRoles(roles, signers) : signers,
+  );
 
   const memberProblem = (index: number, field: string) =>
     problems.members[index]?.[field];
@@ -97,26 +119,47 @@ export function MembersStep({
       ),
     );
   // "MS2 · Giao hàng": the milestone as the drafter knows it, not a bare number.
-  const sequenceOptions = (taken: number[]) =>
+  // `party` set: the milestones that member may carry out (BR-A06); the others are greyed out,
+  // except one already chosen (an older draft), which stays removable.
+  const sequenceOptions = (
+    taken: number[],
+    party?: Party,
+    chosen: number[] = [],
+  ) =>
     milestones.map((m) => ({
       value: m.sequence,
       label: t("draft.members.milestoneLabel", {
         no: m.sequence,
         name: td(`milestoneType.${m.type}`, { defaultValue: m.name }),
       }),
-      disabled: taken.includes(m.sequence),
+      disabled:
+        taken.includes(m.sequence) ||
+        (!!party && !canExecute(party, m) && !chosen.includes(m.sequence)),
     }));
   /** Fills a team that passes BR-A06 and BR-A07; the people already listed stay. */
   const fillSample = () => {
-    const sample = suggestTeam(milestones, user.id, DEMO_SUPPLIER_ID);
+    const sample = suggestTeam(
+      milestones,
+      user.id,
+      DEMO_SUPPLIER_ID,
+      fixed ? roles : undefined,
+    );
     const ids = new Set(sample.rows.map((row) => row.userId));
     setRows((current) => [
-      ...sample.rows,
+      // A role already given stays (the drafter's choice, or the creator's own).
+      ...sample.rows.map((row) => ({
+        ...row,
+        role:
+          current.find((item) => item.userId.trim() === row.userId)?.role ??
+          row.role,
+      })),
       ...current.filter(
         (row) => row.userId.trim() && !ids.has(row.userId.trim()),
       ),
     ]);
-    setOrder((current) => (current.length ? current : sample.signers));
+    setOrder((current) =>
+      current.some((signer) => signer.userId) ? current : sample.signers,
+    );
   };
   const who = (userId: string) =>
     userId === user.id
@@ -132,14 +175,64 @@ export function MembersStep({
       value,
       label: td(`eventType.${value}`),
     }));
-  const membersOf = (party: Party) =>
+  // The roles of the member's party; a role outside the list (an organisation's own) stays shown.
+  const roleOptions = (row: MemberRow) =>
+    [
+      ...MEMBER_ROLES[row.party],
+      ...(row.role && !MEMBER_ROLES[row.party].includes(row.role)
+        ? [row.role]
+        : []),
+    ].map((value) => ({
+      value,
+      label: tc(`roles.${value}.name`, { defaultValue: value }),
+    }));
+  // A template's turn takes only members who fit it (party, and role when they have one).
+  const membersOf = (party: Party, role?: string) =>
     rows
-      .filter((row) => row.party === party && row.userId.trim())
+      .filter(
+        (row) =>
+          row.party === party &&
+          row.userId.trim() &&
+          (!role || fitsTurn(row, role)),
+      )
       .map((row) => ({
         value: row.userId.trim(),
-        label: who(row.userId.trim()),
+        label: row.role
+          ? `${who(row.userId.trim())} · ${tc(`roles.${row.role}.name`, { defaultValue: row.role })}`
+          : who(row.userId.trim()),
       }));
+  const turnProblem = (signer: Signer, index: number) => {
+    if (!signer.userId) return undefined;
+    if (!isMemberSigner(signer, rows)) return "INVALID_SIGNER";
+    const member = rows.find((row) => row.userId.trim() === signer.userId);
+    return fixed && member && !fitsTurn(member, roles[index])
+      ? "SIGNER_ORDER_MISMATCH"
+      : undefined;
+  };
+  const missingRoles = missingApprovalRoles(rows, approvalPolicy, milestones);
+  // Said before sending (the service checks it on SUBMIT_REVIEW): red once it refused the draft.
+  const roleGap =
+    approvalPolicy && missingRoles.length ? (
+      <Alert
+        type={
+          problems.members[-1]?.row === "APPROVAL_ROLE_MISSING"
+            ? "error"
+            : "warning"
+        }
+        showIcon
+        style={{ marginBottom: 12 }}
+        data-testid="approval-role-gap"
+        title={t("draft.members.approvalRolesMissing", {
+          policy: td(`policy.${approvalPolicy}`),
+          roles: missingRoles
+            .map((role) => tc(`roles.${role}.name`))
+            .join(", "),
+        })}
+      />
+    ) : null;
   const listAlert = (list: Problems) => {
+    // The policy's missing roles are said by `roleGap`, which names them.
+    if (list[-1]?.row === "APPROVAL_ROLE_MISSING") return null;
     const text = errorText(list[-1]?.row);
     return text ? (
       <Alert type="error" showIcon title={text} style={{ marginBottom: 12 }} />
@@ -154,18 +247,21 @@ export function MembersStep({
         <Flex justify="flex-end" style={{ marginTop: -36, marginBottom: 8 }}>
           <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
         </Flex>
+        {roleGap}
         {listAlert(problems.members)}
         <Table<MemberRow>
           size="small"
           rowKey={(_, index) => String(index)}
           dataSource={rows}
           pagination={false}
-          scroll={{ x: 1000 }}
+          // Every column keeps its width; the table scrolls sideways when the page is narrower.
+          tableLayout="fixed"
+          scroll={{ x: 1106 }}
           columns={[
             {
               key: "userId",
               title: t("draft.members.userId"),
-              width: 190,
+              width: 130,
               render: (_, row, index) => (
                 <FieldError code={memberProblem(index, "userId")}>
                   <Input
@@ -187,17 +283,26 @@ export function MembersStep({
             {
               key: "party",
               title: t("draft.members.party"),
-              width: 150,
+              width: 140,
               render: (_, row, index) => (
                 <Select
                   value={row.party}
                   options={partyOptions}
                   aria-label={t("draft.members.party")}
                   style={{ width: "100%" }}
-                  // Documents of the other party no longer fit (BR-A06).
+                  // Milestones, documents and roles of the other party no longer fit (BR-A06).
                   onChange={(party: Party) =>
                     changeMember(index, {
                       party,
+                      executes: row.executes.filter((sequence) =>
+                        milestones.some(
+                          (m) =>
+                            m.sequence === sequence && canExecute(party, m),
+                        ),
+                      ),
+                      role: isOtherSideRole(row.role, party)
+                        ? undefined
+                        : row.role,
                       eventTypes: row.eventTypes.filter(
                         (event) => EVENT_SIDE[event] === party,
                       ),
@@ -207,15 +312,38 @@ export function MembersStep({
               ),
             },
             {
+              key: "role",
+              title: t("draft.members.role"),
+              width: 160,
+              render: (_, row, index) => (
+                <FieldError code={memberProblem(index, "role")}>
+                  <Select
+                    value={row.role}
+                    allowClear
+                    placeholder={t("draft.members.pickRole")}
+                    options={roleOptions(row)}
+                    aria-label={t("draft.members.role")}
+                    style={{ width: "100%" }}
+                    onChange={(role?: string) => changeMember(index, { role })}
+                    data-testid="member-role"
+                  />
+                </FieldError>
+              ),
+            },
+            {
               key: "executes",
               title: t("draft.members.executes"),
-              width: 230,
+              width: 210,
               render: (_, row, index) => (
                 <Select
                   mode="multiple"
                   value={row.executes}
                   placeholder={t("draft.members.pickMilestones")}
-                  options={sequenceOptions(row.approves)}
+                  options={sequenceOptions(
+                    row.approves,
+                    row.party,
+                    row.executes,
+                  )}
                   aria-label={t("draft.members.executes")}
                   style={{ width: "100%" }}
                   onChange={(executes: number[]) =>
@@ -227,7 +355,7 @@ export function MembersStep({
             {
               key: "approves",
               title: t("draft.members.approves"),
-              width: 200,
+              width: 190,
               render: (_, row, index) => (
                 <FieldError
                   code={
@@ -252,7 +380,7 @@ export function MembersStep({
             {
               key: "eventTypes",
               title: t("draft.members.eventTypes"),
-              width: 240,
+              width: 220,
               render: (_, row, index) => (
                 <FieldError code={memberProblem(index, "eventTypes")}>
                   <Select
@@ -298,7 +426,9 @@ export function MembersStep({
 
       <StepSection title={t("draft.members.signersTitle")}>
         <Typography.Paragraph type="secondary">
-          {t("draft.members.signersHint")}
+          {fixed
+            ? t("draft.members.signersByTemplate")
+            : t("draft.members.signersHint")}
         </Typography.Paragraph>
         {listAlert(problems.signers)}
         <Space orientation="vertical" size={12} style={{ width: "100%" }}>
@@ -312,46 +442,60 @@ export function MembersStep({
               >
                 {index + 1}
               </span>
-              <Select
-                value={signer.party}
-                options={partyOptions}
-                aria-label={t("draft.members.party")}
-                onChange={(party: Party) =>
-                  changeSigner(index, { party, userId: "" })
-                }
-              />
+              {fixed ? (
+                <span className={styles.role} data-testid="signer-role">
+                  {tc(`roles.${roles[index]}.name`)}
+                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                    {td(`side.${signer.party}`)}
+                  </Typography.Text>
+                </span>
+              ) : (
+                <Select
+                  value={signer.party}
+                  options={partyOptions}
+                  aria-label={t("draft.members.party")}
+                  onChange={(party: Party) =>
+                    changeSigner(index, { party, userId: "" })
+                  }
+                />
+              )}
               <FieldError
                 code={
-                  signerProblem(index, "userId") ??
-                  (signer.userId && !isMemberSigner(signer, rows)
-                    ? "INVALID_SIGNER"
-                    : undefined)
+                  signerProblem(index, "userId") ?? turnProblem(signer, index)
                 }
               >
                 <Select
                   value={signer.userId || undefined}
-                  options={membersOf(signer.party)}
+                  options={membersOf(
+                    signer.party,
+                    fixed ? roles[index] : undefined,
+                  )}
                   style={{ width: "100%" }}
                   placeholder={t("draft.members.signerPick")}
                   aria-label={t("draft.members.userId")}
                   onChange={(userId: string) => changeSigner(index, { userId })}
                 />
               </FieldError>
-              <SignerOrderActions
-                first={index === 0}
-                last={index === order.length - 1}
-                onUp={() => setOrder((current) => move(current, index, -1))}
-                onDown={() => setOrder((current) => move(current, index, 1))}
-                onRemove={() =>
-                  setOrder((current) => current.filter((_, i) => i !== index))
-                }
-              />
+              {fixed ? (
+                <span />
+              ) : (
+                <SignerOrderActions
+                  first={index === 0}
+                  last={index === order.length - 1}
+                  onUp={() => setOrder((current) => move(current, index, -1))}
+                  onDown={() => setOrder((current) => move(current, index, 1))}
+                  onRemove={() =>
+                    setOrder((current) => current.filter((_, i) => i !== index))
+                  }
+                />
+              )}
             </div>
           ))}
           <div className={styles.footer}>
             <Button
               icon={<PlusOutlined />}
-              disabled={order.length >= MAX_SIGNERS}
+              style={fixed ? { visibility: "hidden" } : undefined}
+              disabled={fixed || order.length >= MAX_SIGNERS}
               onClick={() =>
                 setOrder((current) => [
                   ...current,
@@ -363,10 +507,15 @@ export function MembersStep({
               {t("draft.members.addSigner")}
             </Button>
             <Typography.Text type="secondary" data-testid="signer-count">
-              {t("draft.members.signerCount", {
-                count: order.length,
-                max: MAX_SIGNERS,
-              })}
+              {fixed
+                ? t("draft.members.signerTurns", {
+                    count: order.length,
+                    name: templateName,
+                  })
+                : t("draft.members.signerCount", {
+                    count: order.length,
+                    max: MAX_SIGNERS,
+                  })}
             </Typography.Text>
           </div>
         </Space>

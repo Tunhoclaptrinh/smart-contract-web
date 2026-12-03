@@ -180,6 +180,8 @@ export interface Contract extends ContractSummary {
   ruleSetVersion?: string;
   templateId: string;
   templateVersion: number;
+  /** The template as it was when the draft was made; `signerRoles` is its signing order. */
+  templateSnapshot?: { id: string; name: string; signerRoles?: string };
   workflowTemplate: string;
   reviewerId: string | null;
   approvalPolicy: ApprovalPolicy;
