@@ -1,12 +1,11 @@
 import "./registerLocales";
 import { ApiError } from "@scw/api-client";
 import { platform } from "@/shared/api/platform";
+import { openSigningPdf } from "./lib/pdf";
+import { documentSlots } from "./lib/default-slots";
+import { demoContractTitle } from "@/features/contracts/lib/demo-contract-title";
 import type { Contract } from "@/features/contracts/types";
-import {
-  buildDefaultSlots,
-  PAGE_WIDTH,
-  PAGE_HEIGHT,
-} from "./lib/signature-layout";
+import { PAGE_WIDTH } from "./lib/signature-layout";
 import type {
   DeviceChallengeResponse,
   DocumentRecord,
@@ -25,7 +24,6 @@ import type {
   SlotLook,
   SlotMap,
   VerificationJobRecord,
-  VerificationResult,
   VerifiedSignature,
 } from "./types";
 
@@ -131,12 +129,14 @@ function toMillionLabel(valueVnd: string): string {
 function positionsToSlots(
   positions: SignaturePositionDto[] | undefined,
   steps: SignStepView[],
-  pageHeight: number,
+  pages: PdfPagePreview[],
   looks: Record<number, SlotLook>,
 ): SlotMap {
   if (!positions?.length) return {};
   const slots: SlotMap = {};
   for (const pos of positions) {
+    const pageHeight =
+      pages.find((page) => page.pageNo === pos.page)?.height ?? A4_PAGE_HEIGHT;
     const match = steps.find((step) => step.signerUserId === pos.signerUserId);
     if (!match) continue;
     slots[match.stepNo] = {
@@ -151,52 +151,34 @@ function positionsToSlots(
   return slots;
 }
 
-function buildPreviewPages(
-  steps: SignStepView[],
-  hasDocument: boolean,
-  positions?: SignaturePositionDto[],
-): PdfPagePreview[] {
-  const height = hasDocument ? A4_PAGE_HEIGHT : PAGE_HEIGHT;
-  const maxPosPage = positions?.reduce((max, p) => Math.max(max, p.page), 1);
-  const pageCount = Math.max(2, maxPosPage ?? 2);
-  const signingPage = pageCount;
-  const pages: PdfPagePreview[] = [];
-
-  for (let p = 1; p <= pageCount; p += 1) {
-    const isSigning = p === signingPage;
-    pages.push({
-      pageNo: p,
-      width: PAGE_WIDTH,
-      height,
-      widthPt: A4_WIDTH_PT,
-      heightPt: A4_HEIGHT_PT,
-      contentCheck: "TEXT",
-      heading: isSigning ? "ARTICLE_14" : "ARTICLE_13",
-      textLineCount: isSigning ? 12 : 20,
-      hasSignatureBlock: isSigning,
-      blocks: isSigning
-        ? steps.map((step, index) => ({
-            stepNo: step.stepNo,
-            x: index % 2 === 0 ? 36 : 270,
-            headingY: 392 + Math.floor(index / 2) * 100,
-            nameY: 542 + Math.floor(index / 2) * 100,
-          }))
-        : [],
-      anchors: isSigning
-        ? steps.map((step, index) => ({
-            stepNo: step.stepNo,
-            x: index % 2 === 0 ? 36 : 270,
-            y: 416 + Math.floor(index / 2) * 100,
-            w: 224,
-            h: 112,
-            signerName: step.signerName,
-            party: step.party,
-          }))
-        : [],
-      blockedZones: [],
-    });
+async function buildPreviewPages(
+  documentId?: string,
+): Promise<PdfPagePreview[]> {
+  if (!documentId) return [];
+  const pdf = await openSigningPdf(documentId);
+  try {
+    const pages: PdfPagePreview[] = [];
+    for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
+      const page = await pdf.getPage(pageNo);
+      const viewport = page.getViewport({ scale: 1 });
+      pages.push({
+        pageNo,
+        width: PAGE_WIDTH,
+        height: (viewport.height * PAGE_WIDTH) / viewport.width,
+        widthPt: viewport.width,
+        heightPt: viewport.height,
+        contentCheck: "MANUAL",
+        heading: "ARTICLE_14",
+        textLineCount: 0,
+        hasSignatureBlock: false,
+        blocks: [],
+        blockedZones: [],
+      });
+    }
+    return pages;
+  } finally {
+    await pdf.loadingTask.destroy();
   }
-  return pages;
 }
 
 function mapSessionSteps(
@@ -230,15 +212,26 @@ function mapSessionSteps(
   }));
 }
 
-export async function listSigningSessions(): Promise<SigningSessionSummary[]> {
-  return platform.get<SigningSessionSummary[]>("/signing-sessions");
+export async function listSigningSessions(
+  signal?: AbortSignal,
+): Promise<SigningSessionSummary[]> {
+  const items = await platform.get<SigningSessionSummary[]>(
+    "/signing-sessions",
+    signal,
+  );
+  return items.map((item) => ({
+    ...item,
+    title: demoContractTitle(item.title, item.contractId),
+  }));
 }
 
 export async function getSigningSession(
   idOrContractId: string,
+  signal?: AbortSignal,
 ): Promise<SigningSessionRecord> {
   return platform.get<SigningSessionRecord>(
     `/signing-sessions/${encodeURIComponent(idOrContractId)}`,
+    signal,
   );
 }
 
@@ -254,8 +247,13 @@ export async function getDocumentRecord(id: string): Promise<DocumentRecord> {
   return platform.get<DocumentRecord>(`/documents/${encodeURIComponent(id)}`);
 }
 
-export async function downloadDocumentContent(id: string): Promise<Blob> {
-  return platform.download(`/documents/${encodeURIComponent(id)}/content`);
+export async function downloadDocumentContent(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Blob> {
+  return platform.download(`/documents/${encodeURIComponent(id)}/content`, {
+    signal,
+  });
 }
 
 export async function generateContractDocument(
@@ -294,8 +292,9 @@ async function tryGetContract(contractId: string): Promise<Contract | null> {
     return await platform.get<Contract>(
       `/contracts/${encodeURIComponent(contractId)}`,
     );
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
 }
 
@@ -303,13 +302,16 @@ async function tryGetDocument(id?: string): Promise<DocumentRecord | null> {
   if (!id) return null;
   try {
     return await getDocumentRecord(id);
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
 }
 
 export async function getSigningConfig(
   contractId: string,
+  existingDocumentId?: string,
+  loadPreview = true,
 ): Promise<SigningScreenConfig> {
   let session: SigningSessionRecord | null = null;
   try {
@@ -322,17 +324,21 @@ export async function getSigningConfig(
 
   const contract = await tryGetContract(session?.contractId ?? contractId);
   const setup = session ? null : await getSigningSetup(contractId);
-  const documentId = session?.documentId ?? setup?.documentId;
+  let documentId =
+    session?.documentId ?? existingDocumentId ?? setup?.documentId;
+  if (!session && setup?.status !== "AGREED")
+    throw new ApiError(409, "CONTRACT_NOT_AGREED", "");
+  if (!documentId && loadPreview && setup?.status === "AGREED")
+    documentId = (await generateContractDocument(contractId)).id;
   const document = await tryGetDocument(documentId);
-  const pageHeight = document ? A4_PAGE_HEIGHT : PAGE_HEIGHT;
+  const previewPages = loadPreview ? await buildPreviewPages(documentId) : [];
   const looks = readStoredLooks(contractId);
 
   if (session) {
     const steps = mapSessionSteps(session, contract);
     const positions =
       document?.signaturePositions ?? session.signaturePositions;
-    const mappedSlots = positionsToSlots(positions, steps, pageHeight, looks);
-    const previewPages = buildPreviewPages(steps, Boolean(document), positions);
+    const mappedSlots = positionsToSlots(positions, steps, previewPages, looks);
     const valueVnd =
       contract?.valueVnd ?? session.contractSnapshot?.contract?.valueVnd ?? "0";
 
@@ -341,6 +347,7 @@ export async function getSigningConfig(
       sessionId: session.id,
       sessionStatus: session.status,
       contractState: contract?.state,
+      sourceContractMissing: !contract,
       documentId: session.documentId,
       documentSha256: session.documentSha256,
       documentFrozen: Boolean(document?.frozen ?? true),
@@ -391,20 +398,15 @@ export async function getSigningConfig(
   const mappedSlots = positionsToSlots(
     document?.signaturePositions,
     steps,
-    pageHeight,
+    previewPages,
     looks,
-  );
-  const previewPages = buildPreviewPages(
-    steps,
-    Boolean(document),
-    document?.signaturePositions,
   );
   const valueVnd = contract?.valueVnd ?? "0";
 
   return {
     contractCode: contract?.code ?? contractId,
     contractState: setup?.status ?? contract?.state,
-    documentId: setup?.documentId,
+    documentId,
     documentSha256: document?.sha256,
     documentFrozen: Boolean(document?.frozen),
     layoutVersion: contract?.version ?? 1,
@@ -428,8 +430,9 @@ export async function getSigningConfig(
 export async function getSigningOverview(
   contractId: string,
   userId: string,
+  loadPreview = true,
 ): Promise<SigningScreenOverview> {
-  const config = await getSigningConfig(contractId);
+  const config = await getSigningConfig(contractId, undefined, loadPreview);
   const currentStep = config.steps.find((s) => s.status === "CURRENT") ?? null;
   const myStep =
     config.steps.find(
@@ -441,7 +444,10 @@ export async function getSigningOverview(
   return {
     ...config,
     simulated: true,
-    currentStepNo: currentStep?.stepNo ?? null,
+    currentStepNo:
+      config.sourceContractMissing || config.sessionStatus !== "IN_PROGRESS"
+        ? null
+        : (currentStep?.stepNo ?? null),
     myStepNo: myStep?.stepNo ?? null,
     lastMethod: readLastMethod(),
     certificates: {},
@@ -454,19 +460,20 @@ export async function saveSignatureSlots(
   slots: SlotMap,
   existingDocumentId?: string,
 ): Promise<DocumentRecord> {
-  const config = await getSigningConfig(contractId);
+  const config = await getSigningConfig(contractId, existingDocumentId);
   const documentId =
     existingDocumentId ??
     config.documentId ??
     (await generateContractDocument(contractId)).id;
-  const pageHeight =
-    config.previewPages[0]?.height ??
-    (documentId ? A4_PAGE_HEIGHT : PAGE_HEIGHT);
 
   const positions: SignaturePositionDto[] = [];
   for (const step of config.steps) {
     const slot = slots[step.stepNo];
     if (!slot) continue;
+    const pageHeight = config.previewPages.find(
+      (page) => page.pageNo === slot.page,
+    )?.height;
+    if (!pageHeight) throw new ApiError(422, "INVALID_SIGNATURE_POSITIONS", "");
     positions.push({
       signerUserId: step.signerUserId,
       page: slot.page,
@@ -485,10 +492,7 @@ export async function saveSignatureSlots(
 }
 
 export function getDefaultSignatureSlots(config: SigningScreenConfig): SlotMap {
-  const lastPage =
-    config.previewPages[config.previewPages.length - 1]?.pageNo ??
-    config.pageCount;
-  return buildDefaultSlots(config.steps, lastPage);
+  return documentSlots(config.previewPages, config.steps.length);
 }
 
 export type SignStepOutcome =
@@ -506,6 +510,7 @@ export async function signSigningStep(input: {
   method: SignMethod;
   documentSha256?: string;
   deviceApproval?: boolean;
+  operationKey?: string;
 }): Promise<SignStepOutcome> {
   writeLastMethod(input.method);
   return platform.request<SignStepOutcome>(
@@ -521,7 +526,9 @@ export async function signSigningStep(input: {
           ? { deviceApproval: input.deviceApproval }
           : {}),
       }),
-      headers: idempotencyHeaders(),
+      headers: input.operationKey
+        ? { "Idempotency-Key": input.operationKey }
+        : idempotencyHeaders(),
     },
   );
 }
@@ -545,6 +552,17 @@ export async function approveStepChallenge(
     { code },
   );
 }
+
+export const getDeviceChallenge = (
+  id: string,
+  step: number,
+  signal?: AbortSignal,
+) =>
+  platform.get<DeviceChallengeResponse>(
+    `/signing-sessions/${encodeURIComponent(id)}/steps/${step}/challenge`,
+    signal,
+  );
+export const approveSigningDevice = approveStepChallenge;
 
 export async function rejectSigningStep(
   sessionId: string,
@@ -582,8 +600,11 @@ export async function getSigningRequest(
 ): Promise<SigningRequest | null> {
   try {
     const session = await getSigningSession(contractId);
-    const challenge = await getStepChallenge(session.id, stepNo);
     const step = session.steps.find((s) => s.stepNo === stepNo);
+    const challenge =
+      step?.status === "SIGNED"
+        ? { status: "SIGNED" as const, code: undefined, expiresAt: undefined }
+        : await getStepChallenge(session.id, stepNo);
     return {
       id: `${session.id}:${stepNo}`,
       contractCode: contractId,
@@ -608,8 +629,9 @@ export async function getSigningRequest(
       hash: session.documentSha256,
       failure: null,
     };
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
   }
 }
 
@@ -631,35 +653,56 @@ export async function getVerificationJob(
 
 export async function getVerification(
   idOrContractId: string,
-): Promise<VerificationResult> {
+  verificationId?: string,
+  verifiedDocumentHash?: string,
+): Promise<import("./types").SigningVerificationResult> {
   const session = await getSigningSession(idOrContractId);
   const contract = await tryGetContract(session.contractId);
 
   let job: VerificationJobRecord | null = null;
+  let verificationError: unknown;
   if (session.steps.some((step) => step.status === "SIGNED")) {
     try {
-      const created = await requestVerification({
-        signingSessionId: session.id,
-        documentId: session.documentId,
-        kind: "SIGNATURE",
-      });
+      const created =
+        verificationId &&
+        (!verifiedDocumentHash ||
+          verifiedDocumentHash === session.documentSha256)
+          ? { id: verificationId }
+          : await requestVerification({
+              signingSessionId: session.id,
+              documentId: session.documentId,
+              kind: "SIGNATURE",
+            });
       job = await getVerificationJob(created.id);
-    } catch {
-      /* verification job is optional metadata; keep rendering session proofs */
+      if (
+        (job.documentId && job.documentId !== session.documentId) ||
+        (job.signingSessionId && job.signingSessionId !== session.id)
+      ) {
+        job = null;
+        throw new ApiError(409, "DOCUMENT_HASH_MISMATCH", "");
+      }
+    } catch (error) {
+      verificationError = error;
     }
   }
 
   const evidenceSigs = job?.evidence?.signatures ?? [];
   const signedSteps = session.steps.filter((s) => s.status === "SIGNED");
   const signatures: VerifiedSignature[] = signedSteps.map((step) => {
-    const jobSig = evidenceSigs.find((s) => s.stepNo === step.stepNo);
-    const hasProof = Boolean(step.proof);
-    const cryptoValid = jobSig ? jobSig.cryptoValid : hasProof;
-    const status = !hasProof
-      ? "UNVERIFIED"
-      : cryptoValid && (job?.evidence?.contentIntact ?? true)
-        ? "VALID"
-        : "INVALID";
+    const jobSig = evidenceSigs.find(
+      (s) => s.stepNo === step.stepNo && s.signerUserId === step.signerUserId,
+    );
+    const cryptoValid = jobSig?.cryptoValid ?? false;
+    const status =
+      !jobSig || job?.status === "VERIFYING"
+        ? "UNVERIFIED"
+        : job?.status === "VERIFIED" &&
+            cryptoValid &&
+            job.evidence?.contentIntact &&
+            job.evidence.certificateStatus !== "EXPIRED" &&
+            job.evidence.certificateStatus !== "REVOKED"
+          ? "VALID"
+          : "INVALID";
 
     return {
       stepNo: step.stepNo,
@@ -667,10 +710,10 @@ export async function getVerification(
       signerName: step.signerName,
       signedAt: step.signedAt ?? "",
       method: step.method ?? "USB_TOKEN",
-      certExpiryMonth: 12,
-      certExpiryYear: 2028,
+      certExpiryMonth: 0,
+      certExpiryYear: 0,
       status,
-      contentIntact: job?.evidence?.contentIntact ?? true,
+      contentIntact: job?.evidence?.contentIntact ?? false,
       cryptoValid,
       certificateTrusted: false,
       proofBasis: "DOCUMENT_BYTES",
@@ -678,17 +721,17 @@ export async function getVerification(
     };
   });
 
-  const lastSigned = signedSteps
-    .map((s) => s.signedAt)
-    .filter(Boolean)
-    .sort()
-    .at(-1);
-
   return {
+    verificationError,
+    documentSha256: session.documentSha256,
+    verificationId: job?.id,
+    verificationStatus: job?.status,
+    certificateStatus: job?.evidence?.certificateStatus,
     contractCode: contract?.code ?? session.contractId,
     stepCount: session.steps.length,
     signatures,
-    effectiveAt: session.status === "COMPLETED" ? (lastSigned ?? null) : null,
+    effectiveAt:
+      contract?.state === "ACTIVE" ? (contract.activatedAt ?? null) : null,
     milestonesOpened:
       contract?.milestones?.length ??
       session.contractSnapshot?.milestones?.length ??
@@ -719,7 +762,7 @@ export async function checkFile(file: File): Promise<FileCheckResult> {
   const verified = await publicVerifyHash(sha256);
   return {
     outcome: verified.status,
-    signatureCount: verified.status === "VALID" ? 1 : 0,
+    signatureCount: verified.status === "VALID" ? undefined : 0,
     sha256,
     contractId: verified.contractId,
     documentId: verified.documentId,

@@ -1,3 +1,4 @@
+import { demoContractTitle } from "../lib/demo-contract-title";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -131,7 +132,7 @@ function ContractReviewPage() {
               <Space orientation="vertical" size={4}>
                 <Space size={12} wrap>
                   <Typography.Title level={4} style={{ margin: 0 }}>
-                    {data.code} · {data.title}
+                    {data.code} · {demoContractTitle(data.title, data.id)}
                   </Typography.Title>
                   <ToneTag tone={STATE_TONE[data.state]}>
                     {t(`status.${data.state}`)}

@@ -6,8 +6,8 @@
   "steps": [
     { "goto": "/platform/organization-profile" },
     { "expectText": "Hồ sơ tổ chức" },
-    { "expectText": "Tên" },
-    { "expectText": "Loại" },
+    { "expectText": "Mã" },
+    { "expectText": "Bên mua" },
     { "screenshot": "ho-so" }
   ]
 }

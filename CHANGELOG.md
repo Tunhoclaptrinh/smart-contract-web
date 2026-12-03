@@ -2,6 +2,8 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **fix(auth): explain an SSO refusal on the provider's page** — identity nay đưa mọi lỗi đăng nhập SSO về `/auth/callback?error=<MÃ>` thay vì trang JSON; thêm câu tiếng Việt/Anh cho `OAUTH_ACCESS_DENIED` (người dùng bấm từ chối ở GitHub/Google) và test trang callback với các mã từ chối thường gặp
+- **feat(platform): bring the permission matrix back to the CodeCash layout and complete the organization profile** — ma trận phân quyền dùng lại bố cục CodeCash (`DataTable` có ô thống kê số quyền từng vai trò, tab theo phân hệ, ô tìm, bộ lọc vai trò và phạm vi, xuất, tên quyền kèm mã, cột phân hệ, cột người đang giữ quyền, hộp chi tiết liệt kê người giữ quyền, thẻ trên điện thoại); giữ chức năng của BTL: quản trị đổi phạm vi ngay trong ô (ô chọn phẳng tô màu theo phạm vi), xác nhận có lý do, lịch sử thay đổi, khôi phục mặc định; breadcrumb có "Quản trị hệ thống", nhãn phiên bản cạnh tiêu đề; thêm tên tiếng Việt/Anh cho sáu quyền và hai phân hệ còn hiện mã thô; tên phân hệ dài cắt gọn kèm tooltip. Hồ sơ tổ chức có breadcrumb cha, đầu trang gồm tên và thẻ loại, bảng hiện các trường identity lưu (mã, email, mã số thuế, địa chỉ khi có), số tài khoản dẫn tới danh sách người dùng. Kịch bản `permission-admin` và `organization-profile` chạy lại, ảnh 1280/390 px cập nhật
 - **feat(audit): download the filtered audit journal as CSV** — nối nút tải CSV với quyền `audit:export` và `audit-entries:read`, dùng bộ lọc nguồn đang chọn và báo lỗi khi vượt giới hạn xuất. Kịch bản ở `docs/kich-ban/tv6-audit-csv.md`.
 - **fix(dashboard): wrap tile captions on mobile** — cho chú thích ô Tổng quan xuống dòng ở màn hẹp để tránh tràn ngang.
 

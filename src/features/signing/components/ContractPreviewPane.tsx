@@ -1,80 +1,121 @@
 import { useRef } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import styles from "./ContractPreviewPane.module.css";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Space, Spin, Tag, Tooltip, Typography } from "antd";
 import { DownloadOutlined, EditOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { downloadBlob } from "@scw/ui";
+import type { SignMethod, SignStepStatus, SignParty } from "../types";
+import { downloadDocumentContent } from "../api";
+import { getSigningConfig } from "../api";
 import { useCurrentUser } from "@/shared/auth/session";
 import { formatDateTime } from "@/shared/lib/format";
-import {
-  downloadDocumentContent,
-  getSigningOverview,
-  signingKeys,
-} from "../api";
-import {
-  buildDefaultSlots,
-  PAGE_HEIGHT,
-  PAGE_WIDTH,
-} from "../lib/signature-layout";
-import type { SignStepView } from "../types";
-import { DraftPageContent } from "./DraftPageContent";
 import { PendingSignatureSlot, SignedMark } from "./DemoSignatureMarks";
-import styles from "./ContractPreviewPane.module.css";
+import { PdfPageImage } from "./PdfPageImage";
+import { signerDisplayName } from "../lib/signer-display-name";
+
+/** Response of GET /contract-files/:code/view. */
+interface ContractView {
+  document: { id: string; name: string; simulated: boolean };
+  pages: Array<{ pageNo: number; width: number; height: number }>;
+  marks: Array<{
+    stepNo: number;
+    party: SignParty;
+    signerName: string;
+    organizationName: string;
+    status: SignStepStatus;
+    signedAt: string | null;
+    method: SignMethod | null;
+    /** The signed-in user signs this step. */
+    mine: boolean;
+    page: number;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  }>;
+}
 
 const percent = (value: number, of: number) => `${(value / of) * 100}%`;
 
 /**
- * The contract document beside a signing action: every page drawn from the contract structure,
- * with signatures and seals overlaid by signing state, plus download of the real stored PDF
- * from `GET /documents/:id/content`.
+ * The contract document beside an action: every page as an image, with demo signatures and seals
+ * drawn over the signing areas by signing state. When it is the signed-in user's turn, their own box
+ * shows a faded preview of their signature and seal. Drawing never changes the stored file.
  */
 export function ContractPreviewPane({ contractId }: { contractId: string }) {
   const { t } = useTranslation("common");
   const { t: ts } = useTranslation("signing");
   const user = useCurrentUser();
+  const client = useQueryClient();
+  const viewKey = ["signing", "contract-view", user.id, contractId];
   const pagesRef = useRef<HTMLDivElement>(null);
-
-  const overview = useQuery({
-    queryKey: signingKeys.overview(contractId, user.id),
-    queryFn: () => getSigningOverview(contractId, user.id),
+  const view = useQuery({
+    queryKey: viewKey,
+    refetchInterval: 3000,
+    queryFn: async (): Promise<ContractView> => {
+      const config = await getSigningConfig(
+        contractId,
+        client.getQueryData<ContractView>(viewKey)?.document.id,
+      );
+      return {
+        document: {
+          id: config.documentId!,
+          name: config.fileName,
+          simulated: true,
+        },
+        pages: config.previewPages.map((p) => ({
+          pageNo: p.pageNo,
+          width: 520,
+          height: p.height!,
+        })),
+        marks: config.steps.flatMap((step) => {
+          const slot = config.slots[step.stepNo];
+          return slot
+            ? [
+                {
+                  ...slot,
+                  stepNo: step.stepNo,
+                  party: step.party,
+                  signerName: signerDisplayName(
+                    step,
+                    user,
+                    ts("btl.signerNameUnavailable"),
+                  ),
+                  organizationName: step.organizationName,
+                  status: step.status,
+                  signedAt: step.signedAt,
+                  method: step.method,
+                  mine: step.signerUserId === user.id,
+                },
+              ]
+            : [];
+        }),
+      };
+    },
   });
-
   const download = useMutation({
-    mutationFn: async ({
-      documentId,
-      fileName,
-    }: {
-      documentId: string;
-      fileName: string;
-    }) => downloadBlob(await downloadDocumentContent(documentId), fileName),
+    mutationFn: async (document: ContractView["document"]) =>
+      downloadBlob(await downloadDocumentContent(document.id), document.name),
   });
-
-  const data = overview.data;
-  const signingPage = data
-    ? (data.previewPages.find((p) => p.hasSignatureBlock)?.pageNo ??
-      data.previewPages.at(-1)?.pageNo)
-    : undefined;
-
-  const caption = (step: SignStepView) =>
-    step.method === "IMAGE"
+  const data = view.data;
+  const signingPage = data?.marks[0]?.page;
+  const caption = (mark: ContractView["marks"][number]) =>
+    mark.method === "IMAGE"
       ? t("contractPane.imageCaption", {
-          at: step.signedAt ? formatDateTime(step.signedAt) : "",
+          at: mark.signedAt ? formatDateTime(mark.signedAt) : "",
         })
       : t("contractPane.signedCaption", {
-          method: step.method ? ts(`method.${step.method}.name`) : "",
-          at: step.signedAt ? formatDateTime(step.signedAt) : "",
+          method: mark.method ? ts(`method.${mark.method}.name`) : "",
+          at: mark.signedAt ? formatDateTime(mark.signedAt) : "",
         });
-
-  const defaultSlots = data
-    ? buildDefaultSlots(data.steps, signingPage ?? data.pageCount)
-    : {};
 
   return (
     <section data-testid="contract-preview-pane">
       <div className={styles.header}>
         <Space size={6} wrap>
           <Typography.Text strong>{t("contractPane.title")}</Typography.Text>
-          {data?.simulated ? (
+          {data?.document.simulated ? (
             <Tooltip title={t("contractPane.simulatedHint")}>
               <Tag color="gold" style={{ margin: 0 }}>
                 {t("contractPane.simulated")}
@@ -97,38 +138,23 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
                 {t("contractPane.toSignatures")}
               </Button>
             ) : null}
-            {data.documentId ? (
-              <Button
-                size="small"
-                icon={<DownloadOutlined />}
-                loading={download.isPending}
-                onClick={() =>
-                  download.mutate({
-                    documentId: data.documentId!,
-                    fileName: data.fileName,
-                  })
-                }
-              >
-                {t("contractPane.download")}
-              </Button>
-            ) : (
-              <Tooltip title={ts("unavailable.downloadDocument")}>
-                <Button size="small" icon={<DownloadOutlined />} disabled>
-                  {t("contractPane.download")}
-                </Button>
-              </Tooltip>
-            )}
+            <Button
+              size="small"
+              icon={<DownloadOutlined />}
+              loading={download.isPending}
+              onClick={() => download.mutate(data.document)}
+            >
+              {t("contractPane.download")}
+            </Button>
           </Space>
         ) : null}
       </div>
-
-      {overview.isPending ? (
+      {view.isPending ? (
         <Spin tip={t("contractPane.loading")}>
           <div style={{ height: 240 }} />
         </Spin>
       ) : null}
-
-      {overview.isError || download.isError ? (
+      {view.isError || download.isError ? (
         <Alert
           type="warning"
           showIcon
@@ -136,87 +162,81 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
           style={{ marginTop: 12 }}
         />
       ) : null}
-
       {data ? (
         <div ref={pagesRef} style={{ display: "grid", gap: 12, marginTop: 12 }}>
-          {data.previewPages.map((page) => {
-            const pageWidth = page.width ?? PAGE_WIDTH;
-            const pageHeight = page.height ?? PAGE_HEIGHT;
-            return (
-              <div
-                key={page.pageNo}
-                data-page={page.pageNo}
-                style={{
-                  position: "relative",
-                  aspectRatio: `${pageWidth} / ${pageHeight}`,
-                  background: "white",
-                  border: "1px solid var(--border-subtle)",
-                  borderRadius: 4,
-                  overflow: "hidden",
-                }}
-              >
-                <DraftPageContent config={data} page={page.pageNo} />
-                {data.steps.map((step) => {
-                  const slot =
-                    data.slots[step.stepNo] ?? defaultSlots[step.stepNo];
-                  if (!slot || slot.page !== page.pageNo) return null;
-                  const box = { x: slot.x, y: slot.y, w: slot.w, h: slot.h };
-                  const mine = step.signerUserId === user.id;
-                  return (
-                    <div key={step.stepNo} data-testid="contract-preview-mark">
-                      {step.status === "SIGNED" ? (
+          {data.pages.map((page) => (
+            <div
+              key={page.pageNo}
+              data-page={page.pageNo}
+              style={{
+                position: "relative",
+                aspectRatio: `${page.width} / ${page.height}`,
+                background: "white",
+                border: "1px solid var(--border-subtle)",
+                borderRadius: 4,
+                overflow: "hidden",
+              }}
+            >
+              <PdfPageImage
+                contractId={contractId}
+                documentId={data.document.id}
+                page={page.pageNo}
+              />
+              {data.marks
+                .filter((mark) => mark.page === page.pageNo)
+                .map((mark) => (
+                  <div key={mark.stepNo} data-testid="contract-preview-mark">
+                    {mark.status === "SIGNED" ? (
+                      <SignedMark
+                        box={mark}
+                        pageWidth={page.width}
+                        pageHeight={page.height}
+                        name={mark.signerName}
+                        caption={caption(mark)}
+                        organization={mark.organizationName}
+                        sealLabel={t("contractPane.seal")}
+                      />
+                    ) : mark.status === "CURRENT" && mark.mine ? (
+                      <div
+                        data-testid="own-signature-preview"
+                        style={{ opacity: 0.55 }}
+                      >
                         <SignedMark
-                          box={box}
-                          pageWidth={pageWidth}
-                          pageHeight={pageHeight}
-                          name={step.signerName}
-                          caption={caption(step)}
-                          organization={step.organizationName}
+                          box={mark}
+                          pageWidth={page.width}
+                          pageHeight={page.height}
+                          name={mark.signerName}
+                          caption={t("contractPane.ownPreview")}
+                          organization={mark.organizationName}
                           sealLabel={t("contractPane.seal")}
                         />
-                      ) : step.status === "CURRENT" && mine ? (
-                        <div
-                          data-testid="own-signature-preview"
-                          style={{ opacity: 0.55 }}
-                        >
-                          <SignedMark
-                            box={box}
-                            pageWidth={pageWidth}
-                            pageHeight={pageHeight}
-                            name={step.signerName}
-                            caption={t("contractPane.ownPreview")}
-                            organization={step.organizationName}
-                            sealLabel={t("contractPane.seal")}
-                          />
-                        </div>
-                      ) : (
-                        <div
-                          style={{
-                            position: "absolute",
-                            zIndex: 4,
-                            left: percent(box.x, pageWidth),
-                            top: percent(box.y, pageHeight),
-                            width: percent(box.w, pageWidth),
-                            height: percent(box.h, pageHeight),
-                          }}
-                        >
-                          <PendingSignatureSlot
-                            active={step.status === "CURRENT"}
-                            label={t(
-                              step.status === "CURRENT"
-                                ? "contractPane.current"
-                                : "contractPane.waiting",
-                              { step: step.stepNo, name: step.signerName },
-                            )}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
+                      </div>
+                    ) : (
+                      <div
+                        style={{
+                          position: "absolute",
+                          zIndex: 4,
+                          left: percent(mark.x, page.width),
+                          top: percent(mark.y, page.height),
+                          width: percent(mark.w, page.width),
+                          height: percent(mark.h, page.height),
+                        }}
+                      >
+                        <PendingSignatureSlot
+                          active={mark.status === "CURRENT"}
+                          label={t(
+                            mark.status === "CURRENT"
+                              ? "contractPane.current"
+                              : "contractPane.waiting",
+                            { step: mark.stepNo, name: mark.signerName },
+                          )}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+            </div>
+          ))}
         </div>
       ) : null}
     </section>

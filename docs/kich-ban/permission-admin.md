@@ -24,9 +24,11 @@ bấm "Khôi phục mặc định".
 
 ## Kịch bản chính (quản trị hệ thống)
 
-1. Mở `/platform/permissions`. **Mong đợi:** bảng quyền theo hàng, vai trò theo cột, mỗi ô một danh
-   sách chọn phạm vi có màu; nhãn "Phiên bản N"; nút "Khôi phục mặc định"; mục "Lịch sử thay đổi".
-2. Chọn "Phân hệ" là "Hợp đồng". **Mong đợi:** chỉ còn các quyền hợp đồng.
+1. Mở `/platform/permissions`. **Mong đợi:** bố cục như ma trận CodeCash: ô thống kê số quyền của
+   từng vai trò, tab theo phân hệ, ô tìm, bộ lọc, xuất; bảng quyền theo hàng (tên kèm mã), vai trò theo
+   cột, mỗi ô một danh sách chọn phạm vi có màu, cột số người đang giữ quyền, nút xem chi tiết; nhãn
+   "Phiên bản N" cạnh tiêu đề; nút "Khôi phục mặc định"; mục "Lịch sử thay đổi" bên dưới.
+2. Bấm tab "Hợp đồng". **Mong đợi:** chỉ còn các quyền hợp đồng.
 3. Mở ô "Nhà cung cấp · Xem hợp đồng". **Mong đợi:** danh sách "Không cấp", "Của mình", "Được giao",
    "Trong tổ chức" đọc được đủ chữ, kể cả trên điện thoại; không có "Toàn hệ thống" (vượt giới hạn của
    vai trò).
