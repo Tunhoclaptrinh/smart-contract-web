@@ -65,6 +65,8 @@ const STALE = new Set([
 const TABS = [
   "documents",
   "milestones",
+  // BTL: the parties' thread during review, beside the milestones so it never folds out of view.
+  "comments",
   "smart",
   "events",
   "history",
@@ -72,7 +74,6 @@ const TABS = [
   "amendments",
   "liquidation",
   "participants",
-  "comments",
 ] as const;
 type TabKey = (typeof TABS)[number];
 const isTab = (value: string | null): value is TabKey =>
@@ -422,17 +423,6 @@ function ContractReviewPage() {
                       <p className={styles.empty}>{t("detail.noMilestones")}</p>
                     </Panel>
                   )}
-                  <Panel className={styles.thread}>
-                    <CommentThread
-                      contractId={data.id}
-                      member={!!party}
-                      open={canComment(data.state)}
-                      userId={user.id}
-                      onLocked={() =>
-                        void queryClient.invalidateQueries({ queryKey: key })
-                      }
-                    />
-                  </Panel>
                 </div>
               </ContractDocumentLayout>
             ) : null}
@@ -647,8 +637,8 @@ function TermsPanel({ contract, names }: { contract: Contract; names: Names }) {
 }
 
 type MilestoneFilter = "all" | "open" | "done";
-/** Up to this many milestones start open; a longer contract starts folded. */
-const OPEN_ALL_UP_TO = 4;
+/** The first milestone starts open, the rest folded to one line each, as on CodeCash. */
+const OPEN_AT_START = 1;
 
 /**
  * The milestones as CodeCash's timeline: a filter (all, to handle, eligible), open or fold all,
@@ -666,12 +656,7 @@ function MilestoneTimeline({
   const milestones = contract.milestones;
   const [filter, setFilter] = useState<MilestoneFilter>("all");
   const [open, setOpen] = useState<Set<number>>(
-    () =>
-      new Set(
-        milestones.length <= OPEN_ALL_UP_TO
-          ? milestones.map((m) => m.sequence)
-          : [],
-      ),
+    () => new Set(milestones.slice(0, OPEN_AT_START).map((m) => m.sequence)),
   );
   // Eligibility is execution's; nothing is eligible before the contract runs.
   const finished = 0;

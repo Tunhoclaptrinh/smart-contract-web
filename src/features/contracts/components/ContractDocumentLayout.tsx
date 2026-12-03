@@ -37,8 +37,9 @@ export function ContractDocumentLayout({
       )}
       <SplitView
         testId="contract-document-layout"
-        storageKey="contract-side"
-        defaultStart="44%"
+        storageKey="contract-review-side"
+        // Narrow enough that the payment and terms cards sit side by side on a laptop.
+        defaultStart="38%"
         minStart={360}
         minEnd={420}
         start={

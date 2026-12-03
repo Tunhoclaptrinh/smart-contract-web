@@ -109,14 +109,14 @@ function serveTransitions(answer: (body: Record<string, unknown>) => Response) {
   return sent;
 }
 
-function renderReview(user = buyer) {
+function renderReview(user = buyer, query = "") {
   return renderWithApp(
     <App>
       <Routes>
         <Route path="/contracts/:id" element={<ContractReviewPage />} />
       </Routes>
     </App>,
-    { path: "/contracts/B010-2026-0001", user },
+    { path: `/contracts/B010-2026-0001${query}`, user },
   );
 }
 
@@ -223,6 +223,7 @@ describe("the steps of each party (BR-A02)", () => {
     serve(contract());
     renderReview(
       testUser({ organizationId: "OPS", role: "AUDITOR", permissions: READ }),
+      "?tab=comments",
     );
     expect(
       await screen.findByRole("heading", { name: /Cung cấp máy chủ/ }),
@@ -292,7 +293,7 @@ describe("the review thread", () => {
         return ok(added, { status: 201 });
       }),
     );
-    renderReview();
+    renderReview(buyer, "?tab=comments");
     expect(
       await screen.findByText("Bên bán đồng ý tiến độ"),
     ).toBeInTheDocument();
@@ -317,7 +318,7 @@ describe("the review thread", () => {
         fail(409, "CONTRACT_LOCKED"),
       ),
     );
-    renderReview();
+    renderReview(buyer, "?tab=comments");
     const user = userEvent.setup();
     await user.type(await screen.findByTestId("comment-text"), "Còn kịp không");
     await user.click(screen.getByTestId("comment-send"));
@@ -327,7 +328,7 @@ describe("the review thread", () => {
 
   it("closes once the parties agreed", async () => {
     serve(contract({ state: "AGREED" }), [comment("Đã chốt")]);
-    renderReview();
+    renderReview(buyer, "?tab=comments");
     expect(await screen.findByText("Đã chốt")).toBeInTheDocument();
     expect(screen.queryByTestId("comment-text")).not.toBeInTheDocument();
     expect(screen.getByText(/Trao đổi đã đóng/)).toBeInTheDocument();
@@ -399,12 +400,12 @@ describe("laid out as CodeCash's contract detail", () => {
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
       "Tài liệu gốc",
       "Các mốc (1)",
+      "Trao đổi",
       "Hợp đồng thông minh",
       "Hồ sơ & sự kiện (0)",
       "Lịch sử trạng thái",
       "Ký hợp đồng",
       "Người tham gia",
-      "Trao đổi",
     ]);
     expect(screen.getByRole("tab", { selected: true })).toHaveTextContent(
       "Các mốc (1)",
