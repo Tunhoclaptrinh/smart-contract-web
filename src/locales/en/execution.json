@@ -170,6 +170,8 @@
   "buyerTaxCode": "Buyer tax ID",
   "vatRatePct": "VAT rate (%)",
   "choosePdf": "Choose or drop a PDF",
+  "chooseEvidenceFile": "Choose or drop an evidence file",
+  "invalidEvidenceFile": "Choose a non-empty PDF, PNG, JPG, DOCX, or XLSX file.",
   "invalidPdf": "Choose a non-empty PDF file.",
   "removeFile": "Remove file",
   "evidenceMetadataOnly": "The system records the filename, hash and invoice details. The original file is not stored yet.",

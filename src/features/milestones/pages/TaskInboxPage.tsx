@@ -1,12 +1,21 @@
 import { useState } from "react";
-import { Table, Tag } from "antd";
+import {
+  ArrowRightOutlined,
+  EyeOutlined,
+  FileSearchOutlined,
+} from "@ant-design/icons";
+import { Alert, Tag } from "antd";
 import { useQuery } from "@tanstack/react-query";
+import { fold, MAX_PAGE_SIZE } from "@scw/contracts";
+import { DataTable, DetailModal, PageContainer } from "@scw/ui";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { formatDate } from "@/shared/lib/format";
 import { PageState } from "@/shared/ui/PageState";
+import { STAT_TONE } from "@/shared/ui/statTone";
+import { TableRowActions } from "@/shared/ui/TableRowActions";
 import {
   disputePath,
   executionPath,
@@ -14,85 +23,230 @@ import {
   milestoneActionPath,
   type ExecutionTask,
 } from "../api";
-import styles from "./ExecutionsPage.module.css";
+import "../i18n";
+import styles from "./TaskInboxPage.module.css";
+
+const groups = ["MINE", "UPCOMING", "WAITING"] as const;
+type Group = ExecutionTask["group"] | "ALL";
+
+async function loadTasks(signal: AbortSignal) {
+  const first = await listTasks(1, MAX_PAGE_SIZE, signal);
+  const tasks = new Map(first.items.map((row) => [row.id, row]));
+  for (let page = 2; (page - 1) * first.limit < first.total; page++) {
+    const next = await listTasks(page, first.limit, signal);
+    if (next.page !== page) break;
+    next.items.forEach((row) => tasks.set(row.id, row));
+  }
+  return [...tasks.values()];
+}
+
+function taskPath(task: ExecutionTask) {
+  if (task.kind === "RESOLVE_DISPUTE")
+    return disputePath(task.contractId, task.sequence);
+  if (task.kind === "TRANSFER_PAYMENT")
+    return `/approvals/${encodeURIComponent(task.contractId)}/${task.sequence}`;
+  if (task.kind === "APPROVE_PAYMENT")
+    return `${milestoneActionPath(task.milestoneId)}#approval`;
+  if (task.kind === "FOLLOW_UP" || task.kind === "REVIEW_EXCEPTION")
+    return executionPath(task.contractId);
+  return milestoneActionPath(task.milestoneId);
+}
 
 function TaskInboxPage() {
-  const { t } = useTranslation("execution");
-  const [page, setPage] = useState(1);
+  const { t } = useTranslation(["execution", "milestones", "domain"]);
+  const navigate = useNavigate();
   const result = useQuery({
-    queryKey: ["execution-tasks", page],
-    queryFn: ({ signal }) => listTasks(page, 20, signal),
+    queryKey: ["execution-tasks"],
+    queryFn: ({ signal }) => loadTasks(signal),
   });
+  const [group, setGroup] = useState<Group>("MINE");
+  const [search, setSearch] = useState("");
+  const [detail, setDetail] = useState<ExecutionTask>();
+  const tasks = result.data ?? [];
+  const counts = Object.fromEntries(
+    groups.map((key) => [key, tasks.filter((row) => row.group === key).length]),
+  );
+  const kind = (row: ExecutionTask) =>
+    t(`taskKind.${row.kind}`, {
+      defaultValue: t(`domain:taskKind.${row.kind}`),
+    });
+  const condition = (row: ExecutionTask) =>
+    (row.conditions ?? [])
+      .map((item) =>
+        t(`condition.${item.subject ?? item.kind}`, {
+          defaultValue: t("condition.unknown"),
+        }),
+      )
+      .join(", ");
+  const term = fold(search.trim());
+  const shown = tasks.filter(
+    (row) =>
+      (group === "ALL" || group === row.group) &&
+      (!term ||
+        [
+          row.contractTitle,
+          row.contractId,
+          row.milestoneId,
+          kind(row),
+          condition(row),
+        ].some((field) => fold(field).includes(term))),
+  );
+  const colors = {
+    MINE: STAT_TONE.blue,
+    UPCOMING: STAT_TONE.amber,
+    WAITING: STAT_TONE.sky,
+  };
+
   return (
     <AppPage active="executionTasks" breadcrumb={[{ label: t("tasks") }]}>
-      <div className={styles.page}>
-        {result.isError ? (
+      <PageContainer>
+        {result.isError && (
           <PageState kind="error" onRetry={() => void result.refetch()} />
-        ) : (
-          <Table<ExecutionTask>
-            rowKey="id"
-            loading={result.isPending}
-            dataSource={result.data?.items ?? []}
-            locale={{ emptyText: t("noTasks") }}
-            pagination={{
-              current: result.data?.page ?? page,
-              pageSize: result.data?.limit ?? 20,
-              total: result.data?.total ?? 0,
-              showSizeChanger: false,
-              onChange: setPage,
-            }}
-            columns={[
-              {
-                key: "type",
-                title: t("task"),
-                render: (_, row) =>
-                  t(`taskKind.${row.kind}`, { defaultValue: row.kind }),
-              },
-              {
-                key: "group",
-                title: t("group.title"),
-                render: (_, row) => <Tag>{t(`group.${row.group}`)}</Tag>,
-              },
-              {
-                key: "contract",
-                title: t("contract"),
-                render: (_, row) => (
-                  <Link
-                    to={
-                      row.kind === "RESOLVE_DISPUTE"
-                        ? disputePath(row.contractId, row.sequence)
-                        : executionPath(row.contractId)
-                    }
-                  >
-                    {row.contractTitle}
-                  </Link>
-                ),
-              },
-              {
-                key: "sequence",
-                title: t("milestone"),
-                render: (_, row) => (
-                  <Link
-                    to={
-                      row.kind === "RESOLVE_DISPUTE"
-                        ? disputePath(row.contractId, row.sequence)
-                        : milestoneActionPath(row.milestoneId)
-                    }
-                  >
-                    {row.sequence}
-                  </Link>
-                ),
-              },
-              {
-                key: "due",
-                title: t("due"),
-                render: (_, row) =>
-                  row.dueDate ? formatDate(row.dueDate) : "—",
-              },
-            ]}
+        )}
+        {result.isSuccess && group !== "ALL" && (
+          <Alert
+            type="info"
+            showIcon
+            title={t(`milestones:inbox.groupHint.${group}`)}
           />
         )}
-      </div>
+        <DataTable<ExecutionTask>
+          mobileCards
+          hideCard
+          rowKey="id"
+          loading={result.isPending}
+          scroll={{ x: 860 }}
+          dataSource={shown}
+          emptyText={t("noTasks")}
+          statisticsData={groups.map((key) => ({
+            title: t(`milestones:inbox.group.${key}`),
+            value: counts[key],
+            selected: group === key,
+            colSpan: { xs: 12, md: 8 },
+            backgroundColor: colors[key].bg,
+            valueColor: colors[key].value,
+            onClick: () => setGroup(group === key ? "ALL" : key),
+          }))}
+          tabs={[
+            ...groups.map((key) => ({
+              key,
+              label: `${t(`group.${key}`)} (${counts[key]})`,
+            })),
+            { key: "ALL", label: t("milestones:inbox.tabs.ALL") },
+          ]}
+          activeTab={group}
+          onTabChange={(key) => setGroup(key as Group)}
+          onSearch={setSearch}
+          searchPlaceholder={t("milestones:inbox.searchPlaceholder")}
+          columnSettings={{ storageKey: "execution-tasks" }}
+          columns={[
+            {
+              key: "kind",
+              title: t("task"),
+              width: 225,
+              render: (_, row) => (
+                <>
+                  <strong>{kind(row)}</strong>
+                  {condition(row) && (
+                    <div className={styles.secondary}>{condition(row)}</div>
+                  )}
+                </>
+              ),
+            },
+            {
+              key: "group",
+              title: t("group.title"),
+              width: 150,
+              render: (_, row) => <Tag>{t(`group.${row.group}`)}</Tag>,
+            },
+            {
+              key: "contract",
+              title: t("contract"),
+              width: 230,
+              render: (_, row) => (
+                <>
+                  <Link to={executionPath(row.contractId)}>
+                    {row.contractTitle}
+                  </Link>
+                  <div className={styles.secondary}>
+                    <Link to={taskPath(row)}>
+                      {t("domain:milestoneNo", { no: row.sequence })}
+                    </Link>
+                  </div>
+                </>
+              ),
+            },
+            {
+              key: "dueDate",
+              title: t("due"),
+              width: 110,
+              render: (_, row) => (row.dueDate ? formatDate(row.dueDate) : "—"),
+            },
+          ]}
+          showActions
+          actionsWidth={104}
+          customActions={(row) => (
+            <TableRowActions
+              primary={{
+                label: kind(row),
+                icon: <ArrowRightOutlined />,
+                onClick: () => navigate(taskPath(row)),
+              }}
+              menu={[
+                {
+                  key: "detail",
+                  icon: <EyeOutlined />,
+                  label: t("milestones:inbox.actions.detail"),
+                  onClick: () => setDetail(row),
+                },
+                {
+                  key: "contract",
+                  icon: <FileSearchOutlined />,
+                  label: t("milestones:inbox.actions.openContract"),
+                  onClick: () => navigate(executionPath(row.contractId)),
+                },
+              ]}
+              moreLabel={t("milestones:inbox.actions.more")}
+            />
+          )}
+        />
+      </PageContainer>
+      <DetailModal
+        open={!!detail}
+        title={detail && kind(detail)}
+        onClose={() => setDetail(undefined)}
+        record={detail}
+        items={
+          detail
+            ? [
+                {
+                  key: "group",
+                  label: t("group.title"),
+                  value: t(`group.${detail.group}`),
+                },
+                {
+                  key: "contract",
+                  label: t("contract"),
+                  value: detail.contractTitle,
+                },
+                {
+                  key: "due",
+                  label: t("due"),
+                  value: detail.dueDate ? formatDate(detail.dueDate) : "—",
+                },
+                ...(condition(detail)
+                  ? [
+                      {
+                        key: "required",
+                        label: t("conditions"),
+                        value: condition(detail),
+                      },
+                    ]
+                  : []),
+              ]
+            : []
+        }
+      />
     </AppPage>
   );
 }

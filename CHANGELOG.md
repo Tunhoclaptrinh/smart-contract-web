@@ -2,6 +2,7 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **feat(execution): restore the CodeCash task and evidence screens** — Khôi phục nhóm việc, ô chứng từ và khung xem hợp đồng ở màn chứng từ và tranh chấp, kèm kịch bản bấm thử trên stack.
 - **feat(audit): download the filtered audit journal as CSV** — nối nút tải CSV với quyền `audit:export` và `audit-entries:read`, dùng bộ lọc nguồn đang chọn và báo lỗi khi vượt giới hạn xuất. Kịch bản ở `docs/kich-ban/tv6-audit-csv.md`.
 - **fix(dashboard): wrap tile captions on mobile** — cho chú thích ô Tổng quan xuống dòng ở màn hẹp để tránh tràn ngang.
 

@@ -149,6 +149,7 @@ export interface ExecutionTask {
   milestoneId: string;
   sequence: number;
   dueDate: string | null;
+  conditions?: PendingItem[];
 }
 
 interface Page<T> {

@@ -170,6 +170,8 @@
   "buyerTaxCode": "Mã số thuế bên mua",
   "vatRatePct": "Thuế suất VAT (%)",
   "choosePdf": "Chọn hoặc kéo thả tệp PDF",
+  "chooseEvidenceFile": "Chọn hoặc kéo thả tệp chứng từ",
+  "invalidEvidenceFile": "Chọn tệp PDF, PNG, JPG, DOCX hoặc XLSX có nội dung.",
   "invalidPdf": "Chọn một tệp PDF có nội dung.",
   "removeFile": "Bỏ tệp",
   "evidenceMetadataOnly": "Hệ thống ghi tên tệp, mã băm và dữ liệu hóa đơn. Tệp gốc chưa được lưu trên hệ thống.",

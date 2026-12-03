@@ -14,17 +14,18 @@ import {
   openDispute,
   refreshWorkflow,
   resolveDispute,
+  type Execution,
   type Milestone,
 } from "@/features/milestones/api";
 import { AmountsPanel } from "@/features/milestones/components/AmountsPanel";
 import { MilestoneJourney } from "@/features/milestones/components/MilestoneJourney";
-import layout from "@/features/milestones/pages/ContractDetailPage.module.css";
+import { ContractSideLayout } from "@/features/milestones/components/ContractSideLayout";
 import { listDisputes } from "../api";
 import { DecisionPanel } from "../components/DecisionPanel";
 import { SubmissionPanel } from "../components/SubmissionPanel";
 
 function DisputePage() {
-  const { t } = useTranslation("execution");
+  const { t } = useTranslation(["execution", "domain"]);
   const { contractId = "", no } = useParams();
   const query = useQuery(executionQuery(contractId));
   const milestone = query.data?.milestones.find(
@@ -38,7 +39,11 @@ function DisputePage() {
           label: query.data?.contract.code ?? t("contract"),
           to: executionPath(contractId),
         },
-        { label: t("disputes.title") },
+        {
+          label: milestone
+            ? `${t("disputes.title")} · ${t("domain:milestoneNo", { no: milestone.sequence })}`
+            : t("disputes.title"),
+        },
       ]}
     >
       {query.isPending && <PageState kind="loading" />}
@@ -54,7 +59,11 @@ function DisputePage() {
       )}
       {query.isSuccess &&
         (milestone ? (
-          <DisputeWorkspace key={milestone.id} milestone={milestone} />
+          <DisputeWorkspace
+            key={milestone.id}
+            milestone={milestone}
+            contract={query.data.contract}
+          />
         ) : (
           <PageState kind="notFound" />
         ))}
@@ -62,8 +71,14 @@ function DisputePage() {
   );
 }
 
-function DisputeWorkspace({ milestone }: { milestone: Milestone }) {
-  const { t } = useTranslation("execution");
+function DisputeWorkspace({
+  milestone,
+  contract,
+}: {
+  milestone: Milestone;
+  contract: Execution;
+}) {
+  const { t } = useTranslation(["execution", "domain"]);
   const client = useQueryClient();
   const canOpen = usePermission("disputes:open");
   const canResolve = usePermission("disputes:resolve");
@@ -106,8 +121,13 @@ function DisputeWorkspace({ milestone }: { milestone: Milestone }) {
   );
 
   return (
-    <div className={layout.page}>
-      <MilestoneJourney milestone={milestone} current="dispute" />
+    <ContractSideLayout
+      contractId={contract.id}
+      context={[contract.title, contract.supplier?.name]
+        .filter(Boolean)
+        .join(" · ")}
+      nav={<MilestoneJourney milestone={milestone} current="dispute" />}
+    >
       {error && (
         <Alert
           type="error"
@@ -122,39 +142,39 @@ function DisputeWorkspace({ milestone }: { milestone: Milestone }) {
         />
       )}
       {!error && success && <Alert type="success" showIcon title={success} />}
-      <div className={`${layout.grid} ${layout.workspaceGrid}`}>
-        <SideCard>
-          {query.isPending && <PageState kind="loading" />}
-          {query.isError && (
-            <PageState kind="error" onRetry={() => void query.refetch()} />
-          )}
-          {query.data && (
-            <SubmissionPanel
-              disputes={query.data}
-              canOpen={canOpen && !open && !locked}
-              pending={create.isPending}
-              onSubmit={(note) => {
-                resolve.reset();
-                create.mutate(note);
-              }}
-            />
-          )}
-          {open && canResolve && !locked && (
-            <DecisionPanel
-              key={`${open.id}-${resolutionRevision}`}
-              pending={resolve.isPending}
-              onSubmit={(data) => {
-                create.reset();
-                resolve.mutate({ id: open.id, ...data });
-              }}
-            />
-          )}
-        </SideCard>
-        <SideCard>
-          <AmountsPanel milestone={milestone} />
-        </SideCard>
-      </div>
-    </div>
+
+      <SideCard>
+        {query.isPending && <PageState kind="loading" />}
+        {query.isError && (
+          <PageState kind="error" onRetry={() => void query.refetch()} />
+        )}
+        {query.data && (
+          <SubmissionPanel
+            disputes={query.data}
+            canOpen={canOpen && !open && !locked}
+            pending={create.isPending}
+            onSubmit={(note) => {
+              resolve.reset();
+              create.mutate(note);
+            }}
+          />
+        )}
+        {open && canResolve && !locked && (
+          <DecisionPanel
+            key={`${open.id}-${resolutionRevision}`}
+            pending={resolve.isPending}
+            onSubmit={(data) => {
+              create.reset();
+              resolve.mutate({ id: open.id, ...data });
+            }}
+          />
+        )}
+      </SideCard>
+      <SideCard>
+        <AmountsPanel milestone={milestone} />
+        <AmountsPanel milestone={milestone} />
+      </SideCard>
+    </ContractSideLayout>
   );
 }
 
