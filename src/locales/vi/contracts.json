@@ -116,7 +116,8 @@
       },
       "code": {
         "label": "Mã hợp đồng",
-        "value": "{{code}} (hệ thống cấp)"
+        "value": "{{code}} (hệ thống cấp)",
+        "pending": "Hệ thống cấp khi tạo bản nháp"
       },
       "title": {
         "label": "Tên hợp đồng"

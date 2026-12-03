@@ -307,6 +307,8 @@ function ContractDraftPage() {
               onChange={draftId ? undefined : unsaved.save}
               onSubmit={(form) => saveTerms.mutate(form)}
               documents={documents}
+              documentId={contract.data?.documentId ?? undefined}
+              signingSteps={contract.data?.signers.length ?? 0}
             />
           ) : null}
           {contract.data && !locked && step === 1 ? (

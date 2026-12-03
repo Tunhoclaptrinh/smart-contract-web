@@ -20,7 +20,7 @@
       "wait": 600
     },
     {
-      "click": "css=[data-testid=\"terms-submit\"]"
+      "click": "css=[data-testid=\"terms-footer\"] .ant-space-item:last-child button"
     },
     {
       "waitFor": "css=[data-testid=\"milestones-submit\"]"

@@ -17,7 +17,7 @@
     { "wait": 600 },
     { "expectText": "1.000.000.000 đồng" },
     { "screenshot": "draft-filled" },
-    { "click": "css=[data-testid=\"terms-submit\"]" },
+    { "click": "css=[data-testid=\"terms-footer\"] .ant-space-item:last-child button" },
     { "waitFor": "css=[data-testid=\"milestone-summary\"]" },
     { "expectText": "Khớp giá trị hợp đồng" },
     { "screenshot": "milestones" },

@@ -8,7 +8,7 @@
     { "waitFor": "css=[data-testid=\"demo-fill\"]" },
     { "click": "css=[data-testid=\"demo-fill\"]" },
     { "wait": 600 },
-    { "click": "css=[data-testid=\"terms-submit\"]" },
+    { "click": "css=[data-testid=\"terms-footer\"] .ant-space-item:last-child button" },
     { "waitFor": "css=[data-testid=\"milestones-submit\"]" },
     { "click": "css=[data-testid=\"milestones-submit\"]" },
     { "waitFor": "css=[data-testid=\"draft-to-review\"]" },

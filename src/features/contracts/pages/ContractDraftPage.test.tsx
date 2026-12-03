@@ -34,6 +34,10 @@ async function enter(
 
 const DRAFTER = ["contracts:read", "contracts:draft-write"];
 
+/** The save button of step 1: the last of CodeCash's form footer (cancel, then save). */
+const saveTerms = () =>
+  within(screen.getByTestId("terms-footer")).getAllByRole("button").at(-1)!;
+
 const template: ContractTemplate = {
   id: "BUYER_FIRST",
   version: 3,
@@ -156,7 +160,7 @@ describe("drafting a contract", () => {
       "Cung cấp máy chủ",
     );
     await enter(user, screen.getByTestId("terms-supplier"), "S015");
-    await user.click(screen.getByTestId("terms-submit"));
+    await user.click(saveTerms());
     expect(await screen.findByTestId("milestones-submit")).toBeInTheDocument();
     expect(body).toMatchObject({
       templateId: "BUYER_FIRST",
@@ -206,7 +210,7 @@ describe("drafting a contract", () => {
     expect(value).toHaveValue("1.250.500.000");
     await enter(user, screen.getByTestId("terms-title"), "X");
     await enter(user, screen.getByTestId("terms-supplier"), "S015");
-    await user.click(screen.getByTestId("terms-submit"));
+    await user.click(saveTerms());
     await waitFor(() => expect(body.valueVnd).toBe("1250500000"));
   });
 
@@ -226,7 +230,7 @@ describe("drafting a contract", () => {
     const cap = screen.getByTestId("terms-max-penalty");
     await user.clear(cap);
     await enter(user, cap, "9");
-    await user.click(screen.getByTestId("terms-submit"));
+    await user.click(saveTerms());
     expect(await screen.findByText(/vượt mức luật định/)).toBeInTheDocument();
     expect(
       within(screen.getByTestId("terms-form")).getByText(/Điều 301/),
@@ -252,7 +256,7 @@ describe("drafting a contract", () => {
     const user = userEvent.setup();
     await enter(user, await screen.findByTestId("terms-title"), "X");
     await enter(user, screen.getByTestId("terms-supplier"), "B010");
-    await user.click(screen.getByTestId("terms-submit"));
+    await user.click(saveTerms());
     expect(await screen.findByTestId("draft-error")).toHaveTextContent(
       "công ty khác với bên mua",
     );
@@ -300,7 +304,8 @@ describe("guards of a new draft", () => {
       JSON.stringify({ templateId: "RETIRED", title: "X", supplierId: "S015" }),
     );
     renderDraft();
-    await userEvent.setup().click(await screen.findByTestId("terms-submit"));
+    await screen.findByTestId("terms-footer");
+    await userEvent.setup().click(saveTerms());
     expect(await screen.findByTestId("draft-error")).toHaveTextContent(
       "Mẫu hợp đồng không còn dùng được",
     );
@@ -482,7 +487,7 @@ describe("the contract's documents (CodeCash UploadDocumentSection)", () => {
       "Bảo hành tại chỗ.",
     );
     await user.upload(screen.getByTestId("contract-file-input"), pdf());
-    await user.click(screen.getByTestId("terms-submit"));
+    await user.click(saveTerms());
     await waitFor(() => expect(patches).toHaveLength(2));
     expect(patches[0]).toMatchObject({
       version: 2,

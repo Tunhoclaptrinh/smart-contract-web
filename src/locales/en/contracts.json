@@ -116,7 +116,8 @@
       },
       "code": {
         "label": "Contract code",
-        "value": "{{code}} (assigned by the system)"
+        "value": "{{code}} (assigned by the system)",
+        "pending": "Given when the draft is created"
       },
       "title": {
         "label": "Contract title"
