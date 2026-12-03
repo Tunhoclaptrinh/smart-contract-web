@@ -10,10 +10,11 @@
     "disputeFlag": "Dispute",
     "tiles": {
       "YOUR_TURN": "My turn",
-      "PENDING_CONDITIONS": "Pending conditions",
-      "NEEDS_REVIEW": "A milestone was rejected",
-      "AWAITING_SIGNATURE": "Drafts and signing",
-      "ALL_MILESTONES_ELIGIBLE": "All milestones eligible"
+      "DRAFT": "Draft",
+      "IN_REVIEW": "In review",
+      "CHANGES_REQUESTED": "Changes requested",
+      "AGREED": "Agreed",
+      "ACTIVE": "Active"
     },
     "filters": {
       "searchPlaceholder": "Search code, title, buyer or supplier",
@@ -107,11 +108,11 @@
       "paymentTerms": "Payment term",
       "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year",
       "noExecution": "Not carried out yet",
-      "noExecutionHint": "Payment figures (eligible, held, transferred) appear once the contract runs; execution fills them after signing."
+      "noExecutionHint": "Payment figures (eligible, held, transferred) appear once the contract runs; execution fills them after signing.",
+      "cancelUnavailable": "Cancelling the signing sequence is not supported yet: the signing service has no such action."
     },
     "supplierNotice": "You only see the contracts the buyer sent you for review.",
-    "newDraft": "Draft a contract",
-    "retry": "Retry"
+    "newDraft": "Draft a contract"
   },
   "contractUpload": {
     "form": {
