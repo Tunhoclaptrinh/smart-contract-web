@@ -12,6 +12,8 @@ const ADMIN = [
   "contract-templates:read",
   "contract-templates:create",
   "contract-templates:update",
+  "contract-templates:import",
+  "contract-templates:export",
 ];
 
 const template = (more: Partial<ContractTemplate> = {}): ContractTemplate => ({
@@ -213,5 +215,18 @@ describe("CodeCash's list tools on the templates", () => {
     expect(screen.getByRole("button", { name: /Nhập/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Bộ lọc/ })).toBeInTheDocument();
     // The column settings sit beside them on a wide screen; the test renders the phone cards.
+  });
+});
+
+describe("what a reader of the templates sees", () => {
+  it("a contract owner reads and exports, but has no add, import, edit or row menu", async () => {
+    serve([template()]);
+    renderPage(["contract-templates:read", "contract-templates:export"]);
+    await screen.findAllByText("BUYER_FIRST");
+    expect(screen.getByRole("button", { name: /Xuất/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Nhập/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Thêm mới/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Thao tác khác" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Chỉnh sửa" })).toBeNull();
   });
 });

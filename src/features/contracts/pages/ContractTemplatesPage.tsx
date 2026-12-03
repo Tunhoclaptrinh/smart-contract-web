@@ -72,6 +72,8 @@ function ContractTemplatesPage() {
   const queryClient = useQueryClient();
   const canCreate = usePermission("contract-templates:create");
   const canEdit = usePermission("contract-templates:update");
+  const canImport = usePermission("contract-templates:import");
+  const canExport = usePermission("contract-templates:export");
   const [search, setSearch] = useState("");
   // The filter builder's values, applied to the rows read (CodeCash ResourcePage filters).
   const [filterValues, setFilterValues] = useState<Record<string, unknown>>({});
@@ -337,25 +339,32 @@ function ContractTemplatesPage() {
             onAdd={canCreate ? () => setEditor(null) : undefined}
             showActions={canEdit}
             actionsWidth={104}
-            customActions={(row: ContractTemplate) => (
-              <TableRowActions
-                primary={{
-                  label: t("templates.edit"),
-                  icon: <EditOutlined />,
-                  onClick: () => setEditor(row),
-                }}
-                menu={[
-                  {
-                    key: "toggle",
-                    label: t(
-                      row.active ? "templates.retire" : "templates.restore",
-                    ),
-                    disabled: toggle.isPending,
-                    onClick: () => toggle.mutate(row),
-                  },
-                ]}
-              />
-            )}
+            // Readers (contract owners, legal reviewers) see the templates, never their edits.
+            customActions={
+              canEdit
+                ? (row: ContractTemplate) => (
+                    <TableRowActions
+                      primary={{
+                        label: t("templates.edit"),
+                        icon: <EditOutlined />,
+                        onClick: () => setEditor(row),
+                      }}
+                      menu={[
+                        {
+                          key: "toggle",
+                          label: t(
+                            row.active
+                              ? "templates.retire"
+                              : "templates.restore",
+                          ),
+                          disabled: toggle.isPending,
+                          onClick: () => toggle.mutate(row),
+                        },
+                      ]}
+                    />
+                  )
+                : undefined
+            }
             columnSettings={{ storageKey: "contract-templates" }}
             filters={filterConfig}
             filterValues={filterValues}
@@ -364,12 +373,16 @@ function ContractTemplatesPage() {
             }
             onClearFilters={() => setFilterValues({})}
             pagination={{ pageSize: 20 }}
-            exportable
+            exportable={canExport}
             exportFilename="contract-templates"
             // The contract service takes no bulk import of templates yet: the button stays, as on
             // CodeCash, and says so instead of reading the file.
-            importable
-            onImport={() => void message.info(t("templates.importUnavailable"))}
+            importable={canImport}
+            onImport={
+              canImport
+                ? () => void message.info(t("templates.importUnavailable"))
+                : undefined
+            }
           />
         )}
       </PageContainer>
