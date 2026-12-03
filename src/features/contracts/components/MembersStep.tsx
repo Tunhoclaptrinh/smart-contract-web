@@ -13,6 +13,7 @@ import {
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { useCurrentUser } from "@/shared/auth/session";
 import { DemoFillButton } from "@/shared/ui/DemoFillButton";
+import { usePeople } from "../hooks/usePeople";
 import { useErrorText } from "../lib/errorText";
 import {
   EVENT_SIDE,
@@ -54,6 +55,8 @@ interface Props {
   templateName?: string;
   /** The approval policy: the roles that approve each milestone, which buyer members must hold. */
   approvalPolicy?: ApprovalPolicy;
+  /** The contract's supplier company, whose people are offered for supplier rows. */
+  supplierId?: string;
   problems: { members: Problems; signers: Problems };
   busy: boolean;
   /** Saves the members and the signers; the page then opens the contract for review. */
@@ -87,6 +90,7 @@ export function MembersStep({
   templateId,
   templateName,
   approvalPolicy,
+  supplierId,
   problems,
   busy,
   onSubmit,
@@ -97,6 +101,7 @@ export function MembersStep({
   const { t: tc } = useTranslation("common");
   const errorText = useErrorText();
   const user = useCurrentUser();
+  const people = usePeople(supplierId);
   const [rows, setRows] = useState(() => toMemberRows(members));
   // The template fixes the turns (CodeCash): one per role, in its order; only the people are picked.
   const roles = signerRoles ? signerRoles.split(";") : [];
@@ -160,10 +165,35 @@ export function MembersStep({
       current.some((signer) => signer.userId) ? current : sample.signers,
     );
   };
+  // A name instead of the id once the directory knows the person, as CodeCash showed signers.
   const who = (userId: string) =>
     userId === user.id
       ? t("draft.members.you", { name: user.displayName })
-      : userId;
+      : (people.find(userId)?.name ?? userId);
+  /** "Lê Thu Trang · finance@novaan.vn": the people of the row's company, searched by both. */
+  const personOptions = (row: MemberRow) => {
+    const list = people.listFor(row.party) ?? [];
+    const options = list.map((person) => ({
+      value: person.userId,
+      label: `${person.userId === user.id ? who(user.id) : person.name} · ${person.email}`,
+    }));
+    const id = row.userId.trim();
+    // Someone named before (an older draft) who is not in the list stays shown and removable.
+    return id && !list.some((person) => person.userId === id)
+      ? [{ value: id, label: who(id) }, ...options]
+      : options;
+  };
+  /** Picking a person also gives their role when it is one of the party's member roles. */
+  const pickPerson = (index: number, row: MemberRow, userId?: string) => {
+    const person = userId ? people.find(userId) : undefined;
+    changeMember(index, {
+      userId: userId ?? "",
+      role:
+        person && MEMBER_ROLES[row.party].includes(person.role)
+          ? person.role
+          : row.role,
+    });
+  };
   const partyOptions = PARTIES.map((value) => ({
     value,
     label: td(`side.${value}`),
@@ -255,23 +285,42 @@ export function MembersStep({
           pagination={false}
           // Every column keeps its width; the table scrolls sideways when the page is narrower.
           tableLayout="fixed"
-          scroll={{ x: 1106 }}
+          scroll={{ x: 1236 }}
           columns={[
             {
               key: "userId",
-              title: t("draft.members.userId"),
-              width: 130,
+              title: t("draft.members.person"),
+              width: 260,
               render: (_, row, index) => (
                 <FieldError code={memberProblem(index, "userId")}>
-                  <Input
-                    value={row.userId}
-                    placeholder={t("draft.members.userIdPlaceholder")}
-                    aria-label={t("draft.members.userId")}
-                    onChange={(e) =>
-                      changeMember(index, { userId: e.target.value })
-                    }
-                  />
-                  {row.userId.trim() === user.id ? (
+                  {people.listFor(row.party) ? (
+                    <Select
+                      showSearch
+                      allowClear
+                      value={row.userId.trim() || undefined}
+                      options={personOptions(row)}
+                      optionFilterProp="label"
+                      placeholder={t("draft.members.pickPerson")}
+                      aria-label={t("draft.members.person")}
+                      style={{ width: "100%" }}
+                      onChange={(userId?: string) =>
+                        pickPerson(index, row, userId)
+                      }
+                      data-testid="member-person"
+                    />
+                  ) : (
+                    // The directory could not be read: the id is typed, as before it existed.
+                    <Input
+                      value={row.userId}
+                      placeholder={t("draft.members.userIdPlaceholder")}
+                      aria-label={t("draft.members.userId")}
+                      onChange={(e) =>
+                        changeMember(index, { userId: e.target.value })
+                      }
+                    />
+                  )}
+                  {!people.listFor(row.party) &&
+                  row.userId.trim() === user.id ? (
                     <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                       {who(user.id)}
                     </Typography.Text>
