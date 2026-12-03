@@ -1,0 +1,15 @@
+{
+  "name": "tv6-audit-csv",
+  "login": "auditor@scw.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/audit/entries" },
+    { "waitFor": "css=[data-testid=audit-csv-download]:enabled" },
+    { "click": "css=[role=combobox]" },
+    { "click": "css=.ant-select-dropdown [title='identity']" },
+    { "click": "css=[data-testid=audit-csv-download]" },
+    { "expectText": "Đã bắt đầu tải tệp CSV." },
+    { "screenshot": "da-tai" }
+  ]
+}
