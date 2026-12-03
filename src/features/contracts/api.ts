@@ -13,6 +13,7 @@ import type {
   ContractSummary,
   ContractTemplate,
   ContractTerms,
+  DocumentRef,
   ContractComment,
   Member,
   MilestoneInput,
@@ -50,8 +51,38 @@ export const createContract = (
 export const patchContract = (
   id: string,
   version: number,
-  terms: Partial<ContractTerms>,
+  terms: Partial<ContractTerms> & {
+    document?: DocumentRef | null;
+    appendices?: DocumentRef[];
+  },
 ) => platform.patch<Contract>(contractPath(id), { ...terms, version });
+
+/**
+ * Uploads a contract file or appendix to signing (`POST /documents`, multipart, TV3), which checks
+ * its type and size (BR-A11) and keeps the bytes; the draft then keeps the reference.
+ */
+export async function uploadContractFile(
+  contractId: string,
+  file: File,
+  purpose: "PRIMARY" | "APPENDIX",
+): Promise<DocumentRef> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("contractId", contractId);
+  form.append("purpose", purpose);
+  const stored = await platform.request<{
+    id: string;
+    name: string;
+    kind: string;
+    size: number;
+  }>("/documents", { method: "POST", body: form });
+  return {
+    id: stored.id,
+    name: stored.name,
+    kind: stored.kind === "DOCX" ? "DOCX" : "PDF",
+    size: stored.size,
+  };
+}
 
 export const putMilestones = (
   id: string,
