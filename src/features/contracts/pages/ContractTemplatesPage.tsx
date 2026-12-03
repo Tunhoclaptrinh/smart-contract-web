@@ -14,9 +14,10 @@ import {
   Tooltip,
   Typography,
 } from "antd";
-import { EditOutlined } from "@ant-design/icons";
+import { EditOutlined, EyeOutlined } from "@ant-design/icons";
 import {
   DataTable,
+  DetailModal,
   FormModal,
   PageContainer,
   type FilterConfig,
@@ -25,7 +26,10 @@ import { usePermission, withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { Money } from "@/shared/ui/Money";
 import { MoneyInput } from "@/shared/ui/MoneyInput";
+import { formatDateTime } from "@/shared/lib/format";
+import { OriginTag } from "@/shared/ui/DomainTags";
 import { PageState } from "@/shared/ui/PageState";
+import { TechnicalDetails } from "@/shared/ui/TechnicalInfo";
 import { TableRowActions } from "@/shared/ui/TableRowActions";
 import { SigningRolePicker } from "@/shared/ui/SigningRolePicker";
 import { ToneTag } from "@/shared/ui/ToneTag";
@@ -79,6 +83,8 @@ function ContractTemplatesPage() {
   const [filterValues, setFilterValues] = useState<Record<string, unknown>>({});
   // undefined: closed; null: a new template; a template: editing it.
   const [editor, setEditor] = useState<ContractTemplate | null>();
+  // The template opened read-only (CodeCash ResourcePage `viewing`, its DetailModal).
+  const [viewing, setViewing] = useState<ContractTemplate>();
   const key = ["contract-templates", "admin", canEdit];
   const templates = useQuery({
     queryKey: key,
@@ -337,19 +343,27 @@ function ContractTemplatesPage() {
             searchPlaceholder={t("templates.search")}
             onRefresh={() => void templates.refetch()}
             onAdd={canCreate ? () => setEditor(null) : undefined}
-            showActions={canEdit}
+            showActions
             actionsWidth={104}
-            // Readers (contract owners, legal reviewers) see the templates, never their edits.
-            customActions={
-              canEdit
-                ? (row: ContractTemplate) => (
-                    <TableRowActions
-                      primary={{
-                        label: t("templates.edit"),
-                        icon: <EditOutlined />,
-                        onClick: () => setEditor(row),
-                      }}
-                      menu={[
+            // As on CodeCash's ResourcePage: one primary icon (edit for an administrator, detail
+            // for a reader), the rest in the menu, detail first.
+            customActions={(row: ContractTemplate) => (
+              <TableRowActions
+                primary={{
+                  label: canEdit ? tp("edit") : tp("detail"),
+                  icon: canEdit ? <EditOutlined /> : <EyeOutlined />,
+                  tone: canEdit ? "primary" : "neutral",
+                  onClick: () => (canEdit ? setEditor(row) : setViewing(row)),
+                }}
+                menu={[
+                  {
+                    key: "detail",
+                    icon: <EyeOutlined />,
+                    label: tp("detail"),
+                    onClick: () => setViewing(row),
+                  },
+                  ...(canEdit
+                    ? [
                         {
                           key: "toggle",
                           label: t(
@@ -360,11 +374,12 @@ function ContractTemplatesPage() {
                           disabled: toggle.isPending,
                           onClick: () => toggle.mutate(row),
                         },
-                      ]}
-                    />
-                  )
-                : undefined
-            }
+                      ]
+                    : []),
+                ]}
+                moreLabel={tp("moreActions")}
+              />
+            )}
             columnSettings={{ storageKey: "contract-templates" }}
             filters={filterConfig}
             filterValues={filterValues}
@@ -566,6 +581,137 @@ function ContractTemplatesPage() {
           </div>
         )}
       </FormModal>
+      <DetailModal
+        open={!!viewing}
+        entityName={tp("resources.contract-templates")}
+        record={viewing}
+        onClose={() => setViewing(undefined)}
+        onEdit={
+          viewing && canEdit
+            ? (record: ContractTemplate) => {
+                setViewing(undefined);
+                setEditor(record);
+              }
+            : undefined
+        }
+        items={
+          viewing
+            ? [
+                { key: "code", label: tp("fields.code"), value: viewing.id },
+                { key: "name", label: tp("fields.name"), value: viewing.name },
+                {
+                  key: "description",
+                  label: tp("fields.description"),
+                  span: 2,
+                  value: viewing.description || "—",
+                },
+                {
+                  key: "contractType",
+                  label: tp("fields.contractType"),
+                  value: td(`contractType.${viewing.contractType}`),
+                },
+                {
+                  key: "approvalPolicy",
+                  label: tp("fields.approvalPolicy"),
+                  value: td(`policy.${viewing.approvalPolicy}`),
+                },
+                {
+                  key: "valueVnd",
+                  label: t("templates.fields.valueVnd"),
+                  value: <Money value={viewing.valueVnd} context="full" />,
+                },
+                {
+                  key: "penalty",
+                  label: t("templates.fields.penalty"),
+                  value: t("templates.penaltyValue", {
+                    grace: viewing.graceDays,
+                    rate: viewing.penaltyRatePct,
+                    cap: viewing.maxPenaltyPct,
+                  }),
+                },
+                {
+                  key: "signerRoles",
+                  label: tp("fields.signerRoles"),
+                  span: 2,
+                  value:
+                    (viewing.signerRoles ? viewing.signerRoles.split(";") : [])
+                      .map(
+                        (role, index) =>
+                          `${index + 1}. ${tc(`roles.${role}.name`)}`,
+                      )
+                      .join(" → ") || "—",
+                },
+                {
+                  key: "ruleSet",
+                  label: t("templates.fields.ruleSet"),
+                  value: viewing.ruleSetId
+                    ? `${td(`ruleSet.${viewing.ruleSetId}`, {
+                        defaultValue: viewing.ruleSetId,
+                      })}${viewing.ruleSetVersion ? ` · ${viewing.ruleSetVersion}` : ""}`
+                    : "—",
+                },
+                {
+                  key: "documentBody",
+                  label: tp("fields.documentBody"),
+                  span: 2,
+                  value: (
+                    <Typography.Paragraph
+                      style={{ whiteSpace: "pre-wrap", margin: 0 }}
+                      ellipsis={{ rows: 6, expandable: true }}
+                    >
+                      {viewing.documentBody || "—"}
+                    </Typography.Paragraph>
+                  ),
+                },
+                {
+                  key: "active",
+                  label: tp("fields.active"),
+                  value: (
+                    <ToneTag tone={viewing.active ? "success" : "neutral"}>
+                      {t(
+                        viewing.active
+                          ? "templates.active"
+                          : "templates.retired",
+                      )}
+                    </ToneTag>
+                  ),
+                },
+                // Record bookkeeping, kept apart from the business fields.
+                {
+                  key: "system",
+                  label: tp("systemInfo"),
+                  span: 2,
+                  value: (
+                    <TechnicalDetails
+                      items={[
+                        { key: "id", label: "ID", value: viewing.id },
+                        {
+                          key: "origin",
+                          label: tp("fields.origin"),
+                          value: viewing.origin ? (
+                            <OriginTag origin={viewing.origin} />
+                          ) : null,
+                        },
+                        {
+                          key: "version",
+                          label: tp("fields.version"),
+                          value: String(viewing.version),
+                        },
+                        {
+                          key: "updatedAt",
+                          label: tp("fields.updatedAt"),
+                          value: viewing.updatedAt
+                            ? formatDateTime(viewing.updatedAt)
+                            : null,
+                        },
+                      ]}
+                    />
+                  ),
+                },
+              ]
+            : []
+        }
+      />
     </AppPage>
   );
 }

@@ -219,14 +219,23 @@ describe("CodeCash's list tools on the templates", () => {
 });
 
 describe("what a reader of the templates sees", () => {
-  it("a contract owner reads and exports, but has no add, import, edit or row menu", async () => {
+  it("a contract owner opens a template read-only, and has no add, import or edit", async () => {
     serve([template()]);
     renderPage(["contract-templates:read", "contract-templates:export"]);
     await screen.findAllByText("BUYER_FIRST");
     expect(screen.getByRole("button", { name: /Xuất/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Nhập/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Thêm mới/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Thao tác khác" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Chỉnh sửa" })).toBeNull();
+    const user = userEvent.setup();
+    await user.click(
+      screen.getAllByRole("button", { name: "Xem chi tiết" })[0],
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Bên mua ký trước");
+    expect(dialog).toHaveTextContent("1. Chủ hợp đồng → 2. Nhà cung cấp");
+    expect(
+      within(dialog).queryByRole("button", { name: /Chỉnh sửa/ }),
+    ).toBeNull();
   });
 });
