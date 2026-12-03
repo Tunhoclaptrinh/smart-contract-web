@@ -368,6 +368,30 @@ describe("editing a saved draft", () => {
     ]);
   });
 
+  it("clears the previous member validation error after a successful retry", async () => {
+    serveTemplates();
+    serveContract(contract());
+    let attempts = 0;
+    server.use(
+      http.put("*/api/v1/contracts/:id/members", () => {
+        attempts += 1;
+        return attempts === 1
+          ? fail(422, "INVALID_MEMBERS")
+          : ok(contract({ version: 3 }));
+      }),
+      http.patch("*/api/v1/contracts/:id", () => ok(contract({ version: 4 }))),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("members-submit"));
+    expect(await screen.findByTestId("draft-error")).toBeInTheDocument();
+    await user.click(screen.getByTestId("members-submit"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("draft-error")).not.toBeInTheDocument(),
+    );
+    expect(attempts).toBe(2);
+  });
+
   it("the last step leads to the review, where the draft is sent", async () => {
     serveTemplates();
     serveContract(contract());

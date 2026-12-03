@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { demoContractTitle } from "../lib/demo-contract-title";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +16,7 @@ import {
 } from "antd";
 import { EditOutlined, OrderedListOutlined } from "@ant-design/icons";
 import { PageContainer } from "@scw/ui";
-import { usePermission, withPermission } from "@/shared/auth/Can";
+import { Can, usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
 import { formatDate } from "@/shared/lib/format";
@@ -124,7 +125,7 @@ function ContractReviewPage() {
               <Space orientation="vertical" size={4}>
                 <Space size={12} wrap>
                   <Typography.Title level={4} style={{ margin: 0 }}>
-                    {data.code} · {data.title}
+                    {data.code} · {demoContractTitle(data.title, data.id)}
                   </Typography.Title>
                   <ToneTag tone={STATE_TONE[data.state]}>
                     {t(`status.${data.state}`)}
@@ -138,6 +139,32 @@ function ContractReviewPage() {
                 </Typography.Text>
               </Space>
               <Space wrap>
+                {data.state === "AGREED" ? (
+                  <Can permission="signing:sign">
+                    <Button
+                      type="primary"
+                      onClick={() =>
+                        navigate(
+                          `/contracts/${encodeURIComponent(data.id)}/sign-positions`,
+                        )
+                      }
+                    >
+                      {t("signing:btl.prepareSigning")}
+                    </Button>
+                  </Can>
+                ) : data.state === "SIGNING" || data.state === "ACTIVE" ? (
+                  <Can permission="signing:verify">
+                    <Button
+                      onClick={() =>
+                        navigate(
+                          `/contracts/${encodeURIComponent(data.id)}/signing`,
+                        )
+                      }
+                    >
+                      {t("signing:btl.viewSigning")}
+                    </Button>
+                  </Can>
+                ) : null}
                 {editable ? (
                   <Button
                     icon={<EditOutlined />}

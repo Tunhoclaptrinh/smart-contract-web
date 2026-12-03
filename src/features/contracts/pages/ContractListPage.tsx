@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from "react";
+import { demoContractTitle } from "../lib/demo-contract-title";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -96,7 +97,7 @@ function ContractListPage() {
             <Typography.Text strong style={{ whiteSpace: "nowrap" }}>
               {c.code}
             </Typography.Text>
-            <div>{c.title}</div>
+            <div>{demoContractTitle(c.title, c.id)}</div>
             <Typography.Text type="secondary" style={{ fontSize: 13 }}>
               {td(`contractType.${c.type}`)}
             </Typography.Text>

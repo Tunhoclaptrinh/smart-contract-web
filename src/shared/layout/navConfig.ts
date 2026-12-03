@@ -17,6 +17,8 @@ import type { Role } from "../api/types";
  * is moved in.
  */
 export type NavKey =
+  | "signing"
+  | "verify"
   | "home"
   | "platform"
   | "contracts"
@@ -141,7 +143,24 @@ const executionTasks: NavItem = {
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
-    items: [home, contracts, execution, executionTasks],
+    items: [
+      home,
+      contracts,
+      {
+        key: "signing",
+        to: "/signing",
+        icon: FileTextOutlined,
+        labelKey: "signing:btl.signingTitle",
+      },
+      {
+        key: "verify",
+        to: "/verify",
+        icon: CheckSquareOutlined,
+        labelKey: "signing:btl.publicTitle",
+      },
+      execution,
+      executionTasks,
+    ],
   },
   { labelKey: "nav.groups.data", items: [platform, guide] },
 ];
@@ -176,6 +195,13 @@ export const navByRole = Object.fromEntries(
  * is open to every signed-in user; the API still checks every call.
  */
 export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
+  ["/signing/new", "signing:sign"],
+  ["/contracts/:contractId/sign-positions", "signing:sign"],
+  ["/contracts/:contractId/signing/:stepNo", "signing:sign"],
+  ["/contracts/:contractId/signing", "signing:verify"],
+  ["/signing", "signing:verify"],
+  ["/verify", "signing:verify"],
+  ["/device", "signing:sign"],
   ["/tasks", "tasks:read"],
   ["/activity-log", "audit-entries:read"],
   ["/platform/permissions", "administration:update"],

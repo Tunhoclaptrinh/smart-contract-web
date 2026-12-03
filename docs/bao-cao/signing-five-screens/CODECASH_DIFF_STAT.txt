@@ -1,0 +1,48 @@
+ .../features/signing/E2E_REPORT_2026-12-03.md      |  88 +++
+ .../null => src/features/signing/IMPLEMENTATION.md | 197 +++++
+ .../signing/api/digitization.api.ts => /dev/null   |  10 -
+ .../features/signing/api/signingConfig.api.ts      | 311 +++++++-
+ .../signing/api/signingFlow.api.ts => /dev/null    |   8 -
+ .../signing/api/verification.api.ts => /dev/null   |  18 -
+ /dev/null => src/features/signing/api.test.ts      | 188 +++++
+ /dev/null => src/features/signing/api.ts           | 133 ++++
+ .../components/ContractRulesPanel.tsx => /dev/null | 290 -------
+ .../ExtractionPanel.module.css => /dev/null        |  58 --
+ .../components/ExtractionPanel.tsx => /dev/null    | 585 --------------
+ .../components/MilestoneEditor.tsx => /dev/null    | 253 ------
+ .../signing/components/PositionsAlerts.tsx         |   5 +-
+ .../signing/components/PositionsSidebar.tsx        |   2 +-
+ .../features/signing/components/RemoteWaiting.tsx  |  99 +--
+ .../features/signing/components/SignatureCard.tsx  | 138 ++++
+ .../features/signing/components/SigningError.tsx   |  18 +
+ .../features/signing/components/SigningSubject.tsx |  45 +-
+ .../features/signing/components/SlotListCard.tsx   |   6 +
+ .../features/signing/device/DevicePanel.tsx        | 412 +++++-----
+ .../features/signing/device/IdleDevicePanel.tsx    |  64 ++
+ .../features/signing/device/SigningDeviceDock.tsx  |  68 +-
+ .../signing/device/deviceApi.ts => /dev/null       |  58 --
+ .../features/signing/device/useSigningDevice.ts    | 185 ++---
+ .../features/signing/hooks/useSlotEditor.ts        |   5 +-
+ .../features/signing/lib/default-slots.ts          | 163 ++++
+ /dev/null => src/features/signing/lib/pdf.ts       |  11 +
+ .../signing/lib/signer-display-name.test.ts        |  31 +
+ .../features/signing/lib/signer-display-name.ts    |  13 +
+ .../features/signing/lib/signer-placement.ts       |   6 +-
+ /dev/null => src/features/signing/lib/ui.ts        |  22 +
+ .../signing/pages/CreateSigningSessionPage.tsx     | 113 +++
+ .../features/signing/pages/DevicePage.tsx          |  92 ++-
+ .../DigitizeReviewPage.module.css => /dev/null     | 164 ----
+ .../pages/DigitizeReviewPage.tsx => /dev/null      | 510 ------------
+ .../signing/pages/PublicVerificationPage.tsx       |  61 ++
+ .../signing/pages/SignaturePositionsPage.tsx       |  64 +-
+ .../signing/pages/SignatureVerificationPage.tsx    | 445 ++++++-----
+ .../features/signing/pages/SigningFlowPage.tsx     | 130 ++--
+ .../features/signing/pages/SigningHomePage.tsx     |  87 +++
+ .../pages/SigningMethodPage.test.tsx => /dev/null  |  73 --
+ .../features/signing/pages/SigningMethodPage.tsx   | 313 ++++----
+ .../features/signing/pages/signing-pages.test.tsx  | 852 +++++++++++++++++++++
+ .../features/signing/test/browser-signing.mjs      | 384 ++++++++++
+ .../features/signing/test/seed-browser.mjs         |  52 ++
+ /dev/null => src/features/signing/transport.ts     | 124 +++
+ .../apps/web/src => src}/features/signing/types.ts | 244 +++++-
+ 47 files changed, 4153 insertions(+), 3045 deletions(-)
