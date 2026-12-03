@@ -126,12 +126,7 @@ export function TermsStep({
             {tc("demoFill.all")}
           </DemoFillButton>
         </div>
-        <UploadDetailsSection
-          form={form}
-          options={options}
-          code={code}
-          saved={saved}
-        />
+        <UploadDetailsSection form={form} options={options} code={code} />
         <UploadTermsSection form={form} options={options} />
         {documents ? <UploadDocumentSection form={documents} /> : null}
         <div data-testid="terms-footer">

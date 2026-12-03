@@ -266,7 +266,7 @@
       "notice": "Administrators manage templates. Adjust signers and terms for this draft without changing the source template.",
       "body": "Contract content override",
       "bodyHint": "Variables: title, buyer, supplier, valueVnd, startDate, endDate; enclose in double braces. Leave blank for default content.",
-      "fixedOnDraft": "The template is picked when the draft is created and sets the contract type, milestones, rule set and signing order; it cannot change afterwards."
+      "fixedOnDraft": "Change the template in step 1 (Details & terms). A template with another signing order needs the signers picked again here."
     },
     "demo": {
       "title": "Equipment supply agreement — demo",
@@ -321,7 +321,7 @@
       "penalty": "Late delivery penalty",
       "payment": "Payment",
       "template": "Contract template",
-      "templateHint": "The template sets the signing order and default terms. It cannot change after the draft is created.",
+      "templateHint": "The template sets the signing order and the default terms. It can change while the contract is a draft; a template with another signing order needs the signers picked again in step 3.",
       "title": "Contract title",
       "titlePlaceholder": "e.g. Supply of servers and network equipment",
       "type": "Contract type",
@@ -345,7 +345,8 @@
       "supplierPick": "Pick a supplier",
       "unitDays": "days",
       "unitYear": "%/year",
-      "demoTitle": "Servers and network equipment supply"
+      "demoTitle": "Servers and network equipment supply",
+      "signersCleared": "The new template has another signing order: pick the signers again in step 3."
     },
     "milestones": {
       "intro": "Milestones are prepared from the contract type. Change the share, due date and documents; the number of milestones stays.",

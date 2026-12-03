@@ -266,7 +266,7 @@
       "notice": "Mẫu do quản trị cấu hình. Bạn có thể thêm/bớt người ký và chỉnh điều khoản riêng; thay đổi ở đây không sửa mẫu gốc.",
       "body": "Nội dung riêng của hợp đồng",
       "bodyHint": "Tên biến: title, buyer, supplier, valueVnd, startDate, endDate; đặt trong hai cặp ngoặc nhọn. Để trống dùng nội dung mặc định.",
-      "fixedOnDraft": "Mẫu được chọn khi tạo bản nháp và quyết định loại hợp đồng, mốc, bộ luật và thứ tự ký; không đổi được sau đó."
+      "fixedOnDraft": "Mẫu đổi ở bước 1 (Thông tin & điều khoản). Đổi sang mẫu có thứ tự ký khác thì chọn lại người ký ở đây."
     },
     "demo": {
       "title": "Hợp đồng cung cấp thiết bị — dùng thử",
@@ -321,7 +321,7 @@
       "penalty": "Phạt chậm tiến độ",
       "payment": "Thanh toán",
       "template": "Mẫu hợp đồng",
-      "templateHint": "Mẫu quyết định trình tự ký và điều khoản mặc định. Không đổi được sau khi tạo.",
+      "templateHint": "Mẫu quyết định trình tự ký và điều khoản mặc định. Đổi được khi hợp đồng còn là nháp; mẫu có thứ tự ký khác thì phải chọn lại người ký ở bước 3.",
       "title": "Tên hợp đồng",
       "titlePlaceholder": "Ví dụ: Cung cấp máy chủ và thiết bị mạng",
       "type": "Loại hợp đồng",
@@ -345,7 +345,8 @@
       "supplierPick": "Chọn nhà cung cấp",
       "unitDays": "ngày",
       "unitYear": "%/năm",
-      "demoTitle": "Cung cấp máy chủ và thiết bị mạng"
+      "demoTitle": "Cung cấp máy chủ và thiết bị mạng",
+      "signersCleared": "Mẫu mới có thứ tự ký khác: hãy chọn lại người ký ở bước 3."
     },
     "milestones": {
       "intro": "Các mốc được cắt sẵn theo loại hợp đồng. Sửa tỷ lệ, hạn và chứng từ cần nộp; số mốc giữ nguyên.",

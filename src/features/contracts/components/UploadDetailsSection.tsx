@@ -28,14 +28,11 @@ export function UploadDetailsSection({
   form,
   options,
   code,
-  saved,
 }: {
   form: TermsFormState;
   options: UploadFormOptions;
   /** The saved draft's code; none until the draft is created. */
   code?: string;
-  /** The draft exists: its template is fixed. */
-  saved: boolean;
 }) {
   const { t } = useTranslation("contracts");
   const { t: tc } = useTranslation("common");
@@ -85,7 +82,6 @@ export function UploadDetailsSection({
           >
             <Select<string>
               value={value.templateId}
-              disabled={saved}
               onChange={pickTemplate}
               options={options.templates.map((item) => ({
                 value: item.id,

@@ -130,13 +130,24 @@ function ContractDraftPage() {
     mutationFn: async (form: TermsForm) => {
       const body = documents.value.documentBody;
       const terms = { ...toTerms(form), documentBody: body };
-      if (contract.data)
-        return documents.upload(
-          await patchContract(contract.data.id, contract.data.version, terms),
-        );
       const template = templates.data?.contractTemplates.find(
         (item) => item.active && item.id === form.templateId,
       );
+      if (contract.data) {
+        // Another template, as CodeCash let the drafter switch it; the service copies it again.
+        const switched =
+          !!form.templateId && form.templateId !== contract.data.templateId;
+        if (switched && !template)
+          throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
+        return documents.upload(
+          await patchContract(contract.data.id, contract.data.version, {
+            ...terms,
+            ...(switched && template
+              ? { templateId: template.id, templateVersion: template.version }
+              : {}),
+          }),
+        );
+      }
       // A restored draft may name a template retired since: never guess its version.
       if (!template)
         throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
@@ -152,7 +163,11 @@ function ContractDraftPage() {
       );
     },
     onSuccess: (saved) => {
+      // A template with another signing order leaves no signers: they are picked again in step 3.
+      const signersCleared =
+        !!contract.data?.signers.length && !saved.signers.length;
       accept(saved);
+      if (signersCleared) void message.warning(t("draft.terms.signersCleared"));
       if (!draftId) {
         unsaved.clear();
         setRestored(false);

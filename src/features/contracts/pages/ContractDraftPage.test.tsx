@@ -493,6 +493,52 @@ describe("the contract's documents (CodeCash UploadDocumentSection)", () => {
     expect(screen.getByTestId("generate-contract-sample")).toBeDisabled();
   });
 
+  it("a saved draft switches its template, as CodeCash let the drafter", async () => {
+    const other: ContractTemplate = {
+      ...template,
+      id: "SUPPLIER_FIRST",
+      version: 2,
+      name: "Nhà cung cấp ký trước",
+      signerRoles: "SUPPLIER;CONTRACT_OWNER",
+    };
+    server.use(
+      http.get("*/api/v1/templates", () =>
+        ok({ contractTemplates: [template, other], workflows: [] }),
+      ),
+    );
+    serveContract(
+      contract({ signers: [{ party: "BUYER", userId: "u-owner" }] }),
+    );
+    const patches: Record<string, unknown>[] = [];
+    server.use(
+      http.patch("*/api/v1/contracts/:id", async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        patches.push(body);
+        return ok(
+          contract({
+            version: 3,
+            templateId: "SUPPLIER_FIRST",
+            signers: [],
+          }),
+        );
+      }),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=0");
+    const user = userEvent.setup();
+    const picker = await screen.findByTestId("terms-template");
+    await user.click(within(picker).getByRole("combobox"));
+    await user.click(await screen.findByTitle("Nhà cung cấp ký trước"));
+    await user.click(saveTerms());
+    await waitFor(() => expect(patches).toHaveLength(1));
+    expect(patches[0]).toMatchObject({
+      templateId: "SUPPLIER_FIRST",
+      templateVersion: 2,
+    });
+    expect(
+      await screen.findByText(/chọn lại người ký ở bước 3/),
+    ).toBeInTheDocument();
+  });
+
   it("saving the terms uploads the file to signing, then keeps its reference on the draft", async () => {
     serveTemplates();
     serveContract(contract());

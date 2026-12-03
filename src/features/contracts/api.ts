@@ -54,6 +54,9 @@ export const patchContract = (
   terms: Partial<ContractTerms> & {
     document?: DocumentRef | null;
     appendices?: DocumentRef[];
+    /** Another active template for the draft, and the version read (CodeCash let it switch). */
+    templateId?: string;
+    templateVersion?: number;
   },
 ) => platform.patch<Contract>(contractPath(id), { ...terms, version });
 
