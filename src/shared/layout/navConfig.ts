@@ -23,6 +23,7 @@ export type NavKey =
   | "platform"
   | "contracts"
   | "verify"
+  | "signing"
   | "audit"
   | "execution"
   | "executionTasks"
@@ -152,6 +153,12 @@ const verify: NavItem = {
   icon: SafetyCertificateOutlined,
   labelKey: "nav.verify",
 };
+const signing: NavItem = {
+  key: "signing",
+  to: "/signing",
+  icon: SafetyCertificateOutlined,
+  labelKey: "signing:nav.signing",
+};
 
 /** Payment approval and payment orders (TV5, payment service). */
 const approvals: NavItem = {
@@ -164,7 +171,15 @@ const approvals: NavItem = {
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
-    items: [home, contracts, verify, execution, executionTasks, approvals],
+    items: [
+      home,
+      contracts,
+      signing,
+      verify,
+      execution,
+      executionTasks,
+      approvals,
+    ],
   },
   { labelKey: "nav.groups.data", items: [platform, guide] },
 ];
@@ -219,6 +234,8 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/approvals/:contractId?/:milestoneNo?", "payments:transfer"],
   ["/verify/:contractId", "signing:verify"],
   ["/verify", "signing:verify"],
+  ["/signing/new", "signing:sign"],
+  ["/signing", "signing:verify"],
   ["/device", "signing:sign"],
   ["/contracts/new", "contracts:draft-write"],
   ["/contracts/:contractId/sign-positions", "contracts:signature-slots"],
