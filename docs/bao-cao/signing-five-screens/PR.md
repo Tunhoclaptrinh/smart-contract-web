@@ -1,6 +1,6 @@
 # Tích hợp giao diện ký trên nền PR #47
 
-Ngày cập nhật: 03/12/2026. Nền tích hợp là `main` tại `43342e6`, đã chứa PR #47 và các thay đổi của nhóm. PR #58 được cập nhật thành các cải tiến trên nền đó, thay vì đưa thêm một bộ 5 màn hình trùng nhau.
+Ngày cập nhật: 03/12/2026. Nền tích hợp là `main` tại `f847482`, đã chứa PR #47 và các cập nhật hồ sơ tổ chức/tải CSV audit. PR #58 được cập nhật thành các cải tiến trên nền đó, thay vì đưa thêm một bộ 5 màn hình trùng nhau.
 
 ## Giữ lại từ PR #47
 
@@ -24,7 +24,16 @@ Ngày cập nhật: 03/12/2026. Nền tích hợp là `main` tại `43342e6`, đ
 
 ## Kiểm tra
 
+- Toàn bộ bộ test trước hai cập nhật main cuối: **83 tệp, 512 test đạt**; coverage statements **84,50%**, branches **74,58%**, functions **84,29%**, lines **86,09%**.
+- Sau khi gộp main `f847482`: chạy thêm các test API signing, thiết bị, hồ sơ tổ chức và tải CSV: **4 tệp, 26 test đạt**. Các test signing trong lượt này có giao với lượt toàn bộ, không cộng hai số thành tổng test khác nhau.
+- Build/TypeScript, lint, định dạng và bundle budget đạt; entry JS khoảng **79,93 kB gzip**, dưới ngưỡng 85 kB.
+- `check:base` đạt; chỉ thay mục điều hướng được phép trong `src/shared/layout/navConfig.ts`, không sửa `src/shared/ui` hoặc `packages`.
+
 Kết quả cuối và ảnh kèm theo được cập nhật trong PR. Chạy build, lint, format, coverage và bundle budget trên bản tích hợp; không thay ngưỡng hoặc bỏ kiểm tra CI. Các cảnh báo định dạng diện rộng trên Windows trước đó chủ yếu do CRLF; chuẩn hóa xuống dòng không tạo thay đổi nội dung trong phần nền.
+
+Scenario chuẩn `docs/kich-ban/signing-entry.scenario.json` đã đạt cả desktop/mobile, gồm danh sách, tạo phiên, lỗi bỏ trống mã và trang công khai. Có 8 ảnh tại `docs/kich-ban/anh/signing-entry`.
+
+Test tải CSV mới trên main được sửa để so sánh loại và nội dung CSV thực tế thay vì phụ thuộc constructor `Blob` của jsdom/Fetch. Không đổi hành vi tính năng audit.
 
 Chrome kiểm tra hợp đồng `B010-2026-0019`: PDF thật, đặt vị trí, ký hai tài khoản và xác minh. Có 16 trạng thái ở 1280/390 px, không tràn ngang hoặc ngoại lệ JavaScript. Lần đầu bộ chạy dừng ở selector của trang công khai do tên selector khác #47; đã sửa selector và hoàn tất màn công khai riêng, không tạo thêm hợp đồng. Dữ liệu kết quả chính là `ACTIVE`/`COMPLETED`, job xác minh `VERIFIED`, chứng thư `NOT_CHECKED` trong chế độ mô phỏng.
 
