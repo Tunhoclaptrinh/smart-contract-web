@@ -10,8 +10,8 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Alert,
+  Avatar,
   Button,
-  Card,
   Descriptions,
   Modal,
   Skeleton,
@@ -31,6 +31,7 @@ import {
 } from "../api/auth.api";
 import { AppPage } from "../layout/AppPage";
 import { useDocumentTitle } from "../layout/useDocumentTitle";
+import { initialsOf } from "../lib/initials";
 import { authErrorText, errorCode } from "./AuthShell";
 import { useCurrentUser, useSession } from "./session";
 import styles from "./AccountPage.module.css";
@@ -119,29 +120,39 @@ export default function AccountPage({ onRedirect }: AccountPageProps = {}) {
 
   return (
     <AppPage breadcrumb={[{ label: t("auth.account") }]}>
-      <div className={styles.grid}>
-        <Card
-          title={t("auth.accountPage.sessionTitle")}
+      <div className={styles.sections}>
+        <section
+          className={styles.profile}
+          aria-label={t("auth.accountPage.sessionTitle")}
           data-testid="account-session-card"
         >
-          <Descriptions column={{ xs: 1, sm: 2 }} size="small">
-            <Descriptions.Item label={t("auth.accountPage.name")}>
-              {user.displayName}
-            </Descriptions.Item>
-            <Descriptions.Item label={t("auth.accountPage.email")}>
-              {user.email}
-            </Descriptions.Item>
-            <Descriptions.Item label={t("auth.invitation.role")}>
-              {t(`roles.${user.role}.name`, { defaultValue: user.role })}
-            </Descriptions.Item>
-            <Descriptions.Item label={t("auth.invitation.organization")}>
-              {user.roleChipOrganization}
-            </Descriptions.Item>
-            <Descriptions.Item label={t("auth.accountPage.sessionStatus")}>
-              <Tag color="green">{t("auth.accountPage.sessionActive")}</Tag>
-            </Descriptions.Item>
-          </Descriptions>
-          <Space wrap style={{ marginTop: 16 }}>
+          <Avatar size={56} className={styles.avatar}>
+            {initialsOf(user.displayName)}
+          </Avatar>
+          <div className={styles.identity}>
+            <div className={styles.nameRow}>
+              <h2 className={styles.name}>{user.displayName}</h2>
+              <Tag color="success" className={styles.sessionTag}>
+                {t("auth.accountPage.sessionActive")}
+              </Tag>
+            </div>
+            <Descriptions
+              column={{ xs: 1, sm: 1, md: 3 }}
+              size="small"
+              className={styles.facts}
+            >
+              <Descriptions.Item label={t("auth.accountPage.email")}>
+                {user.email}
+              </Descriptions.Item>
+              <Descriptions.Item label={t("auth.invitation.role")}>
+                {t(`roles.${user.role}.name`, { defaultValue: user.role })}
+              </Descriptions.Item>
+              <Descriptions.Item label={t("auth.invitation.organization")}>
+                {user.roleChipOrganization}
+              </Descriptions.Item>
+            </Descriptions>
+          </div>
+          <Space wrap className={styles.profileActions}>
             <Button
               icon={<KeyOutlined />}
               className={styles.actionButton}
@@ -159,12 +170,17 @@ export default function AccountPage({ onRedirect }: AccountPageProps = {}) {
               {t("topbar.signOut")}
             </Button>
           </Space>
-        </Card>
+        </section>
 
-        <Card
-          title={t("auth.accountPage.linkedTitle")}
-          data-testid="account-links-card"
-        >
+        <section className={styles.section} data-testid="account-links-card">
+          <header className={styles.sectionHead}>
+            <h3 className={styles.sectionTitle}>
+              {t("auth.accountPage.linkedTitle")}
+            </h3>
+            <p className={styles.sectionNote}>
+              {t("auth.accountPage.linkedNote")}
+            </p>
+          </header>
           {linkedBanner ? (
             <Alert
               type="success"
@@ -296,7 +312,7 @@ export default function AccountPage({ onRedirect }: AccountPageProps = {}) {
               )}
             </div>
           )}
-        </Card>
+        </section>
       </div>
 
       <Modal
