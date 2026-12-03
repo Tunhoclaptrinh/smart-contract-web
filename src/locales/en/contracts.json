@@ -141,7 +141,8 @@
         },
         "choose": "Choose a file",
         "sizeKb": "{{size}} KB",
-        "sizeMb": "{{size}} MB"
+        "sizeMb": "{{size}} MB",
+        "optional": "Optional: without a file, the system builds the PDF from the terms once both parties agree."
       },
       "appendix": {
         "label": "Attached appendices",
@@ -251,7 +252,8 @@
     },
     "sample": {
       "generate": "Generate sample contract",
-      "download": "Download file"
+      "download": "Download file",
+      "afterAgreement": "The contract PDF is built from the terms once both parties agree."
     },
     "templates": {
       "choose": "Choose a contract template",
@@ -559,7 +561,8 @@
     "article1": "Article 1. Subject and purpose",
     "article1Body": "Party B carries out the work named in the contract, milestone by milestone. Only documents of this contract and of the right event type are assessed.",
     "article2": "Article 2. Late penalty",
-    "article2Body": "Beyond {{grace}} days of grace, Party B pays {{rate}}% of the milestone value per day late, at most {{cap}}% of the milestone value (Commercial Law 2005, Article 301)."
+    "article2Body": "Beyond {{grace}} days of grace, Party B pays {{rate}}% of the milestone value per day late, at most {{cap}}% of the milestone value (Commercial Law 2005, Article 301).",
+    "ownTerms": "Own terms"
   },
   "digitize": {
     "breadcrumb": {

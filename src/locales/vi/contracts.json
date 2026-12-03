@@ -141,7 +141,8 @@
         },
         "choose": "Chọn tệp",
         "sizeKb": "{{size}} KB",
-        "sizeMb": "{{size}} MB"
+        "sizeMb": "{{size}} MB",
+        "optional": "Không bắt buộc: không chọn tệp thì hệ thống tạo PDF từ điều khoản khi hai bên đồng ý."
       },
       "appendix": {
         "label": "Phụ lục đính kèm",
@@ -251,7 +252,8 @@
     },
     "sample": {
       "generate": "Tạo hợp đồng mẫu",
-      "download": "Tải tệp"
+      "download": "Tải tệp",
+      "afterAgreement": "Bản PDF hợp đồng được tạo từ điều khoản sau khi hai bên đồng ý."
     },
     "templates": {
       "choose": "Chọn mẫu hợp đồng",
@@ -559,7 +561,8 @@
     "article2": "Điều 2. Phạt chậm tiến độ",
     "article2Body": "Quá {{grace}} ngày ân hạn, Bên B chịu phạt {{rate}}% giá trị mốc cho mỗi ngày chậm, tổng không quá {{cap}}% giá trị mốc (Luật Thương mại 2005, Điều 301).",
     "days_one": "{{count}} ngày",
-    "days_other": "{{count}} ngày"
+    "days_other": "{{count}} ngày",
+    "ownTerms": "Điều khoản riêng"
   },
   "digitize": {
     "breadcrumb": {

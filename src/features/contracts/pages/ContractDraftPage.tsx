@@ -21,6 +21,7 @@ import {
 import { MembersStep } from "../components/MembersStep";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
 import { TermsStep } from "../components/TermsStep";
+import { useContractDocuments } from "../hooks/useContractDocuments";
 import { usePersistentDraft } from "../hooks/usePersistentDraft";
 import {
   fromContract,
@@ -104,6 +105,8 @@ function ContractDraftPage() {
     queryFn: () => getContract(draftId ?? ""),
     enabled: !!draftId,
   });
+  // CodeCash's document section: the own text, the contract file and its appendices.
+  const documents = useContractDocuments(contract.data);
 
   const goTo = (next: number, id = draftId) => {
     setProblem(undefined);
@@ -122,21 +125,29 @@ function ContractDraftPage() {
   };
 
   const saveTerms = useMutation({
-    mutationFn: (form: TermsForm) => {
-      const terms = toTerms(form);
+    mutationFn: async (form: TermsForm) => {
+      const body = documents.value.documentBody;
+      const terms = { ...toTerms(form), documentBody: body };
       if (contract.data)
-        return patchContract(contract.data.id, contract.data.version, terms);
+        return documents.upload(
+          await patchContract(contract.data.id, contract.data.version, terms),
+        );
       const template = templates.data?.contractTemplates.find(
         (item) => item.active && item.id === form.templateId,
       );
       // A restored draft may name a template retired since: never guess its version.
       if (!template)
         throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
-      return createContract({
-        ...terms,
-        templateId: template.id,
-        templateVersion: template.version,
-      });
+      // Then the files, once the draft has a code (CodeCash uploaded them after saving).
+      return documents.upload(
+        await createContract({
+          ...toTerms(form),
+          // Left empty, the draft takes the template's text.
+          ...(body.trim() ? { documentBody: body } : {}),
+          templateId: template.id,
+          templateVersion: template.version,
+        }),
+      );
     },
     onSuccess: (saved) => {
       accept(saved);
@@ -295,6 +306,7 @@ function ContractDraftPage() {
               busy={saveTerms.isPending}
               onChange={draftId ? undefined : unsaved.save}
               onSubmit={(form) => saveTerms.mutate(form)}
+              documents={documents}
             />
           ) : null}
           {contract.data && !locked && step === 1 ? (

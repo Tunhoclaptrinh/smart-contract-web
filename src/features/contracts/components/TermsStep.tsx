@@ -20,6 +20,8 @@ import { SplitView } from "@/shared/ui/SplitView";
 import { useOrganizations } from "../hooks/useOrganizationNames";
 import { ContractPreview } from "./ContractPreview";
 import { StepSection } from "./StepSection";
+import { UploadDocumentSection } from "./UploadDocumentSection";
+import type { ContractDocumentsState } from "../hooks/useContractDocuments";
 import { LEGAL_PENALTY_CAP_PCT } from "@scw/contracts";
 import { DEMO_TERMS, termProblems, type TermsForm } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
@@ -53,6 +55,8 @@ interface Props {
   busy: boolean;
   onChange?: (values: TermsForm) => void;
   onSubmit: (values: TermsForm) => void;
+  /** CodeCash's document section: the contract's own text, its file and appendices. */
+  documents?: ContractDocumentsState;
 }
 
 /**
@@ -69,6 +73,7 @@ export function TermsStep({
   busy,
   onChange,
   onSubmit,
+  documents,
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
@@ -342,6 +347,8 @@ export function TermsStep({
         ) : null}
       </StepSection>
 
+      {documents ? <UploadDocumentSection form={documents} /> : null}
+
       <Flex justify="flex-end">
         <Button
           type="primary"
@@ -382,6 +389,7 @@ export function TermsStep({
               ? values.paymentTermDays
               : null,
             latePaymentRatePct: values?.latePaymentRatePct,
+            documentBody: documents?.value.documentBody,
           }}
         />
       }

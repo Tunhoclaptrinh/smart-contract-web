@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "antd";
@@ -8,6 +8,19 @@ import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import type { Contract, ContractTemplate } from "../types";
 import ContractDraftPage from "./ContractDraftPage";
+
+const upload = vi.hoisted(() =>
+  vi.fn(async (_id: string, file: File, _purpose: string) => ({
+    id: "doc-1",
+    name: file.name,
+    kind: "PDF" as const,
+    size: file.size,
+  })),
+);
+vi.mock("../api", async (original) => ({
+  ...(await original<typeof import("../api")>()),
+  uploadContractFile: upload,
+}));
 
 /** Pastes the text in one event: typing every character re-renders the whole contract preview. */
 async function enter(
@@ -406,5 +419,82 @@ describe("editing a saved draft", () => {
   it("a user without drafting rights gets the forbidden page", () => {
     renderDraft("/contracts/new", ["contracts:read"]);
     expect(screen.getByTestId("forbidden")).toBeInTheDocument();
+  });
+});
+
+describe("the contract's documents (CodeCash UploadDocumentSection)", () => {
+  const pdf = (name = "hop-dong.pdf", size = 1024) =>
+    new File([new Uint8Array(size)], name, { type: "application/pdf" });
+
+  it("refuses a file that is not PDF or DOCX, and lists appendices it may remove", async () => {
+    serveTemplates();
+    serveContract(contract());
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=0");
+    const user = userEvent.setup({ applyAccept: false });
+    const section = await screen.findByTestId("contract-document-section");
+    await user.upload(
+      screen.getByTestId("contract-file-input"),
+      new File(["x"], "bang.xlsx"),
+    );
+    expect(
+      within(section).getByText("Chỉ chấp nhận tệp PDF hoặc DOCX."),
+    ).toBeInTheDocument();
+    await user.upload(screen.getByTestId("contract-file-input"), pdf());
+    expect(within(section).getByText("hop-dong.pdf")).toBeInTheDocument();
+    const appendix = section.querySelector(
+      'input[type="file"][multiple]',
+    ) as HTMLInputElement;
+    await user.upload(appendix, pdf("phu-luc-1.pdf"));
+    const tag = within(section).getByText("phu-luc-1.pdf");
+    await user.click(
+      tag.closest(".ant-tag")!.querySelector(".ant-tag-close-icon")!,
+    );
+    expect(within(section).queryByText("phu-luc-1.pdf")).toBeNull();
+    expect(screen.getByTestId("generate-contract-sample")).toBeDisabled();
+  });
+
+  it("saving the terms uploads the file to signing, then keeps its reference on the draft", async () => {
+    serveTemplates();
+    serveContract(contract());
+    // jsdom's FormData does not reach the mock server through fetch, so the upload call itself
+    // is recorded (the real browser sends it to signing's POST /documents).
+    upload.mockClear();
+    const patches: Record<string, unknown>[] = [];
+    server.use(
+      http.patch("*/api/v1/contracts/:id", async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        patches.push(body);
+        return ok(
+          contract({
+            version: Number(body.version) + 1,
+            documentBody: String(body.documentBody ?? ""),
+            ...(body.document
+              ? { document: body.document as Contract["document"] }
+              : {}),
+          }),
+        );
+      }),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=0");
+    const user = userEvent.setup();
+    await user.type(
+      await screen.findByTestId("contract-document-body"),
+      "Bảo hành tại chỗ.",
+    );
+    await user.upload(screen.getByTestId("contract-file-input"), pdf());
+    await user.click(screen.getByTestId("terms-submit"));
+    await waitFor(() => expect(patches).toHaveLength(2));
+    expect(patches[0]).toMatchObject({
+      version: 2,
+      documentBody: "Bảo hành tại chỗ.",
+    });
+    expect(
+      upload.mock.calls.map(([id, file, purpose]) => [id, file.name, purpose]),
+    ).toEqual([["B010-2026-0001", "hop-dong.pdf", "PRIMARY"]]);
+    expect(patches[1]).toMatchObject({
+      version: 3,
+      document: { id: "doc-1", name: "hop-dong.pdf", kind: "PDF" },
+      appendices: [],
+    });
   });
 });

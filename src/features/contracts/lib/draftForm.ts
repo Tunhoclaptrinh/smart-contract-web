@@ -81,7 +81,7 @@ export function fromContract(contract: Contract): TermsForm {
 /** The body the service takes; payment terms switched off are sent as null (no terms). */
 export function toTerms(
   form: TermsForm,
-): Required<Omit<ContractTerms, "signers" | "ruleSetId">> {
+): Required<Omit<ContractTerms, "signers" | "ruleSetId" | "documentBody">> {
   return {
     title: form.title.trim(),
     type: form.type,

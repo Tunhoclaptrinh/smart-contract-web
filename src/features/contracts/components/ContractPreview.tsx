@@ -5,6 +5,7 @@ import { formatDecimalString } from "@/shared/lib/format";
 import { formatDay } from "../lib/dates";
 import type { ContractType } from "../types";
 import styles from "./ContractPreview.module.css";
+import { fillDocumentBody } from "../lib/uploadDraft";
 
 /** What the preview reads from the form or the saved contract; every field may still be empty. */
 export interface PreviewTerms {
@@ -21,6 +22,8 @@ export interface PreviewTerms {
   maxPenaltyPct?: string;
   paymentTermDays?: number | null;
   latePaymentRatePct?: string | null;
+  /** The contract's own text (CodeCash "Nội dung riêng"), its variables filled in. */
+  documentBody?: string;
 }
 
 /**
@@ -126,6 +129,28 @@ export function ContractPreview({ terms }: { terms: PreviewTerms }) {
             cap: terms.maxPenaltyPct ?? "……",
           })}
         </p>
+        {terms.documentBody?.trim() ? (
+          <>
+            <p className={styles.article}>{t("preview.ownTerms")}</p>
+            <p
+              style={{ whiteSpace: "pre-line" }}
+              data-testid="preview-own-terms"
+            >
+              {fillDocumentBody(terms.documentBody, {
+                title: terms.title,
+                buyer: terms.buyer,
+                supplier: terms.supplier,
+                valueVnd: terms.valueVnd
+                  ? t("preview.vnd", {
+                      value: formatDecimalString(terms.valueVnd),
+                    })
+                  : undefined,
+                startDate: terms.startDate && formatDay(terms.startDate),
+                endDate: terms.endDate && formatDay(terms.endDate),
+              })}
+            </p>
+          </>
+        ) : null}
       </article>
     </div>
   );
