@@ -14,17 +14,25 @@ import {
   Tooltip,
   Typography,
 } from "antd";
-import { DataTable, FormModal, PageContainer } from "@scw/ui";
+import { EditOutlined } from "@ant-design/icons";
+import {
+  DataTable,
+  FormModal,
+  PageContainer,
+  type FilterConfig,
+} from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { Money } from "@/shared/ui/Money";
 import { MoneyInput } from "@/shared/ui/MoneyInput";
 import { PageState } from "@/shared/ui/PageState";
+import { TableRowActions } from "@/shared/ui/TableRowActions";
 import { SigningRolePicker } from "@/shared/ui/SigningRolePicker";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import {
   createTemplate,
   listTemplatesForAdmin,
+  setTemplateActive,
   updateTemplate,
   type TemplateInput,
 } from "../api";
@@ -65,6 +73,8 @@ function ContractTemplatesPage() {
   const canCreate = usePermission("contract-templates:create");
   const canEdit = usePermission("contract-templates:update");
   const [search, setSearch] = useState("");
+  // The filter builder's values, applied to the rows read (CodeCash ResourcePage filters).
+  const [filterValues, setFilterValues] = useState<Record<string, unknown>>({});
   // undefined: closed; null: a new template; a template: editing it.
   const [editor, setEditor] = useState<ContractTemplate | null>();
   const key = ["contract-templates", "admin", canEdit];
@@ -84,18 +94,71 @@ function ContractTemplatesPage() {
     },
   });
 
+  /** Retires a template or brings it back (`PATCH /templates/{id}` with `active`). */
+  const toggle = useMutation({
+    mutationFn: (row: ContractTemplate) =>
+      setTemplateActive(row.id, row.version, !row.active),
+    onSuccess: (_, row) => {
+      void queryClient.invalidateQueries({ queryKey: ["contract-templates"] });
+      void message.success(
+        t(row.active ? "templates.retiredDone" : "templates.activeDone"),
+      );
+    },
+    onError: (error) => void message.error(errorText(problemOf(error).code)),
+  });
+
   const rows = useMemo(() => {
     const words = search.trim().toLowerCase();
-    const all = templates.data?.contractTemplates ?? [];
-    return words
-      ? all.filter((row) =>
+    const matches = (value: unknown, field: unknown) => {
+      if (value === undefined || value === null || value === "") return true;
+      const accepted = Array.isArray(value) ? value : [value];
+      return !accepted.length || accepted.map(String).includes(String(field));
+    };
+    return (templates.data?.contractTemplates ?? []).filter(
+      (row) =>
+        (!words ||
           [row.id, row.name, row.description]
             .join(" ")
             .toLowerCase()
-            .includes(words),
-        )
-      : all;
-  }, [search, templates.data]);
+            .includes(words)) &&
+        matches(filterValues.contractType, row.contractType) &&
+        matches(filterValues.approvalPolicy, row.approvalPolicy) &&
+        matches(filterValues.active, row.active),
+    );
+  }, [search, filterValues, templates.data]);
+
+  const filterConfig: FilterConfig[] = [
+    {
+      key: "contractType",
+      label: tp("fields.contractType"),
+      type: "select",
+      operators: ["eq"],
+      options: TYPES.map((value) => ({
+        value,
+        label: td(`contractType.${value}`),
+      })),
+    },
+    {
+      key: "approvalPolicy",
+      label: tp("fields.approvalPolicy"),
+      type: "select",
+      operators: ["eq"],
+      options: POLICIES.map((value) => ({
+        value,
+        label: td(`policy.${value}`),
+      })),
+    },
+    {
+      key: "active",
+      label: tp("fields.active"),
+      type: "select",
+      operators: ["eq"],
+      options: [
+        { value: "true", label: t("templates.active") },
+        { value: "false", label: t("templates.retired") },
+      ],
+    },
+  ];
 
   const columns = [
     {
@@ -103,11 +166,19 @@ function ContractTemplatesPage() {
       width: 160,
       dataIndex: "id",
       title: tp("fields.code"),
+      sorter: (a: ContractTemplate, b: ContractTemplate) =>
+        a.id.localeCompare(b.id),
       render: (id: string) => (
         <Typography.Text style={{ whiteSpace: "nowrap" }}>{id}</Typography.Text>
       ),
     },
-    { key: "name", dataIndex: "name", title: tp("fields.name") },
+    {
+      key: "name",
+      dataIndex: "name",
+      title: tp("fields.name"),
+      sorter: (a: ContractTemplate, b: ContractTemplate) =>
+        a.name.localeCompare(b.name),
+    },
     {
       key: "description",
       width: 220,
@@ -120,6 +191,14 @@ function ContractTemplatesPage() {
       width: 170,
       dataIndex: "contractType",
       title: tp("fields.contractType"),
+      sorter: (a: ContractTemplate, b: ContractTemplate) =>
+        a.contractType.localeCompare(b.contractType),
+      filters: TYPES.map((value) => ({
+        text: td(`contractType.${value}`),
+        value,
+      })),
+      onFilter: (value: unknown, row: ContractTemplate) =>
+        row.contractType === value,
       render: (type: ContractType) => (
         <Tag bordered={false}>{td(`contractType.${type}`)}</Tag>
       ),
@@ -129,6 +208,14 @@ function ContractTemplatesPage() {
       width: 190,
       dataIndex: "approvalPolicy",
       title: tp("fields.approvalPolicy"),
+      sorter: (a: ContractTemplate, b: ContractTemplate) =>
+        a.approvalPolicy.localeCompare(b.approvalPolicy),
+      filters: POLICIES.map((value) => ({
+        text: td(`policy.${value}`),
+        value,
+      })),
+      onFilter: (value: unknown, row: ContractTemplate) =>
+        row.approvalPolicy === value,
       render: (policy: ApprovalPolicy) => (
         <Tag bordered={false}>{td(`policy.${policy}`)}</Tag>
       ),
@@ -248,13 +335,41 @@ function ContractTemplatesPage() {
             searchPlaceholder={t("templates.search")}
             onRefresh={() => void templates.refetch()}
             onAdd={canCreate ? () => setEditor(null) : undefined}
-            onEdit={
-              canEdit ? (row: ContractTemplate) => setEditor(row) : undefined
-            }
             showActions={canEdit}
-            actionsWidth={72}
-            exportable={false}
-            importable={false}
+            actionsWidth={104}
+            customActions={(row: ContractTemplate) => (
+              <TableRowActions
+                primary={{
+                  label: t("templates.edit"),
+                  icon: <EditOutlined />,
+                  onClick: () => setEditor(row),
+                }}
+                menu={[
+                  {
+                    key: "toggle",
+                    label: t(
+                      row.active ? "templates.retire" : "templates.restore",
+                    ),
+                    disabled: toggle.isPending,
+                    onClick: () => toggle.mutate(row),
+                  },
+                ]}
+              />
+            )}
+            columnSettings={{ storageKey: "contract-templates" }}
+            filters={filterConfig}
+            filterValues={filterValues}
+            onFilterChange={(key, value) =>
+              setFilterValues((current) => ({ ...current, [key]: value }))
+            }
+            onClearFilters={() => setFilterValues({})}
+            pagination={{ pageSize: 20 }}
+            exportable
+            exportFilename="contract-templates"
+            // The contract service takes no bulk import of templates yet: the button stays, as on
+            // CodeCash, and says so instead of reading the file.
+            importable
+            onImport={() => void message.info(t("templates.importUnavailable"))}
           />
         )}
       </PageContainer>

@@ -645,7 +645,12 @@
     "ruleSetHint": "Chọn bộ luật cùng loại hợp đồng; để trống thì dùng bộ chuẩn của loại. Dùng để xét điều kiện chi tiền và phạt chậm của từng mốc.",
     "ruleSetDefault": "Bộ luật chuẩn của loại",
     "ruleSetByType": "Tự theo loại hợp đồng. Dùng để xét mỗi mốc đã đủ điều kiện chi tiền chưa và phạt chậm bao nhiêu.",
-    "ruleSetTip": "Khi hợp đồng chạy, mỗi lần một mốc xin chi tiền, hệ thống xét theo bộ luật này: đủ chứng từ chưa, trễ hạn bao lâu, phạt bao nhiêu. Phiên bản được chốt lúc hai bên thống nhất, nên luật đổi sau này không ảnh hưởng hợp đồng đã ký."
+    "ruleSetTip": "Khi hợp đồng chạy, mỗi lần một mốc xin chi tiền, hệ thống xét theo bộ luật này: đủ chứng từ chưa, trễ hạn bao lâu, phạt bao nhiêu. Phiên bản được chốt lúc hai bên thống nhất, nên luật đổi sau này không ảnh hưởng hợp đồng đã ký.",
+    "retire": "Ngừng dùng",
+    "restore": "Dùng lại",
+    "retiredDone": "Đã ngừng dùng mẫu.",
+    "activeDone": "Đã dùng lại mẫu.",
+    "importUnavailable": "Dịch vụ hợp đồng chưa nhận nhập mẫu từ tệp: thêm từng mẫu bằng \"Thêm mới\"."
   },
   "prepLite": {
     "digitize": {

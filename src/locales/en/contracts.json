@@ -645,7 +645,12 @@
     "ruleSetHint": "Pick a rule set of the same contract type; leave empty for the type's standard one. It decides each milestone's payment conditions and late penalty.",
     "ruleSetDefault": "The type's standard rule set",
     "ruleSetByType": "Follows the contract type. Decides whether each milestone may be paid and how much late penalty applies.",
-    "ruleSetTip": "Once the contract runs, each milestone asking for payment is checked against this rule set: documents complete, how late, what penalty. Its version is fixed when both parties agree, so later rule changes do not affect signed contracts."
+    "ruleSetTip": "Once the contract runs, each milestone asking for payment is checked against this rule set: documents complete, how late, what penalty. Its version is fixed when both parties agree, so later rule changes do not affect signed contracts.",
+    "retire": "Retire",
+    "restore": "Bring back",
+    "retiredDone": "Template retired.",
+    "activeDone": "Template back in use.",
+    "importUnavailable": "The contract service does not import templates from a file yet: add each with \"Add\"."
   },
   "prepLite": {
     "digitize": {

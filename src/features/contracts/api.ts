@@ -187,3 +187,14 @@ export const updateTemplate = (
     { ...toTemplateBody(terms), version },
   );
 };
+
+/** Retires a template or brings it back, at the version read (`PATCH /templates/{id}`). */
+export const setTemplateActive = (
+  id: string,
+  version: number,
+  active: boolean,
+) =>
+  platform.patch<ContractTemplate>(`/templates/${encodeURIComponent(id)}`, {
+    active,
+    version,
+  });
