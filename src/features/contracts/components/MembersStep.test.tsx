@@ -3,7 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithApp } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
-import { MembersStep } from "./MembersStep";
+import { MembersStep, matchesPerson } from "./MembersStep";
 
 const props = {
   milestones: [],
@@ -284,9 +284,13 @@ describe("members step: people from the directory", () => {
     const person = await screen.findByTestId("member-person");
     await user.click(within(person).getByRole("combobox"));
     await user.keyboard("finance");
-    await user.click(
-      await screen.findByText("Lê Thu Trang · finance@novaan.vn"),
+    const option = await screen.findByText(
+      "finance@novaan.vn · Kế toán trưởng",
     );
+    await user.click(option);
+    // The box keeps the name only; the email shows on hover.
+    expect(person).toHaveTextContent("Lê Thu Trang");
+    expect(person).not.toHaveTextContent("finance@novaan.vn");
     await user.click(screen.getByTestId("members-submit"));
     expect(onSubmit.mock.calls[0][0][0]).toMatchObject({
       userId: "u-novaan-finance",
@@ -323,10 +327,22 @@ describe("members step: people from the directory", () => {
       />,
     );
     const [, supplierRow] = await screen.findAllByTestId("member-person");
-    expect(supplierRow).toHaveTextContent("Vũ Thanh Hà · supplier@phuminh.vn");
+    expect(supplierRow).toHaveTextContent("Vũ Thanh Hà");
+    expect(supplierRow).not.toHaveTextContent("supplier@phuminh.vn");
     await user.click(within(supplierRow).getByRole("combobox"));
     const list = (await screen.findAllByRole("listbox")).at(-1)!.parentElement!;
     expect(within(list).queryByText(/finance@novaan.vn/)).toBeNull();
+    await user.keyboard("{Escape}");
+    // Vũ Thanh Hà is already a member: a new supplier row cannot name her again.
+    await user.click(screen.getByTestId("member-add"));
+    const added = screen.getAllByTestId("member-person").at(-1)!;
+    await user.click(within(added).getByRole("combobox"));
+    const options = (await screen.findAllByRole("listbox")).at(
+      -1,
+    )!.parentElement!;
+    expect(
+      within(options).getByText("Vũ Thanh Hà").closest(".ant-select-item"),
+    ).toHaveClass("ant-select-item-option-disabled");
     expect(screen.getByTestId("signer-list")).toHaveTextContent("Vũ Thanh Hà");
   });
 
@@ -341,5 +357,16 @@ describe("members step: people from the directory", () => {
       await screen.findByPlaceholderText("Mã người dùng, vd u-supplier"),
     ).toHaveValue("u-owner");
     expect(screen.queryByTestId("member-person")).toBeNull();
+  });
+});
+
+describe("matchesPerson", () => {
+  it("finds a person by any words of the name or email, without accents or case", () => {
+    const text = "Vũ Thanh Hà supplier@phuminh.vn";
+    expect(matchesPerson(text, "vu ha")).toBe(true);
+    expect(matchesPerson(text, "VŨ")).toBe(true);
+    expect(matchesPerson(text, "phuminh")).toBe(true);
+    expect(matchesPerson("Đỗ Minh Khoa", "do khoa")).toBe(true);
+    expect(matchesPerson(text, "trang")).toBe(false);
   });
 });

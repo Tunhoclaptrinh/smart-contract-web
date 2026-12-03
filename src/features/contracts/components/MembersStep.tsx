@@ -66,6 +66,22 @@ interface Props {
 }
 
 const PARTIES: Party[] = ["BUYER", "SUPPLIER"];
+/** Lower case without Vietnamese accents: "Vũ Thanh Hà" → "vu thanh ha". */
+const plain = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase();
+/** Whether every word typed appears in the person's name or email, as the directory searches. */
+export const matchesPerson = (text: string, input: string) => {
+  const haystack = plain(text);
+  return plain(input)
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => haystack.includes(word));
+};
 /** The supplier account of the demo data, proposed by the sample button. */
 const DEMO_SUPPLIER_ID = "u-supplier";
 const emptyMember = (): MemberRow => ({
@@ -170,17 +186,26 @@ export function MembersStep({
     userId === user.id
       ? t("draft.members.you", { name: user.displayName })
       : (people.find(userId)?.name ?? userId);
-  /** "Lê Thu Trang · finance@novaan.vn": the people of the row's company, searched by both. */
-  const personOptions = (row: MemberRow) => {
+  /**
+   * The people of the row's company. The box shows the name only; the list adds the email and the
+   * job title to tell people apart, and the search matches the name or the email.
+   */
+  const personOptions = (row: MemberRow, index: number) => {
     const list = people.listFor(row.party) ?? [];
     const options = list.map((person) => ({
       value: person.userId,
-      label: `${person.userId === user.id ? who(user.id) : person.name} · ${person.email}`,
+      label: who(person.userId),
+      detail: [person.email, person.title].filter(Boolean).join(" · "),
+      search: `${person.name} ${person.email}`,
+      // Each person is listed once (INVALID_MEMBER otherwise): one already on another row is greyed.
+      disabled: rows.some(
+        (other, i) => i !== index && other.userId.trim() === person.userId,
+      ),
     }));
     const id = row.userId.trim();
     // Someone named before (an older draft) who is not in the list stays shown and removable.
     return id && !list.some((person) => person.userId === id)
-      ? [{ value: id, label: who(id) }, ...options]
+      ? [{ value: id, label: who(id), detail: "", search: id }, ...options]
       : options;
   };
   /** Picking a person also gives their role when it is one of the party's member roles. */
@@ -298,8 +323,34 @@ export function MembersStep({
                       showSearch
                       allowClear
                       value={row.userId.trim() || undefined}
-                      options={personOptions(row)}
-                      optionFilterProp="label"
+                      options={personOptions(row, index)}
+                      // "vu thanh" finds "Vũ Thanh Hà": every word, without accents or case.
+                      filterOption={(input, option) =>
+                        matchesPerson(option?.search ?? "", input)
+                      }
+                      // Wider than the column, so the email and title read in full.
+                      popupMatchSelectWidth={340}
+                      optionRender={(option) => (
+                        <div data-testid="person-option">
+                          <div style={{ fontWeight: 500 }}>
+                            {option.data.label}
+                          </div>
+                          {option.data.detail ? (
+                            <Typography.Text
+                              type="secondary"
+                              style={{ display: "block", fontSize: 12 }}
+                            >
+                              {option.data.detail}
+                            </Typography.Text>
+                          ) : null}
+                        </div>
+                      )}
+                      // The email of the person chosen shows on hover; the box keeps the name.
+                      labelRender={({ label, value }) => (
+                        <span title={people.find(String(value))?.email}>
+                          {label}
+                        </span>
+                      )}
                       placeholder={t("draft.members.pickPerson")}
                       aria-label={t("draft.members.person")}
                       style={{ width: "100%" }}
