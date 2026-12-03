@@ -61,6 +61,15 @@ const FIXTURE_USER = {
   ],
 };
 
+const AUDIT_USER = {
+  ...FIXTURE_USER,
+  id: "u-auditor",
+  email: "auditor@scw.vn",
+  displayName: "Kiểm toán viên",
+  role: "AUDITOR",
+  permissions: ["audit-entries:read", "audit:export"],
+};
+
 const EXECUTION = {
   id: "c-1",
   code: "B010-2026-0001",
@@ -158,22 +167,22 @@ const REVIEW_CONTRACT = {
   createdAt: "2026-11-28T10:00:00.000Z",
 };
 
-function apiStub(urlPath) {
+function apiStub(urlPath, user) {
   const path = urlPath.replace(/^\/api\/v1/, "").split("?")[0];
-  if (path === "/auth/me") return { success: true, data: FIXTURE_USER };
+  if (path === "/auth/me") return { success: true, data: user };
   if (path === "/permissions/effective")
     return {
       success: true,
       data: {
         version: 1,
-        roles: [FIXTURE_USER.role],
-        maxScope: { [FIXTURE_USER.role]: "all" },
+        roles: [user.role],
+        maxScope: { [user.role]: "all" },
         modules: [
           {
             key: "mobile",
-            permissions: FIXTURE_USER.permissions.map((key) => ({
+            permissions: user.permissions.map((key) => ({
               key,
-              grants: { [FIXTURE_USER.role]: "all" },
+              grants: { [user.role]: "all" },
             })),
           },
         ],
@@ -318,6 +327,28 @@ function apiStub(urlPath) {
       success: true,
       data: { unreadNotifications: 2, auditEntries: 12, deadLetters: 0 },
     };
+  if (path === "/audit-entries") {
+    return {
+      success: true,
+      data: {
+        items: [
+          {
+            id: "audit-item",
+            source: "audit",
+            seq: 1,
+            action: "decision.made",
+            resource: "evaluations",
+            recordId: "evaluation-1",
+            createdAt: "2026-12-03T03:00:00Z",
+          },
+        ],
+        total: 1,
+        page: 1,
+        limit: 20,
+        totalPages: 1,
+      },
+    };
+  }
   if (path === "/executions/c-1")
     return {
       success: true,
@@ -398,7 +429,11 @@ const server = createServer(async (req, res) => {
   const reqUrl = req.url || "/";
   if (reqUrl.startsWith("/api/v1")) {
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(apiStub(reqUrl)));
+    const user =
+      req.headers.authorization === "Bearer mock-auditor"
+        ? AUDIT_USER
+        : FIXTURE_USER;
+    res.end(JSON.stringify(apiStub(reqUrl, user)));
     return;
   }
   const clean = reqUrl.split("?")[0];
@@ -571,12 +606,6 @@ try {
       ready: '[data-testid="trace-details"]',
     },
     {
-      path: "/approvals/c-1/1",
-      file: "payment-approval-390.png",
-      auth: true,
-      ready: '[data-testid="trace-details"]',
-    },
-    {
       path: "/submissions/m-1",
       file: "execution-evidence-390.png",
       auth: true,
@@ -595,6 +624,13 @@ try {
       ready: "[data-testid='payment-instruction']",
     },
     { path: "/audit/overview", file: "audit-390.png", auth: true },
+    {
+      path: "/audit/entries",
+      file: "audit-csv-390.png",
+      auth: true,
+      auditor: true,
+      ready: "[data-testid='audit-csv-download']:enabled",
+    },
     { path: "/account", file: "account-390.png", auth: true },
   ];
 
@@ -613,8 +649,8 @@ try {
       expression: route.auth
         ? `
           localStorage.setItem("scw.onboarding", "done");
-          localStorage.setItem("scw.session.userId", "u-owner");
-          localStorage.setItem("scw.accessToken", "mock-token");
+          localStorage.setItem("scw.session.userId", ${JSON.stringify(route.auditor ? AUDIT_USER.id : FIXTURE_USER.id)});
+          localStorage.setItem("scw.accessToken", ${JSON.stringify(route.auditor ? "mock-auditor" : "mock-token")});
         `
         : `
           localStorage.setItem("scw.onboarding", "done");

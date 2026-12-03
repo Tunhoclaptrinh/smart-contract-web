@@ -157,11 +157,14 @@ export function DecisionEventTable({
   events,
   evidence,
   focus,
+  evidenceIds,
 }: {
+  evidenceIds?: string[];
   events?: ClassifiedEvent[];
   evidence?: string[];
   focus?: string | null;
 }) {
+  const { t } = useTranslation("milestones");
   return events && evidence ? (
     <DecisionEventTableAvailable
       events={events}
@@ -170,7 +173,15 @@ export function DecisionEventTable({
     />
   ) : (
     <>
-      <UnavailablePanel featureKey="decision" />
+      <UnavailablePanel featureKey="decisionEvents" />
+      {evidenceIds ? (
+        <p>
+          {t("liveDecision.evidenceIds")}{" "}
+          {evidenceIds.map((id) => (
+            <TrackingCode key={id} code={id} />
+          ))}
+        </p>
+      ) : null}
       <DecisionEventTableAvailable events={[]} evidence={[]} />
     </>
   );

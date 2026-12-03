@@ -1,0 +1,18 @@
+{
+  "name": "permission-admin-blocked",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/platform/permissions" },
+    { "waitFor": "css=[data-testid=forbidden]" },
+    { "expectNoText": "Lịch sử thay đổi" },
+    { "expectNoText": "Khôi phục mặc định" },
+    { "screenshot": "ma-tran-bi-chan" },
+    { "goto": "/platform/organizations" },
+    { "expectText": "Nova An Business JSC" },
+    { "expectNoText": "Ma trận phân quyền" },
+    { "expectNoText": "TÀI KHOẢN" },
+    { "screenshot": "to-chuc-khong-co-cot-tai-khoan" }
+  ]
+}

@@ -1,4 +1,5 @@
 import type { Contract } from "@/features/contracts/types";
+import type { Evaluation } from "../types";
 import type { Execution, Milestone } from "../api";
 import type {
   ContractOverview as FullOverview,
@@ -10,16 +11,16 @@ import type {
 
 export type DetailMilestone = Milestone & {
   type?: string;
-  decision: null;
-  reasonCode: null;
-  payableVnd: null;
-  penaltyVnd: null;
-  completedAt: null;
-  daysLate: null;
+  decision: Evaluation["decision"] | null;
+  reasonCode: string | null;
+  payableVnd: string | null;
+  penaltyVnd: string | null;
+  completedAt: string | null;
+  daysLate: number | null;
   requirements: Requirement[] | null;
-  approvalRequired: null;
-  validApprovals: null;
-  quorum: null;
+  approvalRequired: boolean | null;
+  validApprovals: number | null;
+  quorum: number | null;
   waitingOn: WaitingOn[] | null;
 };
 export interface ContractOverview {
@@ -47,7 +48,7 @@ export interface ContractOverview {
   totals: {
     valueVnd: string;
     eligibleVnd: null;
-    penaltyVnd: null;
+    penaltyVnd: string | null;
     paidVnd: null;
     heldVnd: null;
     rejectedVnd: null;
@@ -169,4 +170,25 @@ export function detailOf(
     canProposeLiquidation: false,
     full: null,
   };
+}
+
+/** Display stored facts without recomputing status, money or decision in the browser. */
+export function milestoneWithDecision(
+  row: DetailMilestone,
+  evaluation?: Evaluation | null,
+): DetailMilestone {
+  return evaluation
+    ? {
+        ...row,
+        decision: evaluation.decision,
+        reasonCode: evaluation.reasonCode,
+        payableVnd: evaluation.amounts.payableVnd,
+        penaltyVnd: evaluation.amounts.penaltyVnd,
+        completedAt: evaluation.facts.completedAt ?? null,
+        daysLate: evaluation.facts.daysLate ?? null,
+        approvalRequired: evaluation.facts.approvalRequired ?? null,
+        validApprovals: evaluation.facts.validApprovalCount ?? null,
+        quorum: evaluation.facts.quorum ?? null,
+      }
+    : row;
 }

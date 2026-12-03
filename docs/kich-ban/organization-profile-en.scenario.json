@@ -1,0 +1,13 @@
+{
+  "name": "organization-profile-en",
+  "login": "admin@novaan.vn",
+  "lang": "en",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/platform/organization-profile" },
+    { "expectText": "Organization profile" },
+    { "expectText": "Code" },
+    { "expectText": "Buyer" },
+    { "screenshot": "profile" }
+  ]
+}

@@ -1,3 +1,5 @@
+import { useLatestDecision } from "../hooks/useLatestDecision";
+import { DecisionReadState } from "../components/DecisionReadState";
 import { GuideButton } from "../components/GuideButton";
 import { ContractDocuments } from "../components/ContractDocuments";
 import { ContractSideLayout } from "../components/ContractSideLayout";
@@ -72,6 +74,7 @@ import {
 } from "../api";
 import {
   detailOf,
+  milestoneWithDecision,
   type ContractOverview,
   type DetailMilestone,
 } from "../lib/detail";
@@ -83,6 +86,7 @@ import {
   formatDate,
   formatDateTime,
   formatDecimalString,
+  formatMoney,
 } from "@/shared/lib/format";
 import { initialsOf, organizationInitials } from "@/shared/lib/initials";
 import { OriginTag } from "@/shared/ui/DomainTags";
@@ -682,9 +686,7 @@ function MilestoneTimeline({
             {
               key: "status",
               title: t("execution:status.title"),
-              render: (_, row) => (
-                <Tag>{t(`execution:status.${row.status}`)}</Tag>
-              ),
+              render: (_, row) => <MilestoneDecisionStatus milestone={row} />,
             },
             {
               key: "action",
@@ -721,7 +723,7 @@ function MilestoneTimeline({
 }
 
 function MilestoneItem({
-  row,
+  row: sourceRow,
   contractId,
   isLast,
   open,
@@ -738,6 +740,9 @@ function MilestoneItem({
   const { t: td } = useTranslation("domain");
   const navigate = useNavigate();
   const user = useCurrentUser();
+  const latest = useLatestDecision(sourceRow.id);
+  const evaluation = latest.data ?? undefined;
+  const row = milestoneWithDecision(sourceRow, evaluation);
   const emphasis = emphasisOf[row.status] ?? "active";
   const action = actionFor(row, user.permissions);
   const decisionPath = `/contracts/${encodeURIComponent(contractId)}/milestones/${row.sequence}/decision`;
@@ -804,7 +809,12 @@ function MilestoneItem({
                 {row.dueDate
                   ? tl("due", { due: formatDate(row.dueDate) })
                   : t("detail.milestone.noDue")}{" "}
-                · {t("restore.unavailableShort")}
+                ·{" "}
+                {evaluation
+                  ? td(`decision.${evaluation.decision}`)
+                  : latest.isSuccess && latest.data === null
+                    ? t("liveDecision.notEvaluated")
+                    : t("restore.unavailableShort")}
               </span>
               {action ? (
                 <Button
@@ -825,6 +835,14 @@ function MilestoneItem({
         {open ? (
           <div className={styles.cardBody}>
             <div className={styles.info}>
+              <DecisionReadState
+                denied={!latest.permitted}
+                error={latest.error}
+                empty={latest.isSuccess && latest.data === null}
+                retry={
+                  latest.permitted ? () => void latest.refetch() : undefined
+                }
+              />
               <div className={styles.meta}>
                 <span className={styles.due}>
                   {row.dueDate
@@ -882,7 +900,9 @@ function MilestoneItem({
                       {" "}
                       ·{" "}
                       {t("detail.milestone.penalty", {
-                        penalty: row.penaltyVnd ?? "—",
+                        penalty: row.penaltyVnd
+                          ? formatMoney(row.penaltyVnd, "full")
+                          : "—",
                         days: row.daysLate,
                       })}
                     </Typography.Text>
@@ -897,11 +917,20 @@ function MilestoneItem({
                   contractId={contractId}
                   sequence={row.sequence}
                   waitingOn={row.waitingOn ?? []}
-                  fallback={<ConditionsPanel items={row.pending} />}
+                  fallback={
+                    <ConditionsPanel
+                      items={row.pending}
+                      evaluation={evaluation}
+                    />
+                  }
                 />
               </div>
-              <MilestoneJourney milestone={row} />
-              <AmountsPanel milestone={row} />
+              <MilestoneJourney milestone={row} evaluation={evaluation} />
+              <AmountsPanel
+                milestone={row}
+                evaluation={evaluation}
+                trace={evaluation?.trace}
+              />
             </div>
             <div className={styles.side}>
               <Space size={6} wrap>
@@ -1394,3 +1423,21 @@ function ExecutionEventsTable({ milestones }: { milestones: Milestone[] }) {
   );
 }
 export default withPermission(ContractDetailPage, "contracts:read");
+
+function MilestoneDecisionStatus({ milestone }: { milestone: Milestone }) {
+  const latest = useLatestDecision(milestone.id);
+  const { t } = useTranslation("execution");
+  return (
+    <>
+      <Tag>{t(`status.${milestone.status}`)}</Tag>
+      {latest.data ? (
+        <Tag>{t(`domain:decision.${latest.data.decision}`)}</Tag>
+      ) : null}
+      <DecisionReadState
+        error={latest.error}
+        empty={latest.isSuccess && latest.data === null}
+        retry={latest.permitted ? () => void latest.refetch() : undefined}
+      />
+    </>
+  );
+}

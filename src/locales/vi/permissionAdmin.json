@@ -10,6 +10,7 @@
   "actor": "Người thay đổi",
   "changes": "Thay đổi",
   "reason": "Lý do (bắt buộc)",
+  "reasonColumn": "Lý do",
   "editLabel": "{{role}} · {{permission}}",
   "reset": "Khôi phục mặc định",
   "confirmEdit": "Xác nhận thay đổi phạm vi",

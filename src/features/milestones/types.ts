@@ -49,3 +49,83 @@ export type TaskWaitingFor = WholeVnd<Workflow.TaskWaitingFor>;
 export type TimelineEntry = WholeVnd<Workflow.TimelineEntry>;
 export type TimelinePoint = WholeVnd<Workflow.TimelinePoint>;
 export type WaitingOn = WholeVnd<Workflow.WaitingOn>;
+
+/** Decision service OpenAPI models; amounts are whole-VND strings, never legacy millions. */
+export interface EvaluationFacts {
+  evidence?: string[];
+  requiredEventCount?: number;
+  validRequiredEventCount?: number;
+  missing?: string[];
+  unauthorized?: string[];
+  duplicates?: [string, string][];
+  unrelated?: string[];
+  voided?: string[];
+  openDispute?: boolean;
+  openDisputeIds?: string[];
+  validRejectionCount?: number;
+  approvalRequired?: boolean;
+  validApprovalCount?: number;
+  quorum?: number;
+  daysLate?: number;
+  completedAt?: string | null;
+  conditionsMet?: string[];
+  missingConditions?: string[];
+  issues?: string[];
+  notes?: string[];
+  warnings?: string[];
+}
+
+export interface EvaluationTrace {
+  rules: { ruleId: string; outcome: RuleOutcome }[];
+  variables: Record<string, string | boolean | null>;
+  penalty?: { exact: string };
+}
+
+export interface Evaluation {
+  evaluationId?: string;
+  persisted: boolean;
+  dryRun: boolean;
+  milestoneId: string;
+  contractId: string;
+  evaluatedAt: string;
+  decision: Decision;
+  paysOut: boolean;
+  reasonCode: string;
+  ruleId: string;
+  milestoneStatus: MilestoneStatus;
+  selection: Workflow.RuleSelection;
+  amounts: { plannedVnd: string; payableVnd: string; penaltyVnd: string };
+  confidence: { score: string; factors: string[] };
+  legalWarning?: boolean;
+  facts: EvaluationFacts;
+  trace: EvaluationTrace;
+  reproducibility: {
+    ruleSet: { id: string; version: string; sha256?: string };
+    factsSha256: string;
+    decisionSha256: string;
+    policy: { id: string; version: string; hash: string; switches: string[] };
+    engine: { specVersion: string; build: string };
+  };
+}
+
+export interface StoredRule {
+  rule_id: string;
+  priority: string;
+  condition_expression: string;
+  decision: Decision;
+  reason_code: string;
+  penalty_amount_formula: string;
+  payable_amount_formula: string;
+  release_rule_code: string;
+  active: "TRUE";
+}
+
+export interface RuleSetVersion {
+  id: string;
+  version: string;
+  status: "DRAFT" | "PUBLISHED";
+  sha256: string;
+  scopes: Record<string, { milestoneType: string; rules: StoredRule[] }>;
+  createdAt: string;
+  publishedAt: string | null;
+}

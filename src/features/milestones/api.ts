@@ -1,5 +1,24 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { platform } from "@/shared/api/platform";
+import type { Evaluation, EvaluationTrace, RuleSetVersion } from "./types";
+
+export const getLatestDecision = (milestoneId: string, signal?: AbortSignal) =>
+  platform.get<Evaluation>(
+    `/decisions/${encodeURIComponent(milestoneId)}`,
+    signal,
+  );
+
+export const getLatestDecisionTrace = (
+  milestoneId: string,
+  signal?: AbortSignal,
+) =>
+  platform.get<EvaluationTrace>(
+    `/decisions/${encodeURIComponent(milestoneId)}/trace`,
+    signal,
+  );
+
+export const listRuleSets = (signal?: AbortSignal) =>
+  platform.get<RuleSetVersion[]>("/rule-sets", signal);
 
 export interface Execution {
   id: string;
@@ -272,6 +291,8 @@ export const refreshWorkflow = async (client: QueryClient) => {
       "milestone-history",
       "execution-tasks",
       "pending-tasks",
+      "decision-latest",
+      "decision-trace",
       "milestone-disputes",
     ].map((key) => client.invalidateQueries({ queryKey: [key] })),
   );
