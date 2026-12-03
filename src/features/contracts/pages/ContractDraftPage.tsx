@@ -113,6 +113,8 @@ function ContractDraftPage() {
     setParams(id ? { draft: id, step: String(next) } : {});
   };
   /** A saved version: the screen and the list read it from now on. */
+  const openReview = (id: string) =>
+    void navigate(`/contracts/${encodeURIComponent(id)}`);
   const accept = (saved: Contract) => {
     queryClient.setQueryData(["contract", saved.id], saved);
     void queryClient.invalidateQueries({ queryKey: ["contracts"] });
@@ -198,9 +200,12 @@ function ContractDraftPage() {
         throw error;
       }
     },
+    // The last step: the drafter goes on to the contract, where it is sent for review
+    // (CodeCash went on to the next screen once the form was saved, too).
     onSuccess: (saved) => {
       accept(saved);
-      void message.success(t("draft.saved"));
+      void message.success(t("draft.savedToReview"));
+      openReview(saved.id);
     },
     onError: fail,
   });
@@ -340,18 +345,7 @@ function ContractDraftPage() {
               onSubmit={(rows, signers) =>
                 saveMembers.mutate({ rows, signers })
               }
-              footer={
-                <Button
-                  onClick={() =>
-                    navigate(
-                      `/contracts/${encodeURIComponent(contract.data!.id)}`,
-                    )
-                  }
-                  data-testid="draft-to-review"
-                >
-                  {t("draft.toReview")}
-                </Button>
-              }
+              onReview={() => openReview(contract.data!.id)}
             />
           ) : null}
         </Space>

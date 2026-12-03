@@ -384,6 +384,41 @@ describe("editing a saved draft", () => {
       { method: "PUT", version: 2 },
       { method: "PATCH", version: 3 },
     ]);
+    // The last step is done: the contract opens, ready to be sent for review.
+    expect(await screen.findByTestId("review-page")).toBeInTheDocument();
+  });
+
+  it("stays on the step when the service refuses the members", async () => {
+    serveTemplates();
+    serveContract(contract());
+    server.use(
+      http.put("*/api/v1/contracts/:id/members", () =>
+        fail(409, "VERSION_CONFLICT"),
+      ),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
+    await userEvent.setup().click(await screen.findByTestId("members-submit"));
+    expect(await screen.findByTestId("draft-error")).toBeInTheDocument();
+    expect(screen.queryByTestId("review-page")).not.toBeInTheDocument();
+  });
+
+  it("saves what changed before going on to the review", async () => {
+    serveTemplates();
+    serveContract(contract());
+    let saved = false;
+    server.use(
+      http.put("*/api/v1/contracts/:id/members", () => {
+        saved = true;
+        return ok(contract({ version: 3 }));
+      }),
+      http.patch("*/api/v1/contracts/:id", () => ok(contract({ version: 4 }))),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("member-add"));
+    await user.click(screen.getByTestId("draft-to-review"));
+    expect(await screen.findByTestId("review-page")).toBeInTheDocument();
+    expect(saved).toBe(true);
   });
 
   it("the last step leads to the review, where the draft is sent", async () => {

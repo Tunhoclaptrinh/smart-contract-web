@@ -420,10 +420,6 @@
   min-width: 0;
 }
 
-.thread {
-  padding: 16px 20px;
-}
-
 .duty {
   color: var(--color-text-muted);
   font-size: 13px;

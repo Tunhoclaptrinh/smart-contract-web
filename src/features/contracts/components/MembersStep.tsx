@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -56,9 +56,10 @@ interface Props {
   approvalPolicy?: ApprovalPolicy;
   problems: { members: Problems; signers: Problems };
   busy: boolean;
+  /** Saves the members and the signers; the page then opens the contract for review. */
   onSubmit: (rows: MemberRow[], signers: Signer[]) => void;
-  /** More actions beside the save button (leaving the wizard). */
-  footer?: ReactNode;
+  /** Opens the contract for review without saving: nothing on this step was changed. */
+  onReview?: () => void;
 }
 
 const PARTIES: Party[] = ["BUYER", "SUPPLIER"];
@@ -89,7 +90,7 @@ export function MembersStep({
   problems,
   busy,
   onSubmit,
-  footer,
+  onReview,
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
@@ -103,6 +104,10 @@ export function MembersStep({
   const [order, setOrder] = useState<Signer[]>(() =>
     fixed ? signersForRoles(roles, signers) : signers,
   );
+  // What the step showed when it opened: going on to the review saves only when it changed,
+  // so the people chosen here are never left behind.
+  const [opened] = useState(() => JSON.stringify([rows, order]));
+  const changed = JSON.stringify([rows, order]) !== opened;
 
   const memberProblem = (index: number, field: string) =>
     problems.members[index]?.[field];
@@ -433,7 +438,15 @@ export function MembersStep({
       />
 
       <Flex justify="flex-end" gap={8} wrap>
-        {footer}
+        {onReview ? (
+          <Button
+            disabled={busy}
+            onClick={() => (changed ? onSubmit(rows, order) : onReview())}
+            data-testid="draft-to-review"
+          >
+            {t("draft.toReview")}
+          </Button>
+        ) : null}
         <Button
           type="primary"
           loading={busy}

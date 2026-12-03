@@ -306,6 +306,41 @@ describe("the review thread", () => {
     expect(screen.getByText("Bạn")).toBeInTheDocument();
   });
 
+  it("opens from the round button in the corner, on any tab", async () => {
+    serve(contract(), [comment("Bên bán hỏi về MS2")]);
+    renderReview(buyer);
+    const user = userEvent.setup();
+    const dock = await screen.findByTestId("comment-dock");
+    expect(screen.queryByTestId("comment-window")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(dock.closest(".ant-badge")).toHaveTextContent("1"),
+    );
+    await user.click(dock);
+    expect(await screen.findByText("Bên bán hỏi về MS2")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("tab", { name: /Trao đổi/ }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("comment-close"));
+    expect(screen.queryByTestId("comment-window")).not.toBeInTheDocument();
+  });
+
+  it("Enter sends, Shift+Enter starts a new line", async () => {
+    const sent: string[] = [];
+    serve(contract());
+    server.use(
+      http.post("*/api/v1/contracts/:id/comments", async ({ request }) => {
+        const { text } = (await request.json()) as { text: string };
+        sent.push(text);
+        return ok(comment(text, "u-owner"), { status: 201 });
+      }),
+    );
+    renderReview(buyer, "?tab=comments");
+    const user = userEvent.setup();
+    const box = await screen.findByTestId("comment-text");
+    await user.type(box, "Dòng một{Shift>}{Enter}{/Shift}dòng hai{Enter}");
+    await waitFor(() => expect(sent).toEqual(["Dòng một\ndòng hai"]));
+  });
+
   it("a thread closed meanwhile reloads the contract", async () => {
     let reads = 0;
     server.use(
@@ -400,7 +435,6 @@ describe("laid out as CodeCash's contract detail", () => {
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
       "Tài liệu gốc",
       "Các mốc (1)",
-      "Trao đổi",
       "Hợp đồng thông minh",
       "Hồ sơ & sự kiện (0)",
       "Lịch sử trạng thái",

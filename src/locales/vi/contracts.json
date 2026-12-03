@@ -304,6 +304,7 @@
     "notEditable": "Hợp đồng {{code}} đang ở trạng thái “{{state}}”, không sửa điều khoản được nữa.",
     "conflict": "Bản nháp vừa được người khác sửa. Đã tải lại bản mới nhất, hãy kiểm tra rồi lưu lại.",
     "saved": "Đã lưu",
+    "savedToReview": "Đã lưu thành viên và người ký. Bước tiếp theo: gửi rà soát.",
     "created": "Đã tạo bản nháp {{code}}",
     "restored": "Đã khôi phục nội dung bạn nhập dở lần trước.",
     "discard": "Bỏ nội dung nhập dở",
@@ -487,10 +488,17 @@
     "comments": {
       "title": "Trao đổi",
       "empty": "Chưa có trao đổi. Ghi câu hỏi hoặc đề xuất về điều khoản ở đây.",
-      "placeholder": "Viết trao đổi cho bên kia",
+      "placeholder": "Nhắn cho bên kia về điều khoản…",
       "send": "Gửi",
       "closed": "Trao đổi đã đóng vì hợp đồng không còn ở giai đoạn thương lượng.",
-      "you": "Bạn"
+      "you": "Bạn",
+      "between": "Giữa {{buyer}} và {{supplier}}",
+      "today": "Hôm nay",
+      "hint": "Enter để gửi · Shift + Enter để xuống dòng",
+      "open": "Mở trao đổi với bên kia",
+      "close": "Đóng trao đổi",
+      "live": "Đang trao đổi",
+      "ended": "Đã đóng"
     },
     "notFound": "Không tìm thấy hợp đồng này, hoặc bạn không thuộc hợp đồng."
   },
@@ -713,8 +721,7 @@
       "amendments_one": "Phụ lục ({{count}})",
       "amendments_other": "Phụ lục ({{count}})",
       "liquidation": "Thanh lý",
-      "participants": "Người tham gia",
-      "comments": "Trao đổi"
+      "participants": "Người tham gia"
     },
     "actions": {
       "activity": "Nhật ký hoạt động",

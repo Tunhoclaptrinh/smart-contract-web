@@ -304,6 +304,7 @@
     "notEditable": "Contract {{code}} is “{{state}}”; its terms can no longer be changed.",
     "conflict": "Someone else just changed this draft. The latest version is loaded; check it and save again.",
     "saved": "Saved",
+    "savedToReview": "Members and signers saved. Next: send the draft for review.",
     "created": "Draft {{code}} created",
     "restored": "Restored what you were typing last time.",
     "discard": "Discard unsaved input",
@@ -487,10 +488,17 @@
     "comments": {
       "title": "Discussion",
       "empty": "No discussion yet. Ask a question or suggest a change to the terms here.",
-      "placeholder": "Write to the other party",
+      "placeholder": "Message the other party about the terms…",
       "send": "Send",
       "closed": "The discussion is closed: the contract is no longer being negotiated.",
-      "you": "You"
+      "you": "You",
+      "between": "Between {{buyer}} and {{supplier}}",
+      "today": "Today",
+      "hint": "Enter to send · Shift + Enter for a new line",
+      "open": "Open the chat with the other party",
+      "close": "Close the chat",
+      "live": "Open for messages",
+      "ended": "Closed"
     },
     "notFound": "This contract was not found, or you are not one of its members."
   },
@@ -713,8 +721,7 @@
       "amendments_one": "Amendments ({{count}})",
       "amendments_other": "Amendments ({{count}})",
       "liquidation": "Liquidation",
-      "participants": "Participants",
-      "comments": "Discussion"
+      "participants": "Participants"
     },
     "actions": {
       "activity": "Activity log",

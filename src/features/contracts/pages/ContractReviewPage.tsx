@@ -38,7 +38,7 @@ import { ToneTag } from "@/shared/ui/ToneTag";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { getContract, transitionContract } from "../api";
 import { AgreementStrip } from "../components/AgreementStrip";
-import { CommentThread } from "../components/CommentThread";
+import { CommentDock } from "../components/CommentDock";
 import { ContractDocumentLayout } from "../components/ContractDocumentLayout";
 import { ContractPreview } from "../components/ContractPreview";
 import { ReviewActions } from "../components/ReviewActions";
@@ -65,8 +65,6 @@ const STALE = new Set([
 const TABS = [
   "documents",
   "milestones",
-  // BTL: the parties' thread during review, beside the milestones so it never folds out of view.
-  "comments",
   "smart",
   "events",
   "history",
@@ -466,19 +464,19 @@ function ContractReviewPage() {
                 </div>
               </Panel>
             ) : null}
-            {tab === "comments" ? (
-              <Panel className={styles.thread}>
-                <CommentThread
-                  contractId={data.id}
-                  member={!!party}
-                  open={canComment(data.state)}
-                  userId={user.id}
-                  onLocked={() =>
-                    void queryClient.invalidateQueries({ queryKey: key })
-                  }
-                />
-              </Panel>
-            ) : null}
+            {/* BTL: the parties' thread, a chat in the corner on every tab (CodeCash had none). */}
+            <CommentDock
+              key={data.id}
+              contractId={data.id}
+              initiallyOpen={requested === "comments"}
+              party={party}
+              open={canComment(data.state)}
+              userId={user.id}
+              between={{ buyer: names.buyer, supplier: names.supplier }}
+              onLocked={() =>
+                void queryClient.invalidateQueries({ queryKey: key })
+              }
+            />
           </>
         )}
       </PageContainer>
