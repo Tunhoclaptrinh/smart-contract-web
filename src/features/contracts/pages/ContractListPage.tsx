@@ -346,19 +346,20 @@ function ContractListPage() {
           columnSettings={{ storageKey: "contracts" }}
           hideCard
           rowKey="id"
-          scroll={{ x: 1060 }}
+          // Every column fits a 1280 px screen beside the menu, the full VND amount included.
+          scroll={{ x: 950 }}
           columns={columns.map((column) => ({
             ...column,
             width:
               (
                 {
                   contract: 250,
-                  buyer: 160,
-                  supplier: 160,
-                  valueVnd: 150,
-                  progress: 150,
-                  status: 170,
-                  nextDue: 170,
+                  buyer: 125,
+                  supplier: 125,
+                  valueVnd: 130,
+                  progress: 100,
+                  status: 115,
+                  nextDue: 125,
                 } as Record<string, number>
               )[String(column.key)] ?? 200,
           }))}
