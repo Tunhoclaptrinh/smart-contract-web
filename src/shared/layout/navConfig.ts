@@ -190,10 +190,10 @@ export const navByRole = Object.fromEntries(
 ) as Record<Role, NavSection[]>;
 
 /**
- * The permission each screen needs (packages/contracts/permissions.json). A path with no entry
- * is open to every signed-in user; the API still checks every call.
+ * The permission each screen needs, read from the effective permission matrix.
+ * Null explicitly marks authenticated-only pages; the API still checks every call.
  */
-export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
+export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/tasks", "tasks:read"],
   ["/approvals", "payments:transfer"],
   ["/activity-log", "audit-entries:read"],
@@ -204,8 +204,14 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/integrity", "audit-entries:verify"],
   ["/exceptions", "exceptions:read"],
   ["/audit/dlq", "dlq:manage"],
+  ["/audit/notifications", null],
+  ["/execution/contracts/:contractId", "contracts:read"],
   ["/execution/contracts", "contracts:read"],
+  ["/submissions/:contractId/:no", "contracts:read"],
+  ["/submissions/:milestoneId", "contracts:read"],
   ["/submissions", "contracts:read"],
+  ["/approvals/:contractId?/:milestoneNo?", "payments:transfer"],
+  ["/verify/:contractId", "signing:verify"],
   ["/verify", "signing:verify"],
   ["/device", "signing:sign"],
   ["/contracts/new", "contracts:draft-write"],
@@ -214,13 +220,22 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/contracts/:contractId/signing", "signing:verify"],
   ["/contracts/:contractId/milestones/:no/dispute", "disputes:read"],
   ["/contracts/:contractId/milestones/:milestoneNo/decision", "contracts:read"],
-  ["/approvals", "contracts:read"],
+  ["/contracts/:id/digitize", "contracts:digitize"],
+  ["/contracts/:id", "contracts:read"],
   ["/contracts", "contracts:read"],
   ["/account/invite", "users:create"],
   ...PLATFORM_RESOURCES.map((name): [string, string] => [
     `/platform/${name}`,
     `${name}:read`,
   ]),
+  ["/platform/:resource?", null],
+  ["/account/password", null],
+  ["/account", null],
+  ["/dashboard", null],
+  ["/home", null],
+  ["/guide/:topic?", null],
+  ["/", null],
+  ["*", null],
 ];
 
 /** Whether the signed-in user may open a screen: the first (most specific) matching entry decides. */
@@ -228,7 +243,7 @@ export function routeAllowed(path: string, permissions: readonly string[]) {
   const entry = ROUTE_PERMISSIONS.find(([prefix]) =>
     matchPath({ path: prefix, end: false }, path),
   );
-  return !entry || permissions.includes(entry[1]);
+  return !entry || entry[1] === null || permissions.includes(entry[1]);
 }
 
 /** Collect every registered screen; role-specific registration must not override live grants. */
