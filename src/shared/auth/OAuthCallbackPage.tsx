@@ -119,7 +119,7 @@ export default function OAuthCallbackPage() {
 
   if (localError) {
     return (
-      <AuthShell title={t("auth.sso.callbackTitle")} error={localError}>
+      <AuthShell title={t("auth.sso.failedTitle")} error={localError}>
         <Button
           type="primary"
           block

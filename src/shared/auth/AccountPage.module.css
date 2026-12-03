@@ -1,8 +1,92 @@
-.grid {
-  display: grid;
-  gap: 16px;
-  max-width: 760px;
+/* Signed-in account pages (account, change password, invite): sections on the page surface,
+   one divider between them, no card inside the card. */
+.sections {
+  display: flex;
+  flex-direction: column;
 }
+
+.section + .section,
+.profile + .section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-divider, #eef0f4);
+}
+
+.sectionHead {
+  margin-bottom: 16px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.sectionNote {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+/* A form keeps one comfortable reading width on every account page. */
+.form {
+  max-width: 560px;
+}
+
+.note {
+  margin-bottom: 20px;
+}
+
+/* Account header */
+
+.profile {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.avatar {
+  flex: none;
+  background: var(--color-primary, #2563eb) !important;
+  font-size: 20px !important;
+  font-weight: 700;
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.sessionTag {
+  margin: 0;
+}
+
+.facts :global(.ant-descriptions-item) {
+  padding-bottom: 4px !important;
+}
+
+.profileActions {
+  flex: none;
+}
+
+/* Linked accounts */
 
 .providerList {
   display: flex;
@@ -15,7 +99,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 14px 16px;
   border: 1px solid var(--border-subtle, #e5e7eb);
   border-radius: 10px;
   background: var(--bg-surface-card, #fff);
@@ -29,8 +113,15 @@
 }
 
 .providerIcon {
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-surface-alt, #f5f7fb);
+  font-size: 18px;
 }
 
 .providerMeta {
@@ -56,12 +147,21 @@
 }
 
 .actionButton {
-  min-height: 40px;
+  min-height: 36px;
 }
 
 .actionButton:focus-visible {
   outline: 2px solid var(--brand-500, #1677ff);
   outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .profile {
+    flex-wrap: wrap;
+  }
+  .profileActions {
+    width: 100%;
+  }
 }
 
 @media (max-width: 520px) {
