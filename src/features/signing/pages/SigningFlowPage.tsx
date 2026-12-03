@@ -19,6 +19,7 @@ import {
 } from "../api";
 import { ContractSideLayout } from "../components/ContractSideLayout";
 import { WizardStepper } from "../components/WizardStepper";
+import { signerDisplayName } from "../lib/signer-display-name";
 import { cx } from "../lib/helpers";
 import { toneClass } from "../lib/tone";
 import type { SigningScreenOverview, SignStepView } from "../types";
@@ -59,7 +60,20 @@ function SigningFlowScreen() {
       ]}
     >
       {overview.data ? (
-        <Flow contractId={contractId} overview={overview.data} />
+        <Flow
+          contractId={contractId}
+          overview={{
+            ...overview.data,
+            steps: overview.data.steps.map((step) => ({
+              ...step,
+              signerName: signerDisplayName(
+                step,
+                user,
+                t("btl.signerNameUnavailable"),
+              ),
+            })),
+          }}
+        />
       ) : (
         <PageState
           kind={overview.isError ? "error" : "loading"}

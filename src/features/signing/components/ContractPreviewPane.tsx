@@ -12,6 +12,7 @@ import { useCurrentUser } from "@/shared/auth/session";
 import { formatDateTime } from "@/shared/lib/format";
 import { PendingSignatureSlot, SignedMark } from "./DemoSignatureMarks";
 import { PdfPageImage } from "./PdfPageImage";
+import { signerDisplayName } from "../lib/signer-display-name";
 
 /** Response of GET /contract-files/:code/view. */
 interface ContractView {
@@ -76,7 +77,11 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
                   ...slot,
                   stepNo: step.stepNo,
                   party: step.party,
-                  signerName: step.signerName,
+                  signerName: signerDisplayName(
+                    step,
+                    user,
+                    ts("btl.signerNameUnavailable"),
+                  ),
                   organizationName: step.organizationName,
                   status: step.status,
                   signedAt: step.signedAt,

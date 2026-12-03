@@ -25,6 +25,7 @@ import { SignaturePlacementPreview } from "../components/SignaturePlacementPrevi
 import { SigningSubject } from "../components/SigningSubject";
 import { cx } from "../lib/helpers";
 import { SIGN_METHODS } from "../lib/methods";
+import { signerDisplayName } from "../lib/signer-display-name";
 import type {
   SigningRequest,
   SigningScreenOverview,
@@ -62,7 +63,17 @@ function SigningMethodPage() {
         <MethodSelection
           contractId={contractId}
           stepNo={stepNo}
-          overview={overview.data}
+          overview={{
+            ...overview.data,
+            steps: overview.data.steps.map((step) => ({
+              ...step,
+              signerName: signerDisplayName(
+                step,
+                user,
+                t("btl.signerNameUnavailable"),
+              ),
+            })),
+          }}
           userId={user.id}
         />
       ) : (

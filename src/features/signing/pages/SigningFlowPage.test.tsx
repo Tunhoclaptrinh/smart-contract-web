@@ -87,6 +87,31 @@ const sessionPayload = (overrides?: {
 });
 
 describe("SigningFlowPage", () => {
+  it("shows the account name instead of a signer ID and keeps the signing order", async () => {
+    const payload = sessionPayload();
+    payload.steps[0].signerName = "u-owner";
+    server.use(
+      http.get("*/api/v1/signing-sessions/:id", () => ok(payload)),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({ id: "c-1", state: "SIGNING", valueVnd: "1500000000" }),
+      ),
+      http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
+    );
+    renderFlow(
+      testUser({
+        id: "u-owner",
+        displayName: "Chu Văn An",
+        permissions: VERIFY_SIGN,
+      }),
+    );
+    expect(await screen.findByText(/Bên mua.*Chu Văn An/)).toBeInTheDocument();
+    expect(screen.queryByText(/u-owner/)).not.toBeInTheDocument();
+    expect(screen.getByTestId("flow-sign-now")).toHaveAttribute(
+      "href",
+      "/contracts/c-1/signing/1",
+    );
+    expect(payload.steps[0].signerUserId).toBe("u-owner");
+  });
   it("renders permission guard if user lacks signing:verify", () => {
     renderFlow(testUser({ permissions: ["contracts:read"] }));
     expect(screen.queryByTestId("flow-sign-now")).toBeNull();
