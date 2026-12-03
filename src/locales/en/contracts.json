@@ -833,5 +833,15 @@
       "noFile": "No original file yet. Below is the text built from the terms entered.",
       "attach": "Upload the contract file"
     }
+  },
+  "wizard": {
+    "steps": {
+      "UPLOAD": "Upload",
+      "SIGN_POSITIONS": "Signature positions",
+      "REVIEW": "Clause review",
+      "SIGN": "Sign",
+      "EFFECTIVE": "In force"
+    },
+    "label": "Steps to put the contract into force"
   }
 }

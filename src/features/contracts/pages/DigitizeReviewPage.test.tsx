@@ -258,4 +258,13 @@ describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
       within(document.body).queryByTestId("digitization-milestones"),
     ).toBeNull();
   });
+
+  it("keeps CodeCash's guide button and the contract's steps at the clause review", async () => {
+    serve(contract());
+    renderPage();
+    expect(await screen.findByTestId("wizard-steps")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Hướng dẫn/ }),
+    ).toBeInTheDocument();
+  });
 });

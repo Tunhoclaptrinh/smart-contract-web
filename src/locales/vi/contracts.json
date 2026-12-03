@@ -833,5 +833,15 @@
       "noFile": "Hợp đồng chưa có tệp gốc. Bên dưới là văn bản dựng từ điều khoản đã nhập.",
       "attach": "Tải tệp hợp đồng lên"
     }
+  },
+  "wizard": {
+    "steps": {
+      "UPLOAD": "Tải lên",
+      "SIGN_POSITIONS": "Vị trí ký",
+      "REVIEW": "Rà soát điều khoản",
+      "SIGN": "Ký số",
+      "EFFECTIVE": "Có hiệu lực"
+    },
+    "label": "Các bước đưa hợp đồng vào hiệu lực"
   }
 }
