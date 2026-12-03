@@ -51,6 +51,7 @@ const registeredPaths = (routes: RouteObject[]): string[] =>
 const MENU = [
   ["/dashboard", null, "dashboard:title"],
   ["/contracts", "contracts:read", "common:nav.contracts"],
+  ["/signing", "signing:verify", "signing:nav.signing"],
   ["/verify", "signing:verify", "common:nav.verify"],
   ["/execution/contracts", "contracts:read", "common:nav.execution"],
   ["/tasks", "tasks:read", "common:nav.tasks"],

@@ -1,3 +1,4 @@
+import { demoContractTitle } from "../lib/demo-contract-title";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -173,7 +174,9 @@ function ContractReviewPage() {
       breadcrumb={[
         { label: t("breadcrumb.contracts"), to: "/contracts" },
         {
-          label: data ? `${data.code} · ${data.title}` : t("breadcrumb.review"),
+          label: data
+            ? `${data.code} · ${demoContractTitle(data.title, data.id)}`
+            : t("breadcrumb.review"),
         },
       ]}
       tags={

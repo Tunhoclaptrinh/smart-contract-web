@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Alert, Button, Card, Form, Input } from "antd";
+import { Alert, Button, Form, Input } from "antd";
 import { useTranslation } from "react-i18next";
 import { changePassword } from "../api/auth.api";
 import { AppPage } from "../layout/AppPage";
 import { NewPasswordFields, authErrorText, errorCode } from "./AuthShell";
 import { useSession } from "./session";
+import styles from "./AccountPage.module.css";
 
 /** The signed-in user changes its own password; other sessions end, this one goes on. */
 export default function ChangePasswordPage() {
@@ -21,15 +22,15 @@ export default function ChangePasswordPage() {
   return (
     <AppPage
       breadcrumb={[
-        { label: t("auth.account") },
+        { label: t("auth.account"), to: "/account" },
         { label: t("auth.change.title") },
       ]}
     >
-      <Card style={{ maxWidth: 520 }}>
+      <div className={styles.form}>
         <Alert
           type="info"
           showIcon
-          style={{ marginBottom: 16 }}
+          className={styles.note}
           title={t("auth.change.note")}
         />
         {error ? (
@@ -97,7 +98,7 @@ export default function ChangePasswordPage() {
             {t("auth.change.submit")}
           </Button>
         </Form>
-      </Card>
+      </div>
     </AppPage>
   );
 }

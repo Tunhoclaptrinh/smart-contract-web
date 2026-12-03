@@ -10,10 +10,11 @@
     "disputeFlag": "Có tranh chấp",
     "tiles": {
       "YOUR_TURN": "Đến lượt tôi",
-      "PENDING_CONDITIONS": "Đang chờ điều kiện",
-      "NEEDS_REVIEW": "Có mốc bị từ chối",
-      "AWAITING_SIGNATURE": "Nháp và đang ký",
-      "ALL_MILESTONES_ELIGIBLE": "Mọi mốc đủ điều kiện"
+      "DRAFT": "Bản nháp",
+      "IN_REVIEW": "Đang rà soát",
+      "CHANGES_REQUESTED": "Cần sửa",
+      "AGREED": "Đã thống nhất",
+      "ACTIVE": "Có hiệu lực"
     },
     "filters": {
       "searchPlaceholder": "Tìm theo mã, tên hợp đồng, bên mua, nhà cung cấp (không cần dấu)",
@@ -45,7 +46,8 @@
       "hold_other": "{{count}} giữ",
       "penalty_one": "{{count}} phạt",
       "penalty_other": "{{count}} phạt",
-      "none": "Chưa có mốc"
+      "none": "Chưa có mốc",
+      "noExecution": "Chưa có số liệu thực hiện"
     },
     "waiting": {
       "you": "Bạn:",
@@ -104,7 +106,10 @@
       "cancelled": "Đã hủy luồng ký, hợp đồng về bản nháp",
       "openPage": "Mở trang chi tiết",
       "paymentTerms": "Thời hạn thanh toán",
-      "paymentValue": "{{days}} ngày sau khi hoàn thành · lãi chậm trả {{rate}}%/năm"
+      "paymentValue": "{{days}} ngày sau khi hoàn thành · lãi chậm trả {{rate}}%/năm",
+      "noExecution": "Chưa thực hiện",
+      "noExecutionHint": "Số liệu chi trả (đủ điều kiện, tạm giữ, đã chuyển) có khi hợp đồng đi vào thực hiện; bên thực hiện cập nhật sau khi ký.",
+      "cancelUnavailable": "Chưa hỗ trợ hủy luồng ký: dịch vụ ký chưa có thao tác này."
     },
     "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát.",
     "newDraft": "Soạn hợp đồng"

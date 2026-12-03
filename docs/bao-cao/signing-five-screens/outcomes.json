@@ -1,0 +1,27 @@
+{
+  "contractId": "B010-2026-0019",
+  "state": "ACTIVE",
+  "sessionId": "d06c1f34-05ab-46f1-87ab-56cfe369ae4e",
+  "sessionStatus": "COMPLETED",
+  "steps": [
+    {
+      "stepNo": 1,
+      "status": "SIGNED"
+    },
+    {
+      "stepNo": 2,
+      "status": "SIGNED"
+    }
+  ],
+  "verificationStatus": "VERIFIED",
+  "certificateStatus": "NOT_CHECKED",
+  "mode": "SIMULATED",
+  "contentIntact": true,
+  "cryptographicChecks": [true, true],
+  "documentId": "c71d14cd-f56a-4542-8e5e-bc761270f067",
+  "pdfBytes": 118005,
+  "sha256": "7d6f65278aae8f9b03752fc01431fdd1104d6d5a8a8c4f4cb42b3dfa2aa1d3ff",
+  "hashMatches": true,
+  "publicStatus": "VALID",
+  "unknownStatus": "UNKNOWN"
+}

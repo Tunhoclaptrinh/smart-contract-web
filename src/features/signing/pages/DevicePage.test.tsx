@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { http, ok, server } from "@/test/server";
 import { screen } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
 import { renderWithApp, testUser } from "@/test/render";
@@ -54,7 +55,8 @@ describe("DevicePage & DevicePanel", () => {
     expect(screen.queryByTestId("device-disabled")).toBeNull();
   });
 
-  it("shows clean unavailable state when remote device gateway is disabled", async () => {
+  it("uses the contract challenge inbox when the standalone device gateway is disabled", async () => {
+    server.use(http.get("*/api/v1/signing-sessions", () => ok([])));
     renderWithApp(
       <Routes>
         <Route path="/device" element={<DevicePage />} />
@@ -62,8 +64,7 @@ describe("DevicePage & DevicePanel", () => {
       { user: signer, path: "/device" },
     );
 
-    expect(await screen.findByTestId("device-disabled")).toBeTruthy();
-    expect(screen.getByText("Thiết bị ký từ xa chưa khả dụng")).toBeTruthy();
+    expect(await screen.findByTestId("device-idle")).toBeTruthy();
   });
 
   it("renders DevicePanel idle view with certificate info when device is connected", () => {
