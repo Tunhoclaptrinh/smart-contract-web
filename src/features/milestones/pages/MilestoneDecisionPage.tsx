@@ -1,19 +1,17 @@
-import { GuideButton } from "../components/GuideButton";
-import { formatMoney } from "@/shared/lib/format";
-import { withPermission } from "@/shared/auth/Can";
-import { capabilities } from "../legacyApi";
-import { UnavailableWorkflow } from "../components/UnavailableWorkflow";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App as AntApp, Space } from "antd";
+import { useQuery } from "@tanstack/react-query";
+import { Alert, Button, Space } from "antd";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
-import type { MilestoneDetail } from "../types";
-import { getMilestoneDetail, transferToAccounting } from "../legacyApi";
+import { Link, useParams } from "react-router-dom";
+import { withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
-import { formatDecimalString } from "@/shared/lib/format";
-import { PageState } from "@/shared/ui/PageState";
-import { ContractSideLayout } from "../components/ContractSideLayout";
 import { SideCard } from "@/shared/ui/SidePanel";
+import {
+  getLatestDecisionTrace,
+  listRuleSets,
+  milestoneActionPath,
+} from "../api";
+import { GuideButton } from "../components/GuideButton";
+import { ContractSideLayout } from "../components/ContractSideLayout";
 import { AcceptancePanel } from "../components/AcceptancePanel";
 import { AmountsPanel } from "../components/AmountsPanel";
 import { ConditionsPanel } from "../components/ConditionsPanel";
@@ -23,144 +21,207 @@ import {
 } from "../components/DecisionBanner";
 import { DecisionTrace } from "../components/DecisionTrace";
 import { RulesPanel } from "../components/RulesPanel";
-import { useApiErrorMessage } from "../hooks/useApiErrorMessage";
 import { PaymentInstructionPanel } from "../components/PaymentInstructionPanel";
-import { PendingPanel } from "../components/PendingItems";
-import { WorkflowJourney as MilestoneJourney } from "../components/WorkflowJourney";
+import { UnavailablePanel } from "../components/UnavailablePanel";
+import { MilestoneJourney } from "../components/MilestoneJourney";
+import { DecisionReadState } from "../components/DecisionReadState";
+import { useLatestDecision } from "../hooks/useLatestDecision";
+import { useMilestoneRef } from "../hooks/useMilestoneRef";
+import { traceMatchesEvaluation } from "../lib/decision";
 
-/** Milestone decision with its full trace: rule, facts, events, amounts and status history (spec 14.5). */
+/** The restored read-only decision frame uses execution IDs without inventing a mapping. */
 function MilestoneDecisionPage() {
   const { t } = useTranslation("milestones");
-  const { t: td } = useTranslation("domain");
   const params = useParams();
   const contractId = params.contractId ?? "";
   const sequence = Number(params.milestoneNo);
-  const view = useQuery({
-    queryKey: ["milestones", "decision", contractId, sequence],
-    queryFn: () => getMilestoneDetail(contractId, sequence),
-    enabled: capabilities.decisionDetail,
+  const reference = useMilestoneRef(contractId, sequence);
+  const decision = useLatestDecision(reference.milestoneId);
+  const evaluation = decision.data ?? undefined;
+  const trace = useQuery({
+    queryKey: [
+      "decision-trace",
+      reference.milestoneId,
+      evaluation?.evaluationId,
+    ],
+    queryFn: ({ signal }) =>
+      getLatestDecisionTrace(reference.milestoneId!, signal),
+    enabled: decision.permitted && !!evaluation,
+    retry: false,
   });
-  const data = view.data;
-  if (!capabilities.decisionDetail)
-    return (
-      <UnavailableWorkflow
-        contractId={contractId}
-        sequence={sequence}
-        mode="decision"
-      />
-    );
+  const catalog = useQuery({
+    queryKey: ["decision-rule-sets"],
+    queryFn: ({ signal }) => listRuleSets(signal),
+    enabled: decision.permitted && !!evaluation,
+    retry: false,
+    staleTime: 30_000,
+  });
+  const consistent =
+    evaluation && trace.data && traceMatchesEvaluation(trace.data, evaluation);
+  const currentTrace = consistent ? trace.data : undefined;
+  const refresh = () => {
+    if (!decision.permitted) return;
+    void decision.refetch();
+    void trace.refetch();
+  };
+  const state = (
+    <DecisionReadState
+      denied={!decision.permitted}
+      pending={
+        reference.execution.isPending ||
+        (!!reference.milestoneId && decision.isPending)
+      }
+      error={reference.execution.error ?? decision.error}
+      empty={decision.isSuccess && decision.data === null}
+      retry={
+        reference.execution.isError
+          ? () => void reference.execution.refetch()
+          : decision.permitted
+            ? () => void decision.refetch()
+            : undefined
+      }
+    />
+  );
+  const placeholder = (
+    <span>
+      {decision.isSuccess && decision.data === null
+        ? t("liveDecision.notEvaluated")
+        : t("liveDecision.missingValue")}
+    </span>
+  );
   return (
     <AppPage
       extra={<GuideButton topic="tasks" />}
-      active="contracts"
+      active="execution"
       breadcrumb={[
-        { label: contractId, to: `/contracts/${contractId}` },
         {
-          label: data
+          label: contractId,
+          to: `/execution/contracts/${encodeURIComponent(contractId)}`,
+        },
+        {
+          label: reference.milestone
             ? t("decision.breadcrumb", {
                 no: sequence,
-                name: td(`milestoneType.${data.milestone.type}`),
+                name: reference.milestone.name,
               })
             : String(sequence),
         },
       ]}
     >
-      {view.isPending ? <PageState kind="loading" /> : null}
-      {view.isError ? (
-        <PageState kind="error" onRetry={() => void view.refetch()} />
-      ) : null}
-      {data ? <DecisionContent data={data} /> : null}
+      <ContractSideLayout
+        contractId={contractId}
+        nav={
+          reference.milestone ? (
+            <MilestoneJourney
+              milestone={reference.milestone}
+              evaluation={evaluation}
+              current="decision"
+            />
+          ) : undefined
+        }
+      >
+        <Space direction="vertical" size={12} style={{ width: "100%" }}>
+          <PaymentInstructionPanel />
+          <SideCard>
+            {state}
+            {reference.settled &&
+            !reference.milestone &&
+            !reference.execution.isError ? (
+              <Alert type="info" title={t("liveDecision.milestoneMissing")} />
+            ) : null}
+            {evaluation && reference.milestone ? (
+              <DecisionBanner
+                evaluation={evaluation}
+                milestone={reference.milestone}
+              />
+            ) : null}
+            {evaluation?.facts.issues?.length ||
+            evaluation?.facts.notes?.length ? (
+              <Alert
+                type="warning"
+                showIcon
+                title={t("decision.issues")}
+                description={[
+                  ...(evaluation.facts.issues ?? []),
+                  ...(evaluation.facts.notes ?? []),
+                ].join(" · ")}
+              />
+            ) : null}
+            <UnavailablePanel
+              titleKey="restore.pending"
+              featureKey="decisionPending"
+            />
+            <AcceptancePanel />
+            <ConditionsPanel
+              evaluation={evaluation}
+              items={reference.milestone?.pending}
+              placeholder={placeholder}
+            />
+            {evaluation ? (
+              <DecisionReadState error={trace.error} retry={refresh} />
+            ) : null}
+            <AmountsPanel
+              evaluation={evaluation}
+              trace={currentTrace}
+              milestone={reference.milestone}
+              placeholder={placeholder}
+            />
+            {evaluation ? (
+              <DecisionReadState
+                error={catalog.error}
+                retry={() => {
+                  if (decision.permitted) void catalog.refetch();
+                }}
+              />
+            ) : null}
+            <RulesPanel
+              evaluation={evaluation}
+              trace={currentTrace}
+              versions={catalog.data}
+              placeholder={placeholder}
+            />
+            {evaluation ? <DecisionTechnical evaluation={evaluation} /> : null}
+          </SideCard>
+          {reference.milestone ? (
+            <Link to={milestoneActionPath(reference.milestone.id)}>
+              {t("execution:openWorkspace")}
+            </Link>
+          ) : null}
+          <DecisionTrace
+            contractId={contractId}
+            sequence={sequence}
+            milestoneId={reference.milestoneId}
+            evaluation={evaluation}
+            trace={currentTrace}
+            state={
+              !evaluation ? (
+                state
+              ) : (
+                <>
+                  <DecisionReadState
+                    error={trace.error}
+                    pending={!!evaluation && trace.isPending}
+                    retry={refresh}
+                  />
+                  {trace.data && evaluation && !consistent ? (
+                    <Alert
+                      type="warning"
+                      showIcon
+                      title={t("liveDecision.changed")}
+                      action={
+                        <Button onClick={refresh}>
+                          {t("common:common.retry")}
+                        </Button>
+                      }
+                    />
+                  ) : null}
+                </>
+              )
+            }
+          />
+        </Space>
+      </ContractSideLayout>
     </AppPage>
-  );
-}
-
-function DecisionContent({ data }: { data: MilestoneDetail }) {
-  const { t } = useTranslation("milestones");
-  const { t: td } = useTranslation("domain");
-  const { message, modal } = AntApp.useApp();
-  const queryClient = useQueryClient();
-  const { contract, milestone, evaluation, money } = data;
-  const refresh = () =>
-    queryClient.invalidateQueries({ queryKey: ["milestones"] });
-  const failed = useApiErrorMessage();
-  const transfer = useMutation({
-    mutationFn: () =>
-      transferToAccounting({
-        contractId: contract.id,
-        sequence: milestone.sequence,
-      }),
-    onSuccess: async () => {
-      message.success(t("decision.transferred"));
-      await refresh();
-    },
-    onError: failed,
-  });
-  // Approving the instruction sends money to the gateway: restate what leaves, from whom, to whom.
-  const confirmTransfer = () => {
-    const instruction = data.instruction;
-    void modal.confirm({
-      title: t("decision.transferConfirm.title"),
-      content: instruction
-        ? t("decision.transferConfirm.body", {
-            no: milestone.sequence,
-            decision: td(`decision.${instruction.decision}`),
-            amount: formatDecimalString(
-              instruction.totalVnd ?? instruction.amountVnd,
-            ),
-            payer: instruction.payer.name,
-            payee: instruction.payee.name,
-          })
-        : t("decision.transferConfirm.bodyShort", {
-            no: milestone.sequence,
-            amount: formatMoney(evaluation.payableVnd, "full"),
-          }),
-      okText: t("decision.transferConfirm.submit"),
-      cancelText: t("decision.transferConfirm.cancel"),
-      // A failed send is reported by the mutation itself; the dialog closes either way.
-      onOk: () => transfer.mutateAsync().catch(() => undefined),
-    });
-  };
-
-  return (
-    <ContractSideLayout
-      contractId={contract.id}
-      nav={
-        <MilestoneJourney
-          contractId={contract.id}
-          sequence={milestone.sequence}
-          current="decision"
-        />
-      }
-    >
-      <Space direction="vertical" size={12} style={{ width: "100%" }}>
-        <PaymentInstructionPanel data={data} />
-        {evaluation.issues.length || evaluation.notes.length ? (
-          <Alert
-            type="warning"
-            showIcon
-            title={t("decision.issues")}
-            description={[...evaluation.issues, ...evaluation.notes].join(
-              " · ",
-            )}
-          />
-        ) : null}
-
-        <SideCard>
-          <DecisionBanner
-            data={data}
-            transferring={transfer.isPending}
-            onTransfer={confirmTransfer}
-          />
-          <PendingPanel data={data} onTransfer={confirmTransfer} />
-          <AcceptancePanel data={data} onChanged={refresh} />
-          <ConditionsPanel data={data} />
-          <AmountsPanel money={money} />
-          <RulesPanel data={data} />
-          <DecisionTechnical data={data} />
-        </SideCard>
-        <DecisionTrace data={data} onChanged={refresh} />
-      </Space>
-    </ContractSideLayout>
   );
 }
 

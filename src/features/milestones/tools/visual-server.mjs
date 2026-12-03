@@ -160,8 +160,67 @@ const REVIEW_CONTRACT = {
   createdAt: "2026-11-28T10:00:00.000Z",
 };
 
+// Optional handwritten decision fixtures are exclusively for visual checks, never a backend E2E.
+const decisionLive = process.env.DECISION_LIVE === "1";
+const decision = JSON.parse(
+  await readFile(
+    resolve(ROOT, "src/features/milestones/test/decision-fixture.json"),
+    "utf8",
+  ),
+);
+if (decisionLive) {
+  FIXTURE_USER.permissions.push("engine:read");
+  decision.reproducibility.ruleSet.id = "R_GOODS_STD";
+  decision.ruleId = "R_GOODS_STD:DELIVERY:B70";
+  decision.trace.rules[0].ruleId = decision.ruleId;
+  decision.facts.conditionsMet = ["EVENT:DELIVERY", "NO_OPEN_DISPUTE"];
+  decision.facts.evidence = ["e-1"];
+  decision.milestoneId = "m-1";
+  decision.contractId = "c-1";
+  decision.amounts = {
+    plannedVnd: "1250500001",
+    payableVnd: "1250500001",
+    penaltyVnd: "0",
+  };
+  decision.trace.variables.planned_payment_vnd_mn = "1250500001";
+  EXECUTION.valueVnd = "1250500001";
+  MILESTONE.plannedVnd = "1250500001";
+}
+const decisionRules = [
+  {
+    ...decision.reproducibility.ruleSet,
+    status: "PUBLISHED",
+    createdAt: decision.evaluatedAt,
+    publishedAt: decision.evaluatedAt,
+    scopes: {
+      DELIVERY: {
+        milestoneType: "DELIVERY",
+        rules: [
+          {
+            rule_id: decision.ruleId,
+            priority: "70",
+            condition_expression: "all_required_conditions_met == TRUE",
+            decision: decision.decision,
+            reason_code: decision.reasonCode,
+            penalty_amount_formula: "0",
+            payable_amount_formula: "planned_payment_vnd_mn",
+            release_rule_code: "DELIVERY",
+            active: "TRUE",
+          },
+        ],
+      },
+    },
+  },
+];
+
 function apiStub(urlPath) {
   const path = urlPath.replace(/^\/api\/v1/, "").split("?")[0];
+  if (decisionLive && path === "/decisions/m-1")
+    return { success: true, data: decision };
+  if (decisionLive && path === "/decisions/m-1/trace")
+    return { success: true, data: decision.trace };
+  if (decisionLive && path === "/rule-sets")
+    return { success: true, data: decisionRules };
   if (path === "/auth/me") return { success: true, data: FIXTURE_USER };
   if (path === "/permissions/effective")
     return {

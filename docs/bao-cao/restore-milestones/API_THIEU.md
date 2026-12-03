@@ -4,7 +4,7 @@ Dùng thật: GET /executions/:contractId, GET /contracts/:id, GET /milestones/:
 
 Các khoản thiếu sau được giữ UI + thông báo chưa khả dụng:
 
-- Read model MilestoneDetail: evaluation đã lưu, rule results, rule version/digest, variables, evidence classification, status changes, responsible people, vote preview. Decision mới công bố POST /evaluations; không gửi POST để giả thành màn đọc.
+- Các phần chưa đủ của read model MilestoneDetail: hồ sơ sự kiện đã phân loại, status changes, responsible people, vote preview. Evaluation đã lưu, rule outcomes, rule version/digest và variables đã được mở bằng API decision thật. Decision đã có GET /decisions/:milestoneId, /trace và GET /rule-sets. Nhánh decision-live nối các phần này; xem [báo cáo decision-live](../decision-live/README.md). Web vẫn không gửi POST để giả thành màn đọc.
 - Replay/timeline evaluations, verification bundle của engine. Không có GET tương ứng để kiểm lại lịch sử/decision bundle.
 - ApprovalView/vote preview, payment instruction và retry delivery. Payment có GET/POST /payment-orders nhưng response không thay thế được ApprovalView/PaymentInstruction cũ; POST approvals/rejections trong workspace hiện tại giữ nguyên.
 - API proposal/decision/withdrawal/list cho amendments, liquidation, acceptance requests; contract notices/canPropose flags.
