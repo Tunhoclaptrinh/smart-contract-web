@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Button, Space } from "antd";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { SideCard, SideSection } from "@/shared/ui/SidePanel";
@@ -20,10 +20,22 @@ import {
   DecisionTechnical,
 } from "../components/DecisionBanner";
 import { DecisionTrace } from "../components/DecisionTrace";
+import { ExceptionPanel } from "../components/ExceptionPanel";
 import { RulesPanel } from "../components/RulesPanel";
 import { PaymentInstructionPanel } from "../components/PaymentInstructionPanel";
 import { PaymentOrderPanel } from "../components/PaymentOrderPanel";
-import { tv4DependencyFixtures } from "../lib/dependencyFixtures";
+import {
+  tv4DependencyFixtures,
+  tv4WorkflowDemo,
+} from "../lib/dependencyFixtures";
+import { capabilities } from "../legacyApi";
+import { demoPaymentHash } from "../lib/workflowDemo";
+import {
+  DemoPendingItems,
+  MockAcceptancePanel,
+  MockDecisionPanels,
+  MockPaymentPanel,
+} from "../components/MockWorkflowPanels";
 import { listPaymentOrders } from "../paymentOrders";
 import { UnavailablePanel } from "../components/UnavailablePanel";
 import { MilestoneJourney } from "../components/MilestoneJourney";
@@ -36,11 +48,19 @@ import { traceMatchesEvaluation } from "../lib/decision";
 function MilestoneDecisionPage() {
   const { t } = useTranslation("milestones");
   const params = useParams();
+  const { hash } = useLocation();
   const contractId = params.contractId ?? "";
   const sequence = Number(params.milestoneNo);
   const reference = useMilestoneRef(contractId, sequence);
   const decision = useLatestDecision(reference.milestoneId);
   const evaluation = decision.data ?? undefined;
+  const milestone = reference.milestone;
+  const closed = reference.contract?.lifecycle === "CLOSED";
+  const showDemo =
+    tv4WorkflowDemo && !!milestone && !reference.execution.isError;
+  const awaitingDecision = decision.permitted && decision.isPending;
+  const mockDecision = showDemo && !evaluation && !awaitingDecision;
+  const mockPayment = showDemo && !capabilities.paymentInstruction;
   const fixtureOrder = useQuery({
     queryKey: ["payment-orders", "dependency-fixture", reference.milestoneId],
     enabled: tv4DependencyFixtures && !!reference.milestoneId,
@@ -124,7 +144,14 @@ function MilestoneDecisionPage() {
             <MilestoneJourney
               milestone={reference.milestone}
               evaluation={evaluation}
-              current="decision"
+              demo={
+                showDemo && !awaitingDecision
+                  ? { decision: mockDecision, payment: mockPayment, closed }
+                  : undefined
+              }
+              current={
+                mockPayment && hash === demoPaymentHash ? "payment" : "decision"
+              }
             />
           ) : undefined
         }
@@ -137,6 +164,14 @@ function MilestoneDecisionPage() {
               title={t("execution:dependencyFixtureNotice")}
             />
           )}
+          {showDemo ? (
+            <Alert
+              type="info"
+              showIcon
+              title={t("workflowDemo.title")}
+              description={t("workflowDemo.description")}
+            />
+          ) : null}
           {fixtureOrder ? (
             <SideCard>
               <SideSection title={t("restore.paymentInstruction")}>
@@ -148,11 +183,19 @@ function MilestoneDecisionPage() {
                 </Link>
               </SideSection>
             </SideCard>
+          ) : mockPayment && milestone ? (
+            awaitingDecision ? null : (
+              <MockPaymentPanel
+                milestone={milestone}
+                closed={closed}
+                evaluation={evaluation}
+              />
+            )
           ) : (
             <PaymentInstructionPanel />
           )}
           <SideCard>
-            {state}
+            {mockDecision ? null : state}
             {reference.settled &&
             !reference.milestone &&
             !reference.execution.isError ? (
@@ -176,78 +219,98 @@ function MilestoneDecisionPage() {
                 ].join(" · ")}
               />
             ) : null}
-            <UnavailablePanel
-              titleKey="restore.pending"
-              featureKey="decisionPending"
-            />
-            <AcceptancePanel />
-            <ConditionsPanel
-              evaluation={evaluation}
-              items={reference.milestone?.pending}
-              placeholder={placeholder}
-            />
-            {evaluation ? (
-              <DecisionReadState error={trace.error} retry={refresh} />
-            ) : null}
-            <AmountsPanel
-              evaluation={evaluation}
-              trace={currentTrace}
-              milestone={reference.milestone}
-              placeholder={placeholder}
-            />
-            {evaluation ? (
-              <DecisionReadState
-                error={catalog.error}
-                retry={() => {
-                  if (decision.permitted) void catalog.refetch();
-                }}
+            {showDemo && milestone ? (
+              <DemoPendingItems milestone={milestone} />
+            ) : (
+              <UnavailablePanel
+                titleKey="restore.pending"
+                featureKey="decisionPending"
               />
-            ) : null}
-            <RulesPanel
-              evaluation={evaluation}
-              trace={currentTrace}
-              versions={catalog.data}
-              placeholder={placeholder}
-            />
-            {evaluation ? <DecisionTechnical evaluation={evaluation} /> : null}
+            )}
+            {showDemo && milestone && !capabilities.acceptance ? (
+              <MockAcceptancePanel milestone={milestone} closed={closed} />
+            ) : (
+              <AcceptancePanel />
+            )}
+            {mockDecision && milestone ? (
+              <MockDecisionPanels milestone={milestone} closed={closed} />
+            ) : (
+              <>
+                <ConditionsPanel
+                  evaluation={evaluation}
+                  items={reference.milestone?.pending}
+                  placeholder={placeholder}
+                />
+                {evaluation ? (
+                  <DecisionReadState error={trace.error} retry={refresh} />
+                ) : null}
+                <AmountsPanel
+                  evaluation={evaluation}
+                  trace={currentTrace}
+                  milestone={reference.milestone}
+                  placeholder={placeholder}
+                />
+                {evaluation ? (
+                  <DecisionReadState
+                    error={catalog.error}
+                    retry={() => {
+                      if (decision.permitted) void catalog.refetch();
+                    }}
+                  />
+                ) : null}
+                <RulesPanel
+                  evaluation={evaluation}
+                  trace={currentTrace}
+                  versions={catalog.data}
+                  placeholder={placeholder}
+                />
+                {evaluation ? (
+                  <DecisionTechnical evaluation={evaluation} />
+                ) : null}
+              </>
+            )}
           </SideCard>
           {reference.milestone ? (
             <Link to={milestoneActionPath(reference.milestone.id)}>
               {t("execution:openWorkspace")}
             </Link>
           ) : null}
-          <DecisionTrace
-            contractId={contractId}
-            sequence={sequence}
-            milestoneId={reference.milestoneId}
-            evaluation={evaluation}
-            trace={currentTrace}
-            state={
-              !evaluation ? (
-                state
-              ) : (
-                <>
-                  <DecisionReadState
-                    error={trace.error}
-                    pending={!!evaluation && trace.isPending}
-                    retry={refresh}
-                  />
-                  {trace.data && evaluation && !consistent ? (
-                    <Alert
-                      type="warning"
-                      showIcon
-                      title={t("liveDecision.changed")}
-                      action={
-                        <Button onClick={refresh}>
-                          {t("common:common.retry")}
-                        </Button>
-                      }
+          {milestone ? (
+            <ExceptionPanel key={milestone.id} milestoneId={milestone.id} />
+          ) : null}
+          {mockDecision ? null : (
+            <DecisionTrace
+              contractId={contractId}
+              sequence={sequence}
+              evaluation={evaluation}
+              trace={currentTrace}
+              state={
+                !evaluation ? (
+                  state
+                ) : (
+                  <>
+                    <DecisionReadState
+                      error={trace.error}
+                      pending={!!evaluation && trace.isPending}
+                      retry={refresh}
                     />
-                  ) : null}
-                </>
-              )
-            }
-          />
+                    {trace.data && evaluation && !consistent ? (
+                      <Alert
+                        type="warning"
+                        showIcon
+                        title={t("liveDecision.changed")}
+                        action={
+                          <Button onClick={refresh}>
+                            {t("common:common.retry")}
+                          </Button>
+                        }
+                      />
+                    ) : null}
+                  </>
+                )
+              }
+            />
+          )}
         </Space>
       </ContractSideLayout>
     </AppPage>

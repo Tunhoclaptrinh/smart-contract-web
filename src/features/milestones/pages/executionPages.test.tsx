@@ -201,6 +201,26 @@ describe("execution task inbox", () => {
       executionPath(contract.id),
     );
   });
+  it("links a pending exception decision to the milestone's exception panel", async () => {
+    server.use(
+      http.get("*/api/v1/tasks", () =>
+        ok(
+          page({
+            ...task,
+            kind: "DECIDE_EXCEPTION",
+            sequence: 2,
+            conditions: [],
+          }),
+        ),
+      ),
+    );
+    renderWithApp(<TaskInboxPage />, { user: buyer });
+    expect(await screen.findByRole("link", { name: "Mốc 2" })).toHaveAttribute(
+      "href",
+      "/contracts/CT0103/milestones/2/decision#exceptions",
+    );
+  });
+
   it("opens the contract from a task", async () => {
     server.use(http.get("*/api/v1/tasks", () => ok(page(task))));
     renderWithApp(

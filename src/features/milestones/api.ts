@@ -222,6 +222,29 @@ export const resolveDispute = (
     `/disputes/${encodeURIComponent(id)}/resolution`,
     data,
   );
+export interface ExceptionWorkspace {
+  requests: {
+    id: string;
+    eventId: string;
+    reason: string;
+    proposedBy: { userId: string; name: string };
+    proposedAt: string;
+    status: "PROPOSED" | "APPROVED" | "REJECTED";
+    decidedBy: { userId: string; name: string } | null;
+    decidedAt: string | null;
+    decisionNote: string | null;
+  }[];
+  candidates: { id: string; eventType: string; documentId: string | null }[];
+  canPropose: boolean;
+  canDecide: boolean;
+}
+
+export const listExceptions = (id: string, signal?: AbortSignal) =>
+  platform.get<ExceptionWorkspace>(
+    `/milestones/${encodeURIComponent(id)}/exceptions`,
+    signal,
+  );
+
 export const proposeException = (
   id: string,
   data: { eventId: string; reason: string },
@@ -280,22 +303,27 @@ export const getMilestoneHistory = (id: string, signal?: AbortSignal) =>
     signal,
   );
 
+export const milestoneDecisionPath = (contractId: string, sequence: number) =>
+  `/contracts/${encodeURIComponent(contractId)}/milestones/${sequence}/decision`;
+
 export const disputePath = (contractId: string, sequence: number) =>
   `/contracts/${encodeURIComponent(contractId)}/milestones/${sequence}/dispute`;
 
 export const refreshWorkflow = async (client: QueryClient) => {
   await Promise.all(
     [
-      "execution-milestone",
-      "executions",
-      "milestone-evidence",
-      "milestone-history",
-      "execution-tasks",
-      "pending-tasks",
-      "decision-latest",
-      "decision-trace",
-      "milestone-disputes",
-    ].map((key) => client.invalidateQueries({ queryKey: [key] })),
+      ["execution-milestone"],
+      ["executions"],
+      ["milestones", "execution"],
+      ["milestone-evidence"],
+      ["milestone-history"],
+      ["execution-tasks"],
+      ["pending-tasks"],
+      ["decision-latest"],
+      ["decision-trace"],
+      ["milestone-disputes"],
+      ["milestone-exceptions"],
+    ].map((queryKey) => client.invalidateQueries({ queryKey })),
   );
 };
 

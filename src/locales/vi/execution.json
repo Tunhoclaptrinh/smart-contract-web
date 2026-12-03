@@ -127,6 +127,8 @@
     "APPROVAL": "Phê duyệt",
     "REJECTION": "Từ chối",
     "DISPUTE_OPENED": "Mở tranh chấp",
+    "EXCEPTION_PROPOSED": "Đề xuất ngoại lệ",
+    "EXCEPTION_DECIDED": "Xử lý ngoại lệ",
     "DISPUTE_RESOLVED": "Giải quyết tranh chấp",
     "REQUEST_INFO": "Yêu cầu bổ sung thông tin"
   },

@@ -11,6 +11,38 @@
 Ví dụ cho hợp đồng demo mới trên stack đã dùng để bàn giao: mốc 2 có giá trị 400.000.000 ₫.
 Nhập 360.000.000 ₫ tiền trước thuế và 40.000.000 ₫ VAT để thử ca đúng. Dùng mốc 4 cho ca tranh chấp.
 
+## Thử quyết định và chi trả trên cổng 5183
+
+Chế độ kiểm thử tự bật ở bản Vite local cổng 5183. Khung bên trái có PDF mẫu. Chứng từ, phê duyệt mốc và tranh chấp lấy từ execution như các bước bên dưới. Nghiệm thu, quyết định có nhãn **Mô phỏng** và lệnh chi mẫu dùng để thử giao diện. Các thao tác nghiệm thu và chi trả mẫu lưu trong trình duyệt theo từng mốc.
+
+1. Mở [mốc giao hàng B010-2026-0003](http://127.0.0.1:5183/contracts/B010-2026-0003/milestones/2/decision). Nếu mốc đang chờ duyệt, **Chi trả** hiện điều kiện còn thiếu và chưa có nút duyệt lệnh.
+2. Đăng nhập nhà cung cấp. Ở **Quyết định → Đề nghị nghiệm thu**, bấm **Gửi đề nghị nghiệm thu mẫu**. Đổi sang tài khoản chủ hợp đồng trong cùng trình duyệt rồi bấm **Xác nhận nghiệm thu mẫu**. Đây là thao tác riêng với phê duyệt mốc.
+3. Ở **Phê duyệt**, chủ hợp đồng duyệt mốc trên execution. Khi mốc đủ điều kiện, phần duyệt hiện nút **Mở chi trả mô phỏng**. Mở **Quyết định** để xem lý do và số tiền. Nếu chưa có kết quả chấm thật, thanh tiến trình và thẻ quyết định cùng hiện **Cho chi (mô phỏng)**.
+4. Bấm **Chi trả → Duyệt lệnh mẫu → Gửi lệnh mô phỏng**. Màn hiện **Đã gửi lệnh chi mô phỏng**. Tải lại để kiểm tra trạng thái đã lưu. **Chạy lại lệnh mẫu** đặt lại bước chi trả mô phỏng của mốc.
+5. Mở [mốc có tranh chấp B010-2026-0002](http://127.0.0.1:5183/contracts/B010-2026-0002/milestones/2/decision). Khi tranh chấp còn mở, quyết định mô phỏng hiện **Tạm giữ** và chi trả bị chặn.
+6. Có thể thử riêng bước 4 ngay trên [mốc mẫu CT0104](http://127.0.0.1:5183/contracts/CT0104/milestones/2/decision#demo-payment) khi mốc này có trạng thái chờ chấm.
+
+Ảnh kiểm thử trên cổng 5183 gồm [nghiệm thu](anh/tv4-mo-phong-2-1280.png),
+[lệnh đã gửi ở 1280 px](anh/tv4-mo-phong-4-1280.png), [lệnh mẫu ở 390 px](anh/tv4-mo-phong-4-390.png),
+[ca tranh chấp](anh/tv4-mo-phong-5-1280.png) và [PDF mẫu trên di động](anh/tv4-mo-phong-pdf-390.png).
+
+## Thử luồng ngoại lệ chứng từ BR-19
+
+Dùng [mốc 1 của hợp đồng TV4-EXCEPTION-DEMO](http://127.0.0.1:5183/contracts/TV4-EXCEPTION-DEMO/milestones/1/decision#exceptions).
+Chứng từ mẫu `BIEN-BAN-MAU-1` do bên mua ghi sai thẩm quyền. Hồ sơ đề xuất và quyết định được lưu qua API execution thật.
+
+| Bước | Thao tác                                                                                                                                       | Kết quả mong đợi                                                                                                                 |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Đăng nhập `owner@novaan.vn`. Trong **Ngoại lệ**, chọn `BIEN-BAN-MAU-1`, nhập lý do và bấm **Đề xuất vô hiệu**.                                 | Hồ sơ hiện **Chờ duyệt**. Chủ hợp đồng thấy thông báo chờ kiểm soát viên.                                                        |
+| 2    | Tải lại trang ở cùng tài khoản.                                                                                                                | Đề xuất vẫn hiện. Chủ hợp đồng không có nút **Duyệt vô hiệu**. Nhà cung cấp không có quyền đọc hồ sơ ngoại lệ.                   |
+| 3    | Đăng nhập `controller@novaan.vn`, vào **Việc cần làm → Đến lượt tôi** và mở **Duyệt đề xuất ngoại lệ**. Bấm **Từ chối** để kiểm nhánh trả lại. | Hồ sơ hiện **Đã từ chối**, mốc giữ trạng thái **Tạm giữ** và đề xuất rời hộp việc.                                               |
+| 4    | Chủ hợp đồng gửi lại đề xuất cùng chứng từ. Kiểm soát viên chọn **Duyệt vô hiệu**.                                                             | Hồ sơ mới hiện **Đã duyệt**. Mốc chuyển **Chờ chứng từ** nếu chưa có chứng từ thay thế đúng quyền. Lịch sử vẫn giữ chứng từ gốc. |
+| 5    | Đăng nhập nhà cung cấp và mở **Chứng từ** để nộp biên bản giao hàng hợp lệ.                                                                    | Chứng từ mới được ghi, execution cập nhật trạng thái mốc theo các điều kiện còn lại.                                             |
+
+[Ảnh đề xuất ở 1280 px](anh/tv4-ngoai-le-1-1280.png) và [ảnh đã duyệt ở 390 px](anh/tv4-ngoai-le-4-390.png) dùng mốc demo số 2.
+
+Ảnh hộp việc của kiểm soát viên ở [1280 px](anh/tv4-ngoai-le-hop-viec-1280.png) và [390 px](anh/tv4-ngoai-le-hop-viec-390.png) dùng đề xuất đang chờ ở mốc số 1.
+
 ## Kịch bản bấm và kết quả mong đợi
 
 | Bước | Thao tác                                                                                                                                                     | Kết quả mong đợi                                                                                                                                                     |

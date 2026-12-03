@@ -7,9 +7,11 @@
     "nameUnavailable": "Chưa có tên người dùng",
     "download": "Tải tài liệu",
     "eventId": "Mã sự kiện",
+    "noExceptionCandidates": "Mốc này không có chứng từ sai thẩm quyền có thể đề xuất vô hiệu.",
     "reason": "Lý do",
     "proposeException": "Đề xuất ngoại lệ",
     "exceptionSubmitted": "Đã ghi nhận đề xuất ngoại lệ",
+    "exceptionDecisionSaved": "Đã ghi nhận quyết định ngoại lệ",
     "missing": {
       "service": "Dịch vụ chưa cung cấp dữ liệu cho phần này.",
       "decision": "Chưa có API đọc quyết định, luật đã chạy, biến và truy vết của mốc.",
@@ -36,5 +38,51 @@
   },
   "decisionLite": {
     "conditionsTitle": "Điều kiện thực hiện"
+  },
+  "workflowDemo": {
+    "label": "Mô phỏng",
+    "title": "Chế độ kiểm thử TV4",
+    "description": "Chứng từ, phê duyệt mốc và tranh chấp dùng dữ liệu thật. Hợp đồng mẫu, đề nghị nghiệm thu, quyết định có nhãn mô phỏng và chi trả mô phỏng chỉ dùng để thử giao diện.",
+    "download": "Tải PDF mẫu",
+    "sample": "Trang hợp đồng mẫu",
+    "sampleFor": "Tài liệu minh họa cho màn hợp đồng {{contractId}}.",
+    "requestAcceptance": "Gửi đề nghị nghiệm thu mẫu",
+    "confirmAcceptance": "Xác nhận nghiệm thu mẫu",
+    "declineAcceptance": "Từ chối nghiệm thu mẫu",
+    "acceptance": {
+      "NONE": "Chưa có đề nghị mẫu. Nhà cung cấp có thể gửi sau khi hoàn tất chứng từ phía mình.",
+      "OPEN": "Đã gửi đề nghị mẫu, chờ chủ hợp đồng phản hồi.",
+      "CONFIRMED": "Đã xác nhận nghiệm thu mẫu.",
+      "DECLINED": "Đã từ chối đề nghị mẫu. Nhà cung cấp có thể gửi lại."
+    },
+    "readiness": {
+      "held": "Mốc đang bị tạm giữ hoặc có tranh chấp mở. Chi trả mô phỏng đang bị chặn.",
+      "pendingConditions": "Mốc còn chứng từ, phê duyệt hoặc điều kiện cần xử lý.",
+      "notPayable": "Trạng thái hiện tại chưa cho phép lập lệnh chi mô phỏng.",
+      "ready": "Điều kiện ghi nhận trong execution đã hoàn tất. Kịch bản mẫu cho chi toàn bộ giá trị mốc."
+    },
+    "release": "Quyết định mô phỏng · Cho chi",
+    "hold": "Quyết định mô phỏng · Tạm giữ",
+    "due": "Hạn của mốc",
+    "planned": "Giá trị mốc",
+    "payable": "Số tiền chi mô phỏng",
+    "payment": {
+      "NONE": "Lệnh mẫu chờ duyệt.",
+      "APPROVED": "Lệnh mẫu đã duyệt, chờ gửi.",
+      "SENT": "Đã gửi lệnh chi mô phỏng."
+    },
+    "approvalComplete": "Đã phê duyệt mốc. Có thể thử bước chi trả.",
+    "openPayment": "Mở chi trả mô phỏng",
+    "journey": {
+      "release": "Cho chi (mô phỏng)",
+      "hold": "Tạm giữ (mô phỏng)",
+      "NONE": "Chờ duyệt lệnh mẫu",
+      "APPROVED": "Chờ gửi lệnh mẫu",
+      "SENT": "Đã gửi lệnh mẫu",
+      "blocked": "Chi trả mẫu bị chặn"
+    },
+    "approvePayment": "Duyệt lệnh mẫu",
+    "sendPayment": "Gửi lệnh mô phỏng",
+    "resetPayment": "Chạy lại lệnh mẫu"
   }
 }

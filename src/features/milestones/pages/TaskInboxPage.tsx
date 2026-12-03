@@ -11,6 +11,7 @@ import { DataTable, DetailModal, PageContainer } from "@scw/ui";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { withPermission } from "@/shared/auth/Can";
+import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
 import { formatDate } from "@/shared/lib/format";
 import { PageState } from "@/shared/ui/PageState";
@@ -21,6 +22,7 @@ import {
   executionPath,
   listTasks,
   milestoneActionPath,
+  milestoneDecisionPath,
   type ExecutionTask,
 } from "../api";
 import "../i18n";
@@ -41,6 +43,8 @@ async function loadTasks(signal: AbortSignal) {
 }
 
 function taskPath(task: ExecutionTask) {
+  if (task.kind === "DECIDE_EXCEPTION")
+    return `${milestoneDecisionPath(task.contractId, task.sequence)}#exceptions`;
   if (task.kind === "RESOLVE_DISPUTE")
     return disputePath(task.contractId, task.sequence);
   if (task.kind === "TRANSFER_PAYMENT")
@@ -55,8 +59,9 @@ function taskPath(task: ExecutionTask) {
 function TaskInboxPage() {
   const { t } = useTranslation(["execution", "milestones", "domain"]);
   const navigate = useNavigate();
+  const { id: userId } = useCurrentUser();
   const result = useQuery({
-    queryKey: ["execution-tasks"],
+    queryKey: ["execution-tasks", userId],
     queryFn: ({ signal }) => loadTasks(signal),
   });
   const [group, setGroup] = useState<Group>("MINE");

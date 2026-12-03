@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Button, Input, Space, Tag } from "antd";
 import { ApiError } from "@scw/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import {
   Link,
   useLocation,
+  useNavigate,
   useParams,
   useSearchParams,
 } from "react-router-dom";
@@ -20,6 +21,7 @@ import {
   executionQuery,
   getMilestone,
   listEvidence,
+  milestoneDecisionPath,
   refreshWorkflow,
   rejectMilestone,
   submitEvidence,
@@ -32,6 +34,9 @@ import { EvidenceViewer } from "../components/EvidenceViewer";
 import { InvoiceFormModal } from "../components/InvoiceFormModal";
 import { MilestoneJourney } from "../components/MilestoneJourney";
 import { ContractSideLayout } from "../components/ContractSideLayout";
+import { tv4WorkflowDemo } from "../lib/dependencyFixtures";
+import { demoPaymentHash, demoPaymentReadiness } from "../lib/workflowDemo";
+import { capabilities } from "../legacyApi";
 import { EvidenceSlot, type EvidenceDraft } from "./EvidenceSlot";
 import "../i18n";
 import styles from "./EvidenceSubmissionPage.module.css";
@@ -120,6 +125,8 @@ function EvidenceSubmissionPage() {
 function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
   const { t } = useTranslation(["execution", "domain", "milestones"]);
   const { hash } = useLocation();
+  const navigate = useNavigate();
+  const approvalSection = useRef<HTMLDivElement>(null);
   const { user } = useSession();
   const client = useQueryClient();
   const canSubmit = usePermission("evidence:submit");
@@ -142,6 +149,15 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
         item.state === "BLOCKING" &&
         item.subject === user?.role,
     );
+  const demoPaymentReady =
+    tv4WorkflowDemo &&
+    !capabilities.paymentInstruction &&
+    demoPaymentReadiness(milestone, false) === "ready";
+  useEffect(() => {
+    if (hash === "#approval" && !locked) {
+      approvalSection.current?.scrollIntoView?.({ block: "start" });
+    }
+  }, [hash, locked]);
   const [search] = useSearchParams();
   const [drafts, setDrafts] = useState<Record<string, EvidenceDraft>>({});
   const [invoiceFile, setInvoiceFile] = useState<File>();
@@ -296,9 +312,34 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
         </SideSection>
         <Can permission="approvals:vote">
           {!locked && (
-            <div id="approval">
+            <div
+              id="approval"
+              ref={approvalSection}
+              style={{ scrollMarginTop: 72 }}
+            >
               <SideSection title={t("approvalTitle")}>
                 <Space orientation="vertical" style={{ width: "100%" }}>
+                  {demoPaymentReady && (
+                    <Can permission="contracts:read">
+                      <Alert
+                        type="success"
+                        showIcon
+                        title={t("milestones:workflowDemo.approvalComplete")}
+                        description={
+                          <Button
+                            type="primary"
+                            onClick={() =>
+                              navigate(
+                                `${milestoneDecisionPath(milestone.contractId, milestone.sequence)}${demoPaymentHash}`,
+                              )
+                            }
+                          >
+                            {t("milestones:workflowDemo.openPayment")}
+                          </Button>
+                        }
+                      />
+                    </Can>
+                  )}
                   <Input.TextArea
                     aria-label={t("note")}
                     placeholder={t("note")}

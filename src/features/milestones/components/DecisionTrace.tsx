@@ -65,9 +65,9 @@ export function DecisionTrace({
                   titleKey="decision.history.title"
                   featureKey="decisionHistory"
                 />
-                <div id="exceptions">
+                {milestoneId ? (
                   <ExceptionPanel milestoneId={milestoneId} />
-                </div>
+                ) : null}
               </Space>
             ),
           },
