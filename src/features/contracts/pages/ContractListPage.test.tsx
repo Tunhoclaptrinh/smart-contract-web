@@ -137,7 +137,7 @@ describe("contract list (ported from CodeCash)", () => {
   it("the caller's turn leads with You and offers to go on with the draft", async () => {
     serve([row({ yourTurn: true })]);
     renderList([...READ, "contracts:draft-write"]);
-    expect((await screen.findAllByTestId("my-turn")).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText("Bạn:")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("soạn tiếp điều khoản").length).toBeGreaterThan(
       0,
     );
@@ -189,14 +189,12 @@ describe("contract list (ported from CodeCash)", () => {
     expect(screen.getByRole("alert")).toBeInTheDocument();
   });
 
-  it("a rejected query shows the error with a retry, not stale rows", async () => {
+  it("a rejected query shows the error, not stale rows", async () => {
     server.use(
       http.get("*/api/v1/contracts", () => fail(400, "INVALID_FILTER")),
     );
     renderList();
-    expect(
-      await screen.findByTestId("contract-list-error"),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(screen.queryByText("B010-2026-0001")).toBeNull();
   });
 
@@ -204,7 +202,7 @@ describe("contract list (ported from CodeCash)", () => {
     serve([row()]);
     renderList();
     await screen.findAllByText("B010-2026-0001");
-    expect(screen.queryByTestId("new-contract-link")).toBeNull();
+    expect(screen.queryByTestId("upload-contract-link")).toBeNull();
   });
 
   it("a user without contracts:read gets the forbidden page", () => {

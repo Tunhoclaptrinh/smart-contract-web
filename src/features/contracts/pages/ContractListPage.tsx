@@ -30,6 +30,7 @@ import { OriginTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { listContracts } from "../api";
+import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { ContractModal } from "../components/ContractModal";
 import { useOrganizationNames } from "../hooks/useOrganizationNames";
 import { STATE_TONE, WAITING_ON, isEditableDraft } from "../lib/states";
@@ -83,7 +84,7 @@ function ContractListPage() {
     auditExport: "contracts",
     key: ["contracts", user.id],
     fetch: listContracts,
-    sort: { by: "updatedAt", order: "desc" },
+    sort: { by: "contract", order: "asc" },
   });
   const { filters, setFilter } = list;
   const facets = list.data?.facets ?? {};
@@ -106,10 +107,7 @@ function ContractListPage() {
       : filters.yourTurn?.[0] === true;
   const statistics: StatisticsItem[] = tiles.map((tile, index) => ({
     colSpan: statSpan(index, tiles.length),
-    title:
-      tile.key === "YOUR_TURN"
-        ? t("contractList.tiles.YOUR_TURN")
-        : t(`status.${tile.key}`),
+    title: t(`contractList.tiles.${tile.key}`),
     value: tile.statuses
       ? tile.statuses.reduce((sum, s) => sum + count("status", s), 0)
       : count("yourTurn", true),
@@ -168,7 +166,7 @@ function ContractListPage() {
       key: "open",
       icon: <FileSearchOutlined />,
       label: t("contractList.actions.open"),
-      onClick: () => navigate(`/contracts/${encodeURIComponent(c.id)}`),
+      onClick: () => navigate(`/contracts/${c.id}`),
     },
     ...(c.state === "ACTIVE"
       ? [
@@ -176,7 +174,7 @@ function ContractListPage() {
             key: "verify",
             icon: <SafetyCertificateOutlined />,
             label: t("contractList.actions.verify"),
-            onClick: () => navigate(`/verify/${encodeURIComponent(c.id)}`),
+            onClick: () => navigate(`/verify/${c.id}`),
           },
         ]
       : []),
@@ -187,8 +185,7 @@ function ContractListPage() {
             key: "activity",
             icon: <AuditOutlined />,
             label: t("contractList.actions.activity"),
-            onClick: () =>
-              navigate(`/activity-log?contract=${encodeURIComponent(c.id)}`),
+            onClick: () => navigate(`/activity-log?contract=${c.id}`),
           },
         ]),
   ];
@@ -196,19 +193,19 @@ function ContractListPage() {
     if (isEditableDraft(c.state) && c.yourTurn)
       return {
         label: t("contractList.actions.completeDraft"),
-        to: `/contracts/new?draft=${encodeURIComponent(c.id)}`,
+        to: `/contracts/new?draft=${c.id}`,
         tone: "primary" as const,
       };
     if ((c.state === "AGREED" || c.state === "SIGNING") && c.yourTurn)
       return {
         label: t("contractList.actions.signNow"),
-        to: `/contracts/${encodeURIComponent(c.id)}/signing`,
+        to: `/contracts/${c.id}/signing`,
         tone: "success" as const,
       };
     if (c.yourTurn)
       return {
         label: t("contractList.actions.act"),
-        to: `/contracts/${encodeURIComponent(c.id)}`,
+        to: `/contracts/${c.id}`,
         tone: "primary" as const,
       };
     return null;
@@ -219,7 +216,7 @@ function ContractListPage() {
       ...list.column("contract"),
       title: t("contractList.table.columns.contract"),
       sorter: true,
-      ...columnSearch<ContractSummary>((c) => c.code),
+      ...columnSearch(),
       render: (_: unknown, c: ContractSummary) => (
         <ClickableCell onOpen={() => setDetail(c)}>
           <Space size={6} wrap>
@@ -292,11 +289,7 @@ function ContractListPage() {
       render: (_: unknown, c: ContractSummary) => (
         <span>
           {c.yourTurn ? (
-            <Typography.Text
-              strong
-              style={{ color: "var(--color-primary)" }}
-              data-testid="my-turn"
-            >
+            <Typography.Text strong style={{ color: "var(--color-primary)" }}>
               {t("contractList.waiting.you")}{" "}
             </Typography.Text>
           ) : null}
@@ -332,6 +325,7 @@ function ContractListPage() {
 
   return (
     <AppPage
+      extra={<GuideButton topic="contracts" />}
       active="contracts"
       breadcrumb={[{ label: t("breadcrumb.contracts") }]}
     >
@@ -345,18 +339,7 @@ function ContractListPage() {
           />
         ) : null}
         {list.result.isError ? (
-          <div data-testid="contract-list-error">
-            <Alert
-              type="error"
-              showIcon
-              title={t("errors.UNKNOWN")}
-              action={
-                <Button size="small" onClick={() => void list.result.refetch()}>
-                  {t("contractList.retry")}
-                </Button>
-              }
-            />
-          </div>
+          <Alert type="error" showIcon title={String(list.result.error)} />
         ) : null}
         <DataTable<ContractSummary>
           mobileCards
@@ -380,7 +363,6 @@ function ContractListPage() {
               )[String(column.key)] ?? 200,
           }))}
           {...list.table}
-          dataSource={list.result.isError ? [] : list.table.dataSource}
           statisticsData={statistics}
           tabs={[
             { key: "ALL", label: t("contractList.tabs.ALL") },
@@ -405,7 +387,7 @@ function ContractListPage() {
                 icon={<ArrowRightOutlined />}
                 iconPlacement="end"
                 onClick={() => navigate("/contracts/new")}
-                data-testid="new-contract-link"
+                data-testid="upload-contract-link"
               >
                 {t("contractList.newDraft")}
               </Button>
@@ -420,10 +402,7 @@ function ContractListPage() {
                   label: action?.label ?? t("contractList.actions.open"),
                   icon: action ? <EditOutlined /> : <FileSearchOutlined />,
                   tone: action?.tone ?? "neutral",
-                  onClick: () =>
-                    navigate(
-                      action?.to ?? `/contracts/${encodeURIComponent(c.id)}`,
-                    ),
+                  onClick: () => navigate(action?.to ?? `/contracts/${c.id}`),
                 }}
                 menu={menuFor(c)}
                 moreLabel={t("contractList.actions.more")}
