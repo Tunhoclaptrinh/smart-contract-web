@@ -827,6 +827,10 @@
       "approves": "Duyệt {{list}}",
       "step": "Ký lượt {{step}}",
       "none": "Chưa có thành viên."
+    },
+    "documents": {
+      "noFile": "Hợp đồng chưa có tệp gốc. Bên dưới là văn bản dựng từ điều khoản đã nhập.",
+      "attach": "Tải tệp hợp đồng lên"
     }
   }
 }

@@ -827,6 +827,10 @@
       "approves": "Approves {{list}}",
       "step": "Signs turn {{step}}",
       "none": "No members yet."
+    },
+    "documents": {
+      "noFile": "No original file yet. Below is the text built from the terms entered.",
+      "attach": "Upload the contract file"
     }
   }
 }

@@ -39,6 +39,7 @@ import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { getContract, transitionContract } from "../api";
 import { AgreementStrip } from "../components/AgreementStrip";
 import { CommentDock } from "../components/CommentDock";
+import { ContractDocuments } from "../components/ContractDocuments";
 import { ContractDocumentLayout } from "../components/ContractDocumentLayout";
 import { ContractPreview } from "../components/ContractPreview";
 import { ReviewActions } from "../components/ReviewActions";
@@ -399,11 +400,11 @@ function ContractReviewPage() {
               }))}
             />
             {tab === "documents" ? (
-              <Panel className={styles.tabPanel}>
-                <div style={{ maxWidth: 820 }}>
-                  <ContractDocument contract={data} names={names} />
-                </div>
-              </Panel>
+              <ContractDocuments
+                contract={data}
+                fallback={<ContractDocument contract={data} names={names} />}
+                editable={editable}
+              />
             ) : null}
             {tab === "milestones" ? (
               <ContractDocumentLayout

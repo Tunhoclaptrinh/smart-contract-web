@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { downloadBlob } from "@scw/ui";
 import { Section } from "@/shared/ui/Section";
 import { DocumentPreview } from "@/features/milestones/components/DocumentPreview";
+import { documentContentPath } from "../api";
 import styles from "./PagePreviewPanel.module.css";
 
 /**
@@ -76,7 +77,9 @@ export function PagePreviewPanel({
             children: (
               <DocumentPreview
                 file={file}
-                documentId={documentId}
+                previewPath={
+                  documentId ? documentContentPath(documentId) : undefined
+                }
                 name={name}
                 showDownload={false}
                 onDocumentChange={onFilePdf}

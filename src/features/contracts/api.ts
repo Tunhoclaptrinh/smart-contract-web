@@ -180,3 +180,7 @@ export const setTemplateActive = (
     active,
     version,
   });
+
+/** Where signing serves a stored file's bytes, checked against its SHA-256 (`GET /documents/{id}/content`). */
+export const documentContentPath = (id: string) =>
+  `/documents/${encodeURIComponent(id)}/content`;

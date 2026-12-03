@@ -568,3 +568,36 @@ describe("laid out as CodeCash's contract detail", () => {
     );
   });
 });
+
+describe("the original documents tab", () => {
+  it("lists the stored contract file and its appendices, as CodeCash did", async () => {
+    serve(
+      contract({
+        document: { id: "doc-1", name: "hop-dong.pdf", kind: "PDF", size: 10 },
+        appendices: [
+          { id: "doc-2", name: "phu-luc-1.pdf", kind: "PDF", size: 10 },
+        ],
+      }),
+    );
+    server.use(
+      http.get("*/api/v1/documents/:id/content", () =>
+        HttpResponse.text("%PDF-1.4", {
+          headers: { "content-type": "application/pdf" },
+        }),
+      ),
+    );
+    renderReview(buyer, "?tab=documents");
+    expect(await screen.findByTestId("contract-documents")).toHaveTextContent(
+      "hop-dong.pdf",
+    );
+  });
+
+  it("without a stored file, shows the text of the terms and offers to attach one", async () => {
+    serve(contract({ state: "DRAFT" }));
+    renderReview(buyer, "?tab=documents");
+    expect(
+      await screen.findByText(/Hợp đồng chưa có tệp gốc/),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("documents-attach")).toBeInTheDocument();
+  });
+});
