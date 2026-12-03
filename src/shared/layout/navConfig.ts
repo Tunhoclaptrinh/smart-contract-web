@@ -83,6 +83,11 @@ const platform: NavItem = {
   labelKey: "title",
   ns: "platform",
   children: [
+    {
+      to: "/platform/organization-profile",
+      labelKey: "organizationProfile.title",
+      ns: "platform",
+    },
     ...PLATFORM_RESOURCES.map((name) => ({
       to: `/platform/${name}`,
       labelKey: `resources.${name}`,
@@ -197,6 +202,7 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string][] = [
   ["/tasks", "tasks:read"],
   ["/approvals", "payments:transfer"],
   ["/activity-log", "audit-entries:read"],
+  ["/platform/organization-profile", "organizations:read"],
   ["/platform/permissions", "administration:update"],
   ["/audit/overview", "audit-entries:read"],
   ["/audit/entries", "audit-entries:read"],

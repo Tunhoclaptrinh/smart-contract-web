@@ -1,4 +1,8 @@
 {
+  "organizationProfile": {
+    "title": "Hồ sơ tổ chức",
+    "noOrganization": "Tài khoản chưa thuộc tổ chức nào."
+  },
   "definitionsError": "Không tải được mô tả cột của bảng. Vui lòng tải lại trang.",
   "title": "Quản trị hệ thống",
   "theme": "Đổi giao diện sáng/tối",

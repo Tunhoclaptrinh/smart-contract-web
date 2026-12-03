@@ -1,0 +1,13 @@
+{
+  "name": "organization-profile-vi",
+  "login": "admin@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/platform/organization-profile" },
+    { "expectText": "Hồ sơ tổ chức" },
+    { "expectText": "Tên" },
+    { "expectText": "Loại" },
+    { "screenshot": "ho-so" }
+  ]
+}

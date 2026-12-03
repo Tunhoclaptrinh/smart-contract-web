@@ -1,4 +1,8 @@
 {
+  "organizationProfile": {
+    "title": "Organization profile",
+    "noOrganization": "This account is not linked to an organization."
+  },
   "definitionsError": "The table's column definitions could not be loaded. Please reload the page.",
   "title": "Administration",
   "theme": "Toggle light/dark theme",
