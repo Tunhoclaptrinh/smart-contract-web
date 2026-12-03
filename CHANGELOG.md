@@ -2,6 +2,7 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **fix(auth): explain an SSO refusal on the provider's page** — identity nay đưa mọi lỗi đăng nhập SSO về `/auth/callback?error=<MÃ>` thay vì trang JSON; thêm câu tiếng Việt/Anh cho `OAUTH_ACCESS_DENIED` (người dùng bấm từ chối ở GitHub/Google) và test trang callback với các mã từ chối thường gặp
 - **feat(audit): download the filtered audit journal as CSV** — nối nút tải CSV với quyền `audit:export` và `audit-entries:read`, dùng bộ lọc nguồn đang chọn và báo lỗi khi vượt giới hạn xuất. Kịch bản ở `docs/kich-ban/tv6-audit-csv.md`.
 - **fix(dashboard): wrap tile captions on mobile** — cho chú thích ô Tổng quan xuống dòng ở màn hẹp để tránh tràn ngang.
 
