@@ -56,6 +56,16 @@ const MENU = [
   ["/tasks", "tasks:read", "common:nav.tasks"],
   ["/approvals", "payments:transfer", "approvals:nav"],
   ["/guide", null, "common:nav.guide"],
+  // The profile ships on a separate feature branch; cover its menu when the route is present.
+  ...(registeredPaths(router.routes).includes("/platform/organization-profile")
+    ? [
+        [
+          "/platform/organization-profile",
+          "organizations:read",
+          "platform:organizationProfile.title",
+        ] as const,
+      ]
+    : []),
   [
     "/platform/organizations",
     "organizations:read",
