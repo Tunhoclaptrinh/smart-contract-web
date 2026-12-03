@@ -8,6 +8,11 @@ import {
   toMembers,
   toSigners,
   suggestTeam,
+  fitsTurn,
+  canExecute,
+  isOtherSideRole,
+  missingApprovalRoles,
+  signersForRoles,
 } from "./members";
 
 describe("members", () => {
@@ -168,10 +173,138 @@ describe("suggestTeam", () => {
     expect(rows.flatMap(sodClash)).toEqual([]);
   });
 
+  it("a milestone with both parties' documents goes to both; the buyer does not approve it", () => {
+    const { rows } = suggestTeam(
+      [
+        {
+          sequence: 1,
+          eventTypes: ["UAT_PASSED", "INVOICE"],
+          approval: "CONTRACT",
+        },
+      ],
+      "u-owner",
+      "u-supplier",
+    );
+    expect(rows.map((row) => row.executes)).toEqual([[1], [1]]);
+    expect(rows[0].approves).toEqual([]);
+    expect(rows.map((row) => row.eventTypes)).toEqual([
+      ["UAT_PASSED"],
+      ["INVOICE"],
+    ]);
+  });
+
   it("both parties sign, buyer first", () => {
     expect(suggestTeam(goods, "u-owner", "u-supplier").signers).toEqual([
       { party: "BUYER", userId: "u-owner" },
       { party: "SUPPLIER", userId: "u-supplier" },
     ]);
+  });
+});
+
+describe("signing turns of the template", () => {
+  it("one turn per role, of its party, keeping a signer already in the right turn", () => {
+    expect(
+      signersForRoles(
+        ["SUPPLIER", "FINANCE_APPROVER", "CONTRACT_OWNER"],
+        [
+          { party: "SUPPLIER", userId: "u-supplier" },
+          { party: "SUPPLIER", userId: "x" },
+        ],
+      ),
+    ).toEqual([
+      { party: "SUPPLIER", userId: "u-supplier" },
+      { party: "BUYER", userId: "" },
+      { party: "BUYER", userId: "" },
+    ]);
+  });
+
+  it("the sample team signs in the template's order; other buyer roles are left to pick", () => {
+    const { signers } = suggestTeam([], "u-owner", "u-supplier", [
+      "SUPPLIER",
+      "FINANCE_APPROVER",
+      "CONTRACT_OWNER",
+    ]);
+    expect(signers).toEqual([
+      { party: "SUPPLIER", userId: "u-supplier" },
+      { party: "BUYER", userId: "" },
+      { party: "BUYER", userId: "u-owner" },
+    ]);
+  });
+});
+
+describe("member roles", () => {
+  it("a role of the other party is flagged; the party's own and unknown ones are not", () => {
+    expect(isOtherSideRole("SUPPLIER", "BUYER")).toBe(true);
+    expect(isOtherSideRole("FINANCE_APPROVER", "SUPPLIER")).toBe(true);
+    expect(isOtherSideRole("FINANCE_APPROVER", "BUYER")).toBe(false);
+    expect(isOtherSideRole("ORG_ADMIN", "BUYER")).toBe(false);
+    expect(isOtherSideRole(undefined, "SUPPLIER")).toBe(false);
+  });
+
+  it("a member fits a signing turn of their party, of its role when they have one", () => {
+    expect(fitsTurn({ party: "BUYER" }, "FINANCE_APPROVER")).toBe(true);
+    expect(
+      fitsTurn(
+        { party: "BUYER", role: "FINANCE_APPROVER" },
+        "FINANCE_APPROVER",
+      ),
+    ).toBe(true);
+    expect(
+      fitsTurn({ party: "BUYER", role: "CONTRACT_OWNER" }, "FINANCE_APPROVER"),
+    ).toBe(false);
+    expect(fitsTurn({ party: "SUPPLIER" }, "CONTRACT_OWNER")).toBe(false);
+  });
+
+  it("the sample team names the buyer contract owner and the supplier supplier", () => {
+    const { rows } = suggestTeam(
+      [{ sequence: 1, eventTypes: ["DELIVERY"] }],
+      "u-owner",
+      "u-supplier",
+    );
+    expect(rows.map((row) => row.role)).toEqual(["CONTRACT_OWNER", "SUPPLIER"]);
+  });
+});
+
+describe("missingApprovalRoles", () => {
+  const owner = { party: "BUYER" as const, role: "CONTRACT_OWNER" };
+  const needs = [{ approval: "CONTRACT" }, { approval: "NONE" }];
+
+  it("names the policy's roles no buyer member holds", () => {
+    expect(missingApprovalRoles([owner], "FINANCE_PLUS_OWNER", needs)).toEqual([
+      "FINANCE_APPROVER",
+    ]);
+    expect(
+      missingApprovalRoles(
+        [owner, { party: "SUPPLIER", role: "FINANCE_APPROVER" }],
+        "FINANCE_PLUS_OWNER",
+        needs,
+      ),
+    ).toEqual(["FINANCE_APPROVER"]);
+    expect(
+      missingApprovalRoles(
+        [owner, { party: "BUYER", role: "FINANCE_APPROVER" }],
+        "FINANCE_PLUS_OWNER",
+        needs,
+      ),
+    ).toEqual([]);
+  });
+
+  it("needs nobody under the automatic policy or when every milestone waives approval", () => {
+    expect(missingApprovalRoles([], "AUTO_IF_ALL_CONDITIONS", needs)).toEqual(
+      [],
+    );
+    expect(
+      missingApprovalRoles([], "DUAL_APPROVAL", [{ approval: "NONE" }]),
+    ).toEqual([]);
+  });
+});
+
+describe("canExecute", () => {
+  it("leaves a milestone to the party whose documents complete it, any party when it has none", () => {
+    const delivery = { eventTypes: ["DELIVERY" as const, "INVOICE" as const] };
+    expect(canExecute("SUPPLIER", delivery)).toBe(true);
+    expect(canExecute("BUYER", delivery)).toBe(false);
+    expect(canExecute("BUYER", { eventTypes: ["ACCEPTANCE"] })).toBe(true);
+    expect(canExecute("SUPPLIER", { eventTypes: [] })).toBe(true);
   });
 });

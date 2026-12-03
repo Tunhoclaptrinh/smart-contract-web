@@ -46,3 +46,13 @@
     grid-column: 2;
   }
 }
+
+/* A turn fixed by the template: the role and its party instead of a party picker. */
+.role {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 32px;
+  font-weight: 600;
+  line-height: 1.3;
+}
