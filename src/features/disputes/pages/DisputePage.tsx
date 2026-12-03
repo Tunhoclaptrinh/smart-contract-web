@@ -172,7 +172,6 @@ function DisputeWorkspace({
       </SideCard>
       <SideCard>
         <AmountsPanel milestone={milestone} />
-        <AmountsPanel milestone={milestone} />
       </SideCard>
     </ContractSideLayout>
   );
