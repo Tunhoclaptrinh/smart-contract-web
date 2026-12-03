@@ -37,6 +37,14 @@ Thống kê đối chiếu hiện tại nằm trong [CODECASH_DIFF_STAT.txt](./C
 
 ## Điểm cần xử lý trước khi merge
 
+Kiểm tra trên nhánh nguồn ngày 03/12/2026:
+
+- Build (gồm TypeScript), lint và định dạng riêng các tệp thay đổi: đạt.
+- Signing, sửa lỗi bản nháp, trang rà soát và nhãn hợp đồng: **6 tệp test, 94 test đạt**.
+- Chrome sau khi tạo lại cache Vite: `/verify` tải thành công ở 1280/390 px, không lỗi JavaScript hoặc tràn ngang.
+- Lượt chạy lại toàn bộ coverage không hoàn tất, đã dừng sau khi không ghi thêm kết quả; không dùng lượt chạy này để khẳng định coverage đạt.
+- Kiểm tra `check:base`, định dạng toàn repo và bundle budget chưa đạt, chi tiết bên dưới.
+
 PR mở dạng **Draft** để review, chưa khẳng định đủ điều kiện merge.
 
 1. `origin/main` đã có PR #47 `feat/signing-codecash` và nhiều cập nhật khác. Nhánh này xuất phát từ bản trước đó; cần đối chiếu và xử lý phần signing trùng/xung đột trước khi merge. Không ghi đè tự động các cập nhật mới.
