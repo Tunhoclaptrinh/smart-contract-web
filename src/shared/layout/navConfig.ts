@@ -3,6 +3,7 @@ import { matchPath } from "react-router-dom";
 import {
   AuditOutlined,
   CheckSquareOutlined,
+  CloudUploadOutlined,
   DollarOutlined,
   FileTextOutlined,
   SafetyCertificateOutlined,
@@ -22,6 +23,7 @@ export type NavKey =
   | "home"
   | "platform"
   | "contracts"
+  | "upload"
   | "verify"
   | "audit"
   | "execution"
@@ -115,6 +117,14 @@ const contracts: NavItem = {
   labelKey: "nav.contracts",
 };
 
+/** Starts a new contract (TV2), as CodeCash's "Upload contract"; shown to who may draft. */
+const upload: NavItem = {
+  key: "upload",
+  to: "/contracts/new",
+  icon: CloudUploadOutlined,
+  labelKey: "nav.upload",
+};
+
 function auditNav(role: Role): NavItem {
   const child = (to: string, key: string): NavChild => ({
     to: "/audit/" + to,
@@ -170,7 +180,15 @@ const approvals: NavItem = {
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
-    items: [home, contracts, verify, execution, executionTasks, approvals],
+    items: [
+      home,
+      contracts,
+      upload,
+      verify,
+      execution,
+      executionTasks,
+      approvals,
+    ],
   },
   { labelKey: "nav.groups.data", items: [platform, guide] },
 ];

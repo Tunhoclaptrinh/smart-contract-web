@@ -223,7 +223,8 @@ function ContractDraftPage() {
 
   return (
     <AppPage
-      active="contracts"
+      // A new draft lights "Upload contract"; going on with a saved one stays under Contracts.
+      active={draftId ? "contracts" : "upload"}
       breadcrumb={[
         { label: t("breadcrumb.contracts"), to: "/contracts" },
         { label: contract.data?.code ?? t("breadcrumb.new") },
