@@ -169,6 +169,16 @@ export interface ContractTerms {
   signers?: Signer[];
   /** A rule set of a template of the same type (PATCH only); the service pins its version. */
   ruleSetId?: string;
+  documentBody?: string;
+  reviewerId?: string;
+}
+
+/** A file of the contract stored by signing (`POST /documents`); contract keeps the reference. */
+export interface DocumentRef {
+  id: string;
+  name: string;
+  kind: "PDF" | "DOCX";
+  size: number;
 }
 
 /** One contract with everything the drafting and the review show (`Contract`). */
@@ -192,6 +202,12 @@ export interface Contract extends ContractSummary {
   maxPenaltyPct: string;
   paymentTermDays: number | null;
   latePaymentRatePct: string | null;
+  /** The contract's own text (CodeCash "Nội dung riêng"); empty uses the template's. */
+  documentBody?: string;
+  /** The contract file and appendices uploaded to signing; signing signs `documentId`. */
+  document?: DocumentRef | null;
+  documentId?: string | null;
+  appendices?: DocumentRef[];
   signers: Signer[];
   milestones: Milestone[];
   members: Member[];

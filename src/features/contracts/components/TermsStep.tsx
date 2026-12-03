@@ -1,29 +1,24 @@
-import { useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Button,
-  Col,
-  DatePicker,
-  Flex,
-  Form,
-  Input,
-  InputNumber,
-  Row,
-  Select,
-  Switch,
-  Typography,
-} from "antd";
+import { useNavigate } from "react-router-dom";
+import { Form, Typography } from "antd";
+import { FormFooter } from "@scw/ui";
 import { useCurrentUser } from "@/shared/auth/session";
-import { DemoFillButton, fillEmptyInputs } from "@/shared/ui/DemoFillButton";
-import { MoneyInput } from "@/shared/ui/MoneyInput";
+import { DemoFillButton } from "@/shared/ui/DemoFillButton";
+import { Section } from "@/shared/ui/Section";
 import { SplitView } from "@/shared/ui/SplitView";
 import { useOrganizations } from "../hooks/useOrganizationNames";
+import type { ContractDocumentsState } from "../hooks/useContractDocuments";
+import { useTermsForm } from "../hooks/useTermsForm";
+import type { TermsForm } from "../lib/draftForm";
+import type { ApprovalPolicy, ContractTemplate, ContractType } from "../types";
 import { ContractPreview } from "./ContractPreview";
-import { StepSection } from "./StepSection";
-import { LEGAL_PENALTY_CAP_PCT } from "@scw/contracts";
-import { DEMO_TERMS, termProblems, type TermsForm } from "../lib/draftForm";
-import { useErrorText } from "../lib/errorText";
-import type { ContractTemplate, ContractType, ApprovalPolicy } from "../types";
+import { FileChecksPanel } from "./FileChecksPanel";
+import { PagePreviewPanel } from "./PagePreviewPanel";
+import { UploadDetailsSection } from "./UploadDetailsSection";
+import { UploadDocumentSection } from "./UploadDocumentSection";
+import { UploadTermsSection } from "./UploadTermsSection";
+import styles from "./ContractUploadForm.module.css";
+import pageStyles from "../pages/ContractDraftPage.module.css";
 
 const TYPES: ContractType[] = [
   "GOODS_SUPPLY",
@@ -53,12 +48,19 @@ interface Props {
   busy: boolean;
   onChange?: (values: TermsForm) => void;
   onSubmit: (values: TermsForm) => void;
+  /** CodeCash's document section: the contract's own text, its file and appendices. */
+  documents?: ContractDocumentsState;
+  /** The file signing keeps for the draft, shown in the "Selected document" tab. */
+  documentId?: string;
+  /** How many signing turns the draft has (chosen in step 3), for the "To complete" card. */
+  signingSteps?: number;
 }
 
 /**
- * Step 1: who, how much, how long, and the penalty and payment terms. The legal cap and the late
- * payment basis sit next to their fields, so a drafter sees why a value is refused; the service
- * checks every rule again (BR-A05, P1, P2).
+ * Step 1, laid out as CodeCash's `ContractUploadForm`: the details, the payment terms and the
+ * contract document as one form, with the sample fill on top and continue or cancel below. The
+ * signing setup is step 3 here, after the milestones and members the BTL asks for (BR-A03, BR-A06).
+ * The document beside the form fills in as the drafter types; the service checks every rule again.
  */
 export function TermsStep({
   code,
@@ -69,322 +71,122 @@ export function TermsStep({
   busy,
   onChange,
   onSubmit,
+  documents,
+  documentId,
+  signingSteps = 0,
 }: Props) {
   const { t } = useTranslation("contracts");
-  const { t: td } = useTranslation("domain");
-  const [form] = Form.useForm<TermsForm>();
-  const paymentTerms = Form.useWatch("paymentTerms", form);
-  // Everything typed so far, for the document preview beside the form.
-  const values = Form.useWatch([], form) as Partial<TermsForm> | undefined;
+  const { t: tc } = useTranslation("common");
+  const navigate = useNavigate();
   const user = useCurrentUser();
   const { items: organizations, nameOf } = useOrganizations();
-  const suppliers = organizations.filter(
-    (org) => org.kind === "SUPPLIER" && org.id !== user.organizationId,
-  );
-
-  const errorText = useErrorText();
-  /** Marks every listed field at once: the shared rules before sending, the service's after. */
-  const mark = useCallback(
-    (found: Record<string, string>) =>
-      form.setFields(
-        Object.entries(found).map(([name, code]) => ({
-          name: name as keyof TermsForm,
-          errors: [errorText(code) ?? ""],
-        })),
-      ),
-    [form, errorText],
-  );
-  useEffect(() => mark(problems), [mark, problems]);
-  const submit = (values: TermsForm) => {
-    const found = termProblems(values);
-    if (Object.keys(found).length) mark(found);
-    else onSubmit(values);
-  };
-
-  const required = { required: true, message: t("errors.REQUIRED") };
-  const tooLong = (max: number) => ({
-    max,
-    message: t("errors.TOO_LONG", { max }),
+  const suppliers = organizations
+    .filter((org) => org.kind === "SUPPLIER" && org.id !== user.organizationId)
+    .map((org) => ({ id: org.id, name: nameOf(org.id) }));
+  const form = useTermsForm({
+    initial,
+    templates,
+    problems,
+    onChange,
+    onSubmit,
   });
-  // Demo data only fills what is still empty, never saves (DemoFillButton).
-  const fillDemo = () => {
-    const current = form.getFieldsValue(true) as TermsForm;
-    const next = fillEmptyInputs(current, {
-      ...DEMO_TERMS(t("draft.terms.demoTitle")),
-      ...(suppliers[0] && { supplierId: suppliers[0].id }),
-    });
-    form.setFieldsValue(next);
-    onChange?.(next);
-  };
-  const pickTemplate = (id: string) => {
-    const template = templates.find((item) => item.id === id);
-    if (template)
-      form.setFieldsValue({
-        type: template.contractType,
-        approvalPolicy: template.approvalPolicy,
-        graceDays: template.graceDays,
-        penaltyRatePct: template.penaltyRatePct,
-        maxPenaltyPct: template.maxPenaltyPct,
-      });
+  const { value, fillAll, onContinue } = form;
+  const options = {
+    types: TYPES,
+    policies: POLICIES,
+    templates,
+    suppliers,
+    // The drafter reviews the digitised terms; the BTL has no directory of the buyer's people.
+    reviewers: [
+      {
+        userId: user.id,
+        name: user.displayName,
+        role: user.role,
+      },
+    ],
   };
 
-  const half = { xs: 24, md: 12 };
-  const third = { xs: 24, md: 8 };
   const formPanel = (
-    <Form<TermsForm>
-      form={form}
-      layout="vertical"
-      initialValues={initial}
-      onValuesChange={(_, all) => onChange?.(all)}
-      onFinish={submit}
-      data-testid="terms-form"
-    >
-      <Flex justify="space-between" align="center" style={{ marginBottom: 12 }}>
-        <Typography.Title level={5} style={{ margin: 0 }}>
-          {t("draft.terms.info")}
-        </Typography.Title>
-        <DemoFillButton onClick={fillDemo} />
-      </Flex>
-      <Row gutter={16}>
-        <Col {...half}>
-          <Form.Item
-            name="type"
-            label={t("draft.terms.type")}
-            tooltip={t("draft.terms.typeHint")}
-            rules={[required]}
+    <Section>
+      <Form
+        className={styles.form}
+        disabled={busy}
+        layout="vertical"
+        onFinish={onContinue}
+        data-testid="terms-form"
+      >
+        <div className={styles.toolbar}>
+          <Typography.Text strong>
+            {t("contractUpload.sections.details")}
+          </Typography.Text>
+          <DemoFillButton
+            disabled={busy}
+            onClick={() => fillAll(suppliers[0]?.id)}
           >
-            <Select
-              options={TYPES.map((value) => ({
-                value,
-                label: td(`contractType.${value}`),
-              }))}
-            />
-          </Form.Item>
-        </Col>
-        <Col {...half}>
-          <Form.Item
-            name="templateId"
-            label={t("draft.terms.template")}
-            tooltip={t("draft.terms.templateHint")}
-            rules={[required]}
-          >
-            <Select
-              disabled={saved}
-              onChange={pickTemplate}
-              options={templates.map((item) => ({
-                value: item.id,
-                label: item.name,
-              }))}
-              data-testid="terms-template"
-            />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item
-            name="title"
-            label={t("draft.terms.title")}
-            rules={[required, tooLong(250)]}
-          >
-            <Input
-              showCount
-              maxLength={250}
-              placeholder={t("draft.terms.titlePlaceholder")}
-              data-testid="terms-title"
-            />
-          </Form.Item>
-        </Col>
-        <Col span={24}>
-          <Form.Item
-            name="supplierId"
-            label={t("draft.terms.supplierId")}
-            rules={[required, tooLong(60)]}
-          >
-            {/* Pick by name when companies may be read; otherwise type the supplier's code. */}
-            {suppliers.length ? (
-              <Select
-                showSearch
-                optionFilterProp="label"
-                placeholder={t("draft.terms.supplierPick")}
-                options={suppliers.map((org) => ({
-                  value: org.id,
-                  label: nameOf(org.id),
-                }))}
-                data-testid="terms-supplier"
-              />
-            ) : (
-              <Input
-                placeholder={t("draft.terms.supplierPlaceholder")}
-                data-testid="terms-supplier"
-              />
-            )}
-          </Form.Item>
-        </Col>
-        <Col {...half}>
-          <Form.Item
-            name="valueVnd"
-            label={t("draft.terms.valueVnd")}
-            rules={[required]}
-          >
-            {/* Whole VND kept as a string (no float), grouped as the user reads it. */}
-            <MoneyInput
-              aria-label={t("draft.terms.valueVnd")}
-              data-testid="terms-value"
-            />
-          </Form.Item>
-        </Col>
-        <Col {...half}>
-          <Form.Item
-            name="period"
-            label={t("draft.terms.period")}
-            rules={[required]}
-          >
-            <DatePicker.RangePicker
-              format="DD/MM/YYYY"
-              style={{ width: "100%" }}
-            />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <StepSection title={t("draft.terms.penalty")}>
-        <Row gutter={16}>
-          <Col {...third}>
-            <Form.Item
-              name="graceDays"
-              label={t("draft.terms.graceDays")}
-              rules={[required]}
-            >
-              <InputNumber
-                min={0}
-                max={60}
-                suffix={t("draft.terms.unitDays")}
-                style={{ width: "100%" }}
-              />
-            </Form.Item>
-          </Col>
-          <Col {...third}>
-            <Form.Item
-              name="penaltyRatePct"
-              label={t("draft.terms.penaltyRatePct")}
-              rules={[required]}
-            >
-              <Input inputMode="decimal" suffix="%" />
-            </Form.Item>
-          </Col>
-          <Col {...third}>
-            <Form.Item
-              name="maxPenaltyPct"
-              label={t("draft.terms.maxPenaltyPct")}
-              extra={t("draft.terms.legalCap", { cap: LEGAL_PENALTY_CAP_PCT })}
-              rules={[required]}
-            >
-              <Input
-                inputMode="decimal"
-                suffix="%"
-                data-testid="terms-max-penalty"
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-      </StepSection>
-
-      <StepSection title={t("draft.terms.payment")}>
-        <Row gutter={16}>
-          <Col span={24}>
-            <Form.Item
-              name="approvalPolicy"
-              label={t("draft.terms.approvalPolicy")}
-              rules={[required]}
-            >
-              <Select
-                options={POLICIES.map((value) => ({
-                  value,
-                  label: td(`policy.${value}`),
-                }))}
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Form.Item
-          name="paymentTerms"
-          label={t("draft.terms.paymentTerms")}
-          valuePropName="checked"
-          extra={t("draft.terms.latePaymentBasis")}
-        >
-          <Switch data-testid="terms-payment-switch" />
-        </Form.Item>
-        {paymentTerms ? (
-          <Row gutter={16}>
-            <Col {...half}>
-              <Form.Item
-                name="paymentTermDays"
-                label={t("draft.terms.paymentTermDays")}
-                rules={[required]}
-              >
-                <InputNumber
-                  min={1}
-                  max={180}
-                  suffix={t("draft.terms.unitDays")}
-                  style={{ width: "100%" }}
-                />
-              </Form.Item>
-            </Col>
-            <Col {...half}>
-              <Form.Item
-                name="latePaymentRatePct"
-                label={t("draft.terms.latePaymentRatePct")}
-                rules={[required]}
-              >
-                <Input inputMode="decimal" suffix={t("draft.terms.unitYear")} />
-              </Form.Item>
-            </Col>
-          </Row>
-        ) : null}
-      </StepSection>
-
-      <Flex justify="flex-end">
-        <Button
-          type="primary"
-          htmlType="submit"
-          loading={busy}
-          data-testid="terms-submit"
-        >
-          {t(saved ? "draft.terms.save" : "draft.terms.create")}
-        </Button>
-      </Flex>
-    </Form>
+            {tc("demoFill.all")}
+          </DemoFillButton>
+        </div>
+        <UploadDetailsSection form={form} options={options} code={code} />
+        <UploadTermsSection form={form} options={options} />
+        {documents ? <UploadDocumentSection form={documents} /> : null}
+        <div data-testid="terms-footer">
+          <FormFooter
+            loading={busy}
+            submitText={t(saved ? "draft.terms.save" : "draft.terms.create")}
+            cancelText={t("contractUpload.form.actions.cancel")}
+            onCancel={() => navigate("/contracts")}
+            onSubmit={onContinue}
+          />
+        </div>
+      </Form>
+    </Section>
   );
 
-  const [start, end] = values?.period ?? [];
+  const [start, end] = value.period ?? [];
+  const draft = (
+    <ContractPreview
+      terms={{
+        code,
+        title: value.title,
+        type: value.type,
+        buyer: user.roleChipOrganization || user.organizationId,
+        supplier: value.supplierId ? nameOf(value.supplierId) : undefined,
+        valueVnd: value.valueVnd,
+        startDate: start?.format(DAY),
+        endDate: end?.format(DAY),
+        graceDays: value.graceDays,
+        penaltyRatePct: value.penaltyRatePct,
+        maxPenaltyPct: value.maxPenaltyPct,
+        paymentTermDays: value.paymentTerms ? value.paymentTermDays : null,
+        latePaymentRatePct: value.latePaymentRatePct,
+        documentBody: documents?.value.documentBody,
+      }}
+    />
+  );
+  // As on CodeCash's upload page: the document and what is missing on the left, the form right.
+  const side = (
+    <div className={pageStyles.side}>
+      <PagePreviewPanel
+        draft={draft}
+        file={documents?.pendingFile.current ?? undefined}
+        documentId={documentId ?? undefined}
+        name={documents?.value.file.name ?? ""}
+      />
+      <FileChecksPanel
+        file={documents?.value.file ?? { name: "", sizeBytes: 0, kind: "PDF" }}
+        signingSteps={signingSteps}
+      />
+    </div>
+  );
   return (
     <SplitView
-      storageKey="contract-draft-terms"
-      defaultStart="46%"
+      storageKey="contract-upload"
+      defaultStart="44%"
+      minStart={340}
+      minEnd={460}
       // On a phone the form comes first; the document follows it.
       stackEndFirst
-      start={
-        <ContractPreview
-          terms={{
-            code,
-            title: values?.title,
-            type: values?.type,
-            buyer: user.roleChipOrganization || user.organizationId,
-            supplier: values?.supplierId
-              ? nameOf(values.supplierId)
-              : undefined,
-            valueVnd: values?.valueVnd,
-            startDate: start?.format(DAY),
-            endDate: end?.format(DAY),
-            graceDays: values?.graceDays,
-            penaltyRatePct: values?.penaltyRatePct,
-            maxPenaltyPct: values?.maxPenaltyPct,
-            paymentTermDays: values?.paymentTerms
-              ? values.paymentTermDays
-              : null,
-            latePaymentRatePct: values?.latePaymentRatePct,
-          }}
-        />
-      }
+      start={side}
       end={formPanel}
     />
   );

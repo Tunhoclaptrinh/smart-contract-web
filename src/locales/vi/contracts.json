@@ -121,7 +121,8 @@
       },
       "code": {
         "label": "Mã hợp đồng",
-        "value": "{{code}} (hệ thống cấp)"
+        "value": "{{code}} (hệ thống cấp)",
+        "pending": "Hệ thống cấp khi tạo bản nháp"
       },
       "title": {
         "label": "Tên hợp đồng"
@@ -146,7 +147,8 @@
         },
         "choose": "Chọn tệp",
         "sizeKb": "{{size}} KB",
-        "sizeMb": "{{size}} MB"
+        "sizeMb": "{{size}} MB",
+        "optional": "Không bắt buộc: không chọn tệp thì hệ thống tạo PDF từ điều khoản khi hai bên đồng ý."
       },
       "appendix": {
         "label": "Phụ lục đính kèm",
@@ -256,13 +258,15 @@
     },
     "sample": {
       "generate": "Tạo hợp đồng mẫu",
-      "download": "Tải tệp"
+      "download": "Tải tệp",
+      "afterAgreement": "Bản PDF hợp đồng được tạo từ điều khoản sau khi hai bên đồng ý."
     },
     "templates": {
       "choose": "Chọn mẫu hợp đồng",
       "notice": "Mẫu do quản trị cấu hình. Bạn có thể thêm/bớt người ký và chỉnh điều khoản riêng; thay đổi ở đây không sửa mẫu gốc.",
       "body": "Nội dung riêng của hợp đồng",
-      "bodyHint": "Tên biến: title, buyer, supplier, valueVnd, startDate, endDate; đặt trong hai cặp ngoặc nhọn. Để trống dùng nội dung mặc định."
+      "bodyHint": "Tên biến: title, buyer, supplier, valueVnd, startDate, endDate; đặt trong hai cặp ngoặc nhọn. Để trống dùng nội dung mặc định.",
+      "fixedOnDraft": "Mẫu đổi ở bước 1 (Thông tin & điều khoản). Đổi sang mẫu có thứ tự ký khác thì chọn lại người ký ở đây."
     },
     "demo": {
       "title": "Hợp đồng cung cấp thiết bị — dùng thử",
@@ -305,6 +309,7 @@
     "notEditable": "Hợp đồng {{code}} đang ở trạng thái “{{state}}”, không sửa điều khoản được nữa.",
     "conflict": "Bản nháp vừa được người khác sửa. Đã tải lại bản mới nhất, hãy kiểm tra rồi lưu lại.",
     "saved": "Đã lưu",
+    "savedToReview": "Đã lưu thành viên và người ký. Bước tiếp theo: gửi rà soát.",
     "created": "Đã tạo bản nháp {{code}}",
     "restored": "Đã khôi phục nội dung bạn nhập dở lần trước.",
     "discard": "Bỏ nội dung nhập dở",
@@ -316,7 +321,7 @@
       "penalty": "Phạt chậm tiến độ",
       "payment": "Thanh toán",
       "template": "Mẫu hợp đồng",
-      "templateHint": "Mẫu quyết định trình tự ký và điều khoản mặc định. Không đổi được sau khi tạo.",
+      "templateHint": "Mẫu quyết định trình tự ký và điều khoản mặc định. Đổi được khi hợp đồng còn là nháp; mẫu có thứ tự ký khác thì phải chọn lại người ký ở bước 3.",
       "title": "Tên hợp đồng",
       "titlePlaceholder": "Ví dụ: Cung cấp máy chủ và thiết bị mạng",
       "type": "Loại hợp đồng",
@@ -340,7 +345,8 @@
       "supplierPick": "Chọn nhà cung cấp",
       "unitDays": "ngày",
       "unitYear": "%/năm",
-      "demoTitle": "Cung cấp máy chủ và thiết bị mạng"
+      "demoTitle": "Cung cấp máy chủ và thiết bị mạng",
+      "signersCleared": "Mẫu mới có thứ tự ký khác: hãy chọn lại người ký ở bước 3."
     },
     "milestones": {
       "intro": "Các mốc được cắt sẵn theo loại hợp đồng. Sửa tỷ lệ, hạn và chứng từ cần nộp; số mốc giữ nguyên.",
@@ -480,63 +486,27 @@
     "notReady": "Chưa gửi rà soát được. Sửa các mục sau trong bản nháp:",
     "conflict": "Hợp đồng vừa được người khác sửa. Màn đã tải bản mới nhất, hãy xem lại rồi làm tiếp.",
     "terms": {
-      "title": "Điều khoản",
-      "buyer": "Bên mua",
-      "supplier": "Bên bán",
-      "type": "Loại hợp đồng",
-      "value": "Giá trị",
-      "period": "Thời hạn",
-      "policy": "Phê duyệt chi",
-      "penalty": "Phạt chậm tiến độ",
       "penaltyValue": "Ân hạn {{grace}} ngày, {{rate}}%/ngày, trần {{cap}}%",
-      "payment": "Thanh toán",
       "paymentValue": "{{days}} ngày sau khi hoàn thành, lãi chậm trả {{rate}}%/năm",
       "noPayment": "Không có điều khoản trả chậm",
-      "version": "Bản điều khoản",
-      "valueVnd": "{{value}} VND",
       "ruleSet": "Bộ luật chấm mốc"
-    },
-    "milestones": {
-      "title": "Mốc thanh toán",
-      "label": "Mốc {{sequence}} · {{name}}",
-      "due": "Hạn {{date}}",
-      "needsApproval": "Cần duyệt",
-      "noApproval": "Không cần duyệt",
-      "penalty": "Tính phạt chậm",
-      "noPenalty": "Không phạt chậm"
-    },
-    "people": {
-      "title": "Thành viên và người ký",
-      "members": "Thành viên",
-      "signers": "Thứ tự ký",
-      "noSigners": "Chưa chọn người ký",
-      "duties": "Thực hiện mốc {{executes}}; duyệt mốc {{approves}}",
-      "executes": "Thực hiện mốc {{list}}",
-      "approves": "Duyệt mốc {{list}}",
-      "noDuty": "Chưa giao mốc"
     },
     "comments": {
       "title": "Trao đổi",
       "empty": "Chưa có trao đổi. Ghi câu hỏi hoặc đề xuất về điều khoản ở đây.",
-      "placeholder": "Viết trao đổi cho bên kia",
+      "placeholder": "Nhắn cho bên kia về điều khoản…",
       "send": "Gửi",
       "closed": "Trao đổi đã đóng vì hợp đồng không còn ở giai đoạn thương lượng.",
-      "you": "Bạn"
+      "you": "Bạn",
+      "between": "Giữa {{buyer}} và {{supplier}}",
+      "today": "Hôm nay",
+      "hint": "Enter để gửi · Shift + Enter để xuống dòng",
+      "open": "Mở trao đổi với bên kia",
+      "close": "Đóng trao đổi",
+      "live": "Đang trao đổi",
+      "ended": "Đã đóng"
     },
-    "notFound": "Không tìm thấy hợp đồng này, hoặc bạn không thuộc hợp đồng.",
-    "overview": {
-      "money": "Tổng quan thanh toán",
-      "value": "Giá trị hợp đồng",
-      "milestones": "Số mốc",
-      "withPenalty": "Mốc có phạt chậm",
-      "confirmed": "Bên đã xác nhận bản này"
-    },
-    "tabs": {
-      "overview": "Tổng quan",
-      "document": "Văn bản hợp đồng",
-      "people": "Người tham gia"
-    },
-    "parties": "Bên mua {{buyer}} · Bên bán {{supplier}}"
+    "notFound": "Không tìm thấy hợp đồng này, hoặc bạn không thuộc hợp đồng."
   },
   "preview": {
     "title": "Văn bản hợp đồng",
@@ -572,7 +542,8 @@
     "article2": "Điều 2. Phạt chậm tiến độ",
     "article2Body": "Quá {{grace}} ngày ân hạn, Bên B chịu phạt {{rate}}% giá trị mốc cho mỗi ngày chậm, tổng không quá {{cap}}% giá trị mốc (Luật Thương mại 2005, Điều 301).",
     "days_one": "{{count}} ngày",
-    "days_other": "{{count}} ngày"
+    "days_other": "{{count}} ngày",
+    "ownTerms": "Điều khoản riêng"
   },
   "digitize": {
     "breadcrumb": {
@@ -688,7 +659,12 @@
     "ruleSetHint": "Chọn bộ luật cùng loại hợp đồng; để trống thì dùng bộ chuẩn của loại. Dùng để xét điều kiện chi tiền và phạt chậm của từng mốc.",
     "ruleSetDefault": "Bộ luật chuẩn của loại",
     "ruleSetByType": "Tự theo loại hợp đồng. Dùng để xét mỗi mốc đã đủ điều kiện chi tiền chưa và phạt chậm bao nhiêu.",
-    "ruleSetTip": "Khi hợp đồng chạy, mỗi lần một mốc xin chi tiền, hệ thống xét theo bộ luật này: đủ chứng từ chưa, trễ hạn bao lâu, phạt bao nhiêu. Phiên bản được chốt lúc hai bên thống nhất, nên luật đổi sau này không ảnh hưởng hợp đồng đã ký."
+    "ruleSetTip": "Khi hợp đồng chạy, mỗi lần một mốc xin chi tiền, hệ thống xét theo bộ luật này: đủ chứng từ chưa, trễ hạn bao lâu, phạt bao nhiêu. Phiên bản được chốt lúc hai bên thống nhất, nên luật đổi sau này không ảnh hưởng hợp đồng đã ký.",
+    "retire": "Ngừng dùng",
+    "restore": "Dùng lại",
+    "retiredDone": "Đã ngừng dùng mẫu.",
+    "activeDone": "Đã dùng lại mẫu.",
+    "importUnavailable": "Dịch vụ hợp đồng chưa nhận nhập mẫu từ tệp: thêm từng mẫu bằng \"Thêm mới\"."
   },
   "prepLite": {
     "digitize": {
@@ -737,5 +713,135 @@
       "HALF_PENALTY": "Mốc {{milestone}}: trễ hạn thì chỉ phạt một nửa mức của hợp đồng."
     },
     "unavailable": "Dịch vụ quyết định của BTL chưa nhận luật riêng theo hợp đồng: hợp đồng chấm mốc theo bộ luật đã chọn ở trên."
+  },
+  "detail": {
+    "tabs": {
+      "documents": "Tài liệu gốc",
+      "milestones_one": "Các mốc ({{count}})",
+      "milestones_other": "Các mốc ({{count}})",
+      "smart": "Hợp đồng thông minh",
+      "events_one": "Hồ sơ & sự kiện ({{count}})",
+      "events_other": "Hồ sơ & sự kiện ({{count}})",
+      "history": "Lịch sử trạng thái",
+      "signing": "Ký hợp đồng",
+      "amendments_one": "Phụ lục ({{count}})",
+      "amendments_other": "Phụ lục ({{count}})",
+      "liquidation": "Thanh lý",
+      "participants": "Người tham gia"
+    },
+    "actions": {
+      "activity": "Nhật ký hoạt động",
+      "execution": "Theo dõi thực hiện"
+    },
+    "payment": {
+      "title": "Tổng quan thanh toán",
+      "contractValue": "Giá trị hợp đồng",
+      "eligible": "Đủ điều kiện chi",
+      "held": "Đang giữ",
+      "transferred": "Đã chuyển chi",
+      "progressAria": "Tỷ lệ đã đủ điều kiện chi",
+      "notRunning": "Số tiền đủ điều kiện, đang giữ và đã chi có khi hợp đồng có hiệu lực.",
+      "onExecution": "Số tiền chi trả theo dõi ở màn thực hiện hợp đồng."
+    },
+    "terms": {
+      "title": "Điều khoản",
+      "buyer": "Bên mua",
+      "supplier": "Bên bán",
+      "policy": "Chính sách duyệt",
+      "period": "Thời hạn",
+      "penalty": "Phạt trễ hạn",
+      "payment": "Thanh toán",
+      "template": "Mẫu hợp đồng",
+      "workflow": "Quy trình mốc"
+    },
+    "noMilestones": "Hợp đồng chưa có mốc.",
+    "timeline": {
+      "all_one": "Tất cả ({{count}})",
+      "all_other": "Tất cả ({{count}})",
+      "open_one": "Cần xử lý ({{count}})",
+      "open_other": "Cần xử lý ({{count}})",
+      "done_one": "Đủ điều kiện ({{count}})",
+      "done_other": "Đủ điều kiện ({{count}})",
+      "expandAll": "Mở tất cả",
+      "collapseAll": "Thu gọn tất cả",
+      "none": {
+        "all": "Chưa có mốc.",
+        "open": "Không còn mốc cần xử lý.",
+        "done": "Chưa có mốc đủ điều kiện chi: việc chấm mốc bắt đầu khi hợp đồng có hiệu lực."
+      }
+    },
+    "milestone": {
+      "due": "Hạn {{date}}",
+      "noDue": "Chưa có hạn",
+      "notStarted": "Chưa thực hiện",
+      "running": "Đang thực hiện",
+      "approval": {
+        "CONTRACT": "Duyệt theo chính sách",
+        "NONE": "Miễn duyệt"
+      },
+      "penaltyOn": "Tính phạt chậm",
+      "penaltyOff": "Không phạt chậm",
+      "terms": "Điều kiện:",
+      "executors": "Người thực hiện:",
+      "approvers": "Người duyệt:",
+      "nobody": "chưa giao",
+      "share": "{{percent}}% giá trị"
+    },
+    "pending": {
+      "smart": "Hợp đồng thông minh (luật chấm từng mốc, trạng thái từng điều kiện) chạy khi hợp đồng có hiệu lực.",
+      "events": "Chưa có hồ sơ hay sự kiện: chứng từ của từng mốc được nộp khi hợp đồng có hiệu lực.",
+      "amendments": "Phụ lục hợp đồng được đề xuất và theo dõi ở màn thực hiện hợp đồng.",
+      "liquidation": "Thanh lý hợp đồng được đề xuất và theo dõi ở màn thực hiện hợp đồng."
+    },
+    "lifecycle": {
+      "DRAFTED": "Soạn thảo",
+      "REVIEW": "Rà soát",
+      "AGREED": "Hai bên đồng ý",
+      "SIGNED": "Ký",
+      "ACTIVE": "Có hiệu lực",
+      "cancelled": "Đã huỷ"
+    },
+    "history": {
+      "title": "Diễn biến",
+      "CREATED": "Tạo bản nháp",
+      "CHANGES_REQUESTED": "Bên bán yêu cầu sửa: {{reason}}",
+      "CONFIRMED": "{{party}} xác nhận điều khoản bản {{version}}",
+      "ACTIVATED": "Hợp đồng có hiệu lực"
+    },
+    "signing": {
+      "title_one": "Thứ tự ký · {{count}} lượt",
+      "title_other": "Thứ tự ký · {{count}} lượt",
+      "hint": {
+        "AHEAD": "Hai bên ký lần lượt theo thứ tự này sau khi đã đồng ý điều khoản.",
+        "PENDING": "Hai bên đã đồng ý điều khoản: người ký lần lượt ký theo thứ tự này.",
+        "SIGNED": "Các bên đã ký, hợp đồng có hiệu lực."
+      },
+      "state": {
+        "AHEAD": "Chưa đến bước ký",
+        "PENDING": "Chờ ký",
+        "SIGNED": "Đã ký"
+      },
+      "none": "Chưa chọn người ký."
+    },
+    "participants": {
+      "executes": "Thực hiện {{list}}",
+      "approves": "Duyệt {{list}}",
+      "step": "Ký lượt {{step}}",
+      "none": "Chưa có thành viên."
+    },
+    "documents": {
+      "noFile": "Hợp đồng chưa có tệp gốc. Bên dưới là văn bản dựng từ điều khoản đã nhập.",
+      "attach": "Tải tệp hợp đồng lên"
+    }
+  },
+  "wizard": {
+    "steps": {
+      "UPLOAD": "Tải lên",
+      "SIGN_POSITIONS": "Vị trí ký",
+      "REVIEW": "Rà soát điều khoản",
+      "SIGN": "Ký số",
+      "EFFECTIVE": "Có hiệu lực"
+    },
+    "label": "Các bước đưa hợp đồng vào hiệu lực"
   }
 }

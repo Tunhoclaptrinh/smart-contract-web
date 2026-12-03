@@ -121,7 +121,8 @@
       },
       "code": {
         "label": "Contract code",
-        "value": "{{code}} (assigned by the system)"
+        "value": "{{code}} (assigned by the system)",
+        "pending": "Given when the draft is created"
       },
       "title": {
         "label": "Contract title"
@@ -146,7 +147,8 @@
         },
         "choose": "Choose a file",
         "sizeKb": "{{size}} KB",
-        "sizeMb": "{{size}} MB"
+        "sizeMb": "{{size}} MB",
+        "optional": "Optional: without a file, the system builds the PDF from the terms once both parties agree."
       },
       "appendix": {
         "label": "Attached appendices",
@@ -256,13 +258,15 @@
     },
     "sample": {
       "generate": "Generate sample contract",
-      "download": "Download file"
+      "download": "Download file",
+      "afterAgreement": "The contract PDF is built from the terms once both parties agree."
     },
     "templates": {
       "choose": "Choose a contract template",
       "notice": "Administrators manage templates. Adjust signers and terms for this draft without changing the source template.",
       "body": "Contract content override",
-      "bodyHint": "Variables: title, buyer, supplier, valueVnd, startDate, endDate; enclose in double braces. Leave blank for default content."
+      "bodyHint": "Variables: title, buyer, supplier, valueVnd, startDate, endDate; enclose in double braces. Leave blank for default content.",
+      "fixedOnDraft": "Change the template in step 1 (Details & terms). A template with another signing order needs the signers picked again here."
     },
     "demo": {
       "title": "Equipment supply agreement — demo",
@@ -305,6 +309,7 @@
     "notEditable": "Contract {{code}} is “{{state}}”; its terms can no longer be changed.",
     "conflict": "Someone else just changed this draft. The latest version is loaded; check it and save again.",
     "saved": "Saved",
+    "savedToReview": "Members and signers saved. Next: send the draft for review.",
     "created": "Draft {{code}} created",
     "restored": "Restored what you were typing last time.",
     "discard": "Discard unsaved input",
@@ -316,7 +321,7 @@
       "penalty": "Late delivery penalty",
       "payment": "Payment",
       "template": "Contract template",
-      "templateHint": "The template sets the signing order and default terms. It cannot change after the draft is created.",
+      "templateHint": "The template sets the signing order and the default terms. It can change while the contract is a draft; a template with another signing order needs the signers picked again in step 3.",
       "title": "Contract title",
       "titlePlaceholder": "e.g. Supply of servers and network equipment",
       "type": "Contract type",
@@ -340,7 +345,8 @@
       "supplierPick": "Pick a supplier",
       "unitDays": "days",
       "unitYear": "%/year",
-      "demoTitle": "Servers and network equipment supply"
+      "demoTitle": "Servers and network equipment supply",
+      "signersCleared": "The new template has another signing order: pick the signers again in step 3."
     },
     "milestones": {
       "intro": "Milestones are prepared from the contract type. Change the share, due date and documents; the number of milestones stays.",
@@ -480,63 +486,27 @@
     "notReady": "Cannot send for review yet. Fix these in the draft:",
     "conflict": "Someone else just changed the contract. The latest version is loaded; check it and try again.",
     "terms": {
-      "title": "Terms",
-      "buyer": "Buyer",
-      "supplier": "Supplier",
-      "type": "Contract type",
-      "value": "Value",
-      "period": "Term",
-      "policy": "Payment approval",
-      "penalty": "Late penalty",
       "penaltyValue": "{{grace}} days grace, {{rate}}%/day, capped at {{cap}}%",
-      "payment": "Payment",
       "paymentValue": "{{days}} days after completion, late interest {{rate}}%/year",
       "noPayment": "No late payment terms",
-      "version": "Terms version",
-      "valueVnd": "{{value}} VND",
       "ruleSet": "Milestone rule set"
-    },
-    "milestones": {
-      "title": "Payment milestones",
-      "label": "Milestone {{sequence}} · {{name}}",
-      "due": "Due {{date}}",
-      "needsApproval": "Needs approval",
-      "noApproval": "No approval",
-      "penalty": "Late penalty",
-      "noPenalty": "No late penalty"
-    },
-    "people": {
-      "title": "Members and signers",
-      "members": "Members",
-      "signers": "Signing order",
-      "noSigners": "No signers chosen yet",
-      "duties": "Executes milestones {{executes}}; approves milestones {{approves}}",
-      "executes": "Executes milestones {{list}}",
-      "approves": "Approves milestones {{list}}",
-      "noDuty": "No milestone assigned"
     },
     "comments": {
       "title": "Discussion",
       "empty": "No discussion yet. Ask a question or suggest a change to the terms here.",
-      "placeholder": "Write to the other party",
+      "placeholder": "Message the other party about the terms…",
       "send": "Send",
       "closed": "The discussion is closed: the contract is no longer being negotiated.",
-      "you": "You"
+      "you": "You",
+      "between": "Between {{buyer}} and {{supplier}}",
+      "today": "Today",
+      "hint": "Enter to send · Shift + Enter for a new line",
+      "open": "Open the chat with the other party",
+      "close": "Close the chat",
+      "live": "Open for messages",
+      "ended": "Closed"
     },
-    "notFound": "This contract was not found, or you are not one of its members.",
-    "overview": {
-      "money": "Payment overview",
-      "value": "Contract value",
-      "milestones": "Milestones",
-      "withPenalty": "Milestones with late penalty",
-      "confirmed": "Parties confirmed this version"
-    },
-    "tabs": {
-      "overview": "Overview",
-      "document": "Contract document",
-      "people": "People"
-    },
-    "parties": "Buyer {{buyer}} · Supplier {{supplier}}"
+    "notFound": "This contract was not found, or you are not one of its members."
   },
   "preview": {
     "title": "Contract document",
@@ -572,7 +542,8 @@
     "article1": "Article 1. Subject and purpose",
     "article1Body": "Party B carries out the work named in the contract, milestone by milestone. Only documents of this contract and of the right event type are assessed.",
     "article2": "Article 2. Late penalty",
-    "article2Body": "Beyond {{grace}} days of grace, Party B pays {{rate}}% of the milestone value per day late, at most {{cap}}% of the milestone value (Commercial Law 2005, Article 301)."
+    "article2Body": "Beyond {{grace}} days of grace, Party B pays {{rate}}% of the milestone value per day late, at most {{cap}}% of the milestone value (Commercial Law 2005, Article 301).",
+    "ownTerms": "Own terms"
   },
   "digitize": {
     "breadcrumb": {
@@ -688,7 +659,12 @@
     "ruleSetHint": "Pick a rule set of the same contract type; leave empty for the type's standard one. It decides each milestone's payment conditions and late penalty.",
     "ruleSetDefault": "The type's standard rule set",
     "ruleSetByType": "Follows the contract type. Decides whether each milestone may be paid and how much late penalty applies.",
-    "ruleSetTip": "Once the contract runs, each milestone asking for payment is checked against this rule set: documents complete, how late, what penalty. Its version is fixed when both parties agree, so later rule changes do not affect signed contracts."
+    "ruleSetTip": "Once the contract runs, each milestone asking for payment is checked against this rule set: documents complete, how late, what penalty. Its version is fixed when both parties agree, so later rule changes do not affect signed contracts.",
+    "retire": "Retire",
+    "restore": "Bring back",
+    "retiredDone": "Template retired.",
+    "activeDone": "Template back in use.",
+    "importUnavailable": "The contract service does not import templates from a file yet: add each with \"Add\"."
   },
   "prepLite": {
     "digitize": {
@@ -737,5 +713,135 @@
       "HALF_PENALTY": "{{milestone}}: when late, apply half the contract's penalty rate."
     },
     "unavailable": "The BTL decision service takes no contract rules yet: the contract is assessed by the rule set chosen above."
+  },
+  "detail": {
+    "tabs": {
+      "documents": "Source documents",
+      "milestones_one": "Milestones ({{count}})",
+      "milestones_other": "Milestones ({{count}})",
+      "smart": "Smart contract",
+      "events_one": "Records & events ({{count}})",
+      "events_other": "Records & events ({{count}})",
+      "history": "State history",
+      "signing": "Signing",
+      "amendments_one": "Amendments ({{count}})",
+      "amendments_other": "Amendments ({{count}})",
+      "liquidation": "Liquidation",
+      "participants": "Participants"
+    },
+    "actions": {
+      "activity": "Activity log",
+      "execution": "Follow execution"
+    },
+    "payment": {
+      "title": "Payment overview",
+      "contractValue": "Contract value",
+      "eligible": "Eligible for payment",
+      "held": "Held",
+      "transferred": "Transferred",
+      "progressAria": "Share eligible for payment",
+      "notRunning": "The amounts eligible, held and paid come once the contract is active.",
+      "onExecution": "Payments are followed on the contract execution page."
+    },
+    "terms": {
+      "title": "Terms",
+      "buyer": "Buyer",
+      "supplier": "Supplier",
+      "policy": "Approval policy",
+      "period": "Term",
+      "penalty": "Late penalty",
+      "payment": "Payment",
+      "template": "Contract template",
+      "workflow": "Milestone workflow"
+    },
+    "noMilestones": "The contract has no milestones yet.",
+    "timeline": {
+      "all_one": "All ({{count}})",
+      "all_other": "All ({{count}})",
+      "open_one": "To handle ({{count}})",
+      "open_other": "To handle ({{count}})",
+      "done_one": "Eligible ({{count}})",
+      "done_other": "Eligible ({{count}})",
+      "expandAll": "Open all",
+      "collapseAll": "Fold all",
+      "none": {
+        "all": "No milestones yet.",
+        "open": "No milestone left to handle.",
+        "done": "No milestone is eligible for payment yet: milestones are assessed once the contract is active."
+      }
+    },
+    "milestone": {
+      "due": "Due {{date}}",
+      "noDue": "No due date",
+      "notStarted": "Not started",
+      "running": "In progress",
+      "approval": {
+        "CONTRACT": "Approved per policy",
+        "NONE": "No approval"
+      },
+      "penaltyOn": "Late penalty applies",
+      "penaltyOff": "No late penalty",
+      "terms": "Conditions:",
+      "executors": "Carried out by:",
+      "approvers": "Approved by:",
+      "nobody": "not assigned",
+      "share": "{{percent}}% of the value"
+    },
+    "pending": {
+      "smart": "The smart contract (the rule for each milestone, the state of each condition) runs once the contract is active.",
+      "events": "No records or events yet: each milestone's documents are submitted once the contract is active.",
+      "amendments": "Amendments are proposed and followed on the contract execution page.",
+      "liquidation": "Liquidation is proposed and followed on the contract execution page."
+    },
+    "lifecycle": {
+      "DRAFTED": "Drafted",
+      "REVIEW": "Review",
+      "AGREED": "Agreed",
+      "SIGNED": "Signed",
+      "ACTIVE": "Active",
+      "cancelled": "Cancelled"
+    },
+    "history": {
+      "title": "What happened",
+      "CREATED": "Draft created",
+      "CHANGES_REQUESTED": "The supplier asked for changes: {{reason}}",
+      "CONFIRMED": "{{party}} confirmed version {{version}} of the terms",
+      "ACTIVATED": "Contract active"
+    },
+    "signing": {
+      "title_one": "Signing order · {{count}} turn",
+      "title_other": "Signing order · {{count}} turns",
+      "hint": {
+        "AHEAD": "Once the parties agree on the terms, they sign one after another in this order.",
+        "PENDING": "The parties agreed on the terms: the signers sign one after another in this order.",
+        "SIGNED": "Every party signed; the contract is active."
+      },
+      "state": {
+        "AHEAD": "Not yet",
+        "PENDING": "To sign",
+        "SIGNED": "Signed"
+      },
+      "none": "No signer chosen yet."
+    },
+    "participants": {
+      "executes": "Carries out {{list}}",
+      "approves": "Approves {{list}}",
+      "step": "Signs turn {{step}}",
+      "none": "No members yet."
+    },
+    "documents": {
+      "noFile": "No original file yet. Below is the text built from the terms entered.",
+      "attach": "Upload the contract file"
+    }
+  },
+  "wizard": {
+    "steps": {
+      "UPLOAD": "Upload",
+      "SIGN_POSITIONS": "Signature positions",
+      "REVIEW": "Clause review",
+      "SIGN": "Sign",
+      "EFFECTIVE": "In force"
+    },
+    "label": "Steps to put the contract into force"
   }
 }

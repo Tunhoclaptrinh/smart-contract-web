@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -13,11 +13,9 @@ import {
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { useCurrentUser } from "@/shared/auth/session";
 import { DemoFillButton } from "@/shared/ui/DemoFillButton";
-import { SignerOrderActions } from "@/shared/ui/SignerOrderActions";
 import { useErrorText } from "../lib/errorText";
 import {
   EVENT_SIDE,
-  MAX_SIGNERS,
   MEMBER_ROLES,
   fitsTurn,
   canExecute,
@@ -41,7 +39,7 @@ import {
 } from "../types";
 import { FieldError } from "./FieldError";
 import { StepSection } from "./StepSection";
-import styles from "./MembersStep.module.css";
+import { UploadSigningSection } from "./UploadSigningSection";
 
 type Problems = Record<number, Record<string, string>>;
 
@@ -51,15 +49,17 @@ interface Props {
   signers: Signer[];
   /** The template's signing order ("SUPPLIER;CONTRACT_OWNER"); none on drafts made before it was kept. */
   signerRoles?: string;
-  /** The template's name, shown with its turns. */
+  /** The template's id and name, shown with its turns. */
+  templateId?: string;
   templateName?: string;
   /** The approval policy: the roles that approve each milestone, which buyer members must hold. */
   approvalPolicy?: ApprovalPolicy;
   problems: { members: Problems; signers: Problems };
   busy: boolean;
+  /** Saves the members and the signers; the page then opens the contract for review. */
   onSubmit: (rows: MemberRow[], signers: Signer[]) => void;
-  /** More actions beside the save button (leaving the wizard). */
-  footer?: ReactNode;
+  /** Opens the contract for review without saving: nothing on this step was changed. */
+  onReview?: () => void;
 }
 
 const PARTIES: Party[] = ["BUYER", "SUPPLIER"];
@@ -84,12 +84,13 @@ export function MembersStep({
   members,
   signers,
   signerRoles,
+  templateId,
   templateName,
   approvalPolicy,
   problems,
   busy,
   onSubmit,
-  footer,
+  onReview,
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
@@ -103,6 +104,10 @@ export function MembersStep({
   const [order, setOrder] = useState<Signer[]>(() =>
     fixed ? signersForRoles(roles, signers) : signers,
   );
+  // What the step showed when it opened: going on to the review saves only when it changed,
+  // so the people chosen here are never left behind.
+  const [opened] = useState(() => JSON.stringify([rows, order]));
+  const changed = JSON.stringify([rows, order]) !== opened;
 
   const memberProblem = (index: number, field: string) =>
     problems.members[index]?.[field];
@@ -111,12 +116,6 @@ export function MembersStep({
   const changeMember = (index: number, patch: Partial<MemberRow>) =>
     setRows((current) =>
       current.map((row, i) => (i === index ? { ...row, ...patch } : row)),
-    );
-  const changeSigner = (index: number, patch: Partial<Signer>) =>
-    setOrder((current) =>
-      current.map((signer, i) =>
-        i === index ? { ...signer, ...patch } : signer,
-      ),
     );
   // "MS2 · Giao hàng": the milestone as the drafter knows it, not a bare number.
   // `party` set: the milestones that member may carry out (BR-A06); the others are greyed out,
@@ -424,105 +423,30 @@ export function MembersStep({
         </Button>
       </StepSection>
 
-      <StepSection title={t("draft.members.signersTitle")}>
-        <Typography.Paragraph type="secondary">
-          {fixed
-            ? t("draft.members.signersByTemplate")
-            : t("draft.members.signersHint")}
-        </Typography.Paragraph>
-        {listAlert(problems.signers)}
-        <Space orientation="vertical" size={12} style={{ width: "100%" }}>
-          {order.map((signer, index) => (
-            <div key={index} className={styles.signer} data-testid="signer-row">
-              <span
-                className={`${styles.badge} ${styles[signer.party]}`}
-                aria-label={t("draft.members.signerOrder", {
-                  order: index + 1,
-                })}
-              >
-                {index + 1}
-              </span>
-              {fixed ? (
-                <span className={styles.role} data-testid="signer-role">
-                  {tc(`roles.${roles[index]}.name`)}
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    {td(`side.${signer.party}`)}
-                  </Typography.Text>
-                </span>
-              ) : (
-                <Select
-                  value={signer.party}
-                  options={partyOptions}
-                  aria-label={t("draft.members.party")}
-                  onChange={(party: Party) =>
-                    changeSigner(index, { party, userId: "" })
-                  }
-                />
-              )}
-              <FieldError
-                code={
-                  signerProblem(index, "userId") ?? turnProblem(signer, index)
-                }
-              >
-                <Select
-                  value={signer.userId || undefined}
-                  options={membersOf(
-                    signer.party,
-                    fixed ? roles[index] : undefined,
-                  )}
-                  style={{ width: "100%" }}
-                  placeholder={t("draft.members.signerPick")}
-                  aria-label={t("draft.members.userId")}
-                  onChange={(userId: string) => changeSigner(index, { userId })}
-                />
-              </FieldError>
-              {fixed ? (
-                <span />
-              ) : (
-                <SignerOrderActions
-                  first={index === 0}
-                  last={index === order.length - 1}
-                  onUp={() => setOrder((current) => move(current, index, -1))}
-                  onDown={() => setOrder((current) => move(current, index, 1))}
-                  onRemove={() =>
-                    setOrder((current) => current.filter((_, i) => i !== index))
-                  }
-                />
-              )}
-            </div>
-          ))}
-          <div className={styles.footer}>
-            <Button
-              icon={<PlusOutlined />}
-              style={fixed ? { visibility: "hidden" } : undefined}
-              disabled={fixed || order.length >= MAX_SIGNERS}
-              onClick={() =>
-                setOrder((current) => [
-                  ...current,
-                  { party: "BUYER", userId: "" },
-                ])
-              }
-              data-testid="signer-add"
-            >
-              {t("draft.members.addSigner")}
-            </Button>
-            <Typography.Text type="secondary" data-testid="signer-count">
-              {fixed
-                ? t("draft.members.signerTurns", {
-                    count: order.length,
-                    name: templateName,
-                  })
-                : t("draft.members.signerCount", {
-                    count: order.length,
-                    max: MAX_SIGNERS,
-                  })}
-            </Typography.Text>
-          </div>
-        </Space>
-      </StepSection>
+      <UploadSigningSection
+        signers={order}
+        setSigners={setOrder}
+        move={(index, by) => setOrder((current) => move(current, index, by))}
+        peopleFor={membersOf}
+        roles={roles}
+        templateId={templateId}
+        templateName={templateName}
+        problemOf={(signer, index) =>
+          signerProblem(index, "userId") ?? turnProblem(signer, index)
+        }
+        listProblem={listAlert(problems.signers)}
+      />
 
       <Flex justify="flex-end" gap={8} wrap>
-        {footer}
+        {onReview ? (
+          <Button
+            disabled={busy}
+            onClick={() => (changed ? onSubmit(rows, order) : onReview())}
+            data-testid="draft-to-review"
+          >
+            {t("draft.toReview")}
+          </Button>
+        ) : null}
         <Button
           type="primary"
           loading={busy}

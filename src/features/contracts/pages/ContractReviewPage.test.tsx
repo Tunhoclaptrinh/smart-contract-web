@@ -109,14 +109,14 @@ function serveTransitions(answer: (body: Record<string, unknown>) => Response) {
   return sent;
 }
 
-function renderReview(user = buyer) {
+function renderReview(user = buyer, query = "") {
   return renderWithApp(
     <App>
       <Routes>
         <Route path="/contracts/:id" element={<ContractReviewPage />} />
       </Routes>
     </App>,
-    { path: "/contracts/B010-2026-0001", user },
+    { path: `/contracts/B010-2026-0001${query}`, user },
   );
 }
 
@@ -223,6 +223,7 @@ describe("the steps of each party (BR-A02)", () => {
     serve(contract());
     renderReview(
       testUser({ organizationId: "OPS", role: "AUDITOR", permissions: READ }),
+      "?tab=comments",
     );
     expect(
       await screen.findByRole("heading", { name: /Cung cấp máy chủ/ }),
@@ -292,7 +293,7 @@ describe("the review thread", () => {
         return ok(added, { status: 201 });
       }),
     );
-    renderReview();
+    renderReview(buyer, "?tab=comments");
     expect(
       await screen.findByText("Bên bán đồng ý tiến độ"),
     ).toBeInTheDocument();
@@ -303,6 +304,41 @@ describe("the review thread", () => {
     expect(await screen.findByText("Bên mua cũng đồng ý")).toBeInTheDocument();
     expect(screen.getAllByTestId("comment")).toHaveLength(2);
     expect(screen.getByText("Bạn")).toBeInTheDocument();
+  });
+
+  it("opens from the round button in the corner, on any tab", async () => {
+    serve(contract(), [comment("Bên bán hỏi về MS2")]);
+    renderReview(buyer);
+    const user = userEvent.setup();
+    const dock = await screen.findByTestId("comment-dock");
+    expect(screen.queryByTestId("comment-window")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(dock.closest(".ant-badge")).toHaveTextContent("1"),
+    );
+    await user.click(dock);
+    expect(await screen.findByText("Bên bán hỏi về MS2")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("tab", { name: /Trao đổi/ }),
+    ).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("comment-close"));
+    expect(screen.queryByTestId("comment-window")).not.toBeInTheDocument();
+  });
+
+  it("Enter sends, Shift+Enter starts a new line", async () => {
+    const sent: string[] = [];
+    serve(contract());
+    server.use(
+      http.post("*/api/v1/contracts/:id/comments", async ({ request }) => {
+        const { text } = (await request.json()) as { text: string };
+        sent.push(text);
+        return ok(comment(text, "u-owner"), { status: 201 });
+      }),
+    );
+    renderReview(buyer, "?tab=comments");
+    const user = userEvent.setup();
+    const box = await screen.findByTestId("comment-text");
+    await user.type(box, "Dòng một{Shift>}{Enter}{/Shift}dòng hai{Enter}");
+    await waitFor(() => expect(sent).toEqual(["Dòng một\ndòng hai"]));
   });
 
   it("a thread closed meanwhile reloads the contract", async () => {
@@ -317,7 +353,7 @@ describe("the review thread", () => {
         fail(409, "CONTRACT_LOCKED"),
       ),
     );
-    renderReview();
+    renderReview(buyer, "?tab=comments");
     const user = userEvent.setup();
     await user.type(await screen.findByTestId("comment-text"), "Còn kịp không");
     await user.click(screen.getByTestId("comment-send"));
@@ -327,7 +363,7 @@ describe("the review thread", () => {
 
   it("closes once the parties agreed", async () => {
     serve(contract({ state: "AGREED" }), [comment("Đã chốt")]);
-    renderReview();
+    renderReview(buyer, "?tab=comments");
     expect(await screen.findByText("Đã chốt")).toBeInTheDocument();
     expect(screen.queryByTestId("comment-text")).not.toBeInTheDocument();
     expect(screen.getByText(/Trao đổi đã đóng/)).toBeInTheDocument();
@@ -362,18 +398,206 @@ describe("the parties' names", () => {
       }),
     );
     renderReview(supplier);
-    expect(
-      await screen.findByText(
-        "Bên mua Nova An Business JSC · Bên bán Phú Minh Technology JSC",
-      ),
-    ).toBeInTheDocument();
+    const terms = await screen.findByTestId("review-summary");
+    expect(terms).toHaveTextContent("Bên muaNova An Business JSC");
+    expect(terms).toHaveTextContent("Bên bánPhú Minh Technology JSC");
   });
 
   it("an older contract without names falls back to the company codes", async () => {
     serve(contract());
     renderReview(supplier);
+    const terms = await screen.findByTestId("review-summary");
+    expect(terms).toHaveTextContent("Bên muaB010");
+    expect(terms).toHaveTextContent("Bên bánS015");
+  });
+});
+
+describe("laid out as CodeCash's contract detail", () => {
+  function renderAt(path: string, user = buyer) {
+    return renderWithApp(
+      <App>
+        <Routes>
+          <Route path="/contracts/:id" element={<ContractReviewPage />} />
+          <Route
+            path="/execution/contracts/:id"
+            element={<div data-testid="execution-page" />}
+          />
+        </Routes>
+      </App>,
+      { path, user },
+    );
+  }
+
+  it("keeps the old tabs in their order; amendments and liquidation wait for the signed contract", async () => {
+    serve(contract());
+    renderReview();
+    await screen.findByTestId("review-summary");
+    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
+      "Tài liệu gốc",
+      "Các mốc (1)",
+      "Hợp đồng thông minh",
+      "Hồ sơ & sự kiện (0)",
+      "Lịch sử trạng thái",
+      "Ký hợp đồng",
+      "Người tham gia",
+    ]);
+    expect(screen.getByRole("tab", { selected: true })).toHaveTextContent(
+      "Các mốc (1)",
+    );
+  });
+
+  it("each milestone says who carries it out and who approves it; payments wait for execution", async () => {
+    serve(
+      contract({
+        members: [
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [{ sequence: 1, duty: "APPROVER" }],
+          },
+          {
+            userId: "u-supplier",
+            party: "SUPPLIER",
+            duties: [{ sequence: 1, duty: "EXECUTOR" }],
+          },
+        ],
+      }),
+    );
+    renderReview();
+    const item = await screen.findByTestId("milestone-item");
+    expect(item).toHaveTextContent("Chưa thực hiện");
+    expect(item).toHaveTextContent("Người thực hiện: u-supplier");
+    expect(item).toHaveTextContent(/Người duyệt: Bạn/);
+    const summary = screen.getByTestId("review-summary");
+    expect(summary).toHaveTextContent("1.250.500.000");
+    expect(summary).toHaveTextContent(
+      "Số tiền đủ điều kiện, đang giữ và đã chi có khi hợp đồng có hiệu lực.",
+    );
+  });
+
+  it("the signing tab names each turn by the template's role, waiting once the parties agreed", async () => {
+    serve(
+      contract({
+        state: "AGREED",
+        templateSnapshot: {
+          id: "BUYER_FIRST",
+          name: "Bên mua ký trước",
+          signerRoles: "CONTRACT_OWNER;SUPPLIER",
+        },
+      }),
+    );
+    renderAt("/contracts/B010-2026-0001?tab=signing");
+    const turns = await screen.findAllByTestId("signing-turn");
+    expect(turns[0]).toHaveTextContent("Chủ hợp đồng");
+    expect(turns[0]).toHaveTextContent("Chờ ký");
+    expect(turns[1]).toHaveTextContent("Nhà cung cấp");
+  });
+
+  it("the state history shows the stages and each party's confirmation", async () => {
+    serve(
+      contract({
+        confirmations: [
+          {
+            party: "SUPPLIER",
+            organizationId: "S015",
+            userId: "u-supplier",
+            contractVersion: 3,
+            confirmedAt: "2026-11-30T08:00:00.000Z",
+          },
+        ],
+      }),
+    );
+    renderReview();
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("tab", { name: "Lịch sử trạng thái" }));
+    expect(await screen.findByTestId("lifecycle")).toHaveTextContent("Rà soát");
+    const history = screen.getByTestId("history");
+    expect(history).toHaveTextContent("Nhà cung cấp xác nhận điều khoản bản 3");
+    expect(history).toHaveTextContent("Tạo bản nháp");
+  });
+
+  it("an active contract adds amendments and liquidation, and sends the running parts to execution", async () => {
+    serve(contract({ state: "ACTIVE", activatedAt: "2026-12-01T00:00:00Z" }));
+    renderAt("/contracts/B010-2026-0001?tab=events");
     expect(
-      await screen.findByText("Bên mua B010 · Bên bán S015"),
+      await screen.findByRole("tab", { name: "Phụ lục (0)" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Thanh lý" })).toBeInTheDocument();
+    const panel = screen.getByTestId("running-only");
+    await userEvent
+      .setup()
+      .click(within(panel).getByRole("button", { name: /Theo dõi thực hiện/ }));
+    expect(await screen.findByTestId("execution-page")).toBeInTheDocument();
+  });
+
+  it("folds the tools into the menu once there are two, as the old header did", async () => {
+    serve(contract({ state: "DRAFT" }));
+    renderWithApp(
+      <App>
+        <Routes>
+          <Route path="/contracts/:id" element={<ContractReviewPage />} />
+        </Routes>
+      </App>,
+      {
+        path: "/contracts/B010-2026-0001",
+        user: testUser({ permissions: [...DRAFTER, "contracts:digitize"] }),
+      },
+    );
+    const more = await screen.findByTestId("review-actions-more");
+    expect(screen.queryByTestId("review-edit")).toBeNull();
+    await userEvent.setup().click(more);
+    expect(await screen.findByTestId("review-edit")).toBeInTheDocument();
+    expect(screen.getByTestId("review-digitize")).toBeInTheDocument();
+  });
+
+  it("keeps the rule set with its version among the technical details", async () => {
+    serve(contract({ ruleSetId: "R_GOODS_STD", ruleSetVersion: "1.0.0" }));
+    renderReview();
+    const summary = await screen.findByTestId("review-summary");
+    await userEvent
+      .setup()
+      .click(
+        within(summary)
+          .getByTestId("technical-details")
+          .querySelector(".ant-collapse-header") as HTMLElement,
+      );
+    expect(await screen.findByTestId("review-rule-set")).toHaveTextContent(
+      "Hàng hoá tiêu chuẩn · 1.0.0",
+    );
+  });
+});
+
+describe("the original documents tab", () => {
+  it("lists the stored contract file and its appendices, as CodeCash did", async () => {
+    serve(
+      contract({
+        document: { id: "doc-1", name: "hop-dong.pdf", kind: "PDF", size: 10 },
+        appendices: [
+          { id: "doc-2", name: "phu-luc-1.pdf", kind: "PDF", size: 10 },
+        ],
+      }),
+    );
+    server.use(
+      http.get("*/api/v1/documents/:id/content", () =>
+        HttpResponse.text("%PDF-1.4", {
+          headers: { "content-type": "application/pdf" },
+        }),
+      ),
+    );
+    renderReview(buyer, "?tab=documents");
+    expect(await screen.findByTestId("contract-documents")).toHaveTextContent(
+      "hop-dong.pdf",
+    );
+  });
+
+  it("without a stored file, shows the text of the terms and offers to attach one", async () => {
+    serve(contract({ state: "DRAFT" }));
+    renderReview(buyer, "?tab=documents");
+    expect(
+      await screen.findByText(/Hợp đồng chưa có tệp gốc/),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("documents-attach")).toBeInTheDocument();
   });
 });

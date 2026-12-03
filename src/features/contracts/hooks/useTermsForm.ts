@@ -1,0 +1,143 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { DEMO_TERMS, termProblems, type TermsForm } from "../lib/draftForm";
+import { useErrorText } from "../lib/errorText";
+import type { ContractTemplate } from "../types";
+
+/** The fields a drafter must fill before the terms are checked (CodeCash `required`). */
+const REQUIRED: (keyof TermsForm)[] = [
+  "templateId",
+  "type",
+  "title",
+  "supplierId",
+  "valueVnd",
+  "period",
+  "approvalPolicy",
+  "graceDays",
+  "penaltyRatePct",
+  "maxPenaltyPct",
+];
+
+/**
+ * The terms part of CodeCash's `useContractUploadForm`: the form state as a value with `set`,
+ * per-field `feedback` (the shared rules once the drafter tried to continue or touched the field,
+ * the service's refusal always), the placeholders, the sample fill and continuing. The rules are
+ * the BTL's (`termProblems`, the service checks them again, BR-A05, P1, P2).
+ */
+export function useTermsForm({
+  initial,
+  templates,
+  problems,
+  onChange,
+  onSubmit,
+}: {
+  initial: Partial<TermsForm>;
+  templates: ContractTemplate[];
+  /** Fields the service refused, by form field (`fieldProblems`). */
+  problems: Record<string, string>;
+  onChange?: (values: TermsForm) => void;
+  onSubmit: (values: TermsForm) => void;
+}) {
+  const { t } = useTranslation("contracts");
+  const errorText = useErrorText();
+  const [value, setValue] = useState<TermsForm>(initial as TermsForm);
+  const [touched, setTouched] = useState(false);
+  const [dirty, setDirty] = useState<Record<string, boolean>>({});
+  const [titleError, setTitleError] = useState(false);
+
+  const update = (next: TermsForm) => {
+    setValue(next);
+    onChange?.(next);
+  };
+  const set = <K extends keyof TermsForm>(key: K, next: TermsForm[K]) => {
+    setDirty((current) => ({ ...current, [key]: true }));
+    update({
+      ...value,
+      [key]: next,
+      // CodeCash had no switch: a payment term given is the late payment terms on (P2).
+      ...(key === "paymentTermDays" ? { paymentTerms: next != null } : {}),
+    });
+  };
+
+  const missing = REQUIRED.filter((key) => {
+    const field = value[key];
+    return key === "period"
+      ? !value.period?.[0] || !value.period?.[1]
+      : field === undefined || field === null || String(field).trim() === "";
+  });
+  const local: Record<string, string> = missing.length
+    ? Object.fromEntries(missing.map((key) => [key, "REQUIRED"]))
+    : termProblems(value);
+  const feedback = (key: string) => {
+    // The two dates are one period for the rules and the service (`formField`).
+    const field = key === "startDate" || key === "endDate" ? "period" : key;
+    const code =
+      problems[field] ??
+      ((touched || dirty[field]) && local[field] ? local[field] : undefined);
+    return {
+      validateStatus: code ? ("error" as const) : undefined,
+      help: code
+        ? code === "REQUIRED"
+          ? t("errors.REQUIRED")
+          : errorText(code)
+        : undefined,
+    };
+  };
+  const placeholder = (key: string) =>
+    t(`contractUpload.form.placeholders.${key}`);
+
+  const changeSupplier = (supplierId: string) => set("supplierId", supplierId);
+  /** A template sets the type and the default terms (CodeCash `applyPreset`). */
+  const pickTemplate = (id: string) => {
+    const template = templates.find((item) => item.id === id);
+    setDirty((current) => ({ ...current, templateId: true }));
+    update({
+      ...value,
+      templateId: id,
+      ...(template && {
+        type: template.contractType,
+        approvalPolicy: template.approvalPolicy,
+        graceDays: template.graceDays,
+        penaltyRatePct: template.penaltyRatePct,
+        maxPenaltyPct: template.maxPenaltyPct,
+      }),
+    });
+  };
+  /** Demo data fills only what is still empty and never saves (DemoFillButton). */
+  const fillAll = (supplierId?: string) => {
+    const demo: Partial<TermsForm> = {
+      ...DEMO_TERMS(t("draft.terms.demoTitle")),
+      ...(supplierId && { supplierId }),
+    };
+    const next = { ...value };
+    for (const [key, filler] of Object.entries(demo) as [
+      keyof TermsForm,
+      TermsForm[keyof TermsForm],
+    ][]) {
+      const current = next[key];
+      if (current === undefined || current === null || current === "")
+        (next as Record<string, unknown>)[key] = filler;
+    }
+    update(next);
+  };
+  const onContinue = () => {
+    setTouched(true);
+    if (!value.title?.trim()) setTitleError(true);
+    if (Object.keys(local).length === 0) onSubmit(value);
+  };
+
+  return {
+    value,
+    set,
+    feedback,
+    placeholder,
+    titleError,
+    setTitleError,
+    changeSupplier,
+    pickTemplate,
+    fillAll,
+    onContinue,
+  };
+}
+
+export type TermsFormState = ReturnType<typeof useTermsForm>;

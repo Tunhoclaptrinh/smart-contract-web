@@ -21,6 +21,7 @@ import {
 import { MembersStep } from "../components/MembersStep";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
 import { TermsStep } from "../components/TermsStep";
+import { useContractDocuments } from "../hooks/useContractDocuments";
 import { usePersistentDraft } from "../hooks/usePersistentDraft";
 import {
   fromContract,
@@ -104,12 +105,16 @@ function ContractDraftPage() {
     queryFn: () => getContract(draftId ?? ""),
     enabled: !!draftId,
   });
+  // CodeCash's document section: the own text, the contract file and its appendices.
+  const documents = useContractDocuments(contract.data);
 
   const goTo = (next: number, id = draftId) => {
     setProblem(undefined);
     setParams(id ? { draft: id, step: String(next) } : {});
   };
   /** A saved version: the screen and the list read it from now on. */
+  const openReview = (id: string) =>
+    void navigate(`/contracts/${encodeURIComponent(id)}`);
   const accept = (saved: Contract) => {
     setProblem(undefined);
     queryClient.setQueryData(["contract", saved.id], saved);
@@ -123,24 +128,47 @@ function ContractDraftPage() {
   };
 
   const saveTerms = useMutation({
-    mutationFn: (form: TermsForm) => {
-      const terms = toTerms(form);
-      if (contract.data)
-        return patchContract(contract.data.id, contract.data.version, terms);
+    mutationFn: async (form: TermsForm) => {
+      const body = documents.value.documentBody;
+      const terms = { ...toTerms(form), documentBody: body };
       const template = templates.data?.contractTemplates.find(
         (item) => item.active && item.id === form.templateId,
       );
+      if (contract.data) {
+        // Another template, as CodeCash let the drafter switch it; the service copies it again.
+        const switched =
+          !!form.templateId && form.templateId !== contract.data.templateId;
+        if (switched && !template)
+          throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
+        return documents.upload(
+          await patchContract(contract.data.id, contract.data.version, {
+            ...terms,
+            ...(switched && template
+              ? { templateId: template.id, templateVersion: template.version }
+              : {}),
+          }),
+        );
+      }
       // A restored draft may name a template retired since: never guess its version.
       if (!template)
         throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
-      return createContract({
-        ...terms,
-        templateId: template.id,
-        templateVersion: template.version,
-      });
+      // Then the files, once the draft has a code (CodeCash uploaded them after saving).
+      return documents.upload(
+        await createContract({
+          ...toTerms(form),
+          // Left empty, the draft takes the template's text.
+          ...(body.trim() ? { documentBody: body } : {}),
+          templateId: template.id,
+          templateVersion: template.version,
+        }),
+      );
     },
     onSuccess: (saved) => {
+      // A template with another signing order leaves no signers: they are picked again in step 3.
+      const signersCleared =
+        !!contract.data?.signers.length && !saved.signers.length;
       accept(saved);
+      if (signersCleared) void message.warning(t("draft.terms.signersCleared"));
       if (!draftId) {
         unsaved.clear();
         setRestored(false);
@@ -188,9 +216,12 @@ function ContractDraftPage() {
         throw error;
       }
     },
+    // The last step: the drafter goes on to the contract, where it is sent for review
+    // (CodeCash went on to the next screen once the form was saved, too).
     onSuccess: (saved) => {
       accept(saved);
-      void message.success(t("draft.saved"));
+      void message.success(t("draft.savedToReview"));
+      openReview(saved.id);
     },
     onError: fail,
   });
@@ -208,7 +239,8 @@ function ContractDraftPage() {
 
   return (
     <AppPage
-      active="contracts"
+      // A new draft lights "Upload contract"; going on with a saved one stays under Contracts.
+      active={draftId ? "contracts" : "upload"}
       breadcrumb={[
         { label: t("breadcrumb.contracts"), to: "/contracts" },
         { label: contract.data?.code ?? t("breadcrumb.new") },
@@ -296,6 +328,9 @@ function ContractDraftPage() {
               busy={saveTerms.isPending}
               onChange={draftId ? undefined : unsaved.save}
               onSubmit={(form) => saveTerms.mutate(form)}
+              documents={documents}
+              documentId={contract.data?.documentId ?? undefined}
+              signingSteps={contract.data?.signers.length ?? 0}
             />
           ) : null}
           {contract.data && !locked && step === 1 ? (
@@ -314,6 +349,9 @@ function ContractDraftPage() {
               members={contract.data.members}
               signers={contract.data.signers}
               signerRoles={contract.data.templateSnapshot?.signerRoles}
+              templateId={
+                contract.data.templateSnapshot?.id ?? contract.data.templateId
+              }
               templateName={contract.data.templateSnapshot?.name}
               approvalPolicy={contract.data.approvalPolicy}
               problems={{
@@ -324,18 +362,7 @@ function ContractDraftPage() {
               onSubmit={(rows, signers) =>
                 saveMembers.mutate({ rows, signers })
               }
-              footer={
-                <Button
-                  onClick={() =>
-                    navigate(
-                      `/contracts/${encodeURIComponent(contract.data!.id)}`,
-                    )
-                  }
-                  data-testid="draft-to-review"
-                >
-                  {t("draft.toReview")}
-                </Button>
-              }
+              onReview={() => openReview(contract.data!.id)}
             />
           ) : null}
         </Space>

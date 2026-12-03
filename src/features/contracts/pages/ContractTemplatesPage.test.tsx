@@ -12,6 +12,8 @@ const ADMIN = [
   "contract-templates:read",
   "contract-templates:create",
   "contract-templates:update",
+  "contract-templates:import",
+  "contract-templates:export",
 ];
 
 const template = (more: Partial<ContractTemplate> = {}): ContractTemplate => ({
@@ -182,5 +184,58 @@ describe("contract templates", () => {
         { contractType: "GOODS_SUPPLY", ruleSetId: "R_GOODS_STD" },
       ]),
     ).toEqual(["R_GOODS_STD", "R_GOODS_FAST"]);
+  });
+});
+
+describe("CodeCash's list tools on the templates", () => {
+  it("retires a template from the row menu at the version read", async () => {
+    serve([template()]);
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.patch("*/api/v1/templates/:id", async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return ok(template({ active: false, version: 2 }));
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await screen.findAllByText("BUYER_FIRST");
+    const more = screen.getAllByRole("button", { name: "Thao tác khác" });
+    await user.click(more[0]);
+    await user.click(await screen.findByText("Ngừng dùng"));
+    await waitFor(() => expect(body).toEqual({ active: false, version: 1 }));
+    expect(await screen.findByText("Đã ngừng dùng mẫu.")).toBeInTheDocument();
+  });
+
+  it("offers export, import and filters as CodeCash did", async () => {
+    serve([template()]);
+    renderPage();
+    await screen.findAllByText("BUYER_FIRST");
+    expect(screen.getByRole("button", { name: /Xuất/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Nhập/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Bộ lọc/ })).toBeInTheDocument();
+    // The column settings sit beside them on a wide screen; the test renders the phone cards.
+  });
+});
+
+describe("what a reader of the templates sees", () => {
+  it("a contract owner opens a template read-only, and has no add, import or edit", async () => {
+    serve([template()]);
+    renderPage(["contract-templates:read", "contract-templates:export"]);
+    await screen.findAllByText("BUYER_FIRST");
+    expect(screen.getByRole("button", { name: /Xuất/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Nhập/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Thêm mới/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Chỉnh sửa" })).toBeNull();
+    const user = userEvent.setup();
+    await user.click(
+      screen.getAllByRole("button", { name: "Xem chi tiết" })[0],
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Bên mua ký trước");
+    expect(dialog).toHaveTextContent("1. Chủ hợp đồng → 2. Nhà cung cấp");
+    expect(
+      within(dialog).queryByRole("button", { name: /Chỉnh sửa/ }),
+    ).toBeNull();
   });
 });

@@ -13,6 +13,7 @@ import type {
   ContractSummary,
   ContractTemplate,
   ContractTerms,
+  DocumentRef,
   ContractComment,
   Member,
   MilestoneInput,
@@ -50,8 +51,41 @@ export const createContract = (
 export const patchContract = (
   id: string,
   version: number,
-  terms: Partial<ContractTerms>,
+  terms: Partial<ContractTerms> & {
+    document?: DocumentRef | null;
+    appendices?: DocumentRef[];
+    /** Another active template for the draft, and the version read (CodeCash let it switch). */
+    templateId?: string;
+    templateVersion?: number;
+  },
 ) => platform.patch<Contract>(contractPath(id), { ...terms, version });
+
+/**
+ * Uploads a contract file or appendix to signing (`POST /documents`, multipart, TV3), which checks
+ * its type and size (BR-A11) and keeps the bytes; the draft then keeps the reference.
+ */
+export async function uploadContractFile(
+  contractId: string,
+  file: File,
+  purpose: "PRIMARY" | "APPENDIX",
+): Promise<DocumentRef> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("contractId", contractId);
+  form.append("purpose", purpose);
+  const stored = await platform.request<{
+    id: string;
+    name: string;
+    kind: string;
+    size: number;
+  }>("/documents", { method: "POST", body: form });
+  return {
+    id: stored.id,
+    name: stored.name,
+    kind: stored.kind === "DOCX" ? "DOCX" : "PDF",
+    size: stored.size,
+  };
+}
 
 export const putMilestones = (
   id: string,
@@ -138,3 +172,18 @@ export const updateTemplate = (
     { ...toTemplateBody(terms), version },
   );
 };
+
+/** Retires a template or brings it back, at the version read (`PATCH /templates/{id}`). */
+export const setTemplateActive = (
+  id: string,
+  version: number,
+  active: boolean,
+) =>
+  platform.patch<ContractTemplate>(`/templates/${encodeURIComponent(id)}`, {
+    active,
+    version,
+  });
+
+/** Where signing serves a stored file's bytes, checked against its SHA-256 (`GET /documents/{id}/content`). */
+export const documentContentPath = (id: string) =>
+  `/documents/${encodeURIComponent(id)}/content`;

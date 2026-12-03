@@ -13,6 +13,8 @@ import { EditOutlined } from "@ant-design/icons";
 import { MilestoneEditor } from "../components/MilestoneEditor";
 import { ContractRulesPanel } from "../components/ContractRulesPanel";
 import { RuleSetPanel } from "../components/RuleSetPanel";
+import { GuideButton } from "@/features/milestones/components/GuideButton";
+import { WizardStepper } from "../components/WizardStepper";
 import { getContract } from "../api";
 import { PageState } from "@/shared/ui/PageState";
 import {
@@ -56,6 +58,8 @@ function DigitizeReviewPage() {
   return (
     <AppPage
       active="contracts"
+      // As on CodeCash: the guide beside the title, the steps of the contract's way into force.
+      extra={<GuideButton topic="contracts" />}
       breadcrumb={[
         {
           label: digitization.data?.code ?? contractId,
@@ -125,6 +129,8 @@ function Review({
 
   return (
     <>
+      {/* CodeCash's bar of the contract's way into force, at the clause review step. */}
+      <WizardStepper current="REVIEW" />
       <div className={styles.layout} data-testid="digitization-milestones">
         <section className={cx(shared.card, styles.panel)}>
           <div className={styles.panelHeader}>
