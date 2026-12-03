@@ -1,22 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { App } from "antd";
 import { Route, Routes, useParams } from "react-router-dom";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
-import type { ContractSummary } from "../types";
+import type { Contract, ContractSummary } from "../types";
 import ContractListPage from "./ContractListPage";
 
 const READ = ["contracts:read"];
 
 const row = (overrides: Partial<ContractSummary> = {}): ContractSummary => ({
-  id: "c-1",
+  id: "B010-2026-0001",
   code: "B010-2026-0001",
   title: "Cung cấp máy chủ",
   state: "DRAFT",
   type: "GOODS_SUPPLY",
   organizationId: "B010",
   supplierId: "S015",
+  buyerName: "Nova An Business JSC",
+  supplierName: "Phú Minh Technology JSC",
+  approvalPolicy: "SINGLE_BUYER_APPROVAL",
+  yourTurn: false,
   valueVnd: "1250500000",
   startDate: "2026-12-01",
   endDate: "2027-06-30",
@@ -25,13 +30,36 @@ const row = (overrides: Partial<ContractSummary> = {}): ContractSummary => ({
   ...overrides,
 });
 
-/** Answers `GET /contracts` with `items` and records every query string it was sent. */
+const facets = {
+  status: [
+    { value: "DRAFT", count: 3 },
+    { value: "IN_REVIEW", count: 1 },
+  ],
+  yourTurn: [
+    { value: "true", count: 2 },
+    { value: "false", count: 2 },
+  ],
+  supplier: [{ value: "Phú Minh Technology JSC", count: 4 }],
+  type: [{ value: "GOODS_SUPPLY", count: 4 }],
+  policy: [{ value: "SINGLE_BUYER_APPROVAL", count: 4 }],
+};
+
+/** Answers `GET /contracts` with `items` and the facets, recording every query string sent. */
 function serve(items: ContractSummary[]) {
   const queries: URLSearchParams[] = [];
   server.use(
     http.get("*/api/v1/contracts", ({ request }) => {
       queries.push(new URL(request.url).searchParams);
-      return ok({ items, total: items.length, page: 1, pageSize: 10 });
+      return ok({
+        items,
+        total: items.length,
+        page: 1,
+        limit: 10,
+        pageSize: 10,
+        totalPages: 1,
+        scopeTotal: 4,
+        facets,
+      });
     }),
   );
   return queries;
@@ -41,168 +69,140 @@ function ReviewStub() {
   return <div data-testid="review-page">{useParams().id}</div>;
 }
 
-function renderList(permissions = READ, user = {}, path = "/contracts") {
+function renderList(permissions = READ, user = {}) {
   return renderWithApp(
-    <Routes>
-      <Route path="/contracts" element={<ContractListPage />} />
-      <Route path="/contracts/new" element={<div data-testid="new-page" />} />
-      <Route path="/contracts/:id" element={<ReviewStub />} />
-    </Routes>,
-    { path, user: testUser({ permissions, ...user }) },
+    <App>
+      <Routes>
+        <Route path="/contracts" element={<ContractListPage />} />
+        <Route path="/contracts/new" element={<div data-testid="new-page" />} />
+        <Route path="/contracts/:id" element={<ReviewStub />} />
+      </Routes>
+    </App>,
+    { path: "/contracts", user: testUser({ permissions, ...user }) },
   );
 }
 
-describe("contract list", () => {
-  it("shows the contracts the service returns: state, the full VND value and term", async () => {
-    serve([row(), row({ id: "c-2", code: "B010-2026-0002", state: "AGREED" })]);
+const tile = (title: string) =>
+  screen
+    .getAllByText(title)
+    .map((node) => node.closest("[class*='stat']") ?? node.parentElement)
+    .find((node) => /\d/.test(node?.textContent ?? ""));
+
+describe("contract list (ported from CodeCash)", () => {
+  it("shows the contract, the other company by name, the full VND value and the state", async () => {
+    serve([row()]);
     renderList();
-    expect(await screen.findByText("B010-2026-0001")).toBeInTheDocument();
-    expect(screen.getByText("B010-2026-0002")).toBeInTheDocument();
-    expect(screen.getAllByText("Đã thống nhất").length).toBeGreaterThan(0);
-    // The whole amount, never "1,25 tỷ".
-    expect(screen.getAllByText("1.250.500.000 ₫").length).toBeGreaterThan(0);
-    expect(screen.queryByText("1,25 tỷ")).not.toBeInTheDocument();
     expect(
-      screen.getAllByText("01/12/2026 – 30/06/2027").length,
+      (await screen.findAllByText("B010-2026-0001")).length,
     ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText("Phú Minh Technology JSC").length,
+    ).toBeGreaterThan(0);
+    expect(screen.getAllByText("1.250.500.000 ₫").length).toBeGreaterThan(0);
+    expect(screen.queryByText("1,25 tỷ")).toBeNull();
   });
 
-  it("a state tab asks the service for that state only", async () => {
+  it("the tiles count from the service's facets; a tile filters the list", async () => {
     const queries = serve([row()]);
     renderList();
-    await screen.findByText("B010-2026-0001");
-    await userEvent.setup().click(screen.getByRole("tab", { name: "Cần sửa" }));
-    await screen.findByText("B010-2026-0001");
-    expect(queries.at(-1)?.get("status")).toBe("CHANGES_REQUESTED");
-    expect(queries[0].has("status")).toBe(false);
-  });
-
-  it("an unknown state in a link lists everything under the All tab", async () => {
-    const queries = serve([row()]);
-    renderList(READ, {}, "/contracts?f.state=PAID");
-    await screen.findByText("B010-2026-0001");
-    expect(queries[0].has("status")).toBe(false);
-    expect(screen.getByRole("tab", { name: "Tất cả" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-  });
-
-  it("the supplier sees the buyer as the other party and is told why (BR-A01)", async () => {
-    serve([row({ state: "IN_REVIEW" })]);
-    renderList(READ, { role: "SUPPLIER", organizationId: "S015" });
-    await screen.findByText("B010-2026-0001");
-    expect(
-      screen.getByText(/bên mua đã gửi cho bạn rà soát/),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText("B010").length).toBeGreaterThan(0);
-  });
-
-  it("a reader of neither company sees both companies", async () => {
-    serve([row()]);
-    renderList(READ, { role: "AUDITOR", organizationId: "OPS" });
-    expect((await screen.findAllByText("B010 / S015")).length).toBeGreaterThan(
-      0,
-    );
-  });
-
-  it("a rejected query shows the error with a retry, not stale rows", async () => {
-    server.use(
-      http.get("*/api/v1/contracts", () => fail(400, "VALIDATION_FAILED")),
-    );
-    renderList();
-    expect(
-      await screen.findByTestId("contract-list-error"),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Thử lại" })).toBeInTheDocument();
-    expect(screen.queryByText("B010-2026-0001")).not.toBeInTheDocument();
-  });
-
-  it("the buyer drafter continues a draft, and may start a new one", async () => {
-    serve([row(), row({ id: "c-2", code: "B010-2026-0002", state: "AGREED" })]);
-    renderList([...READ, "contracts:draft-write"]);
-    await screen.findByText("B010-2026-0001");
-    expect(screen.getByTestId("new-contract-link")).toBeInTheDocument();
-    // Only the open draft offers it; the agreed contract is past drafting.
-    const more = screen.getAllByRole("button", { name: "Thao tác khác" });
-    expect(more).toHaveLength(1);
-    const user = userEvent.setup();
-    await user.click(more[0]);
-    await user.click(await screen.findByText("Tiếp tục soạn"));
-    expect(await screen.findByTestId("new-page")).toBeInTheDocument();
-  });
-
-  it("every row opens the review of its contract", async () => {
-    serve([row(), row({ id: "c-2", code: "B010-2026-0002", state: "AGREED" })]);
-    renderList();
-    await screen.findByText("B010-2026-0001");
-    const open = screen.getAllByRole("button", { name: "Mở hợp đồng" });
-    expect(open).toHaveLength(2);
-    await userEvent.setup().click(open[1]);
-    expect(await screen.findByTestId("review-page")).toHaveTextContent("c-2");
-  });
-
-  it("a reader without drafting rights gets neither", async () => {
-    serve([row()]);
-    renderList();
-    await screen.findByText("B010-2026-0001");
-    expect(screen.queryByTestId("new-contract-link")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Tiếp tục soạn" }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("the tiles count every contract by state and the caller's turn; a tile opens its tab", async () => {
-    const queries = serve([
-      row(),
-      row({ id: "c-2", state: "IN_REVIEW" }),
-      row({ id: "c-3", state: "AGREED" }),
-      row({ id: "c-4", state: "CANCELLED" }),
-    ]);
-    renderList([...READ, "contracts:draft-write"]);
     await screen.findAllByText("B010-2026-0001");
-    const tile = (title: string) =>
-      screen
-        .getAllByText(title)
-        .map((node) => node.closest("[class*='stat']") ?? node.parentElement)
-        .find((node) => /\d/.test(node?.textContent ?? ""));
-    // The draft, the review and the agreed contract wait on this buyer drafter.
-    expect(tile("Đến lượt tôi")).toHaveTextContent("3");
+    expect(tile("Đến lượt tôi")).toHaveTextContent("2");
     expect(tile("Đang rà soát")).toHaveTextContent("1");
-    // The tiles read every page of the list, at the largest page size.
-    expect(queries.some((q) => q.get("pageSize") === "100")).toBe(true);
-
-    await userEvent.setup().click(tile("Đang rà soát")!);
-    await screen.findAllByText("B010-2026-0001");
-    expect(queries.at(-1)?.get("status")).toBe("IN_REVIEW");
+    await userEvent.setup().click(tile("Đến lượt tôi")!);
+    await waitFor(() =>
+      expect(JSON.parse(queries.at(-1)?.get("filters") ?? "{}")).toEqual({
+        yourTurn: [true],
+      }),
+    );
   });
 
-  it("the waiting column names the step, as the caller's own when it is theirs", async () => {
-    serve([row(), row({ id: "c-2", state: "ACTIVE" })]);
+  it("tabs show only the states that have contracts, and filter by state", async () => {
+    const queries = serve([row()]);
+    renderList();
+    await screen.findAllByText("B010-2026-0001");
+    expect(
+      screen.getByRole("tab", { name: "Đang rà soát" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Có hiệu lực" })).toBeNull();
+    await userEvent
+      .setup()
+      .click(screen.getByRole("tab", { name: "Bản nháp" }));
+    await waitFor(() =>
+      expect(JSON.parse(queries.at(-1)?.get("filters") ?? "{}")).toEqual({
+        status: ["DRAFT"],
+      }),
+    );
+  });
+
+  it("the caller's turn leads with You and offers to go on with the draft", async () => {
+    serve([row({ yourTurn: true })]);
     renderList([...READ, "contracts:draft-write"]);
-    expect(await screen.findAllByTestId("my-turn")).not.toHaveLength(0);
+    expect((await screen.findAllByText("Bạn:")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("soạn tiếp điều khoản").length).toBeGreaterThan(
       0,
     );
-    expect(screen.getAllByText("Thực hiện các mốc").length).toBeGreaterThan(0);
+    await userEvent
+      .setup()
+      .click(screen.getAllByRole("button", { name: "Tiếp tục hồ sơ" })[0]);
+    expect(await screen.findByTestId("new-page")).toBeInTheDocument();
   });
 
-  it("a reader of organizations sees the other company's name", async () => {
+  it("clicking a contract opens the quick view with its terms, then its page", async () => {
     serve([row()]);
     server.use(
-      http.get("*/api/v1/resources/organizations", () =>
+      http.get("*/api/v1/contracts/:id", () =>
         ok({
-          items: [{ id: "S015", name: "Phú Minh Technology JSC" }],
-          total: 1,
-          page: 1,
-          limit: 100,
-        }),
+          ...row(),
+          approvalPolicy: "SINGLE_BUYER_APPROVAL",
+          graceDays: 5,
+          penaltyRatePct: "0.10",
+          maxPenaltyPct: "8.00",
+          paymentTermDays: 30,
+          latePaymentRatePct: "10.00",
+          milestones: [],
+          members: [{ userId: "u-owner", party: "BUYER", duties: [] }],
+          signers: [{ party: "BUYER", userId: "u-owner" }],
+          confirmations: [],
+        } as unknown as Contract),
       ),
     );
-    renderList([...READ, "organizations:read"]);
+    renderList();
+    const user = userEvent.setup();
+    await user.click((await screen.findAllByText("Cung cấp máy chủ"))[0]);
+    const dialog = await screen.findByRole("dialog");
     expect(
-      (await screen.findAllByText("S015 · Phú Minh Technology JSC")).length,
+      await within(dialog).findByText("Nova An Business JSC"),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText(/Ân hạn 5 ngày/)).toBeInTheDocument();
+    await user.click(within(dialog).getByTestId("modal-open-page"));
+    expect(await screen.findByTestId("review-page")).toHaveTextContent(
+      "B010-2026-0001",
+    );
+  });
+
+  it("a supplier sees the buyer as the other party and is told why", async () => {
+    serve([row({ state: "IN_REVIEW" })]);
+    renderList(READ, { role: "SUPPLIER", organizationId: "S015" });
+    expect(
+      (await screen.findAllByText("Nova An Business JSC")).length,
     ).toBeGreaterThan(0);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("a rejected query shows the error, not stale rows", async () => {
+    server.use(
+      http.get("*/api/v1/contracts", () => fail(400, "INVALID_FILTER")),
+    );
+    renderList();
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByText("B010-2026-0001")).toBeNull();
+  });
+
+  it("a reader without drafting rights has no new-contract link", async () => {
+    serve([row()]);
+    renderList();
+    await screen.findAllByText("B010-2026-0001");
+    expect(screen.queryByTestId("upload-contract-link")).toBeNull();
   });
 
   it("a user without contracts:read gets the forbidden page", () => {

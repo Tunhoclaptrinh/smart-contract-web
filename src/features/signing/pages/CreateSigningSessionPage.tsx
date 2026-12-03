@@ -22,7 +22,7 @@ export function CreateSigningSessionPage() {
     queryKey: ["signing", "ready-contracts", user.id, page],
     queryFn: ({ signal }) =>
       listContracts(
-        { page, limit: 10, filters: { state: ["AGREED"] } },
+        { page, limit: 10, filters: { status: ["AGREED"] } },
         signal,
       ),
     retry: false,
