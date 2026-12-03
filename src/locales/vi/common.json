@@ -424,6 +424,7 @@
         "google": "Google"
       },
       "callbackTitle": "Hoàn tất đăng nhập",
+      "failedTitle": "Chưa đăng nhập được",
       "completing": "Đang xác thực phiên đăng nhập…"
     },
     "accountPage": {
@@ -435,6 +436,7 @@
       "sessionStatus": "Trạng thái phiên",
       "sessionActive": "Đang hoạt động",
       "linkedTitle": "Tài khoản đăng nhập liên kết",
+      "linkedNote": "Đăng nhập bằng GitHub hoặc Google thay cho mật khẩu. Một tài khoản bên ngoài chỉ liên kết với một người dùng.",
       "linkedBadge": "Đã liên kết",
       "notLinkedBadge": "Chưa liên kết",
       "link": "Liên kết",
