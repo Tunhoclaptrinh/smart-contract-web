@@ -8,7 +8,10 @@
 /* Brand panel */
 
 .brandPanel {
-  position: relative;
+  /* Stays one screen tall beside a long form (register), its content centred. */
+  position: sticky;
+  top: 0;
+  height: 100vh;
   overflow: hidden;
   padding: 48px 56px;
   display: flex;
@@ -128,6 +131,25 @@
 
 .title {
   margin-bottom: 4px !important;
+}
+
+/* Shared by the other signed-out pages (AuthShell). */
+.formWide {
+  max-width: 520px;
+}
+
+.intro {
+  margin-bottom: 24px !important;
+}
+
+.introGap {
+  height: 16px;
+}
+
+.footer {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--text-secondary);
 }
 
 @media (max-width: 900px) {

@@ -424,6 +424,7 @@
         "google": "Google"
       },
       "callbackTitle": "Completing sign-in",
+      "failedTitle": "Sign-in did not complete",
       "completing": "Verifying your sign-in session…"
     },
     "accountPage": {
@@ -435,6 +436,7 @@
       "sessionStatus": "Session status",
       "sessionActive": "Active",
       "linkedTitle": "Linked sign-in accounts",
+      "linkedNote": "Sign in with GitHub or Google instead of your password. An outside account links to one user only.",
       "linkedBadge": "Linked",
       "notLinkedBadge": "Not linked",
       "link": "Link account",
