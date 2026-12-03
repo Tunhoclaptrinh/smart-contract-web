@@ -91,6 +91,7 @@ export function SlotListCard({ config, editor, flags }: SlotListCardProps) {
                 size="small"
                 className={styles.cardLink}
                 onClick={() => selectStep(step.stepNo)}
+                data-testid={`slot-select-${step.stepNo}`}
               >
                 {t("positions.showArea")}
               </Button>

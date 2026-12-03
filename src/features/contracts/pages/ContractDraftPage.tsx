@@ -116,6 +116,7 @@ function ContractDraftPage() {
   const openReview = (id: string) =>
     void navigate(`/contracts/${encodeURIComponent(id)}`);
   const accept = (saved: Contract) => {
+    setProblem(undefined);
     queryClient.setQueryData(["contract", saved.id], saved);
     void queryClient.invalidateQueries({ queryKey: ["contracts"] });
   };

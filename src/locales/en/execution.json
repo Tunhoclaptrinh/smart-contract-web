@@ -1,4 +1,5 @@
 {
+  "dependencyFixtureNotice": "TV3 and TV5 mock · read-only sample data",
   "contracts": "Contracts in execution",
   "contract": "Contract",
   "buyer": "Buyer",
@@ -126,6 +127,8 @@
     "APPROVAL": "Approval",
     "REJECTION": "Rejection",
     "DISPUTE_OPENED": "Dispute opened",
+    "EXCEPTION_PROPOSED": "Exception proposed",
+    "EXCEPTION_DECIDED": "Exception decided",
     "DISPUTE_RESOLVED": "Dispute resolved",
     "REQUEST_INFO": "More information requested"
   },
@@ -170,6 +173,8 @@
   "buyerTaxCode": "Buyer tax ID",
   "vatRatePct": "VAT rate (%)",
   "choosePdf": "Choose or drop a PDF",
+  "chooseEvidenceFile": "Choose or drop an evidence file",
+  "invalidEvidenceFile": "Choose a non-empty PDF, PNG, JPG, DOCX, or XLSX file.",
   "invalidPdf": "Choose a non-empty PDF file.",
   "removeFile": "Remove file",
   "evidenceMetadataOnly": "The system records the filename, hash and invoice details. The original file is not stored yet.",

@@ -52,7 +52,7 @@ describe("PublicVerifyPage (guest unauthenticated route)", () => {
     await user.type(screen.getByTestId("public-verify-hash"), hash);
     await user.click(screen.getByTestId("public-verify-submit"));
 
-    expect(await screen.findByText(/Tìm thấy 1 chữ ký trong tệp/)).toBeTruthy();
+    expect(await screen.findByText(/Tài liệu khớp mã băm/)).toBeTruthy();
     expect(screen.getByText(/c-200/)).toBeTruthy();
   });
 

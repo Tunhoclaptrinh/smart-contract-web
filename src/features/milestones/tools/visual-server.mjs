@@ -10,6 +10,13 @@ import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 
+import {
+  contractFile,
+  fixtureDocumentImage,
+  fixtureDocumentPdf,
+  fixturePaymentOrder,
+} from "./dependency-fixtures.mjs";
+
 const ROOT = process.cwd();
 const DIST_DIR = resolve(ROOT, "dist");
 const CDP_TIMEOUT_MS = 45_000;
@@ -161,7 +168,8 @@ const REVIEW_CONTRACT = {
 };
 
 // Optional handwritten decision fixtures are exclusively for visual checks, never a backend E2E.
-const decisionLive = process.env.DECISION_LIVE === "1";
+const dependencies = process.env.TV4_DEPENDENCY_FIXTURES === "1";
+const decisionLive = dependencies || process.env.DECISION_LIVE === "1";
 const decision = JSON.parse(
   await readFile(
     resolve(ROOT, "src/features/milestones/test/decision-fixture.json"),
@@ -186,6 +194,30 @@ if (decisionLive) {
   EXECUTION.valueVnd = "1250500001";
   MILESTONE.plannedVnd = "1250500001";
 }
+if (dependencies) {
+  Object.assign(FIXTURE_USER, {
+    id: "u-tv4-mock",
+    email: "finance-mock@tv4.test",
+    displayName: "Tài khoản mock TV4",
+    role: "FINANCE_APPROVER",
+    title: "Phê duyệt tài chính (mock)",
+  });
+  FIXTURE_USER.permissions.push("payments:transfer");
+  EXECUTION.title += " (dữ liệu mock)";
+  MILESTONE.status = "PAYMENT_REQUESTED";
+  MILESTONE.pending = [
+    { ...MILESTONE.pending[0], state: "DONE" },
+    {
+      key: "PAYMENT",
+      kind: "PAYMENT",
+      state: "BLOCKING",
+      side: "BUYER",
+      subject: null,
+    },
+  ];
+}
+const paymentOrder = fixturePaymentOrder(decision);
+
 const decisionRules = [
   {
     ...decision.reproducibility.ruleSet,
@@ -215,6 +247,23 @@ const decisionRules = [
 
 function apiStub(urlPath) {
   const path = urlPath.replace(/^\/api\/v1/, "").split("?")[0];
+  if (dependencies && path === "/contract-files/c-1/view")
+    return { success: true, data: contractFile };
+  if (dependencies && path === "/payment-orders/mock-payment-001")
+    return { success: true, data: paymentOrder };
+  if (dependencies && path === "/payment-orders") {
+    const milestoneId = new URL(urlPath, "http://127.0.0.1").searchParams.get(
+      "milestoneId",
+    );
+    const items =
+      !milestoneId || milestoneId === paymentOrder.milestoneId
+        ? [paymentOrder]
+        : [];
+    return {
+      success: true,
+      data: { items, total: items.length, page: 1, limit: 20, totalPages: 1 },
+    };
+  }
   if (decisionLive && path === "/decisions/m-1")
     return { success: true, data: decision };
   if (decisionLive && path === "/decisions/m-1/trace")
@@ -247,6 +296,21 @@ function apiStub(urlPath) {
     };
   if (path === "/auth/providers")
     return { success: true, data: { providers: ["github", "google"] } };
+  if (dependencies && path === "/auth/demo-accounts")
+    return {
+      success: true,
+      data: {
+        enabled: true,
+        accounts: [
+          {
+            ...FIXTURE_USER,
+            organization: FIXTURE_USER.roleChipOrganization,
+            contracts: [EXECUTION.code],
+          },
+        ],
+        organizations: [],
+      },
+    };
   if (path === "/auth/demo-accounts")
     return {
       success: true,
@@ -460,6 +524,45 @@ function apiStub(urlPath) {
 const server = createServer(async (req, res) => {
   const reqUrl = req.url || "/";
   if (reqUrl.startsWith("/api/v1")) {
+    const apiPath = reqUrl.split("?")[0];
+    if (
+      dependencies &&
+      !["GET", "HEAD"].includes(req.method) &&
+      ![
+        "/api/v1/auth/demo-login",
+        "/api/v1/auth/logout",
+        "/api/v1/auth/refresh",
+      ].includes(apiPath)
+    ) {
+      res.writeHead(405, { "Content-Type": "application/problem+json" });
+      res.end(
+        JSON.stringify({
+          status: 405,
+          code: "FIXTURE_READ_ONLY",
+          title: "Read-only mock data",
+        }),
+      );
+      return;
+    }
+    if (
+      dependencies &&
+      apiPath === "/api/v1/contract-files/c-1/mock-contract/download"
+    ) {
+      res.writeHead(200, {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="TV3-hop-dong-mau.pdf"',
+      });
+      res.end(fixtureDocumentPdf());
+      return;
+    }
+    if (
+      dependencies &&
+      apiPath === "/api/v1/contract-files/c-1/mock-contract/pages/1/image"
+    ) {
+      res.writeHead(200, { "Content-Type": "image/svg+xml; charset=utf-8" });
+      res.end(fixtureDocumentImage());
+      return;
+    }
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify(apiStub(reqUrl)));
     return;

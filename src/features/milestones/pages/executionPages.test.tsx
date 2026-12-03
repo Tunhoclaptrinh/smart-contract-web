@@ -193,12 +193,34 @@ describe("execution task inbox", () => {
   it("shows the task's group and links to the right contract", async () => {
     server.use(http.get("*/api/v1/tasks", () => ok(page(task))));
     renderWithApp(<TaskInboxPage />, { user: buyer });
-    expect(await screen.findByText("Đến lượt tôi")).toBeVisible();
+    expect(
+      await screen.findByRole("tab", { name: "Đến lượt tôi (1)" }),
+    ).toBeVisible();
     expect(screen.getByRole("link", { name: contract.title })).toHaveAttribute(
       "href",
       executionPath(contract.id),
     );
   });
+  it("links a pending exception decision to the milestone's exception panel", async () => {
+    server.use(
+      http.get("*/api/v1/tasks", () =>
+        ok(
+          page({
+            ...task,
+            kind: "DECIDE_EXCEPTION",
+            sequence: 2,
+            conditions: [],
+          }),
+        ),
+      ),
+    );
+    renderWithApp(<TaskInboxPage />, { user: buyer });
+    expect(await screen.findByRole("link", { name: "Mốc 2" })).toHaveAttribute(
+      "href",
+      "/contracts/CT0103/milestones/2/decision#exceptions",
+    );
+  });
+
   it("opens the contract from a task", async () => {
     server.use(http.get("*/api/v1/tasks", () => ok(page(task))));
     renderWithApp(
@@ -215,6 +237,34 @@ describe("execution task inbox", () => {
       await screen.findByRole("link", { name: contract.title }),
     );
     expect(await screen.findByText("Task contract destination")).toBeVisible();
+  });
+  it("filters the inbox by the selected CodeCash group tab", async () => {
+    server.use(
+      http.get("*/api/v1/tasks", () =>
+        ok(
+          page(task, {
+            ...task,
+            id: "task-upcoming",
+            group: "UPCOMING",
+            contractTitle: "Công việc sắp đến",
+          }),
+        ),
+      ),
+    );
+    renderWithApp(<TaskInboxPage />, { user: buyer });
+    expect(
+      await screen.findByRole("link", { name: contract.title }),
+    ).toBeVisible();
+    expect(screen.queryByText("Công việc sắp đến")).not.toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("tab", { name: /Sắp tới lượt tôi/ }),
+    );
+    expect(
+      await screen.findByRole("link", { name: "Công việc sắp đến" }),
+    ).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: contract.title }),
+    ).not.toBeInTheDocument();
   });
   it("shows an empty inbox when there are no tasks", async () => {
     server.use(http.get("*/api/v1/tasks", () => ok(page())));
@@ -298,7 +348,7 @@ describe("milestone evidence workspace", () => {
       });
       show();
       await userEvent.upload(
-        await screen.findByLabelText("Chọn hoặc kéo thả tệp PDF"),
+        await screen.findByLabelText("Chọn hoặc kéo thả tệp chứng từ"),
         file,
       );
       await userEvent.click(
@@ -368,7 +418,7 @@ describe("milestone evidence workspace", () => {
       ),
     ).toBeVisible();
     expect(
-      screen.queryByLabelText("Chọn hoặc kéo thả tệp PDF"),
+      screen.queryByLabelText("Chọn hoặc kéo thả tệp chứng từ"),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Phê duyệt" }),

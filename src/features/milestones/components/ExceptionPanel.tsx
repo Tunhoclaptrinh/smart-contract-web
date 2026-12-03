@@ -1,5 +1,8 @@
-import { LiveExceptionPanel } from "./LiveExceptionPanel";
-import { UnavailablePanel } from "./UnavailablePanel";
+import { useEffect, useRef } from "react";
+import { useLocation } from "react-router-dom";
+import { usePermission } from "@/shared/auth/Can";
+import { PageState } from "@/shared/ui/PageState";
+import { SideSection } from "@/shared/ui/SidePanel";
 import { useState } from "react";
 import {
   App as AntApp,
@@ -10,81 +13,69 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { ExceptionRequest, MilestoneDetail } from "../types";
-import { decideException, proposeException } from "../legacyApi";
+import {
+  decideException,
+  listExceptions,
+  proposeException,
+  refreshWorkflow,
+  type ExceptionWorkspace,
+} from "../api";
 import { useCurrentUser } from "@/shared/auth/session";
-import { actorName } from "@/shared/lib/domain";
 import { formatDateTime } from "@/shared/lib/format";
 import { DemoFillButton } from "@/shared/ui/DemoFillButton";
 import { useApiErrorMessage } from "../hooks/useApiErrorMessage";
-import styles from "./MilestoneDecision.module.css";
 
 /**
  * BR-19: the contract owner proposes to void an unauthorised event; the controller of the same
  * organisation checks the proposal and approves or returns it, and never proposes (SoD-2).
  */
 function ExceptionPanelAvailable({
+  milestoneId,
   data,
-  onChanged,
 }: {
-  data: MilestoneDetail;
-  onChanged: () => Promise<unknown>;
+  milestoneId: string;
+  data: ExceptionWorkspace;
 }) {
   const { t } = useTranslation("milestones");
   const { t: td } = useTranslation("domain");
   const { t: tc } = useTranslation("common");
   const { message } = AntApp.useApp();
   const user = useCurrentUser();
-  const { milestone } = data;
+  const client = useQueryClient();
   const [eventId, setEventId] = useState<string>();
   const [reason, setReason] = useState("");
-  const controller = data.actions.decideException;
-  const canPropose = data.actions.proposeException;
-  const candidates = data.events.filter(
-    (e) =>
-      e.classification === "UNAUTHORIZED" &&
-      !data.exceptions.some(
-        (x) => x.eventId === e.id && x.status !== "REJECTED",
-      ),
-  );
+  const { requests, candidates, canPropose, canDecide } = data;
   const failed = useApiErrorMessage();
   const propose = useMutation({
     mutationFn: () =>
-      proposeException({
-        contractId: data.contract.id,
-        sequence: data.milestone.sequence,
-        eventId: eventId ?? "",
-        reason,
-      }),
+      proposeException(milestoneId, { eventId: eventId ?? "", reason }),
     onSuccess: async () => {
       message.success(t("decision.exceptions.proposed"));
       setReason("");
       setEventId(undefined);
-      await onChanged();
+      await refreshWorkflow(client);
     },
-    onError: failed,
+    onError: (error) => {
+      failed(error);
+    },
   });
   const decide = useMutation({
-    mutationFn: (input: { request: ExceptionRequest; approve: boolean }) =>
-      decideException({
-        exceptionId: input.request.id,
-        approve: input.approve,
-      }),
+    mutationFn: (input: { id: string; approve: boolean }) =>
+      decideException(input.id, { approve: input.approve }),
     onSuccess: async () => {
-      message.success(t("decision.exceptions.decided"));
-      await onChanged();
+      message.success(t("restore.exceptionDecisionSaved"));
+      await refreshWorkflow(client);
     },
-    onError: failed,
+    onError: (error) => {
+      failed(error);
+    },
   });
   return (
-    <section>
-      <h3 className={styles.traceHeading}>
-        {t("decisionLite.exceptions.title")}
-      </h3>
-      {data.exceptions.length ? (
-        data.exceptions.map((request) => (
+    <>
+      {requests.length ? (
+        requests.map((request) => (
           <div
             key={request.id}
             style={{
@@ -121,6 +112,7 @@ function ExceptionPanelAvailable({
                   name: request.decidedBy.name,
                   at: formatDateTime(request.decidedAt ?? ""),
                 })}
+                {request.decisionNote ? ` · ${request.decisionNote}` : ""}
               </div>
             ) : null}
             {request.status === "PROPOSED" &&
@@ -128,14 +120,16 @@ function ExceptionPanelAvailable({
               <Typography.Text type="secondary">
                 {t("decision.exceptions.waitSecond")}
               </Typography.Text>
-            ) : controller && request.status === "PROPOSED" ? (
+            ) : canDecide && request.status === "PROPOSED" ? (
               <Space style={{ marginTop: 6 }}>
                 <Button
                   size="small"
                   color="green"
                   variant="solid"
                   loading={decide.isPending}
-                  onClick={() => decide.mutate({ request, approve: true })}
+                  onClick={() =>
+                    decide.mutate({ id: request.id, approve: true })
+                  }
                   data-testid="exception-approve"
                 >
                   {t("decision.exceptions.approve")}
@@ -144,7 +138,9 @@ function ExceptionPanelAvailable({
                   size="small"
                   danger
                   loading={decide.isPending}
-                  onClick={() => decide.mutate({ request, approve: false })}
+                  onClick={() =>
+                    decide.mutate({ id: request.id, approve: false })
+                  }
                 >
                   {t("decision.exceptions.reject")}
                 </Button>
@@ -157,15 +153,19 @@ function ExceptionPanelAvailable({
           {t("decision.exceptions.none")}
         </Typography.Text>
       )}
-      {canPropose ? (
-        <Space direction="vertical" style={{ width: "100%", marginTop: 12 }}>
+      {canPropose && candidates.length > 0 ? (
+        <Space orientation="vertical" style={{ width: "100%", marginTop: 12 }}>
           <Select
+            style={{ width: "100%" }}
+            aria-label={t("decisionLite.exceptions.pick")}
             placeholder={t("decisionLite.exceptions.pick")}
             value={eventId}
             onChange={setEventId}
             options={candidates.map((e) => ({
               value: e.id,
-              label: `${e.id} · ${td(`eventType.${e.type}`)} · ${actorName(td, e.actor)}`,
+              label: [td(`eventType.${e.eventType}`), e.documentId, e.id]
+                .filter(Boolean)
+                .join(" · "),
             }))}
             data-testid="exception-event"
           />
@@ -174,7 +174,7 @@ function ExceptionPanelAvailable({
             onClick={() =>
               setReason(
                 t("decisionLite.exceptions.demoReason", {
-                  milestone: `${td("milestoneNo", { no: milestone.sequence })} · ${td(`milestoneType.${milestone.type}`)}`,
+                  milestone: milestoneId,
                 }),
               )
             }
@@ -201,28 +201,48 @@ function ExceptionPanelAvailable({
             {t("decision.exceptions.propose")}
           </Button>
         </Space>
+      ) : canPropose && !requests.length ? (
+        <div>
+          <Typography.Text type="secondary">
+            {t("restore.noExceptionCandidates")}
+          </Typography.Text>
+        </div>
       ) : null}
-    </section>
+    </>
   );
 }
 
-export function ExceptionPanel({
-  data,
-  onChanged,
-  milestoneId,
-}: {
-  data?: MilestoneDetail;
-  onChanged?: () => Promise<unknown>;
-  milestoneId?: string;
-}) {
-  return data && onChanged ? (
-    <ExceptionPanelAvailable data={data} onChanged={onChanged} />
-  ) : milestoneId ? (
-    <LiveExceptionPanel milestoneId={milestoneId} />
-  ) : (
-    <UnavailablePanel
-      titleKey="restore.exceptionsTitle"
-      featureKey="exceptions"
-    />
+export function ExceptionPanel({ milestoneId }: { milestoneId: string }) {
+  const { t } = useTranslation("milestones");
+  const user = useCurrentUser();
+  const permitted = usePermission("exceptions:read");
+  const { hash } = useLocation();
+  const section = useRef<HTMLElement>(null);
+  const workspace = useQuery({
+    queryKey: ["milestone-exceptions", milestoneId, user.id],
+    enabled: permitted,
+    queryFn: ({ signal }) => listExceptions(milestoneId, signal),
+    retry: false,
+  });
+  useEffect(() => {
+    if (permitted && hash === "#exceptions")
+      section.current?.scrollIntoView?.({ block: "start" });
+  }, [hash, permitted]);
+  if (!permitted) return null;
+  return (
+    <section id="exceptions" ref={section} style={{ scrollMarginTop: 72 }}>
+      <SideSection title={t("decisionLite.exceptions.title")}>
+        {workspace.isPending ? (
+          <PageState kind="loading" />
+        ) : workspace.isError ? (
+          <PageState kind="error" onRetry={() => void workspace.refetch()} />
+        ) : (
+          <ExceptionPanelAvailable
+            milestoneId={milestoneId}
+            data={workspace.data}
+          />
+        )}
+      </SideSection>
+    </section>
   );
 }

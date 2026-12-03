@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { demoContractTitle } from "../lib/demo-contract-title";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -280,7 +281,9 @@ function ContractReviewPage() {
       breadcrumb={[
         { label: t("breadcrumb.contracts"), to: "/contracts" },
         {
-          label: data ? `${data.code} · ${data.title}` : t("breadcrumb.review"),
+          label: data
+            ? `${data.code} · ${demoContractTitle(data.title, data.id)}`
+            : t("breadcrumb.review"),
         },
       ]}
       tags={

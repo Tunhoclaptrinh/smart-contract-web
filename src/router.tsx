@@ -62,6 +62,18 @@ export const router = createBrowserRouter([
 
 function pages() {
   return [
+    {
+      path: "/signing",
+      lazy: () =>
+        import("@/features/signing/pages/SigningHomePage").then(asRoute),
+    },
+    {
+      path: "/signing/new",
+      lazy: () =>
+        import("@/features/signing/pages/CreateSigningSessionPage").then(
+          asRoute,
+        ),
+    },
     { path: "/", element: <HomeRedirect /> },
     { path: "/home", element: <Navigate to="/dashboard" replace /> },
     {

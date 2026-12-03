@@ -1,9 +1,11 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { renderWithApp } from "@/test/render";
 import type { Milestone } from "../api";
 import { JourneyUnavailable } from "./JourneyUnavailable";
 import { MilestoneJourney } from "./MilestoneJourney";
+import { MockPaymentPanel } from "./MockWorkflowPanels";
 
 const milestone: Milestone = {
   id: "MS0412",
@@ -71,6 +73,39 @@ describe("milestone journey (shared with execution)", () => {
       /Phê duyệt/,
     );
   });
+});
+
+it("shows the simulated decision and tracks the order as it is approved and sent", async () => {
+  const approved = {
+    ...milestone,
+    id: "demo-journey:2",
+    status: "PENDING_EVALUATION",
+    pending: milestone.pending.map((item) => ({ ...item, state: "DONE" })),
+  };
+  renderWithApp(
+    <>
+      <MilestoneJourney
+        milestone={approved}
+        current="decision"
+        demo={{ decision: true, payment: true, closed: false }}
+      />
+      <MockPaymentPanel milestone={approved} closed={false} />
+    </>,
+  );
+  expect(stage(/^Quyết định$/)).toHaveTextContent("Cho chi (mô phỏng)");
+  expect(stage(/^Chi trả$/)).toHaveTextContent("Chờ duyệt lệnh mẫu");
+
+  await userEvent.click(screen.getByRole("button", { name: "Duyệt lệnh mẫu" }));
+  expect(stage(/^Chi trả$/)).toHaveTextContent("Chờ gửi lệnh mẫu");
+
+  await userEvent.click(
+    screen.getByRole("button", { name: "Gửi lệnh mô phỏng" }),
+  );
+  expect(stage(/^Chi trả$/)).toHaveTextContent("Đã gửi lệnh mẫu");
+  expect(stage(/^Chi trả$/)).toHaveAttribute("data-state", "done");
+  await userEvent.click(
+    screen.getByRole("button", { name: "Chạy lại lệnh mẫu" }),
+  );
 });
 
 describe("milestone journey without execution data", () => {

@@ -11,11 +11,15 @@ import { usePermission } from "@/shared/auth/Can";
 import {
   disputePath,
   milestoneActionPath,
+  milestoneDecisionPath,
   type Milestone,
   type PendingItem,
 } from "../api";
 import { PendingCard } from "./PendingItems";
 import type { Evaluation } from "../types";
+import { tv4WorkflowDemo } from "../lib/dependencyFixtures";
+import { capabilities } from "../legacyApi";
+import { demoPaymentHash, useDemoPayment } from "../lib/workflowDemo";
 import styles from "./MilestoneJourney.module.css";
 
 export type JourneyStage =
@@ -50,10 +54,12 @@ export function MilestoneJourney({
   current,
   links: overrides,
   evaluation,
+  demo,
 }: {
   milestone: Milestone;
   current?: JourneyStage;
   evaluation?: Evaluation;
+  demo?: { decision: boolean; payment: boolean; closed: boolean };
   /**
    * Where a stage leads, when its screen is not the default one: a screen that owns a stage (for
    * example payment approval) points it there. Omit it and every stage keeps its default link.
@@ -61,11 +67,22 @@ export function MilestoneJourney({
   links?: Partial<Record<JourneyStage, string>>;
 }) {
   const { t } = useTranslation("execution");
+  const demoPayment =
+    demo?.payment ?? (tv4WorkflowDemo && !capabilities.paymentInstruction);
+  const payment = useDemoPayment(
+    demo ? milestone : undefined,
+    demo?.closed ?? false,
+    evaluation,
+  );
   const mayReadDisputes = usePermission("disputes:read");
   const mayRead = usePermission("contracts:read");
   const mayApprove = usePermission(
     ["approvals:approve", "payments:transfer"],
     "any",
+  );
+  const decisionPath = milestoneDecisionPath(
+    milestone.contractId,
+    milestone.sequence,
   );
   const defaults: Record<JourneyStage, string | undefined> = {
     evidence: milestoneActionPath(milestone.id),
@@ -73,13 +90,13 @@ export function MilestoneJourney({
     dispute: mayReadDisputes
       ? disputePath(milestone.contractId, milestone.sequence)
       : undefined,
-    decision: mayRead
-      ? `/contracts/${encodeURIComponent(milestone.contractId)}/milestones/${milestone.sequence}/decision`
-      : undefined,
+    decision: mayRead ? decisionPath : undefined,
     payment:
-      mayRead && mayApprove
-        ? `/approvals/${encodeURIComponent(milestone.contractId)}/${milestone.sequence}`
-        : undefined,
+      mayRead && demoPayment
+        ? `${decisionPath}${demoPaymentHash}`
+        : mayRead && mayApprove
+          ? `/approvals/${encodeURIComponent(milestone.contractId)}/${milestone.sequence}`
+          : undefined,
   };
   const links = { ...defaults, ...overrides };
   return (
@@ -93,8 +110,37 @@ export function MilestoneJourney({
           const items = milestone.pending.filter((item) =>
             KINDS[stage].includes(item.kind),
           );
-          const state =
-            stage === "decision" && evaluation ? "done" : stateOf(items);
+          let state: ReturnType<typeof stateOf> = stateOf(items);
+          let label = t(`journeyState.${state}`);
+          if (stage === "decision") {
+            if (evaluation) {
+              state = "done";
+              label = t(`domain:decision.${evaluation.decision}`);
+            } else if (demo?.decision) {
+              const released = payment.readiness === "ready";
+              state = released ? "done" : "blocking";
+              label = t(
+                released
+                  ? "milestones:workflowDemo.journey.release"
+                  : "milestones:workflowDemo.journey.hold",
+              );
+            } else {
+              label = t(`status.${milestone.status}`);
+            }
+          }
+          if (stage === "payment" && demoPayment && !overrides?.payment) {
+            label = t("milestones:workflowDemo.label");
+            if (demo?.payment) {
+              state = payment.canPay
+                ? payment.state === "SENT"
+                  ? "done"
+                  : "waiting"
+                : "blocking";
+              label = t(
+                `milestones:workflowDemo.journey.${payment.canPay ? payment.state : "blocked"}`,
+              );
+            }
+          }
           const href = links[stage];
           const here = current === stage;
           const content = (
@@ -102,13 +148,7 @@ export function MilestoneJourney({
               <StageIcon state={state} />
               <span className={styles.text}>
                 <span className={styles.name}>{t(`journey.${stage}`)}</span>
-                <span className={styles.status}>
-                  {stage === "decision"
-                    ? evaluation
-                      ? t(`domain:decision.${evaluation.decision}`)
-                      : t(`status.${milestone.status}`)
-                    : t(`journeyState.${state}`)}
-                </span>
+                <span className={styles.status}>{label}</span>
               </span>
             </>
           );
