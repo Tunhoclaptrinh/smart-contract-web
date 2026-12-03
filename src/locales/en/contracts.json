@@ -562,50 +562,89 @@
     "article2Body": "Beyond {{grace}} days of grace, Party B pays {{rate}}% of the milestone value per day late, at most {{cap}}% of the milestone value (Commercial Law 2005, Article 301)."
   },
   "digitize": {
-    "breadcrumb": "Milestone digitising",
-    "title_one": "Digitised: {{count}} payment milestone",
-    "title_other": "Digitised: {{count}} payment milestones",
-    "milestoneCode": "MS{{no}}",
-    "columns": {
-      "milestone": "Milestone",
-      "value": "Value (VND)",
-      "dueDate": "Due",
-      "documents": "Required documents",
-      "approval": "Approval",
-      "penalty": "Late penalty",
-      "source": "Source"
-    },
-    "noApproval": "Not needed",
-    "penalty": {
-      "NONE": "None",
-      "RATE_GRACE": "{{rate}}%/day after {{grace}} days of grace, cap {{cap}}%"
+    "breadcrumb": {
+      "parent": "Signature positions",
+      "current": "Digitisation and clause review"
     },
     "source": {
-      "WORKFLOW": "From the workflow",
-      "EDITED": "Edited by hand"
+      "location": "Article {{article}} of the template",
+      "vnd": "{{value}}",
+      "clause": {
+        "TOTAL_VALUE": "The total contract value is <mark>{{value}}</mark>, paid in {{milestones}} milestones.",
+        "DELIVERY": "Delivery milestone: <mark>{{value}}</mark>, delivery due <mark>{{date}}</mark>. Documents: {{documents}}.",
+        "LATE_PENALTY": "Late delivery is penalised at <mark>{{rate}}% of the milestone value per day</mark>, with a total penalty of no more than <mark>{{cap}}% of the milestone value</mark>.",
+        "APPROVALS": "Each payment needs the approval of <mark>{{approvers}} buyer role(s)</mark>."
+      },
+      "locationPage": "Article {{article}} · page {{page}} of the file",
+      "quote": "Quoted from the file: “{{quote}}”"
+    },
+    "result": {
+      "title_one": "Digitised terms: {{count}} payment milestone",
+      "title_other": "Digitised terms: {{count}} payment milestones",
+      "columns": {
+        "milestone": "Milestone",
+        "value": "Value",
+        "dueDate": "Due",
+        "documents": "Required documents",
+        "penalty": "Late penalty",
+        "source": "Source",
+        "approval": "Approval"
+      },
+      "milestoneCode": "MS{{no}}",
+      "dueUnknown": "Unknown",
+      "penalty": {
+        "NONE": "None",
+        "RATE": "{{rate}}%/day, cap {{cap}}%",
+        "RATE_GRACE": "{{rate}}%/day after {{grace}} grace days, capped at {{cap}}%"
+      },
+      "sourceStatus": {
+        "MATCH": "From the workflow",
+        "NEEDS_CONFIRMATION": "Needs confirmation",
+        "CONFIRMED": "Confirmed",
+        "EDITED": "Edited"
+      },
+      "noApproval": "Not needed",
+      "documentBy": "{{document}} ({{side}})"
+    },
+    "ambiguity": {
+      "title": "MS{{no}}: the contract only says \"after {{months}} months of warranty\"",
+      "label": "MS{{no}} due date",
+      "invalid": "That date is not valid.",
+      "loadSuggestion": "Load suggested date",
+      "placeholder": "For example {{example}}"
+    },
+    "approvers": {
+      "title": "Approvers named in the contract",
+      "none": "No approval needed"
+    },
+    "total": {
+      "title": "Sum of milestones",
+      "value": "{{value}}",
+      "mismatch": "Does not match the contract value ({{value}})."
+    },
+    "footer": {
+      "back": "Back",
+      "confirm": "Confirm the digitised terms and go back to the contract",
+      "continue": "Back to the contract"
     },
     "edit": {
       "open": "Edit milestones",
       "save": "Save changes",
       "cancel": "Cancel",
-      "origin": "Milestones are built from the workflow of the contract type, not read from the text. Check them against the text and edit where they differ.",
-      "edited": "Some milestones were edited by hand; rows marked \"Edited by hand\" differ from the workflow.",
-      "notice": "Match the contract text: payment share, due date, required documents, late penalty and approval of each milestone. The number and kind of milestones follow the workflow; due dates go in order, within the contract term."
+      "reset": "Back to the workflow",
+      "saved": "The corrected milestones are saved.",
+      "percent": "Share",
+      "total": "Total share: {{total}}% (must be exactly 100%)",
+      "notice": "Correct the milestones to match the contract text: payment share, due date, required documents, late penalty and approval of each. The number and types of milestones follow the chosen workflow. Dates keep the milestone order inside the contract period; leave a date empty if the text gives none (the milestone then waits for an amendment).",
+      "origin": "The milestones are built from the workflow of the contract type, not read from the document. Compare them with the text and correct any difference.",
+      "editedBy": "The buyer corrected the digitised milestones by hand (updated {{at}}). Rows marked \"Edited\" differ from the workflow's proposal.",
+      "approval": {
+        "CONTRACT": "Per policy",
+        "NONE": "No approval"
+      },
+      "resetUnavailable": "The contract service has no reset to the workflow yet: correct each milestone, or change the contract type in step 1 to rebuild them."
     },
-    "saved": "Digitised milestones saved.",
-    "sourceToggle": "Clauses of the workflow sample (illustrative)",
-    "clause": {
-      "location": "Article {{article}} of the sample text",
-      "vnd": "{{value}} VND",
-      "TOTAL_VALUE": "The contract value is <mark>{{value}}</mark>, paid over {{milestones}} milestones.",
-      "DELIVERY": "Delivery milestone: <mark>{{value}}</mark>, due <mark>{{date}}</mark>. Documents: {{documents}}.",
-      "LATE_PENALTY": "Beyond {{grace}} days of grace, late delivery costs <mark>{{rate}}% of the milestone value per day</mark>, at most <mark>{{cap}}% of the milestone value</mark>.",
-      "APPROVALS": "Each payment needs the approval of <mark>{{approvers}} buyer roles</mark>."
-    },
-    "lockNote": "Milestones lock when the contract is sent for review.",
-    "locked": "Sent for review: the milestones and the rule set are locked.",
-    "back": "Back",
-    "continue": "Go to the review",
+    "open": "Digitise milestones",
     "ruleSet": {
       "title": "Milestone rule set",
       "hint": "Once the contract runs, each milestone asking for payment is checked against this rule set (documents, lateness, penalty). It follows the contract type; its version is fixed so later rule changes do not affect the contract.",
@@ -614,8 +653,7 @@
       "pick": "Pick a rule set",
       "save": "Apply the rule set",
       "saved": "Rule set changed."
-    },
-    "open": "Digitise milestones"
+    }
   },
   "templates": {
     "search": "Search code, template name",
@@ -638,5 +676,53 @@
     "ruleSetDefault": "The type's standard rule set",
     "ruleSetByType": "Follows the contract type. Decides whether each milestone may be paid and how much late penalty applies.",
     "ruleSetTip": "Once the contract runs, each milestone asking for payment is checked against this rule set: documents complete, how late, what penalty. Its version is fixed when both parties agree, so later rule changes do not affect signed contracts."
+  },
+  "prepLite": {
+    "digitize": {
+      "sourceToggle": "Workflow template terms (illustration)",
+      "ambiguityHint": "Leave empty: this milestone waits until a date is known. The suggestion follows the workflow schedule (the last milestone falls on the contract end date); the due date must follow the previous milestone.",
+      "totalMatch": "Matches contract value",
+      "lockNote": "The digitised terms lock when the draft is sent for review.",
+      "locked": "Sent for review: the digitised terms are locked."
+    }
+  },
+  "contractRules": {
+    "title": "Contract's own rules",
+    "edit": "Add or edit own rules",
+    "add": "Add sentence",
+    "save": "Save own rules",
+    "cancel": "Cancel",
+    "remove": "Remove this sentence",
+    "saved": "Own rules saved. The safety check passed: no sentence pays during a dispute, after a rejection, with a missing document or without the approvals.",
+    "notice": "Tighten or loosen the shared rules for this contract only (for example, forgive a short delay for a trusted supplier). The shared rules stay as they are; when the terms are locked the sentences join the contract's rule set and both parties sign it.",
+    "editedBy": "{{name}} set the own rules at {{at}}.",
+    "empty": "The contract uses the shared rules as they are.",
+    "template": "Sentence",
+    "milestone": "For milestone",
+    "value": "Value",
+    "kind": {
+      "TIGHTEN": "Tighten",
+      "LOOSEN": "Loosen"
+    },
+    "unit": {
+      "DAYS": "days",
+      "APPROVALS": "people",
+      "MILLION_VND": "million"
+    },
+    "name": {
+      "LATE_REVIEW": "Hold for review when more than n days late",
+      "MIN_APPROVALS": "Require at least n approvals",
+      "LARGE_REVIEW": "Hold milestones above n million for review",
+      "WAIVE_SHORT_DELAY": "No penalty for at most n days late",
+      "HALF_PENALTY": "Half the late penalty"
+    },
+    "sentence": {
+      "LATE_REVIEW": "{{milestone}}: more than {{n}} days late after the grace period, hold the payment for review.",
+      "MIN_APPROVALS": "{{milestone}}: fewer than {{n}} valid approvals, hold the payment.",
+      "LARGE_REVIEW": "{{milestone}}: above {{n}} million VND, hold the payment for review.",
+      "WAIVE_SHORT_DELAY": "{{milestone}}: at most {{n}} days late after the grace period, pay in full without penalty.",
+      "HALF_PENALTY": "{{milestone}}: when late, apply half the contract's penalty rate."
+    },
+    "unavailable": "The BTL decision service takes no contract rules yet: the contract is assessed by the rule set chosen above."
   }
 }
