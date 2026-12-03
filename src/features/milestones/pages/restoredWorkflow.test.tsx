@@ -54,7 +54,7 @@ for (const [mode, Page, path, route] of [
       expect(
         screen.getAllByText(i18n.t("restore.unavailable", { ns: "milestones" }))
           .length,
-      ).toBeGreaterThan(3);
+      ).toBeGreaterThanOrEqual(3);
       expect(obsoleteCalls).toBe(0);
       expect(screen.queryByText("default")).not.toBeInTheDocument();
     });

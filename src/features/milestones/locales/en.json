@@ -269,10 +269,10 @@
       "noPenalty": "No late penalty on this milestone",
       "raw": "Raw penalty before rounding",
       "payable": "Eligible amount",
-      "note": "Amounts use exact decimals (Decimal), never floating point. Eligible is not the amount paid.",
+      "note": "Money is whole VND. The engine rounds the penalty half-up once at the end; the exact pre-rounding value is shown as a ratio. Eligible is not the amount paid.",
       "formula": "Penalty for the days late",
-      "formulaValue_one": "{{rate}}% × {{count}} day × {{planned}} = {{penalty}}",
-      "formulaValue_other": "{{rate}}% × {{count}} days × {{planned}} = {{penalty}}",
+      "formulaValue_one": "Daily rate {{rate}}% · {{count}} days · planned {{planned}}; capped value before rounding: {{penalty}} VND.",
+      "formulaValue_other": "Daily rate {{rate}}% · {{count}} days · planned {{planned}}; capped value before rounding: {{penalty}} VND.",
       "cap": "Maximum penalty ({{cap}}% cap)"
     },
     "rules": {
@@ -805,7 +805,11 @@
       "exceptions": "Exception proposals and event authorization read models are unavailable. New proposals go through execution.",
       "payment": "Payment instruction and approval-decision preview models are unavailable.",
       "replay": "The milestone evaluation replay API is unavailable.",
-      "lifecycle": "Current lifecycle and seal time are available; detailed stage history is not provided yet."
+      "lifecycle": "Current lifecycle and seal time are available; detailed stage history is not provided yet.",
+      "decisionEvents": "Decision supplies evidence IDs and classification facts, but full event records, actors and documents are not available.",
+      "decisionHistory": "The API supplies the latest evaluation; earlier evaluations and state-transition history are not available.",
+      "decisionPending": "The evaluation does not include responsible people and detailed pending work. Execution conditions remain available.",
+      "approvalPreview": "Vote previews are not available. The web does not evaluate or construct facts to simulate a vote."
     },
     "paymentInstruction": "Payment instruction",
     "decisionTitle": "Decision trace",
@@ -910,6 +914,36 @@
       "VALIDATION_ERROR": "The milestone id is not valid.",
       "NETWORK": "The server cannot be reached. Check the network and try again.",
       "UNKNOWN": "That did not work. Try again later."
+    }
+  },
+  "liveDecision": {
+    "notEvaluated": "This milestone has not been evaluated",
+    "temporary": "The decision service is temporarily unavailable. Please retry.",
+    "failed": "Unable to load the decision.",
+    "missingValue": "No data available",
+    "milestoneMissing": "This milestone was not found in execution data.",
+    "changed": "The latest evaluation changed. Reload to read the decision and trace from the same evaluation.",
+    "ruleSet": "Rule set",
+    "version": "Rule-set version",
+    "sha256": "Rule-set SHA-256",
+    "confidence": "Confidence",
+    "factsSha256": "Facts SHA-256",
+    "decisionSha256": "Decision SHA-256",
+    "engineBuild": "Engine build hash",
+    "legalWarning": "The contract penalty cap exceeds 8%. Legal review is required; the result still follows the contractual terms.",
+    "ruleDefinitionsMissing": "No rule definitions match this evaluation’s ID, version and hash. Recorded rule outcomes are preserved.",
+    "exactPenalty": "Exact penalty before rounding (numerator/denominator VND)",
+    "evidenceIds": "Evidence IDs counted as valid by the engine:",
+    "variables": {
+      "planned_payment_vnd_mn": "Planned amount (VND)",
+      "penalty_amount_vnd_mn": "Penalty amount (VND)",
+      "due_date": "Due date",
+      "grace_period_days": "Grace days",
+      "days_late_after_grace": "Days late after grace",
+      "penalty_rate_pct_per_day": "Daily penalty rate (%)",
+      "max_penalty_pct": "Penalty cap (%)",
+      "open_dispute": "Open dispute",
+      "all_required_conditions_met": "All required conditions met"
     }
   }
 }

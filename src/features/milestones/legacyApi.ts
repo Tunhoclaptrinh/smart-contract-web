@@ -4,7 +4,7 @@ import type { WholeVnd } from "./types";
 export type VoteChoice = "APPROVE" | "REJECT" | "REQUEST_INFO";
 /** Capabilities are explicit until a documented BTL read model exists. */
 export const capabilities = {
-  decisionDetail: false,
+  decisionDetail: true,
   approvalPreview: false,
   replay: false,
   amendments: false,
