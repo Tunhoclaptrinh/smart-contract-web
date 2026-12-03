@@ -5,11 +5,11 @@
   "viewports": ["1280x800", "390x844"],
   "steps": [
     { "goto": "/platform/permissions" },
-    { "waitFor": "css=#permission-module" },
+    { "waitFor": "css=.ant-tabs-tab[data-node-key='contracts']" },
     { "expectText": "Lịch sử thay đổi" },
     { "screenshot": "ma-tran" },
-    { "click": "css=.ant-select:has(#permission-module)" },
-    { "click": "css=.ant-select-item-option[title='Hợp đồng']" },
+    { "click": "css=.ant-tabs-tab[data-node-key='contracts'] .ant-tabs-tab-btn" },
+    { "waitFor": "css=[aria-label='Nhà cung cấp · contracts:read']" },
     { "screenshot": "loc-phan-he-hop-dong" },
     {
       "waitFor": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read']) .ant-select-content[title='Của mình']"
@@ -32,7 +32,7 @@
       "waitFor": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read']) .ant-select-content[title='Không cấp']"
     },
     { "expectNoText": "Xác nhận thay đổi phạm vi" },
-    { "goto": "/platform/permissions" },
+    { "goto": "/platform/permissions?f.module=contracts" },
     {
       "waitFor": "css=.ant-select:has([aria-label='Nhà cung cấp · contracts:read']) .ant-select-content[title='Không cấp']"
     },

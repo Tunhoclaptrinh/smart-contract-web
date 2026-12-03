@@ -6,8 +6,8 @@
   "steps": [
     { "goto": "/platform/organization-profile" },
     { "expectText": "Organization profile" },
-    { "expectText": "Name" },
-    { "expectText": "Kind" },
+    { "expectText": "Code" },
+    { "expectText": "Buyer" },
     { "screenshot": "profile" }
   ]
 }
