@@ -111,6 +111,7 @@ function ContractDraftPage() {
   };
   /** A saved version: the screen and the list read it from now on. */
   const accept = (saved: Contract) => {
+    setProblem(undefined);
     queryClient.setQueryData(["contract", saved.id], saved);
     void queryClient.invalidateQueries({ queryKey: ["contracts"] });
   };

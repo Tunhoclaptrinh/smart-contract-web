@@ -1,299 +1,425 @@
-import { useCallback, useMemo } from "react";
+import { demoContractTitle } from "../lib/demo-contract-title";
+import { TableRowActions } from "@/shared/ui/TableRowActions";
+import { ClickableCell } from "@/shared/ui/ClickableCell";
+import { STAT_TONE } from "@/shared/ui/statTone";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { Alert, Button, Space, Typography } from "antd";
+import { Alert, Button, Progress, Space, Typography } from "antd";
+import type { MenuProps } from "antd";
 import {
   ArrowRightOutlined,
+  AuditOutlined,
   EditOutlined,
   EyeOutlined,
+  FileSearchOutlined,
+  SafetyCertificateOutlined,
 } from "@ant-design/icons";
-import { DataTable, PageContainer, type StatisticsItem } from "@scw/ui";
+import {
+  DataTable,
+  PageContainer,
+  type FilterConfig,
+  type StatisticsItem,
+} from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
-import { formatDate } from "@/shared/lib/format";
 import { useListQuery } from "@/shared/lib/useListQuery";
 import { statSpan } from "@/shared/lib/statLayout";
+import { columnSearch } from "@/shared/ui/columnSearch";
+import { OriginTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
-import { PageState } from "@/shared/ui/PageState";
-import { STAT_TONE, type StatTone } from "@/shared/ui/statTone";
-import { TableRowActions } from "@/shared/ui/TableRowActions";
 import { ToneTag } from "@/shared/ui/ToneTag";
-import { listAllContracts, listContracts } from "../api";
+import { listContracts } from "../api";
+import { GuideButton } from "@/features/milestones/components/GuideButton";
+import { ContractModal } from "../components/ContractModal";
 import { useOrganizationNames } from "../hooks/useOrganizationNames";
-import { formatDay } from "../lib/dates";
-import { isState } from "../lib/listing";
-import {
-  STATE_TONE,
-  WAITING_ON,
-  isEditableDraft,
-  isMyTurn,
-  partyOf,
-} from "../lib/states";
+import { STATE_TONE, WAITING_ON, isEditableDraft } from "../lib/states";
 import {
   CONTRACT_STATES,
   type ContractState,
   type ContractSummary,
 } from "../types";
 
-/** The counters above the table, as in CodeCash: the caller's turn first, then the main states. */
-const TILES: { key: "MY_TURN" | ContractState; tone: StatTone }[] = [
-  { key: "MY_TURN", tone: "blue" },
-  { key: "DRAFT", tone: "violet" },
-  { key: "IN_REVIEW", tone: "sky" },
-  { key: "CHANGES_REQUESTED", tone: "amber" },
-  { key: "AGREED", tone: "indigo" },
-  { key: "ACTIVE", tone: "green" },
+/**
+ * The tiles of the CodeCash list, on the states of the contract service: the caller's turn first,
+ * then drafts, review, changes asked, agreed and running. Each counts from the service's facets.
+ */
+type Tile = "YOUR_TURN" | ContractState;
+const tiles: Array<{
+  key: Tile;
+  statuses: ContractState[] | null;
+  bg: string;
+  value: string;
+}> = [
+  { key: "YOUR_TURN", statuses: null, ...STAT_TONE.blue },
+  { key: "DRAFT", statuses: ["DRAFT"], ...STAT_TONE.violet },
+  { key: "IN_REVIEW", statuses: ["IN_REVIEW"], ...STAT_TONE.sky },
+  {
+    key: "CHANGES_REQUESTED",
+    statuses: ["CHANGES_REQUESTED"],
+    ...STAT_TONE.amber,
+  },
+  { key: "AGREED", statuses: ["AGREED", "SIGNING"], ...STAT_TONE.indigo },
+  { key: "ACTIVE", statuses: ["ACTIVE"], ...STAT_TONE.green },
 ];
 
+const sameSet = (a: readonly unknown[] = [], b: readonly unknown[] = []) =>
+  a.length === b.length && a.every((x) => b.includes(x));
+
 /**
- * Contracts the user is a member of (`GET /contracts`). A supplier sees a contract only once the
- * buyer sent it for review (BR-A01); the service decides, the screen shows what it gets. The state
- * tabs and the search are the service's filters, so the rows and the total always match.
+ * Contracts in the user's scope, read page by page from the API (ported from CodeCash
+ * `ContractListPage`). Search, the filter builder, the column filters, the tiles, the tabs and
+ * the sort are one query (the chassis list engine on the contract service), so the rows, the
+ * total and the export always match what is on screen. A supplier sees a contract only once it
+ * was sent for review (BR-A01).
  */
 function ContractListPage() {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
   const user = useCurrentUser();
+  const navigate = useNavigate();
+  const [detail, setDetail] = useState<ContractSummary>();
   const list = useListQuery<ContractSummary>({
     syncUrl: true,
+    auditExport: "contracts",
     key: ["contracts", user.id],
     fetch: listContracts,
-    sort: { by: "updatedAt", order: "desc" },
+    sort: { by: "contract", order: "asc" },
   });
   const { filters, setFilter } = list;
-  // The service's own rule: the party is the user's company, never the role (BR-A01).
-  const party = useCallback(
-    (c: ContractSummary) => partyOf(user.organizationId, c),
-    [user.organizationId],
-  );
-  // Supplier-side accounts are told why the list is shorter than the buyer's.
+  const facets = list.data?.facets ?? {};
   const supplierView = user.role === "SUPPLIER";
-  const navigate = useNavigate();
-  const canDraft = usePermission("contracts:draft-write");
+  // The other party of the contract: the buyer for a supplier, the supplier for everyone else.
+  const partnerKey = supplierView ? "buyer" : "supplier";
+  // The name stored with the contract; before the supplier confirms, the company directory.
   const nameOf = useOrganizationNames();
-  const myTurn = useCallback(
-    (c: ContractSummary) => isMyTurn(c.state, party(c), canDraft),
-    [canDraft, party],
-  );
-  /** The buyer drafter goes on with a draft, or one the supplier sent back. */
-  const draftPath = useCallback(
-    (c: ContractSummary) =>
-      canDraft && party(c) === "BUYER" && isEditableDraft(c.state)
-        ? `/contracts/new?draft=${encodeURIComponent(c.id)}`
-        : null,
-    [canDraft, party],
-  );
+  const partnerOf = (c: ContractSummary) =>
+    supplierView
+      ? (c.buyerName ?? nameOf(c.organizationId))
+      : (c.supplierName ?? nameOf(c.supplierId));
+  const canUpload = usePermission("contracts:draft-write");
 
-  const columns = useMemo(
-    () => [
-      {
-        key: "contract",
-        title: t("contractList.table.columns.contract"),
-        render: (_: unknown, c: ContractSummary) => (
-          <>
+  const count = (key: string, value: string | boolean) =>
+    facets[key]?.find((f) => String(f.value) === String(value))?.count ?? 0;
+  const tileSelected = (tile: (typeof tiles)[number]) =>
+    tile.statuses
+      ? sameSet(filters.status, tile.statuses)
+      : filters.yourTurn?.[0] === true;
+  const statistics: StatisticsItem[] = tiles.map((tile, index) => ({
+    colSpan: statSpan(index, tiles.length),
+    title: t(`contractList.tiles.${tile.key}`),
+    value: tile.statuses
+      ? tile.statuses.reduce((sum, s) => sum + count("status", s), 0)
+      : count("yourTurn", true),
+    backgroundColor: tile.bg,
+    valueColor: tile.value,
+    selected: tileSelected(tile),
+    onClick: () =>
+      tile.statuses
+        ? setFilter("status", tileSelected(tile) ? undefined : tile.statuses)
+        : setFilter("yourTurn", tileSelected(tile) ? undefined : [true]),
+  }));
+  const options = (key: string, label: (value: string) => string) =>
+    (facets[key] ?? []).map((f) => ({
+      value: String(f.value),
+      label: label(String(f.value)),
+    }));
+  const filterConfig: FilterConfig[] = [
+    {
+      key: partnerKey,
+      label: t(`contractList.table.columns.${partnerKey}`),
+      type: "select",
+      operators: ["eq"],
+      options: options(partnerKey, (v) => v),
+    },
+    {
+      key: "type",
+      label: t("contractList.filters.typeLabel"),
+      type: "select",
+      operators: ["eq"],
+      options: options("type", (v) => td(`contractType.${v}`)),
+    },
+    {
+      key: "policy",
+      label: t("contractList.filters.policyLabel"),
+      type: "select",
+      operators: ["eq"],
+      options: options("policy", (v) => td(`policy.${v}`)),
+    },
+  ];
+
+  const waitingText = (c: ContractSummary) => {
+    const on = WAITING_ON[c.state];
+    if (!on) return td("next.NONE");
+    return c.yourTurn
+      ? t(`contractList.waiting.mine.${on}`)
+      : t(`contractList.waiting.${on}`);
+  };
+  const menuFor = (c: ContractSummary): MenuProps["items"] => [
+    {
+      key: "detail",
+      icon: <EyeOutlined />,
+      label: t("contractList.actions.detail"),
+      onClick: () => setDetail(c),
+    },
+    {
+      key: "open",
+      icon: <FileSearchOutlined />,
+      label: t("contractList.actions.open"),
+      onClick: () => navigate(`/contracts/${c.id}`),
+    },
+    ...(c.state === "ACTIVE"
+      ? [
+          {
+            key: "verify",
+            icon: <SafetyCertificateOutlined />,
+            label: t("contractList.actions.verify"),
+            onClick: () => navigate(`/verify/${c.id}`),
+          },
+        ]
+      : []),
+    ...(supplierView
+      ? []
+      : [
+          {
+            key: "activity",
+            icon: <AuditOutlined />,
+            label: t("contractList.actions.activity"),
+            onClick: () => navigate(`/activity-log?contract=${c.id}`),
+          },
+        ]),
+  ];
+  const primaryAction = (c: ContractSummary) => {
+    if (isEditableDraft(c.state) && c.yourTurn)
+      return {
+        label: t("contractList.actions.completeDraft"),
+        to: `/contracts/new?draft=${c.id}`,
+        tone: "primary" as const,
+      };
+    if ((c.state === "AGREED" || c.state === "SIGNING") && c.yourTurn)
+      return {
+        label: t("contractList.actions.signNow"),
+        to: `/contracts/${c.id}/signing`,
+        tone: "success" as const,
+      };
+    if (c.yourTurn)
+      return {
+        label: t("contractList.actions.act"),
+        to: `/contracts/${c.id}`,
+        tone: "primary" as const,
+      };
+    return null;
+  };
+
+  const columns = [
+    {
+      ...list.column("contract"),
+      title: t("contractList.table.columns.contract"),
+      sorter: true,
+      ...columnSearch(),
+      render: (_: unknown, c: ContractSummary) => (
+        <ClickableCell onOpen={() => setDetail(c)}>
+          <Space size={6} wrap>
             <Typography.Text strong style={{ whiteSpace: "nowrap" }}>
               {c.code}
             </Typography.Text>
-            <div>{c.title}</div>
-            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-              {td(`contractType.${c.type}`)}
-            </Typography.Text>
-          </>
-        ),
-      },
-      {
-        key: "counterparty",
-        title: t("contractList.table.columns.counterparty"),
-        // The other company; a reader of neither (an auditor) sees both, buyer first.
-        render: (_: unknown, c: ContractSummary) => {
-          const mine = party(c);
-          if (mine === "BUYER") return nameOf(c.supplierId);
-          if (mine === "SUPPLIER") return nameOf(c.organizationId);
-          return `${nameOf(c.organizationId)} / ${nameOf(c.supplierId)}`;
-        },
-      },
-      {
-        key: "valueVnd",
-        dataIndex: "valueVnd",
-        title: t("contractList.table.columns.value"),
-        align: "right" as const,
-        // The full amount in đồng, never shortened to "1 tỷ" (the hover shows it too).
-        render: (value: string) => <Money value={value} context="full" />,
-      },
-      {
-        key: "term",
-        title: t("contractList.table.columns.term"),
-        render: (_: unknown, c: ContractSummary) =>
-          `${formatDay(c.startDate)} – ${formatDay(c.endDate)}`,
-      },
-      {
-        key: "state",
-        dataIndex: "state",
-        title: t("contractList.table.columns.status"),
-        render: (state: ContractState) => (
-          <ToneTag tone={STATE_TONE[state]}>{t(`status.${state}`)}</ToneTag>
-        ),
-      },
-      {
-        key: "waiting",
-        title: t("contractList.table.columns.waiting"),
-        // Whose step it is; the caller's own turn leads with "You", as in CodeCash.
-        render: (_: unknown, c: ContractSummary) => {
-          const on = WAITING_ON[c.state];
-          if (!on) return <Typography.Text type="secondary">—</Typography.Text>;
-          return myTurn(c) ? (
-            <span data-testid="my-turn">
-              <Typography.Text style={{ color: "var(--ant-color-primary)" }}>
-                {t("contractList.waiting.you")}
-              </Typography.Text>{" "}
-              {t(`contractList.waiting.mine.${on}`)}
-            </span>
-          ) : (
-            t(`contractList.waiting.${on}`)
-          );
-        },
-      },
-      {
-        key: "updatedAt",
-        dataIndex: "updatedAt",
-        title: t("contractList.table.columns.updated"),
-        render: (value: string) => formatDate(value),
-      },
-    ],
-    [myTurn, nameOf, party, t, td],
-  );
-
-  const tabs = useMemo(
-    () => [
-      { key: "ALL", label: t("contractList.tabs.ALL") },
-      ...CONTRACT_STATES.map((key) => ({
-        key,
-        label: t(`status.${key}`),
-      })),
-    ],
-    [t],
-  );
-
-  const customActions = useCallback(
-    (c: ContractSummary) => {
-      const path = draftPath(c);
-      return (
-        <TableRowActions
-          primary={{
-            label: t("contractList.actions.open"),
-            icon: <EyeOutlined />,
-            tone: "neutral",
-            onClick: () => navigate(`/contracts/${encodeURIComponent(c.id)}`),
-          }}
-          menu={
-            path
-              ? [
-                  {
-                    key: "continueDraft",
-                    label: t("contractList.actions.continueDraft"),
-                    icon: <EditOutlined />,
-                    onClick: () => navigate(path),
-                  },
-                ]
-              : undefined
-          }
-          moreLabel={t("contractList.actions.more")}
-        />
-      );
+            <OriginTag origin="APP" />
+          </Space>
+          <div>{demoContractTitle(c.title, c.id)}</div>
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+            {td(`contractType.${c.type}`)}
+          </Typography.Text>
+        </ClickableCell>
+      ),
     },
-    [draftPath, navigate, t],
-  );
-  const chosen = filters.state?.length === 1 ? filters.state[0] : undefined;
-  const activeTab = isState(chosen) ? chosen : "ALL";
+    {
+      ...list.column(partnerKey),
+      title: t(`contractList.table.columns.${partnerKey}`),
+      sorter: true,
+      filters: options(partnerKey, (v) => v).map((o) => ({
+        text: o.label,
+        value: o.value,
+      })),
+      filterMultiple: false,
+      filterSearch: true,
+      render: (_: unknown, c: ContractSummary) => partnerOf(c),
+    },
+    {
+      ...list.column("valueVnd"),
+      dataIndex: "valueVnd",
+      title: t("contractList.table.columns.value"),
+      align: "right" as const,
+      sorter: true,
+      render: (v: string) => <Money value={v} context="full" />,
+    },
+    {
+      key: "progress",
+      title: t("contractList.table.columns.progress"),
+      width: 200,
+      // The milestones are carried out in execution (TV4) once the contract is active.
+      render: (_: unknown, c: ContractSummary) =>
+        c.state === "ACTIVE" ? (
+          <div style={{ paddingInlineEnd: 16 }}>
+            <Progress percent={0} showInfo={false} size="small" />
+            <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+              {t("contractList.progress.noExecution")}
+            </Typography.Text>
+          </div>
+        ) : (
+          <Typography.Text type="secondary">
+            {t("contractList.modal.noExecution")}
+          </Typography.Text>
+        ),
+    },
+    {
+      ...list.column("status"),
+      dataIndex: "state",
+      title: t("contractList.table.columns.status"),
+      filters: CONTRACT_STATES.map((value) => ({
+        text: t(`status.${value}`),
+        value,
+      })),
+      render: (s: ContractState) => (
+        <ToneTag tone={STATE_TONE[s]}>{t(`status.${s}`)}</ToneTag>
+      ),
+    },
+    {
+      key: "nextDue",
+      title: t("contractList.table.columns.waiting"),
+      render: (_: unknown, c: ContractSummary) => (
+        <span>
+          {c.yourTurn ? (
+            <Typography.Text strong style={{ color: "var(--color-primary)" }}>
+              {t("contractList.waiting.you")}{" "}
+            </Typography.Text>
+          ) : null}
+          {waitingText(c)}
+        </span>
+      ),
+    },
+  ];
 
-  // The tiles count every contract the caller sees, whatever the tab; a state tile is a shortcut
-  // to its tab, the caller's turn only counts (the service filters one state, not turns).
-  const everything = useQuery({
-    queryKey: ["contracts", user.id, "all"],
-    queryFn: ({ signal }) => listAllContracts(signal),
-  });
-  const statistics: StatisticsItem[] = TILES.map((tile, index) => {
-    const rows = everything.data ?? [];
-    const count =
-      tile.key === "MY_TURN"
-        ? rows.filter(myTurn).length
-        : rows.filter((c) => c.state === tile.key).length;
-    const state = tile.key === "MY_TURN" ? undefined : tile.key;
-    return {
-      colSpan: statSpan(index, TILES.length),
-      title:
-        tile.key === "MY_TURN"
-          ? t("contractList.tiles.YOUR_TURN")
-          : t(`status.${tile.key}`),
-      value: everything.isPending ? "–" : count,
-      backgroundColor: STAT_TONE[tile.tone].bg,
-      valueColor: STAT_TONE[tile.tone].value,
-      selected: !!state && activeTab === state,
-      onClick: state
-        ? () => setFilter("state", activeTab === state ? undefined : [state])
-        : undefined,
-    };
-  });
+  // Each table column exports what it shows; a column that bundles several facts exports each.
+  const onExport = list.exporter(
+    columns,
+    {
+      contract: (c) => ({
+        [t("contractList.table.columns.contract")]: c.code,
+        [t("contractList.detail.title")]: c.title,
+        [t("contractList.filters.typeLabel")]: td(`contractType.${c.type}`),
+        [t("contractList.filters.policyLabel")]: c.approvalPolicy
+          ? td(`policy.${c.approvalPolicy}`)
+          : "",
+      }),
+      buyer: (c) => c.buyerName ?? c.organizationId,
+      supplier: (c) => c.supplierName ?? c.supplierId,
+      valueVnd: (c) => c.valueVnd,
+      status: (c) => t(`status.${c.state}`),
+      nextDue: (c) => waitingText(c),
+    },
+    "contracts",
+  );
+  const activeTab =
+    filters.status?.length === 1 ? String(filters.status[0]) : "ALL";
+  const presentTabs = CONTRACT_STATES.filter((state) => count("status", state));
 
   return (
     <AppPage
+      extra={<GuideButton topic="contracts" />}
       active="contracts"
       breadcrumb={[{ label: t("breadcrumb.contracts") }]}
     >
       <PageContainer>
-        <Space orientation="vertical" size={12} style={{ width: "100%" }}>
-          {supplierView ? (
-            <Alert
-              type="info"
-              showIcon
-              title={t("contractList.supplierNotice")}
-            />
-          ) : null}
-          {/* On a failed load the previous rows would sit under the new tab: show only the error. */}
-          {list.result.isError ? (
-            <div data-testid="contract-list-error">
-              <PageState
-                kind="error"
-                onRetry={() => void list.result.refetch()}
-              />
-            </div>
-          ) : null}
-          <DataTable<ContractSummary>
-            mobileCards
-            hideCard
-            rowKey="id"
-            scroll={{ x: 1080 }}
-            columns={columns}
-            {...list.table}
-            dataSource={list.result.isError ? [] : list.table.dataSource}
-            statisticsData={statistics}
-            tabs={tabs}
-            activeTab={activeTab}
-            onTabChange={(key) =>
-              setFilter("state", key === "ALL" ? undefined : [key])
-            }
-            searchPlaceholder={t("contractList.filters.searchCode")}
-            showActions
-            actionsWidth={88}
-            customActions={customActions}
-            extra={
-              canDraft ? (
-                <Button
-                  type="link"
-                  icon={<ArrowRightOutlined />}
-                  iconPlacement="end"
-                  onClick={() => navigate("/contracts/new")}
-                  data-testid="new-contract-link"
-                >
-                  {t("contractList.newDraft")}
-                </Button>
-              ) : null
-            }
+        {supplierView ? (
+          <Alert
+            type="info"
+            showIcon
+            title={t("contractList.supplierNotice")}
+            style={{ marginBottom: 12 }}
           />
-        </Space>
+        ) : null}
+        {list.result.isError ? (
+          <Alert type="error" showIcon title={String(list.result.error)} />
+        ) : null}
+        <DataTable<ContractSummary>
+          mobileCards
+          columnSettings={{ storageKey: "contracts" }}
+          hideCard
+          rowKey="id"
+          // Every column fits a 1280 px screen beside the menu, the full VND amount included.
+          scroll={{ x: 950 }}
+          columns={columns.map((column) => ({
+            ...column,
+            width:
+              (
+                {
+                  contract: 250,
+                  buyer: 125,
+                  supplier: 125,
+                  valueVnd: 130,
+                  progress: 100,
+                  status: 115,
+                  nextDue: 125,
+                } as Record<string, number>
+              )[String(column.key)] ?? 200,
+          }))}
+          {...list.table}
+          statisticsData={statistics}
+          tabs={[
+            { key: "ALL", label: t("contractList.tabs.ALL") },
+            ...presentTabs.map((key) => ({
+              key,
+              label: t(`status.${key}`),
+            })),
+          ]}
+          activeTab={activeTab}
+          onTabChange={(key) =>
+            setFilter("status", key === "ALL" ? undefined : [key])
+          }
+          searchPlaceholder={t("contractList.filters.searchPlaceholder")}
+          filters={filterConfig}
+          exportable
+          exportFilename="contracts"
+          onExport={(options) => void onExport(options)}
+          extra={
+            canUpload ? (
+              <Button
+                type="link"
+                icon={<ArrowRightOutlined />}
+                iconPlacement="end"
+                onClick={() => navigate("/contracts/new")}
+                data-testid="upload-contract-link"
+              >
+                {t("contractList.newDraft")}
+              </Button>
+            ) : null
+          }
+          actionsWidth={104}
+          customActions={(c) => {
+            const action = primaryAction(c);
+            return (
+              <TableRowActions
+                primary={{
+                  label: action?.label ?? t("contractList.actions.open"),
+                  icon: action ? <EditOutlined /> : <FileSearchOutlined />,
+                  tone: action?.tone ?? "neutral",
+                  onClick: () => navigate(action?.to ?? `/contracts/${c.id}`),
+                }}
+                menu={menuFor(c)}
+                moreLabel={t("contractList.actions.more")}
+              />
+            );
+          }}
+        />
       </PageContainer>
+      <ContractModal
+        contract={detail}
+        statusTag={(c) => (
+          <ToneTag tone={STATE_TONE[c.state]}>{t(`status.${c.state}`)}</ToneTag>
+        )}
+        onClose={() => setDetail(undefined)}
+      />
     </AppPage>
   );
 }

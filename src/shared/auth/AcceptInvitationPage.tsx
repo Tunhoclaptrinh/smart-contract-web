@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { Button, Descriptions, Form, Input, Skeleton, Typography } from "antd";
+import { Button, Descriptions, Form, Input, Skeleton } from "antd";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { acceptInvitation, getInvitation } from "../api/auth.api";
 import { homeByRole } from "../layout/navConfig";
 import { useDocumentTitle } from "../layout/useDocumentTitle";
-import { AuthShell, NewPasswordFields, errorCode } from "./AuthShell";
+import {
+  AuthFooter,
+  AuthShell,
+  NewPasswordFields,
+  errorCode,
+} from "./AuthShell";
 import { useSession } from "./session";
 
 /**
@@ -69,6 +74,7 @@ export default function AcceptInvitationPage() {
           />
           <Form<{ displayName: string; password: string; confirm: string }>
             layout="vertical"
+            size="large"
             requiredMark={false}
             initialValues={{ displayName: invitation.data.displayName }}
             onFinish={async ({ displayName, password }) => {
@@ -112,9 +118,9 @@ export default function AcceptInvitationPage() {
           </Form>
         </>
       ) : null}
-      <Typography.Paragraph style={{ marginTop: 16, textAlign: "center" }}>
+      <AuthFooter>
         <Link to="/login">{t("auth.backToLogin")}</Link>
-      </Typography.Paragraph>
+      </AuthFooter>
     </AuthShell>
   );
 }

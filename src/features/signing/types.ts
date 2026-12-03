@@ -24,6 +24,7 @@ export type {
 export type { Side as SignParty } from "@scw/contracts";
 
 import type { ContractState } from "@/features/contracts/types";
+import type { VerificationResult as BaseVerificationResult } from "@scw/contracts";
 import type {
   SignMethod,
   SignParty,
@@ -38,7 +39,7 @@ export type FileCheckOutcome =
 
 export interface FileCheckResult {
   outcome: FileCheckOutcome;
-  signatureCount: number;
+  signatureCount?: number;
   sha256?: string;
   contractId?: string | null;
   documentId?: string;
@@ -148,6 +149,7 @@ export interface SigningSessionRecord {
 }
 
 export interface SigningScreenConfig extends SigningConfig {
+  sourceContractMissing?: boolean;
   sessionId?: string;
   sessionStatus?: SigningSessionRecord["status"];
   contractState?: ContractState;
@@ -171,10 +173,17 @@ export interface SigningScreenOverview
       | "ruleSetId"
       | "ruleSetVersion"
       | "canStartSession"
+      | "sourceContractMissing"
     > {}
 
 export interface DeviceChallengeResponse {
-  status: "PENDING" | "PENDING_PROVIDER" | "SIGNED" | "REJECTED" | "EXPIRED";
+  status:
+    | "PENDING"
+    | "PENDING_PROVIDER"
+    | "APPROVED"
+    | "SIGNED"
+    | "REJECTED"
+    | "EXPIRED";
   code?: string;
   expiresAt?: string;
 }
@@ -205,6 +214,14 @@ export interface VerificationJobRecord {
   organizationId: string;
   reason?: string | null;
   evidence?: VerificationEvidence;
+}
+
+export interface SigningVerificationResult extends BaseVerificationResult {
+  documentSha256?: string;
+  verificationError?: unknown;
+  verificationId?: string;
+  verificationStatus?: VerificationJobRecord["status"];
+  certificateStatus?: VerificationEvidence["certificateStatus"];
 }
 
 export interface PublicVerifyResponse {

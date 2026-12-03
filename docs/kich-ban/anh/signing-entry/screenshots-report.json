@@ -1,0 +1,144 @@
+[
+  {
+    "scenario": "signing-entry",
+    "viewport": "1280x800",
+    "steps": [
+      {
+        "n": 1,
+        "step": "{\"goto\":\"/signing\"}",
+        "ok": true
+      },
+      {
+        "n": 2,
+        "step": "{\"waitFor\":\"text=Tạo phiên ký\"}",
+        "ok": true
+      },
+      {
+        "n": 3,
+        "step": "{\"screenshot\":\"sessions\"}",
+        "ok": true,
+        "file": "signing-entry-1280-03-sessions.png"
+      },
+      {
+        "n": 4,
+        "step": "{\"click\":\"css=a[href='/signing/new']\"}",
+        "ok": true
+      },
+      {
+        "n": 5,
+        "step": "{\"waitFor\":\"text=Hợp đồng đã thống nhất, sẵn sàng tạo phiên ký\"}",
+        "ok": true
+      },
+      {
+        "n": 6,
+        "step": "{\"screenshot\":\"create\"}",
+        "ok": true,
+        "file": "signing-entry-1280-06-create.png"
+      },
+      {
+        "n": 7,
+        "step": "{\"click\":\"css=button[type='submit']\"}",
+        "ok": true
+      },
+      {
+        "n": 8,
+        "step": "{\"waitFor\":\"text=Vui lòng nhập thông tin\"}",
+        "ok": true
+      },
+      {
+        "n": 9,
+        "step": "{\"screenshot\":\"required-contract\"}",
+        "ok": true,
+        "file": "signing-entry-1280-09-required-contract.png"
+      },
+      {
+        "n": 10,
+        "step": "{\"goto\":\"/public/verify\"}",
+        "ok": true
+      },
+      {
+        "n": 11,
+        "step": "{\"waitFor\":\"css=[data-testid='public-verify-hash']\"}",
+        "ok": true
+      },
+      {
+        "n": 12,
+        "step": "{\"screenshot\":\"public-verification\"}",
+        "ok": true,
+        "file": "signing-entry-1280-12-public-verification.png"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "scenario": "signing-entry",
+    "viewport": "390x844",
+    "steps": [
+      {
+        "n": 1,
+        "step": "{\"goto\":\"/signing\"}",
+        "ok": true
+      },
+      {
+        "n": 2,
+        "step": "{\"waitFor\":\"text=Tạo phiên ký\"}",
+        "ok": true
+      },
+      {
+        "n": 3,
+        "step": "{\"screenshot\":\"sessions\"}",
+        "ok": true,
+        "file": "signing-entry-390-03-sessions.png"
+      },
+      {
+        "n": 4,
+        "step": "{\"click\":\"css=a[href='/signing/new']\"}",
+        "ok": true
+      },
+      {
+        "n": 5,
+        "step": "{\"waitFor\":\"text=Hợp đồng đã thống nhất, sẵn sàng tạo phiên ký\"}",
+        "ok": true
+      },
+      {
+        "n": 6,
+        "step": "{\"screenshot\":\"create\"}",
+        "ok": true,
+        "file": "signing-entry-390-06-create.png"
+      },
+      {
+        "n": 7,
+        "step": "{\"click\":\"css=button[type='submit']\"}",
+        "ok": true
+      },
+      {
+        "n": 8,
+        "step": "{\"waitFor\":\"text=Vui lòng nhập thông tin\"}",
+        "ok": true
+      },
+      {
+        "n": 9,
+        "step": "{\"screenshot\":\"required-contract\"}",
+        "ok": true,
+        "file": "signing-entry-390-09-required-contract.png"
+      },
+      {
+        "n": 10,
+        "step": "{\"goto\":\"/public/verify\"}",
+        "ok": true
+      },
+      {
+        "n": 11,
+        "step": "{\"waitFor\":\"css=[data-testid='public-verify-hash']\"}",
+        "ok": true
+      },
+      {
+        "n": 12,
+        "step": "{\"screenshot\":\"public-verification\"}",
+        "ok": true,
+        "file": "signing-entry-390-12-public-verification.png"
+      }
+    ],
+    "ok": true
+  }
+]
