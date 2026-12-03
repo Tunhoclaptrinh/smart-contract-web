@@ -1,0 +1,11 @@
+{
+  "name": "tv6-audit-csv-denied",
+  "login": "controller@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/audit/entries" },
+    { "waitFor": "css=[data-testid=audit-csv-download]:disabled" },
+    { "screenshot": "bi-chan" }
+  ]
+}
