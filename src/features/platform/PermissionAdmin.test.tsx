@@ -178,13 +178,10 @@ describe("permission administration", () => {
     mount();
     const ui = userEvent.setup();
     await screen.findByText("Xem hợp đồng");
-    await ui.click(screen.getByRole("combobox", { name: "Phân hệ" }));
-    await ui.click(
-      screen.getByText("Quản trị", {
-        selector: ".ant-select-item-option-content",
-      }),
+    await ui.click(screen.getByRole("tab", { name: "Quản trị" }));
+    await waitFor(() =>
+      expect(screen.queryByText("Xem hợp đồng")).not.toBeInTheDocument(),
     );
-    expect(screen.queryByText("Xem hợp đồng")).not.toBeInTheDocument();
   });
   it("reset needs two confirmations and a reason before sending the version", async () => {
     mount();
@@ -390,7 +387,8 @@ describe("permission history and narrow screens", () => {
     expect(
       screen.getByText(formatDateTime(revision.createdAt)),
     ).toBeInTheDocument();
-    expect(asked).toEqual(['{"id":["u-sysadmin"]}']);
+    // One lookup names the actor; the other lists every account to count holders.
+    expect(asked).toContain('{"id":["u-sysadmin"]}');
   });
   it("keeps the recorded id for someone who may not read accounts", async () => {
     history(admin);
@@ -398,24 +396,32 @@ describe("permission history and narrow screens", () => {
       await screen.findByText("u-sysadmin (Quản trị hệ thống)"),
     ).toBeInTheDocument();
   });
-  it.each([
-    [false, "132px"],
-    [true, "240px"],
-  ])(
-    "pins a narrower permission column on a phone (wide: %s)",
-    async (wide, width) => {
-      const stub = window.matchMedia;
-      window.matchMedia = (query: string) => ({
-        ...stub(query),
-        matches: wide,
+  it("pins the permission column on a wide screen", async () => {
+    const stub = window.matchMedia;
+    window.matchMedia = (query: string) => ({ ...stub(query), matches: true });
+    try {
+      mount();
+      await screen.findByText("Xem hợp đồng");
+      expect(document.querySelector("table col")).toHaveStyle({
+        width: "240px",
       });
-      try {
-        mount();
-        await screen.findByText("Xem hợp đồng");
-        expect(document.querySelector("table col")).toHaveStyle({ width });
-      } finally {
-        window.matchMedia = stub;
-      }
-    },
-  );
+    } finally {
+      window.matchMedia = stub;
+    }
+  });
+  it("lists the matrix as cards on a phone, as CodeCash does", async () => {
+    const stub = window.matchMedia;
+    window.matchMedia = (query: string) => ({ ...stub(query), matches: false });
+    try {
+      mount();
+      expect(await screen.findByText("Xem hợp đồng")).toBeInTheDocument();
+      expect(
+        screen.getByRole("combobox", {
+          name: /Nhà cung cấp · contracts:read$/,
+        }),
+      ).toBeInTheDocument();
+    } finally {
+      window.matchMedia = stub;
+    }
+  });
 });

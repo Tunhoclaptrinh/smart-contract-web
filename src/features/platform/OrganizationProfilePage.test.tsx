@@ -86,6 +86,31 @@ describe("organization profile", () => {
     expect(await screen.findByText("7", { exact: true })).toBeInTheDocument();
     expect(screen.queryByText("99", { exact: true })).not.toBeInTheDocument();
   });
+  it("shows the stored contact fields and links the account count to the user list", async () => {
+    api({
+      ...organization,
+      code: "B010",
+      email: "contact@novaan.vn",
+    } as typeof organization);
+    server.use(
+      http.get("*/api/v1/resources/users", () =>
+        ok({ facets: { organizationId: [{ value: "B010", count: 4 }] } }),
+      ),
+    );
+    renderWithApp(<OrganizationProfilePage />, {
+      user: user(["organizations:read", "users:read"]),
+    });
+    expect(await screen.findByText("contact@novaan.vn")).toBeInTheDocument();
+    expect(screen.getByText("Mã")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "4" })).toHaveAttribute(
+      "href",
+      "/platform/users",
+    );
+    expect(screen.queryByText("Mã số thuế")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Quản trị hệ thống" }),
+    ).toHaveAttribute("href", "/platform/organizations");
+  });
   it("does not invent fields or counts when identity omits them", async () => {
     api({ id: "B010", name: "Tổ chức minh hoạ" } as typeof organization);
     server.use(http.get("*/api/v1/resources/users", () => ok({ items: [] })));
