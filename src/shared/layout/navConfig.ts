@@ -94,6 +94,12 @@ const platform: NavItem = {
       labelKey: `resources.${name}`,
       ns: "platform" as const,
     })),
+    // Contract templates are the contract service's (TV2), not a generic resource.
+    {
+      to: "/platform/contract-templates",
+      labelKey: "resources.contract-templates",
+      ns: "platform",
+    },
     {
       to: "/platform/permissions",
       labelKey: "permissions.title",
@@ -231,6 +237,7 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/submissions/:contractId/:no", "contracts:read"],
   ["/submissions/:milestoneId", "contracts:read"],
   ["/submissions", "contracts:read"],
+  ["/platform/contract-templates", "contract-templates:read"],
   ["/approvals/:contractId?/:milestoneNo?", "payments:transfer"],
   ["/verify/:contractId", "signing:verify"],
   ["/verify", "signing:verify"],

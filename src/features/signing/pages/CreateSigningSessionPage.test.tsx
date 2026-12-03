@@ -21,7 +21,9 @@ describe("create signing session", () => {
   beforeEach(() =>
     server.use(
       http.get("*/api/v1/contracts", ({ request }) => {
-        expect(new URL(request.url).searchParams.get("status")).toBe("AGREED");
+        expect(
+          JSON.parse(new URL(request.url).searchParams.get("filters") ?? "{}"),
+        ).toEqual({ status: ["AGREED"] });
         return ok({
           items: [
             {

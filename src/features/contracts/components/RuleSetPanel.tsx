@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Select, Space, Tag, Typography } from "antd";
+import {
+  Alert,
+  App,
+  Button,
+  Select,
+  Space,
+  Tag,
+  Tooltip,
+  Typography,
+} from "antd";
 import { listTemplates, patchContract } from "../api";
 import { ruleSetOptions } from "../lib/digitize";
 import { problemOf } from "../lib/draftForm";
@@ -55,10 +64,12 @@ export function RuleSetPanel({
         {t("digitize.ruleSet.hint")}
       </Typography.Text>
       <div className={styles.ruleSet} data-testid="rule-set-current">
-        <span className={styles.ruleSetName}>{label(contract.ruleSetId)}</span>
-        {contract.ruleSetId ? (
-          <Tag bordered={false}>{contract.ruleSetId}</Tag>
-        ) : null}
+        <Tooltip title={contract.ruleSetId}>
+          <span className={styles.ruleSetName}>
+            {label(contract.ruleSetId)}
+          </span>
+        </Tooltip>
+
         {contract.ruleSetVersion ? (
           <Tag bordered={false} color="blue">
             {t("digitize.ruleSet.version", {
@@ -75,7 +86,9 @@ export function RuleSetPanel({
           title={errorText(problemOf(save.error).code)}
         />
       ) : null}
-      {locked ? null : (
+      {/* Nothing to choose when the type has one rule set: the current one is all there is. */}
+      {locked ||
+      (options.length <= 1 && options[0] === contract.ruleSetId) ? null : (
         <Space wrap>
           <Select
             value={chosen}

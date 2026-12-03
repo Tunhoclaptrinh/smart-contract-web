@@ -6,6 +6,7 @@ import {
 } from "@scw/contracts";
 import { platform } from "@/shared/api/platform";
 import { listParams, toListPage } from "./lib/listing";
+import { toTemplateBody } from "./lib/templates";
 import type {
   Contract,
   ContractPage,
@@ -90,24 +91,6 @@ export const postComment = (id: string, text: string) =>
   platform.post<ContractComment>(`${contractPath(id)}/comments`, { text });
 
 /**
- * Every contract the caller sees, page by page (the service counts no facets): the list's state
- * tiles count them. Stops at the total, so a few hundred contracts are a few requests.
- */
-export async function listAllContracts(
-  signal?: AbortSignal,
-): Promise<ContractSummary[]> {
-  const all: ContractSummary[] = [];
-  for (let page = 1; ; page++) {
-    const { items, total } = await platform.get<ContractPage>(
-      `/contracts?page=${page}&pageSize=${MAX_PAGE_SIZE}`,
-      signal,
-    );
-    all.push(...items);
-    if (!items.length || all.length >= total) return all;
-  }
-}
-
-/**
  * Company names by id, for the roles that may read organizations (`organizations:read`); the
  * others see the ids the contract holds.
  */
@@ -115,3 +98,43 @@ export const listOrganizations = () =>
   platform
     .resource<Entity & { name?: string; kind?: string }>("organizations")
     .list({ page: 1, limit: MAX_PAGE_SIZE });
+
+/** What an administrator sets on a template (POST and PATCH /templates). */
+export interface TemplateInput {
+  code: string;
+  name: string;
+  description?: string;
+  contractType: ContractTemplate["contractType"];
+  approvalPolicy: ContractTemplate["approvalPolicy"];
+  valueVnd: string;
+  graceDays: number;
+  penaltyRatePct: string;
+  maxPenaltyPct: string;
+  signerRoles: string;
+  ruleSetId?: string;
+  documentBody?: string;
+  active: boolean;
+}
+
+/** Every template, retired ones too when the caller administers them (`includeInactive`). */
+export const listTemplatesForAdmin = (includeInactive: boolean) =>
+  platform.get<{ contractTemplates: ContractTemplate[] }>(
+    includeInactive ? "/templates?includeInactive=true" : "/templates",
+  );
+
+/** A new shared template (system administrator). */
+export const createTemplate = (input: TemplateInput) =>
+  platform.post<ContractTemplate>("/templates", toTemplateBody(input));
+
+/** An edit of a template at the version read; the code never changes. */
+export const updateTemplate = (
+  id: string,
+  version: number,
+  input: TemplateInput,
+) => {
+  const { code: _code, ...terms } = input;
+  return platform.patch<ContractTemplate>(
+    `/templates/${encodeURIComponent(id)}`,
+    { ...toTemplateBody(terms), version },
+  );
+};

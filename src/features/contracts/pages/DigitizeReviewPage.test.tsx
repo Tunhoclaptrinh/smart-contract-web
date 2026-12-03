@@ -112,20 +112,18 @@ function renderPage(permissions = DIGITIZER) {
   );
 }
 
-describe("digitising milestones", () => {
+describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
   it("lists the milestones as in CodeCash: code, value with share, approval, penalty and source", async () => {
     serve(contract());
     renderPage();
     const table = await screen.findByTestId("digitization-milestones");
-    expect(table).toHaveTextContent("Bản số hoá: 2 mốc thanh toán");
+    expect(table).toHaveTextContent("Bản số hóa: 2 mốc thanh toán");
     expect(table).toHaveTextContent("MS1");
-    expect(table).toHaveTextContent("700.000.000 ₫ (70,00%)");
+    expect(table).toHaveTextContent(/700\.000\.000.*\(70\.00%\)/);
     expect(table).toHaveTextContent("Chủ hợp đồng");
     expect(table).toHaveTextContent("0.10%/ngày sau 5 ngày ân hạn, trần 8.00%");
     expect(table).toHaveTextContent("Theo quy trình mẫu");
-    expect(screen.getByTestId("milestone-match")).toHaveTextContent(
-      "Khớp giá trị hợp đồng",
-    );
+    expect(table).toHaveTextContent("Khớp giá trị hợp đồng");
   });
 
   it("a row marks the clause of the sample text it comes from", async () => {
@@ -133,19 +131,15 @@ describe("digitising milestones", () => {
     renderPage();
     const user = userEvent.setup();
     await user.click(
-      await screen.findByText("Điều khoản theo mẫu quy trình (minh hoạ)"),
+      await screen.findByText("Điều khoản theo mẫu quy trình (minh họa)"),
     );
     await user.click(screen.getByText("MS2"));
-    expect(screen.getByTestId("clause-DELIVERY")).toHaveAttribute(
-      "data-highlighted",
-      "true",
-    );
-    expect(screen.getByTestId("clause-DELIVERY")).toHaveTextContent(
-      "700.000.000 đồng",
-    );
+    const clause = screen.getByText(/Mốc giao hàng/).closest("div")!;
+    expect(clause.className).toMatch(/clauseOn/);
+    expect(clause).toHaveTextContent(/700\.000\.000/);
   });
 
-  it("edits a share and saves it with the version shown (BR-A03)", async () => {
+  it("edits the shares and saves them with the version shown (BR-A03)", async () => {
     serve(contract());
     let body: { version?: number; milestones?: { paymentPercent: string }[] } =
       {};
@@ -158,18 +152,23 @@ describe("digitising milestones", () => {
     renderPage();
     const user = userEvent.setup();
     await user.click(await screen.findByTestId("digitize-edit"));
-    const share = screen.getByRole("textbox", { name: /Tỷ lệ \(%\) 1/ });
-    await user.clear(share);
-    await user.type(share, "40.00");
-    await user.click(screen.getByTestId("digitize-save"));
+    await user.clear(screen.getByTestId("edit-percent-1"));
+    await user.type(screen.getByTestId("edit-percent-1"), "40.00");
+    await user.clear(screen.getByTestId("edit-percent-2"));
+    await user.type(screen.getByTestId("edit-percent-2"), "60.00");
+    expect(screen.getByTestId("edit-total")).toHaveTextContent("100.00%");
+    await user.click(screen.getByTestId("edit-save"));
     expect(
       await screen.findByText("Đã lưu bản số hoá đã chỉnh."),
     ).toBeInTheDocument();
     expect(body.version).toBe(2);
-    expect(body.milestones?.[0].paymentPercent).toBe("40.00");
+    expect(body.milestones?.map((m) => m.paymentPercent)).toEqual([
+      "40.00",
+      "60.00",
+    ]);
   });
 
-  it("shows the service's refusal of a split off 100%", async () => {
+  it("a split off 100% cannot be saved; the service's refusal keeps the editor open", async () => {
     serve(contract());
     server.use(
       http.put("*/api/v1/contracts/:id/milestones", () =>
@@ -179,10 +178,16 @@ describe("digitising milestones", () => {
     renderPage();
     const user = userEvent.setup();
     await user.click(await screen.findByTestId("digitize-edit"));
-    await user.click(screen.getByTestId("digitize-save"));
-    expect(await screen.findByTestId("digitize-error")).toBeInTheDocument();
-    // The editor stays open so the drafter can fix the split.
-    expect(screen.getByTestId("digitize-save")).toBeInTheDocument();
+    await user.clear(screen.getByTestId("edit-percent-1"));
+    await user.type(screen.getByTestId("edit-percent-1"), "20.00");
+    expect(screen.getByTestId("edit-save")).toBeDisabled();
+    await user.clear(screen.getByTestId("edit-percent-1"));
+    await user.type(screen.getByTestId("edit-percent-1"), "30.00");
+    await user.click(screen.getByTestId("edit-save"));
+    await waitFor(() =>
+      expect(screen.getByTestId("milestone-editor")).toBeInTheDocument(),
+    );
+    expect(screen.getByTestId("edit-save")).toBeInTheDocument();
   });
 
   it("changes the rule set to another of the same type; the service pins the version", async () => {
@@ -212,6 +217,17 @@ describe("digitising milestones", () => {
     );
   });
 
+  it("keeps CodeCash's contract rules panel; with no API yet, it cannot save", async () => {
+    serve(contract());
+    renderPage();
+    const panel = await screen.findByTestId("contract-rules");
+    expect(panel).toHaveTextContent("Hợp đồng dùng nguyên luật chung.");
+    const user = userEvent.setup();
+    await user.click(within(panel).getByTestId("contract-rules-edit"));
+    await user.click(within(panel).getByTestId("contract-rules-add"));
+    expect(within(panel).getByTestId("contract-rules-save")).toBeDisabled();
+  });
+
   it("a contract in review is read-only: no edit, no rule set picker", async () => {
     serve(contract({ state: "IN_REVIEW" }));
     renderPage();
@@ -219,9 +235,9 @@ describe("digitising milestones", () => {
     expect(screen.queryByTestId("digitize-edit")).not.toBeInTheDocument();
     expect(screen.queryByTestId("rule-set-select")).not.toBeInTheDocument();
     expect(
-      screen.getByText("Hợp đồng đã gửi rà soát: mốc và bộ luật đã khoá."),
+      screen.getByText("Đã gửi rà soát: bản số hoá bị khoá."),
     ).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByTestId("digitize-continue"));
+    await userEvent.setup().click(screen.getByTestId("digitize-confirm"));
     expect(await screen.findByTestId("review-page")).toBeInTheDocument();
   });
 

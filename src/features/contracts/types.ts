@@ -1,3 +1,4 @@
+import type { ListPage } from "@scw/contracts";
 import type { Side } from "@scw/contracts";
 
 /**
@@ -38,14 +39,23 @@ export interface ContractSummary {
   endDate: string;
   version: number;
   updatedAt: string;
+  /** Names stored with the contract (null on older rows), the policy and the caller's turn. */
+  buyerName?: string | null;
+  supplierName?: string | null;
+  approvalPolicy?: ApprovalPolicy;
+  yourTurn?: boolean;
 }
 
-/** One page of `GET /contracts`, as the service sends it. */
+/** One page of `GET /contracts`, as the service sends it (the shared list query). */
 export interface ContractPage {
   items: ContractSummary[];
   total: number;
   page: number;
   pageSize: number;
+  limit?: number;
+  totalPages?: number;
+  scopeTotal?: number;
+  facets?: ListPage<ContractSummary>["facets"];
 }
 
 export type ApprovalPolicy =
@@ -88,6 +98,11 @@ export interface ContractTemplate {
   penaltyRatePct: string;
   maxPenaltyPct: string;
   active: boolean;
+  /** The template text a draft copies (may be empty). */
+  documentBody?: string;
+  /** Seeded with the service, or added by the administration. */
+  origin?: "SEED" | "APP";
+  updatedAt?: string;
 }
 
 export interface Signer {
@@ -166,6 +181,8 @@ export interface Contract extends ContractSummary {
   ruleSetVersion?: string;
   templateId: string;
   templateVersion: number;
+  /** The template as it was when the draft was made; `signerRoles` is its signing order. */
+  templateSnapshot?: { id: string; name: string; signerRoles?: string };
   workflowTemplate: string;
   reviewerId: string | null;
   approvalPolicy: ApprovalPolicy;

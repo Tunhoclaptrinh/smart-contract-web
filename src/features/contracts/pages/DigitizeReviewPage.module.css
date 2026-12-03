@@ -1,14 +1,18 @@
-/* Ported from CodeCash `features/signing/pages/DigitizeReviewPage.module.css`; colours are the
-   Ant Design tokens of this app instead of the old signing tokens. */
+.layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
 .panel {
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   min-height: 0;
-  border: 1px solid var(--ant-color-border-secondary);
-  border-radius: 12px;
-  background: var(--ant-color-bg-container);
 }
 
 .panelHeader {
@@ -19,25 +23,22 @@
 }
 
 .panelHeader h2 {
-  margin: 0;
   font-size: 18px;
   font-weight: 800;
 }
 
-.row {
-  cursor: pointer;
-}
-
 .sourceBox {
-  background: var(--ant-color-fill-quaternary);
-  border: 1px solid var(--ant-color-border-secondary);
-  border-radius: 8px;
+  flex: none;
+  min-height: 0;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   font-size: 14px;
-  color: var(--ant-color-text-secondary);
+  color: var(--color-text-secondary);
 }
 
 .clause,
@@ -46,30 +47,102 @@
 }
 
 .clauseOn {
-  outline: 2px solid var(--ant-color-primary);
+  outline: 2px solid var(--color-primary);
   outline-offset: 4px;
 }
 
 .clauseLocation {
   font-size: 13px;
-  color: var(--ant-color-text-tertiary);
+  color: var(--color-text-muted);
 }
 
 .mark {
-  background: var(--ant-color-warning-bg);
-  color: var(--ant-color-text);
+  background: var(--signing-highlight);
   padding: 0 3px;
   border-radius: 3px;
 }
 
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ambiguity {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deadlineRow {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.deadlineLabel {
+  font-weight: 700;
+}
+
+.deadlineInput {
+  font: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  width: 160px;
+}
+
+.deadlineInput[aria-invalid="true"] {
+  border-color: var(--signing-danger-flag);
+}
+
+.deadlineError {
+  color: var(--signing-danger-flag);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.summaryBox {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.summaryLabel {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.totalMatch,
+.totalMismatch {
+  font-size: 13px;
+}
+
+.totalMatch {
+  color: var(--color-success);
+  font-weight: 700;
+}
+
+.totalMismatch {
+  color: var(--signing-danger-flag);
+  font-weight: 700;
+}
+
 .footer {
+  margin-top: auto;
   display: flex;
   gap: 12px;
   align-items: center;
 }
 
 .footerNote {
-  color: var(--ant-color-text-tertiary);
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
@@ -77,14 +150,15 @@
   margin-left: auto;
 }
 
+.layout > * {
+  min-width: 0;
+}
+
 @media (max-width: 760px) {
-  .panel {
+  .layout > section {
     padding: 16px;
   }
   .footer {
     flex-wrap: wrap;
-  }
-  .back {
-    margin-left: 0;
   }
 }

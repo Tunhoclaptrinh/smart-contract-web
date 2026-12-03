@@ -58,8 +58,13 @@ export function AgreementStrip({
           ].join(" ")}
           data-testid={`agreement-${party}`}
         >
+          {/* Before review the marks count the steps ahead, not two empty circles. */}
           <span className={styles.mark} aria-hidden>
-            {confirmed(party) ? <CheckOutlined /> : null}
+            {confirmed(party) ? (
+              <CheckOutlined />
+            ) : UNDER_REVIEW.has(contract.state) ? null : (
+              index + 1
+            )}
           </span>
           <span>
             <span className={styles.name}>
@@ -74,7 +79,9 @@ export function AgreementStrip({
       <p className={styles.note}>
         {agreed
           ? t("review.agreement.agreed", { version: contract.version })
-          : t("review.agreement.hint")}
+          : UNDER_REVIEW.has(contract.state)
+            ? t("review.agreement.hint")
+            : t("review.agreement.draftHint")}
       </p>
     </section>
   );

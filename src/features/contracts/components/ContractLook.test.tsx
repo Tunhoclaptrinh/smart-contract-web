@@ -155,8 +155,9 @@ describe("review overview", () => {
         })}
       />,
     );
+    // The readable name of the rule set, with the version pinned.
     expect(screen.getByTestId("review-rule-set")).toHaveTextContent(
-      "R_GOODS_STD · 1.0.0",
+      "Hàng hoá tiêu chuẩn · 1.0.0",
     );
   });
 
