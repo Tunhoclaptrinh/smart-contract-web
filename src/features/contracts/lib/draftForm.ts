@@ -25,6 +25,8 @@ export interface TermsForm {
   paymentTerms: boolean;
   paymentTermDays?: number;
   latePaymentRatePct?: string;
+  /** Who reviews the digitised terms on the buyer's side (CodeCash "Người rà soát bản số hóa"). */
+  reviewerId?: string;
 }
 
 /**
@@ -75,13 +77,17 @@ export function fromContract(contract: Contract): TermsForm {
     paymentTerms,
     paymentTermDays: contract.paymentTermDays ?? undefined,
     latePaymentRatePct: contract.latePaymentRatePct ?? undefined,
+    reviewerId: contract.reviewerId ?? undefined,
   };
 }
 
 /** The body the service takes; payment terms switched off are sent as null (no terms). */
 export function toTerms(
   form: TermsForm,
-): Required<Omit<ContractTerms, "signers" | "ruleSetId" | "documentBody">> {
+): Required<
+  Omit<ContractTerms, "signers" | "ruleSetId" | "documentBody" | "reviewerId">
+> &
+  Pick<ContractTerms, "reviewerId"> {
   return {
     title: form.title.trim(),
     type: form.type,
@@ -97,6 +103,7 @@ export function toTerms(
     latePaymentRatePct: form.paymentTerms
       ? (form.latePaymentRatePct?.trim() ?? null)
       : null,
+    ...(form.reviewerId ? { reviewerId: form.reviewerId } : {}),
   };
 }
 

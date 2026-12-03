@@ -4,6 +4,7 @@ import type { ContractFileKind } from "@scw/contracts";
 export const FILE_MAX_BYTES = 20 * 1024 * 1024;
 export const BYTES_PER_MB = 1024 * 1024;
 export const MAX_APPENDICES = 20;
+export const TITLE_MAX_LENGTH = 250;
 
 export function fileKindOf(fileName: string): ContractFileKind | null {
   const extension = fileName.split(".").pop()?.toLowerCase();

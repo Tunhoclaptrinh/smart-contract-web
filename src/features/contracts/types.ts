@@ -160,6 +160,7 @@ export interface ContractTerms {
   /** A rule set of a template of the same type (PATCH only); the service pins its version. */
   ruleSetId?: string;
   documentBody?: string;
+  reviewerId?: string;
 }
 
 /** A file of the contract stored by signing (`POST /documents`); contract keeps the reference. */
