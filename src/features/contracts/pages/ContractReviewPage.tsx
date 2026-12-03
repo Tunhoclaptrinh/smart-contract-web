@@ -186,7 +186,7 @@ function ContractReviewPage() {
           ? [
               {
                 key: "signing",
-                label: t("list.actions.signNow"),
+                label: t("contractList.actions.signNow"),
                 icon: <HighlightOutlined />,
                 pinned: true,
                 button: { type: "primary" } as const,
@@ -250,7 +250,7 @@ function ContractReviewPage() {
           ? [
               {
                 key: "verify",
-                label: t("list.actions.verify"),
+                label: t("contractList.actions.verify"),
                 icon: <AuditOutlined />,
                 onClick: () =>
                   navigate(`/verify/${encodeURIComponent(data.id)}`),
@@ -1021,7 +1021,7 @@ function SigningPanel({
                   icon={<HighlightOutlined />}
                   onClick={onSign}
                 >
-                  {t("list.actions.signNow")}
+                  {t("contractList.actions.signNow")}
                 </Button>
               ) : null}
             </Space>
