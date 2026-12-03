@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
-import { SideCard } from "@/shared/ui/SidePanel";
+import { SideCard, SideSection } from "@/shared/ui/SidePanel";
 import {
   getLatestDecisionTrace,
   listRuleSets,
@@ -22,6 +22,9 @@ import {
 import { DecisionTrace } from "../components/DecisionTrace";
 import { RulesPanel } from "../components/RulesPanel";
 import { PaymentInstructionPanel } from "../components/PaymentInstructionPanel";
+import { PaymentOrderPanel } from "../components/PaymentOrderPanel";
+import { tv4DependencyFixtures } from "../lib/dependencyFixtures";
+import { listPaymentOrders } from "../paymentOrders";
 import { UnavailablePanel } from "../components/UnavailablePanel";
 import { MilestoneJourney } from "../components/MilestoneJourney";
 import { DecisionReadState } from "../components/DecisionReadState";
@@ -38,6 +41,12 @@ function MilestoneDecisionPage() {
   const reference = useMilestoneRef(contractId, sequence);
   const decision = useLatestDecision(reference.milestoneId);
   const evaluation = decision.data ?? undefined;
+  const fixtureOrder = useQuery({
+    queryKey: ["payment-orders", "dependency-fixture", reference.milestoneId],
+    enabled: tv4DependencyFixtures && !!reference.milestoneId,
+    queryFn: ({ signal }) =>
+      listPaymentOrders({ milestoneId: reference.milestoneId }, signal),
+  }).data?.items[0];
   const trace = useQuery({
     queryKey: [
       "decision-trace",
@@ -121,7 +130,27 @@ function MilestoneDecisionPage() {
         }
       >
         <Space direction="vertical" size={12} style={{ width: "100%" }}>
-          <PaymentInstructionPanel />
+          {tv4DependencyFixtures && (
+            <Alert
+              type="info"
+              showIcon
+              title={t("execution:dependencyFixtureNotice")}
+            />
+          )}
+          {fixtureOrder ? (
+            <SideCard>
+              <SideSection title={t("restore.paymentInstruction")}>
+                <PaymentOrderPanel order={fixtureOrder} />
+                <Link
+                  to={`/approvals?order=${encodeURIComponent(fixtureOrder.id)}`}
+                >
+                  {t("payment.list.open")}
+                </Link>
+              </SideSection>
+            </SideCard>
+          ) : (
+            <PaymentInstructionPanel />
+          )}
           <SideCard>
             {state}
             {reference.settled &&

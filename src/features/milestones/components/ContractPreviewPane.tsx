@@ -1,3 +1,4 @@
+import { tv4DependencyFixtures } from "../lib/dependencyFixtures";
 import { capabilities } from "../legacyApi";
 import { UnavailablePanel } from "./UnavailablePanel";
 import { useRef } from "react";
@@ -47,10 +48,11 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
   const { t } = useTranslation("common");
   const { t: ts } = useTranslation("signing");
   const user = useCurrentUser();
+  const filesEnabled = capabilities.contractFiles || tv4DependencyFixtures;
   const pagesRef = useRef<HTMLDivElement>(null);
   const view = useQuery({
     queryKey: ["contract-view", user.id, contractId],
-    enabled: capabilities.contractFiles,
+    enabled: filesEnabled,
     queryFn: () =>
       platform.get<ContractView>(
         `/contract-files/${encodeURIComponent(contractId)}/view`,
@@ -77,8 +79,7 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
           at: mark.signedAt ? formatDateTime(mark.signedAt) : "",
         });
 
-  if (!capabilities.contractFiles)
-    return <UnavailablePanel featureKey="documents" />;
+  if (!filesEnabled) return <UnavailablePanel featureKey="documents" />;
   return (
     <section data-testid="contract-preview-pane">
       <div className={styles.header}>
