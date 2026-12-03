@@ -259,7 +259,8 @@
       "choose": "Choose a contract template",
       "notice": "Administrators manage templates. Adjust signers and terms for this draft without changing the source template.",
       "body": "Contract content override",
-      "bodyHint": "Variables: title, buyer, supplier, valueVnd, startDate, endDate; enclose in double braces. Leave blank for default content."
+      "bodyHint": "Variables: title, buyer, supplier, valueVnd, startDate, endDate; enclose in double braces. Leave blank for default content.",
+      "fixedOnDraft": "The template is picked when the draft is created and sets the contract type, milestones, rule set and signing order; it cannot change afterwards."
     },
     "demo": {
       "title": "Equipment supply agreement — demo",

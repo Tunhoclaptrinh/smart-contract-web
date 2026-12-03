@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithApp } from "@/test/render";
@@ -181,5 +181,41 @@ describe("members step: who carries out a milestone", () => {
         .closest(".ant-select-item-option");
     expect(item(/^MS2/)).toHaveClass("ant-select-item-option-disabled");
     expect(item(/^MS1/)).not.toHaveClass("ant-select-item-option-disabled");
+  });
+});
+
+describe("members step: CodeCash's signing setup", () => {
+  it("an older draft orders its signers as CodeCash did: side, person, up and down, count", async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        onSubmit={onSubmit}
+        templateId="SINGLE_SIGNER"
+        templateName="Một người ký"
+        members={[
+          { userId: "u-owner", party: "BUYER", duties: [] },
+          { userId: "u-supplier", party: "SUPPLIER", duties: [] },
+        ]}
+        signers={[
+          { party: "BUYER", userId: "u-owner" },
+          { party: "SUPPLIER", userId: "u-supplier" },
+        ]}
+      />,
+    );
+    expect(screen.getByTestId("contract-template-picker")).toHaveTextContent(
+      "Một người ký",
+    );
+    expect(screen.getByTestId("signer-count")).toHaveTextContent(
+      "2/4 người ký",
+    );
+    const [first] = screen.getAllByTestId("signer-row");
+    await user.click(within(first).getByTestId("signer-down"));
+    await user.click(screen.getByTestId("members-submit"));
+    expect(onSubmit.mock.calls[0][1]).toEqual([
+      { party: "SUPPLIER", userId: "u-supplier" },
+      { party: "BUYER", userId: "u-owner" },
+    ]);
   });
 });
