@@ -137,15 +137,15 @@
     "title": "Evidence exceptions",
     "tiles": {
       "OPEN": "No proposal yet",
-      "PROPOSED": "Waiting for a second controller",
+      "PROPOSED": "Pending review",
       "DECIDED": "Decided"
     },
     "columns": {
       "milestone": "Milestone",
       "reason": "Why held",
-      "events": "Voidable events",
+      "events": "Voidable evidence",
       "requests": "Proposals",
-      "amount": "Milestone value (million VND)",
+      "amount": "Milestone value",
       "buyer": "Buyer",
       "supplier": "Supplier",
       "contract": "Contract"
@@ -157,7 +157,11 @@
     },
     "none": "None",
     "open": "Open the trace and act",
-    "searchPlaceholder": "Search contract, milestone, buyer or event ID",
+    "searchPlaceholder": "Search contracts, milestones or evidence",
+    "searchLabel": "Search evidence exceptions",
+    "tabCount": "{{label}} ({{formatted}})",
+    "noResults": "No matching milestone exceptions",
+    "previousProposals": "Previous proposals",
     "unavailable": "The exception queue is not available yet",
     "perMilestone": "Exception records are available in each contract milestone's details.",
     "openExecution": "Open contracts in execution",

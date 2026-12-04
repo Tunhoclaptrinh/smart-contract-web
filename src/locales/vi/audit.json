@@ -137,15 +137,15 @@
     "title": "Ngoại lệ chứng từ",
     "tiles": {
       "OPEN": "Chưa có đề xuất",
-      "PROPOSED": "Chờ người thứ hai",
+      "PROPOSED": "Chờ xử lý",
       "DECIDED": "Đã quyết định"
     },
     "columns": {
       "milestone": "Mốc",
       "reason": "Lý do giữ",
-      "events": "Event có thể vô hiệu",
+      "events": "Chứng từ có thể vô hiệu",
       "requests": "Đề xuất",
-      "amount": "Giá trị mốc (triệu VND)",
+      "amount": "Giá trị mốc",
       "buyer": "Bên mua",
       "supplier": "Nhà cung cấp",
       "contract": "Hợp đồng"
@@ -157,7 +157,11 @@
     },
     "none": "Chưa có",
     "open": "Mở truy vết và xử lý",
-    "searchPlaceholder": "Tìm theo mã hợp đồng, mã mốc, bên mua, mã sự kiện (không cần dấu)",
+    "searchPlaceholder": "Tìm hợp đồng, mốc hoặc chứng từ",
+    "searchLabel": "Tìm ngoại lệ chứng từ",
+    "tabCount": "{{label}} ({{formatted}})",
+    "noResults": "Chưa có mốc ngoại lệ phù hợp",
+    "previousProposals": "Đề xuất trước đó",
     "unavailable": "Chưa có danh sách ngoại lệ tổng hợp",
     "perMilestone": "Hồ sơ ngoại lệ đang có trong chi tiết từng mốc thực hiện hợp đồng.",
     "openExecution": "Mở danh sách hợp đồng đang thực hiện",

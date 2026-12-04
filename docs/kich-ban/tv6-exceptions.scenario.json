@@ -7,14 +7,24 @@
     {
       "goto": "/exceptions"
     },
+    { "waitFor": "css=[data-testid=exception-queue]" },
+    { "expectText": "BIEN-BAN-MAU-1" },
+    { "wait": 400 },
+    { "screenshot": "du-lieu" },
+    { "click": "text=Chờ xử lý (1)" },
+    { "expectText": "TV6 kiểm hiển thị đề xuất ngoại lệ" },
+    { "expectNoText": "BIEN-BAN-MAU-1" },
+    { "wait": 400 },
+    { "screenshot": "cho-xu-ly" },
+    { "click": "text=Mở truy vết và xử lý" },
+    { "waitFor": "css=#exceptions" },
+    { "goto": "/exceptions" },
     {
-      "expectText": "Chưa có danh sách ngoại lệ tổng hợp"
+      "type": {
+        "into": "label=Tìm ngoại lệ chứng từ",
+        "text": "khong-co-ho-so-nay"
+      }
     },
-    {
-      "expectText": "Mở danh sách hợp đồng đang thực hiện"
-    },
-    {
-      "screenshot": "hang-doi"
-    }
+    { "expectText": "Chưa có mốc ngoại lệ phù hợp" }
   ]
 }

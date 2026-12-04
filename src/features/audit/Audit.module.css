@@ -1,5 +1,6 @@
 .content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   min-width: 0;
 }
@@ -114,6 +115,37 @@
   color: var(--color-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.exceptionSearch {
+  width: min(100%, 440px);
+}
+
+.exceptionTable {
+  min-width: 0;
+}
+
+.exceptionItems {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exceptionItems li {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.exceptionHistory {
+  margin-top: 6px;
+}
+
+.exceptionHistory summary {
+  cursor: pointer;
+  color: var(--color-primary);
 }
 
 @media (max-width: 991px) {
