@@ -232,6 +232,7 @@ export const navByRole = Object.fromEntries(
  */
 export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/tasks", "tasks:read"],
+  ["/approvals/:contractId/:milestoneNo", "approvals:read"],
   ["/approvals", "payments:transfer"],
   ["/activity-log", "audit-entries:read"],
   ["/platform/organization-profile", "organizations:read"],
@@ -249,7 +250,6 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/submissions/:milestoneId", "contracts:read"],
   ["/submissions", "contracts:read"],
   ["/platform/contract-templates", "contract-templates:read"],
-  ["/approvals/:contractId?/:milestoneNo?", "payments:transfer"],
   ["/verify/:contractId", "signing:verify"],
   ["/verify", "signing:verify"],
   ["/signing/new", "signing:sign"],

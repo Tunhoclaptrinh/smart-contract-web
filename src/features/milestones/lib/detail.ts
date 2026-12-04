@@ -1,6 +1,6 @@
 import type { Contract } from "@/features/contracts/types";
 import type { Evaluation } from "../types";
-import type { Execution, Milestone } from "../api";
+import type { ContractLifecycleView, Execution, Milestone } from "../api";
 import type {
   ContractOverview as FullOverview,
   Requirement,
@@ -47,11 +47,11 @@ export interface ContractOverview {
   latePaymentRatePct: string | null;
   totals: {
     valueVnd: string;
-    eligibleVnd: null;
+    eligibleVnd: string | null;
     penaltyVnd: string | null;
-    paidVnd: null;
-    heldVnd: null;
-    rejectedVnd: null;
+    paidVnd: string | null;
+    heldVnd: string | null;
+    rejectedVnd: string | null;
   };
   participants: {
     kind: string;
@@ -78,8 +78,35 @@ export interface ContractOverview {
 export function detailOf(
   source: ContractOverview["source"],
   terms: Contract | null,
+  cycle?: ContractLifecycleView,
 ): ContractOverview {
   const { contract, milestones } = source;
+  const scored = milestones.some(({ evaluation }) => !!evaluation);
+  const totals = {
+    eligible: 0n,
+    penalty: 0n,
+    paid: 0n,
+    held: 0n,
+    rejected: 0n,
+  };
+  let paidKnown = false;
+  for (const row of milestones) {
+    if (row.payment) {
+      paidKnown = true;
+      totals.paid += BigInt(row.payment.amountVnd);
+    }
+    if (!row.evaluation) continue;
+    const { decision, amounts } = row.evaluation;
+    if (decision === "HOLD") totals.held += BigInt(amounts.plannedVnd);
+    if (decision === "REJECT") totals.rejected += BigInt(amounts.plannedVnd);
+    if (
+      row.status === "ELIGIBLE_FOR_PAYMENT" ||
+      row.status === "PAYMENT_REQUESTED"
+    ) {
+      totals.eligible += BigInt(amounts.payableVnd);
+    }
+    if (decision === "PENALTY") totals.penalty += BigInt(amounts.penaltyVnd);
+  }
   return {
     source,
     terms,
@@ -95,15 +122,15 @@ export function detailOf(
       signing: contract.binding ?? null,
       signingDate: null,
       startDate: terms?.startDate ?? null,
-      endDate: terms?.endDate ?? null,
+      endDate: cycle?.effectiveEndDate ?? terms?.endDate ?? null,
       approvalPolicy: terms?.approvalPolicy ?? null,
     },
     milestones: milestones.map((row) => ({
       ...row,
-      decision: null,
-      reasonCode: null,
-      payableVnd: null,
-      penaltyVnd: null,
+      decision: row.evaluation?.decision ?? null,
+      reasonCode: row.evaluation?.reasonCode ?? null,
+      payableVnd: row.evaluation?.amounts.payableVnd ?? null,
+      penaltyVnd: row.evaluation?.amounts.penaltyVnd ?? null,
       completedAt: null,
       daysLate: null,
       requirements: null,
@@ -122,11 +149,11 @@ export function detailOf(
     latePaymentRatePct: terms?.latePaymentRatePct ?? null,
     totals: {
       valueVnd: contract.valueVnd,
-      eligibleVnd: null,
-      penaltyVnd: null,
-      paidVnd: null,
-      heldVnd: null,
-      rejectedVnd: null,
+      eligibleVnd: scored ? String(totals.eligible) : null,
+      penaltyVnd: scored ? String(totals.penalty) : null,
+      paidVnd: paidKnown ? String(totals.paid) : null,
+      heldVnd: scored ? String(totals.held) : null,
+      rejectedVnd: scored ? String(totals.rejected) : null,
     },
     participants: [
       {
@@ -164,10 +191,10 @@ export function detailOf(
     timeline: null,
     signing: null,
     lifecycle: null,
-    amendments: null,
+    amendments: cycle?.amendments ?? null,
     notices: null,
-    canProposeAmendment: false,
-    canProposeLiquidation: false,
+    canProposeAmendment: cycle?.canProposeAmendment ?? false,
+    canProposeLiquidation: cycle?.canProposeLiquidation ?? false,
     full: null,
   };
 }

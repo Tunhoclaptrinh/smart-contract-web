@@ -1,10 +1,16 @@
 import { UnavailablePanel } from "./UnavailablePanel";
 import { useState } from "react";
 import { Alert, App as AntApp, Button, Input, Space, Tag } from "antd";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { MilestoneDetail } from "../types";
-import { declineAcceptance, requestAcceptance } from "../legacyApi";
+import {
+  declineAcceptance,
+  getAcceptance,
+  refreshWorkflow,
+  requestAcceptance,
+  type AcceptanceWorkspace,
+} from "../api";
+import { useSession } from "@/shared/auth/session";
 import { formatDate, formatDateTime } from "@/shared/lib/format";
 import { useApiErrorMessage } from "../hooks/useApiErrorMessage";
 import styles from "./MilestoneDecision.module.css";
@@ -22,9 +28,11 @@ const STATE_COLOR = {
  */
 function AcceptancePanelAvailable({
   data,
+  milestoneId,
   onChanged,
 }: {
-  data: MilestoneDetail;
+  data: AcceptanceWorkspace;
+  milestoneId: string;
   onChanged: () => Promise<unknown>;
 }) {
   const { t } = useTranslation("milestones");
@@ -32,12 +40,8 @@ function AcceptancePanelAvailable({
   const { message } = AntApp.useApp();
   const [note, setNote] = useState("");
   const failed = useApiErrorMessage();
-  const ref = {
-    contractId: data.contract.id,
-    sequence: data.milestone.sequence,
-  };
   const request = useMutation({
-    mutationFn: () => requestAcceptance({ ...ref, note }),
+    mutationFn: () => requestAcceptance(milestoneId, note),
     onSuccess: async () => {
       message.success(t("acceptance.requested"));
       setNote("");
@@ -46,7 +50,7 @@ function AcceptancePanelAvailable({
     onError: failed,
   });
   const decline = useMutation({
-    mutationFn: () => declineAcceptance({ ...ref, note }),
+    mutationFn: () => declineAcceptance(milestoneId, note),
     onSuccess: async () => {
       message.success(t("acceptance.declined"));
       setNote("");
@@ -54,9 +58,8 @@ function AcceptancePanelAvailable({
     },
     onError: failed,
   });
-  const { requestAcceptance: canRequest, declineAcceptance: canDecline } =
-    data.actions;
-  if (!data.acceptanceRequests.length && !canRequest) return null;
+  const { canRequest, canDecline } = data;
+  if (!data.requests.length && !canRequest) return null;
   return (
     <section data-testid="acceptance-panel">
       <h3 className={styles.traceHeading}>{t("acceptance.title")}</h3>
@@ -66,7 +69,7 @@ function AcceptancePanelAvailable({
         title={t("acceptance.explain")}
         style={{ marginBottom: 8 }}
       />
-      {data.acceptanceRequests.map((item) => (
+      {data.requests.map((item) => (
         <div
           key={item.id}
           style={{
@@ -149,15 +152,33 @@ function AcceptancePanelAvailable({
 }
 
 export function AcceptancePanel({
-  data,
-  onChanged,
+  milestoneId,
+  verifying = false,
 }: {
-  data?: MilestoneDetail;
-  onChanged?: () => Promise<unknown>;
+  milestoneId?: string;
+  verifying?: boolean;
 }) {
-  return data && onChanged ? (
-    <AcceptancePanelAvailable data={data} onChanged={onChanged} />
-  ) : (
+  const { user } = useSession();
+  const queryClient = useQueryClient();
+  const result = useQuery({
+    queryKey: ["milestone-acceptance", user?.id, milestoneId, verifying],
+    queryFn: ({ signal }) => getAcceptance(milestoneId!, signal),
+    enabled: !!milestoneId,
+    retry: false,
+    refetchInterval: ({ state }) =>
+      verifying || state.data?.requests.some(({ state }) => state === "OPEN")
+        ? 2000
+        : false,
+  });
+  if (result.data && milestoneId)
+    return (
+      <AcceptancePanelAvailable
+        data={result.data}
+        milestoneId={milestoneId}
+        onChanged={() => refreshWorkflow(queryClient)}
+      />
+    );
+  return !milestoneId || result.isError ? (
     <UnavailablePanel titleKey="acceptance.title" featureKey="acceptance" />
-  );
+  ) : null;
 }

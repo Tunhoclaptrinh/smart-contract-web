@@ -6,7 +6,7 @@ import { DownloadOutlined, EyeOutlined } from "@ant-design/icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { usePermission } from "@/shared/auth/Can";
-import { formatDateTime } from "@/shared/lib/format";
+import { formatDateTime, formatNumber } from "@/shared/lib/format";
 import { auditApi, sources, type Entry, type Source } from "./api";
 import {
   AuditTable,
@@ -49,14 +49,32 @@ function ActivityLogPage() {
         title: t("table.columns.activity"),
         dataIndex: "action",
         render: (action: string) =>
-          t([`tv6.actions.${action}`, `actionCodes.${action}`], {
-            defaultValue: action,
-          }),
+          t(
+            [
+              `tv6.actions.${action}`,
+              `actionCodes.${action}`,
+              `tv6.eventNames.${action.replaceAll(".", "_")}`,
+            ],
+            {
+              defaultValue: action,
+            },
+          ),
       },
       {
         title: t("tv6.source"),
         dataIndex: "source",
-        render: (value: string) => <Tag>{value}</Tag>,
+        render: (value: string, entry) => (
+          <div className={styles.record}>
+            <span>
+              <Tag>{value}</Tag>
+            </span>
+            {entry.eventSource && entry.eventSource !== value && (
+              <small className={styles.muted}>
+                {t("tv6.workspace.emitter", { source: entry.eventSource })}
+              </small>
+            )}
+          </div>
+        ),
       },
       { title: t("tv6.sequence"), dataIndex: "seq", align: "right" },
       {
@@ -108,6 +126,13 @@ function ActivityLogPage() {
             {t("tv6.csvDownload")}
           </Button>
         </Tooltip>
+        {entries.data && (
+          <span className={styles.resultCount}>
+            {t("tv6.workspace.resultCount", {
+              formatted: formatNumber(entries.data.total),
+            })}
+          </span>
+        )}
       </div>
       {csv.isSuccess && (
         <Alert type="success" showIcon title={t("tv6.csvStarted")} />
@@ -170,6 +195,15 @@ function ActivityLogPage() {
               label: t("tv6.record"),
               value: <CodeValue value={detail.recordId} />,
             },
+            ...(detail.eventSource && detail.eventSource !== detail.source
+              ? [
+                  {
+                    key: "eventSource",
+                    label: t("tv6.workspace.emitterLabel"),
+                    value: detail.eventSource,
+                  },
+                ]
+              : []),
             {
               key: "request",
               label: t("auditDetail.requestId"),

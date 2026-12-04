@@ -162,7 +162,7 @@ describe("RBAC registration", () => {
       ["/contracts/new", "contracts:draft-write"],
       ["/contracts/c-1/digitize", "contracts:digitize"],
       ["/account/invite", "users:create"],
-      ["/approvals/c-1/2", "payments:transfer"],
+      ["/approvals/c-1/2", "approvals:read"],
     ]) {
       expect(routeAllowed(path, [])).toBe(false);
       expect(routeAllowed(path, [permission])).toBe(true);

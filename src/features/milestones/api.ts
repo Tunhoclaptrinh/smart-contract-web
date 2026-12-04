@@ -1,5 +1,14 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
-import { platform } from "@/shared/api/platform";
+import { ApiClient, ApiError } from "@scw/api-client";
+import {
+  ACCESS_TOKEN_KEY,
+  platform,
+  refreshAccessToken,
+} from "@/shared/api/platform";
+import type {
+  DocumentRecord,
+  SigningSessionRecord,
+} from "@/features/signing/types";
 import type { Evaluation, EvaluationTrace, RuleSetVersion } from "./types";
 
 export const getLatestDecision = (milestoneId: string, signal?: AbortSignal) =>
@@ -25,7 +34,7 @@ export interface Execution {
   code: string;
   title: string;
   valueVnd: string;
-  buyer: { name: string };
+  buyer: { id?: string; name: string };
   lifecycle?: "ACTIVE" | "CLOSED";
   binding?: {
     ruleSetId: string;
@@ -54,13 +63,145 @@ export interface Milestone {
   dueDate: string | null;
   plannedVnd: string;
   pending: PendingItem[];
+  evaluation?: MilestoneDecision;
+  payment?: {
+    orderId: string;
+    amountVnd: string;
+    payableVnd: string;
+    penaltyVnd: string;
+    settledAt: string;
+  };
 }
+
+export interface MilestoneDecision {
+  decision: "HOLD" | "REJECT" | "RELEASE" | "PENALTY";
+  reasonCode: string;
+  amounts: { plannedVnd: string; penaltyVnd: string; payableVnd: string };
+  persisted: boolean;
+  evaluationId?: string;
+}
+
+export interface AcceptanceWorkspace {
+  requests: import("./types").AcceptanceRequest[];
+  canRequest: boolean;
+  canDecline: boolean;
+}
+
+export interface ContractLifecycleView {
+  amendments: import("./types").Amendment[];
+  liquidation: (import("./types").Liquidation & { id: string }) | null;
+  effectiveEndDate: string;
+  liquidatedAt: string | null;
+  canProposeAmendment: boolean;
+  canDecideAmendment: boolean;
+  canWithdrawAmendment: boolean;
+  canProposeLiquidation: boolean;
+  canDecideLiquidation: boolean;
+  canWithdrawLiquidation: boolean;
+}
+
+export type LifecyclePanelData = ContractLifecycleView & {
+  contract: { id: string; status: string | null; endDate: string };
+  milestones: Milestone[];
+};
+
+const contractLifecyclePath = (id: string) =>
+  `/executions/${encodeURIComponent(id)}`;
+const acceptancePath = (id: string) =>
+  `/milestones/${encodeURIComponent(id)}/acceptance-requests`;
+export const getContractLifecycle = (id: string, signal?: AbortSignal) =>
+  platform.get<ContractLifecycleView>(
+    `${contractLifecyclePath(id)}/lifecycle`,
+    signal,
+  );
+export const getAcceptance = (id: string, signal?: AbortSignal) =>
+  platform.get<AcceptanceWorkspace>(acceptancePath(id), signal);
+export const requestAcceptance = (id: string, note: string) =>
+  platform.post(acceptancePath(id), { note });
+export const declineAcceptance = (id: string, note: string) =>
+  platform.post(`${acceptancePath(id)}/decline`, { note });
+
+export const proposeAmendment = ({
+  contractId,
+  ...input
+}: {
+  contractId: string;
+  reason: string;
+  endDate?: string | null;
+  dueDates: { sequence: number; dueDate: string }[];
+}) => platform.post(`${contractLifecyclePath(contractId)}/amendments`, input);
+export const decideAmendment = ({
+  contractId,
+  amendmentId,
+  ...input
+}: {
+  contractId: string;
+  amendmentId: string;
+  choice: "ACCEPT" | "REJECT";
+  note?: string;
+}) =>
+  platform.post(
+    `${contractLifecyclePath(contractId)}/amendments/${encodeURIComponent(amendmentId)}/decision`,
+    input,
+  );
+export const withdrawAmendment = ({
+  contractId,
+  amendmentId,
+}: {
+  contractId: string;
+  amendmentId: string;
+}) =>
+  platform.post(
+    `${contractLifecyclePath(contractId)}/amendments/${encodeURIComponent(amendmentId)}/withdrawal`,
+    {},
+  );
+export const proposeLiquidation = ({
+  contractId,
+  note,
+}: {
+  contractId: string;
+  note?: string;
+}) =>
+  platform.post(`${contractLifecyclePath(contractId)}/liquidations`, { note });
+export const decideLiquidation = ({
+  contractId,
+  liquidationId,
+  ...input
+}: {
+  contractId: string;
+  liquidationId: string;
+  choice: "ACCEPT" | "REJECT";
+  note?: string;
+}) =>
+  platform.post(
+    `${contractLifecyclePath(contractId)}/liquidations/${encodeURIComponent(liquidationId)}/decision`,
+    input,
+  );
+export const withdrawLiquidation = ({
+  contractId,
+  liquidationId,
+}: {
+  contractId: string;
+  liquidationId: string;
+}) =>
+  platform.post(
+    `${contractLifecyclePath(contractId)}/liquidations/${encodeURIComponent(liquidationId)}/withdrawal`,
+    {},
+  );
+
+export const milestoneProcessing = (milestone: Milestone | undefined) =>
+  milestone?.status === "PENDING_EVALUATION" ||
+  milestone?.status === "PAYMENT_REQUESTED" ||
+  milestone?.pending.some(
+    ({ kind, state }) => kind === "EVIDENCE" && state === "WAITING",
+  );
 
 export interface EvidenceInput {
   eventType: string;
   fileName: string;
   sha256: string;
   mediaType?: string;
+  documentId?: string;
   invoice?: {
     symbol: string;
     number: string;
@@ -194,10 +335,47 @@ export const milestoneActionPath = (id: string) =>
   `/submissions/${encodeURIComponent(id)}`;
 export const getMilestone = (id: string, signal?: AbortSignal) =>
   platform.get<Milestone>(`/milestones/${encodeURIComponent(id)}`, signal);
+export const getApprovalPreview = (id: string, signal?: AbortSignal) =>
+  platform.get<MilestoneDecision>(
+    `/milestones/${encodeURIComponent(id)}/approval-preview`,
+    signal,
+  );
+export const getEvidencePreview = (
+  id: string,
+  eventTypes: string,
+  signal?: AbortSignal,
+) =>
+  platform.get<MilestoneDecision>(
+    `/milestones/${encodeURIComponent(id)}/evidence-preview?${new URLSearchParams({ eventTypes })}`,
+    signal,
+  );
+export function uploadEvidenceDocument(
+  id: string,
+  eventType: string,
+  file: File,
+) {
+  const body = new FormData();
+  body.set("milestoneId", id);
+  body.set("eventType", eventType);
+  body.set("file", file);
+  return platform.request<{
+    id: string;
+    name: string;
+    sha256: string;
+    mediaType: string;
+  }>("/documents/evidence", { method: "POST", body });
+}
+export const downloadEvidenceDocument = (id: string) =>
+  platform.download(`/documents/${encodeURIComponent(id)}/evidence-content`);
 export const submitEvidence = (id: string, data: EvidenceInput) =>
   platform.post<ActionReceipt>(
     `/milestones/${encodeURIComponent(id)}/evidence`,
     data,
+  );
+export const submitEvidenceBatch = (id: string, items: EvidenceInput[]) =>
+  platform.post<{ ids: string[]; milestoneId: string }>(
+    `/milestones/${encodeURIComponent(id)}/evidence/batch`,
+    { items },
   );
 export const approveMilestone = (id: string, note?: string) =>
   platform.post<ActionReceipt>(
@@ -207,6 +385,11 @@ export const approveMilestone = (id: string, note?: string) =>
 export const rejectMilestone = (id: string, note: string) =>
   platform.post<ActionReceipt>(
     `/milestones/${encodeURIComponent(id)}/rejections`,
+    { note },
+  );
+export const requestApprovalInfo = (id: string, note: string) =>
+  platform.post<ActionReceipt>(
+    `/milestones/${encodeURIComponent(id)}/approval-info-requests`,
     { note },
   );
 export const openDispute = (id: string, note: string) =>
@@ -275,6 +458,9 @@ export interface EvidenceRecord {
   sha256: string;
   submittedAt: string;
   verificationStatus: string;
+  documentId?: string;
+  signedBy?: string;
+  verificationReason?: string;
   invoice?: InvoiceInput;
 }
 
@@ -289,6 +475,46 @@ export const executionQuery = (id: string) =>
   queryOptions({
     queryKey: ["executions", "detail", id],
     queryFn: ({ signal }) => getExecution(id, signal),
+    refetchInterval: ({ state }) =>
+      state.data?.milestones.some(milestoneProcessing) ? 1800 : false,
+  });
+
+// A contract may be visible in Execution while its document is restricted in Signing.
+const signingRead = new ApiClient({
+  baseUrl: "/api/v1",
+  getToken: () => localStorage.getItem(ACCESS_TOKEN_KEY),
+  refresh: refreshAccessToken,
+});
+
+export const getExecutionSigningSession = (
+  contractId: string,
+  signal?: AbortSignal,
+) =>
+  signingRead.get<SigningSessionRecord>(
+    `/signing-sessions/${encodeURIComponent(contractId)}`,
+    signal,
+  );
+
+export const signedContractDocumentQuery = (
+  contractId: string,
+  userId: string,
+) =>
+  queryOptions({
+    queryKey: ["execution-contract-document", userId, contractId],
+    queryFn: async ({ signal }) => {
+      try {
+        const session = await getExecutionSigningSession(contractId, signal);
+        const document = await signingRead.get<DocumentRecord>(
+          `/documents/${encodeURIComponent(session.documentId)}`,
+          signal,
+        );
+        return { session, document };
+      } catch (error) {
+        if (error instanceof ApiError && [403, 404].includes(error.status))
+          return null;
+        throw error;
+      }
+    },
   });
 
 export const listEvidence = (id: string, signal?: AbortSignal) =>
@@ -305,6 +531,8 @@ export const getMilestoneHistory = (id: string, signal?: AbortSignal) =>
 
 export const milestoneDecisionPath = (contractId: string, sequence: number) =>
   `/contracts/${encodeURIComponent(contractId)}/milestones/${sequence}/decision`;
+export const milestoneApprovalPath = (contractId: string, sequence: number) =>
+  `/approvals/${encodeURIComponent(contractId)}/${sequence}`;
 
 export const disputePath = (contractId: string, sequence: number) =>
   `/contracts/${encodeURIComponent(contractId)}/milestones/${sequence}/dispute`;
@@ -316,8 +544,11 @@ export const refreshWorkflow = async (client: QueryClient) => {
       ["executions"],
       ["milestones", "execution"],
       ["milestone-evidence"],
+      ["approval-preview"],
       ["milestone-history"],
       ["execution-tasks"],
+      ["contract-lifecycle"],
+      ["milestone-acceptance"],
       ["pending-tasks"],
       ["decision-latest"],
       ["decision-trace"],

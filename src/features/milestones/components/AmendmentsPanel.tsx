@@ -15,18 +15,16 @@ import {
 } from "antd";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type {
-  Amendment,
-  ContractNotice,
-  ContractOverview,
-  MilestoneRow,
-} from "../types";
+import type { Amendment, ContractNotice } from "../types";
 import { ApiError } from "@scw/api-client";
 import {
   decideAmendment,
   proposeAmendment,
+  refreshWorkflow,
   withdrawAmendment,
-} from "../legacyApi";
+  type LifecyclePanelData,
+  type Milestone,
+} from "../api";
 import { formatDate, formatDateTime } from "@/shared/lib/format";
 import { TechnicalDetails } from "@/shared/ui/TechnicalInfo";
 
@@ -42,8 +40,9 @@ const DECIDED = new Set([
   "COMPLETED",
   "ELIGIBLE_FOR_PAYMENT",
   "PAID_WITH_PENALTY",
+  "PAYMENT_REQUESTED",
 ]);
-const isDecided = (m: MilestoneRow) => m.paid || DECIDED.has(m.status);
+const isDecided = (m: Milestone) => DECIDED.has(m.status);
 export const amendmentCode = (number: number) =>
   `PL-${String(number).padStart(2, "0")}`;
 
@@ -133,7 +132,7 @@ export function AmendmentFormModal({
   onSubmitted,
 }: {
   open: boolean;
-  data: ContractOverview;
+  data: LifecyclePanelData;
   onClose: () => void;
   onSubmitted?: () => void;
 }) {
@@ -153,7 +152,7 @@ export function AmendmentFormModal({
         reason: "",
         endDate: data.contract.endDate,
         dueDates: Object.fromEntries(
-          data.milestones.map((m) => [String(m.sequence), m.dueDate]),
+          data.milestones.map((m) => [String(m.sequence), m.dueDate ?? ""]),
         ),
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the form opens
@@ -161,7 +160,7 @@ export function AmendmentFormModal({
   const submit = useMutation({
     mutationFn: proposeAmendment,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["milestones"] });
+      await refreshWorkflow(queryClient);
       onClose();
       onSubmitted?.();
     },
@@ -237,7 +236,7 @@ export function AmendmentFormModal({
             data-testid="amendment-end-date"
           />
         </Form.Item>
-        <Table<MilestoneRow>
+        <Table<Milestone>
           size="small"
           rowKey="id"
           pagination={false}
@@ -286,7 +285,7 @@ function AmendmentsPanelAvailable({
   data,
   onPropose,
 }: {
-  data: ContractOverview;
+  data: LifecyclePanelData;
   onPropose: () => void;
 }) {
   const { t } = useTranslation("milestones");
@@ -297,7 +296,7 @@ function AmendmentsPanelAvailable({
   const [rejecting, setRejecting] = useState<Amendment | null>(null);
   const [note, setNote] = useState("");
   const done = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["milestones"] });
+    await refreshWorkflow(queryClient);
     setRejecting(null);
     setNote("");
   };
@@ -489,7 +488,7 @@ export function AmendmentsPanel({
   data,
   onPropose,
 }: {
-  data?: ContractOverview;
+  data?: LifecyclePanelData;
   onPropose: () => void;
 }) {
   return data ? (

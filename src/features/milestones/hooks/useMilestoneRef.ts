@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getExecution } from "../api";
+import { getExecution, milestoneProcessing } from "../api";
 
 /**
  * The milestone a `/<contract>/<no>` route names. Only execution says which id the milestone has;
@@ -19,6 +19,12 @@ export function useMilestoneRef(
     // A failed read must not restart each time a component using it mounts (that flips the
     // screen between loading and loaded forever).
     staleTime: 30_000,
+    refetchInterval: ({ state }) =>
+      milestoneProcessing(
+        state.data?.milestones.find((item) => item.sequence === sequence),
+      )
+        ? 1800
+        : false,
   });
   const milestone = execution.data?.milestones.find(
     (item) => item.sequence === sequence,

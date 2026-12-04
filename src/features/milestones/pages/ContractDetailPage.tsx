@@ -46,7 +46,11 @@ import type {
   TimelineEntry,
 } from "../types";
 import { ApiError } from "@scw/api-client";
-import { withPermission, hasPermissions } from "@/shared/auth/Can";
+import {
+  withPermission,
+  hasPermissions,
+  usePermission,
+} from "@/shared/auth/Can";
 import { Money } from "@/shared/ui/Money";
 import { UnavailablePanel } from "../components/UnavailablePanel";
 import { AmountsPanel } from "../components/AmountsPanel";
@@ -66,6 +70,8 @@ import {
   executionQuery,
   getContractTerms,
   getContractEvidence,
+  getContractLifecycle,
+  getExecutionSigningSession,
   getMilestoneHistory,
   milestoneActionPath,
   shouldVirtualizeMilestoneTable,
@@ -193,16 +199,42 @@ function ContractDetailPage() {
   });
   const [amending, setAmending] = useState(false);
   const overview = useQuery(executionQuery(contractId));
+  const { id: userId } = useCurrentUser();
+  const lifecycle = useQuery({
+    queryKey: ["contract-lifecycle", userId, contractId],
+    queryFn: ({ signal }) => getContractLifecycle(contractId, signal),
+    enabled: !!overview.data?.contract.binding,
+    refetchInterval: overview.data?.milestones.some(
+      ({ status }) => status === "PAYMENT_REQUESTED",
+    )
+      ? 2000
+      : false,
+  });
   const terms = useQuery({
     queryKey: ["execution-terms", contractId],
     queryFn: ({ signal }) => getContractTerms(contractId, signal),
     enabled: !!overview.data,
   });
   const data = useMemo(
-    () => (overview.data ? detailOf(overview.data, terms.data ?? null) : null),
-    [overview.data, terms.data],
+    () =>
+      overview.data
+        ? detailOf(overview.data, terms.data ?? null, lifecycle.data)
+        : null,
+    [overview.data, terms.data, lifecycle.data],
   );
   const contract = data?.contract;
+  const lifecyclePanel =
+    lifecycle.data && overview.data
+      ? {
+          ...lifecycle.data,
+          contract: {
+            id: overview.data.contract.id,
+            status: overview.data.contract.lifecycle ?? null,
+            endDate: lifecycle.data.effectiveEndDate,
+          },
+          milestones: overview.data.milestones,
+        }
+      : undefined;
 
   return (
     <AppPage
@@ -219,9 +251,13 @@ function ContractDetailPage() {
         contract ? (
           <>
             <Tag>
-              {t(
-                `execution:lifecycle.${contract.status === "CLOSED" ? "closed" : contract.status === "ACTIVE" ? "active" : "unknown"}`,
-              )}
+              {lifecycle.data?.liquidatedAt
+                ? t("domain:contractStatus.LIQUIDATED", {
+                    defaultValue: t("liquidation.state.ACCEPTED"),
+                  })
+                : t(
+                    `execution:lifecycle.${contract.status === "CLOSED" ? "closed" : contract.status === "ACTIVE" ? "active" : "unknown"}`,
+                  )}
             </Tag>
             {contract.origin ? <OriginTag origin={contract.origin} /> : null}
             {contract.openDispute ? (
@@ -317,10 +353,10 @@ function ContractDetailPage() {
                 : undefined
             }
           />
-          {data.full && (
+          {lifecyclePanel && (
             <AmendmentFormModal
               open={amending}
-              data={data.full}
+              data={lifecyclePanel}
               onClose={() => setAmending(false)}
               onSubmitted={() => setTab("amendments")}
             />
@@ -500,11 +536,11 @@ function ContractDetailPage() {
             </>
           ) : null}
           {tab === "liquidation" ? (
-            <LiquidationPanel data={data.full ?? undefined} />
+            <LiquidationPanel data={lifecyclePanel} />
           ) : null}
           {tab === "amendments" ? (
             <AmendmentsPanel
-              data={data.full ?? undefined}
+              data={lifecyclePanel}
               onPropose={() => setAmending(true)}
             />
           ) : null}
@@ -971,6 +1007,11 @@ function MilestoneItem({
 function PaymentOverview({ data }: { data: ContractOverview }) {
   const { t } = useTranslation("milestones");
   const totals = data.totals;
+  const value = BigInt(totals.valueVnd);
+  const width = (amount: string | null) =>
+    value > 0n
+      ? `${Number((BigInt(amount ?? "0") * 10000n) / value) / 100}%`
+      : "0%";
   const rows: Array<[string, string | null, string?]> = [
     [t("detail.payment.contractValue"), totals.valueVnd],
     [t("detail.payment.eligible"), totals.eligibleVnd, styles.paymentSettled],
@@ -995,10 +1036,22 @@ function PaymentOverview({ data }: { data: ContractOverview }) {
         role="img"
         aria-label={t("detail.payment.progressAria")}
       >
-        <span className={styles.barSettled} style={{ width: "0%" }} />
-        <span className={styles.barPenalty} style={{ width: "0%" }} />
+        <span
+          className={styles.barSettled}
+          style={{ width: width(totals.paidVnd) }}
+        />
+        <span
+          className={styles.barPenalty}
+          style={{ width: width(totals.penaltyVnd) }}
+        />
       </div>
-      <div className={styles.unit}>{t("restore.paymentUnavailable")}</div>
+      <div className={styles.unit}>
+        {t(
+          totals.eligibleVnd === null
+            ? "restore.paymentUnavailable"
+            : "restore.paymentCalculated",
+        )}
+      </div>
     </Panel>
   );
 }
@@ -1168,7 +1221,32 @@ function SigningPanel({ data }: { data: ContractOverview }) {
   const { t } = useTranslation("milestones");
   const { t: td } = useTranslation("domain");
   const { t: ts } = useTranslation("signing");
-  const signing = data.signing;
+  const user = useCurrentUser();
+  const mayVerify = usePermission("signing:verify");
+  const contractId = data.source.contract.id;
+  const live = useQuery({
+    queryKey: ["execution-signing", user.id, contractId],
+    enabled: mayVerify && !data.signing,
+    queryFn: ({ signal }) => getExecutionSigningSession(contractId, signal),
+    retry: false,
+  });
+  const steps = live.data?.steps.map((step) => ({
+    ...step,
+    signerTitle: undefined,
+    organizationName:
+      step.party === "BUYER"
+        ? data.source.contract.buyer.name
+        : data.source.contract.supplier.name,
+  }));
+  const signing =
+    data.signing ??
+    (steps
+      ? {
+          steps,
+          signed: steps.filter(({ status }) => status === "SIGNED").length,
+          total: steps.length,
+        }
+      : undefined);
   // The Data Pack signing date can differ from when the last signature was recorded; show both.
   const completedAt =
     signing && signing.signed === signing.total

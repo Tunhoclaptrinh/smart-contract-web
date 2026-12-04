@@ -49,7 +49,7 @@ export function AnchorPanel() {
             {
               title: t("tv6.head"),
               dataIndex: "hash",
-              render: (hash: string) => <CodeValue value={hash} />,
+              render: (hash: string) => <CodeValue value={hash} compact />,
             },
             {
               title: t("tv6.time"),

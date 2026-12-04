@@ -11,6 +11,7 @@ import { usePermission } from "@/shared/auth/Can";
 import {
   disputePath,
   milestoneActionPath,
+  milestoneApprovalPath,
   milestoneDecisionPath,
   type Milestone,
   type PendingItem,
@@ -76,17 +77,17 @@ export function MilestoneJourney({
   );
   const mayReadDisputes = usePermission("disputes:read");
   const mayRead = usePermission("contracts:read");
-  const mayApprove = usePermission(
-    ["approvals:approve", "payments:transfer"],
-    "any",
-  );
+  const mayReadApprovals = usePermission("approvals:read");
+  const mayTransfer = usePermission("payments:transfer");
   const decisionPath = milestoneDecisionPath(
     milestone.contractId,
     milestone.sequence,
   );
   const defaults: Record<JourneyStage, string | undefined> = {
     evidence: milestoneActionPath(milestone.id),
-    approval: `${milestoneActionPath(milestone.id)}#approval`,
+    approval: mayReadApprovals
+      ? milestoneApprovalPath(milestone.contractId, milestone.sequence)
+      : `${milestoneActionPath(milestone.id)}#approval`,
     dispute: mayReadDisputes
       ? disputePath(milestone.contractId, milestone.sequence)
       : undefined,
@@ -94,8 +95,8 @@ export function MilestoneJourney({
     payment:
       mayRead && demoPayment
         ? `${decisionPath}${demoPaymentHash}`
-        : mayRead && mayApprove
-          ? `/approvals/${encodeURIComponent(milestone.contractId)}/${milestone.sequence}`
+        : mayRead && mayTransfer
+          ? milestoneApprovalPath(milestone.contractId, milestone.sequence)
           : undefined,
   };
   const links = { ...defaults, ...overrides };

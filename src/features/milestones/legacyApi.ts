@@ -7,9 +7,6 @@ export const capabilities = {
   decisionDetail: true,
   approvalPreview: false,
   replay: false,
-  amendments: false,
-  liquidation: false,
-  acceptance: false,
   paymentInstruction: false,
   contractFiles: false,
   smartTrace: false,
@@ -44,41 +41,9 @@ export const getVerificationBundle = unavailableOperation<
   Parameters<typeof Original.getVerificationBundle>,
   WholeVnd<Awaited<ReturnType<typeof Original.getVerificationBundle>>>
 >();
-export const requestAcceptance = unavailableOperation<
-  Parameters<typeof Original.requestAcceptance>,
-  WholeVnd<Awaited<ReturnType<typeof Original.requestAcceptance>>>
->();
-export const declineAcceptance = unavailableOperation<
-  Parameters<typeof Original.declineAcceptance>,
-  WholeVnd<Awaited<ReturnType<typeof Original.declineAcceptance>>>
->();
 export const castVote = unavailableOperation<
   Parameters<typeof Original.castVote>,
   WholeVnd<Awaited<ReturnType<typeof Original.castVote>>>
->();
-export const proposeLiquidation = unavailableOperation<
-  Parameters<typeof Original.proposeLiquidation>,
-  WholeVnd<Awaited<ReturnType<typeof Original.proposeLiquidation>>>
->();
-export const decideLiquidation = unavailableOperation<
-  Parameters<typeof Original.decideLiquidation>,
-  WholeVnd<Awaited<ReturnType<typeof Original.decideLiquidation>>>
->();
-export const withdrawLiquidation = unavailableOperation<
-  Parameters<typeof Original.withdrawLiquidation>,
-  WholeVnd<Awaited<ReturnType<typeof Original.withdrawLiquidation>>>
->();
-export const proposeAmendment = unavailableOperation<
-  Parameters<typeof Original.proposeAmendment>,
-  WholeVnd<Awaited<ReturnType<typeof Original.proposeAmendment>>>
->();
-export const decideAmendment = unavailableOperation<
-  Parameters<typeof Original.decideAmendment>,
-  WholeVnd<Awaited<ReturnType<typeof Original.decideAmendment>>>
->();
-export const withdrawAmendment = unavailableOperation<
-  Parameters<typeof Original.withdrawAmendment>,
-  WholeVnd<Awaited<ReturnType<typeof Original.withdrawAmendment>>>
 >();
 export const retryPaymentDelivery = unavailableOperation<
   Parameters<typeof Original.retryPaymentDelivery>,

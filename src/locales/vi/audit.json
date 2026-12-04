@@ -158,7 +158,9 @@
     "none": "Chưa có",
     "open": "Mở truy vết và xử lý",
     "searchPlaceholder": "Tìm theo mã hợp đồng, mã mốc, bên mua, mã sự kiện (không cần dấu)",
-    "unavailable": "Execution chưa cung cấp API đọc danh sách ngoại lệ.",
+    "unavailable": "Chưa có danh sách ngoại lệ tổng hợp",
+    "perMilestone": "Hồ sơ ngoại lệ đang có trong chi tiết từng mốc thực hiện hợp đồng.",
+    "openExecution": "Mở danh sách hợp đồng đang thực hiện",
     "noApiData": "Chưa có dữ liệu để hiển thị"
   },
   "integrity": {
@@ -400,6 +402,25 @@
       "approval_recorded": "Đã ghi nhận phê duyệt"
     },
     "dlqTruncated": "Có hàng đợi vượt giới hạn 1.000 mục hiển thị.",
-    "anchorList": "Mốc neo đã ghi"
+    "anchorList": "Mốc neo đã ghi",
+    "workspace": {
+      "recent": "Nhật ký gần đây",
+      "openJournal": "Xem nhật ký",
+      "noRecent": "Chưa có thao tác nghiệp vụ hoặc đăng nhập trong các bản ghi gần nhất.",
+      "actions": "Thao tác kiểm toán",
+      "verifyHint": "Kiểm tra chuỗi băm và xem sai lệch nếu có",
+      "dlqHint": "Xem thông điệp lỗi và phát lại khi đủ điều kiện",
+      "notificationsHint": "Xem và xử lý thông báo của bạn",
+      "emitter": "Phát bởi {{source}}",
+      "emitterLabel": "Dịch vụ phát sự kiện",
+      "resultCount": "{{formatted}} mục trong bộ lọc",
+      "chainMetadata": "Đầu chuỗi và mã băm",
+      "validCount_one": "{{count}} chuỗi hợp lệ",
+      "validCount_other": "{{count}} chuỗi hợp lệ",
+      "brokenCount_one": "{{count}} chuỗi có sai lệch",
+      "brokenCount_other": "{{count}} chuỗi có sai lệch",
+      "emptyCount_one": "{{count}} chuỗi chưa có bản ghi",
+      "emptyCount_other": "{{count}} chuỗi chưa có bản ghi"
+    }
   }
 }

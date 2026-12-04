@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import i18next from "i18next";
 import { describe, expect, it } from "vitest";
 import { renderWithApp, testUser } from "@/test/render";
 import { http, ok, server } from "@/test/server";
@@ -17,7 +18,7 @@ describe("integrity dashboard", () => {
               ok: true,
               sealed: 1,
               unsealed: 7,
-              head: null,
+              head: { seq: 1, hash: "hash-fixture-chain-head" },
               firstBroken: null,
               anchor: "MATCH",
             },
@@ -53,6 +54,20 @@ describe("integrity dashboard", () => {
 
     expect(await screen.findByText("identity")).toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
+    expect(
+      screen.queryByText("hash-fixture-chain-head"),
+    ).not.toBeInTheDocument();
+    const summary = screen.getByText(
+      i18next.t("audit:tv6.workspace.chainMetadata"),
+    );
+    fireEvent.click(summary);
+    expect(summary.closest("[role='button']")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    expect(
+      await screen.findByText("hash-fixture-chain-head"),
+    ).toBeInTheDocument();
     expect(await screen.findByText("execution")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("integrity-rerun"));
     await waitFor(() => expect(checks).toBe(2));

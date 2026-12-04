@@ -13,16 +13,18 @@ import {
 } from "antd";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { ContractOverview, Liquidation } from "../types";
+import type { Liquidation } from "../types";
 import { ApiError } from "@scw/api-client";
 import {
   decideLiquidation,
   proposeLiquidation,
+  refreshWorkflow,
   withdrawLiquidation,
-} from "../legacyApi";
+  type LifecyclePanelData,
+} from "../api";
 import {
   formatDateTime,
-  formatDecimalString,
+  formatMoney,
   sumDecimalStrings,
 } from "@/shared/lib/format";
 import { TechnicalDetails } from "@/shared/ui/TechnicalInfo";
@@ -38,7 +40,7 @@ const STATE_COLOR: Record<Liquidation["state"], string> = {
  * The liquidation record (biên bản thanh lý): the settled figures as the API computed them, and the
  * step the signed-in user may take. The browser only displays; every check is the API's.
  */
-function LiquidationPanelAvailable({ data }: { data: ContractOverview }) {
+function LiquidationPanelAvailable({ data }: { data: LifecyclePanelData }) {
   const { t } = useTranslation("milestones");
   const { t: td } = useTranslation("domain");
   const { message, modal } = AntApp.useApp();
@@ -53,7 +55,7 @@ function LiquidationPanelAvailable({ data }: { data: ContractOverview }) {
       }),
     );
   const done = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["milestones"] });
+    await refreshWorkflow(queryClient);
     setDialog(null);
     setNote("");
   };
@@ -81,8 +83,7 @@ function LiquidationPanelAvailable({ data }: { data: ContractOverview }) {
         record.totals.rejectedVnd,
       ]) === sumDecimalStrings([record.totals.valueVnd])
     : false;
-  const million = (value: string) =>
-    t("liquidation.million", { value: formatDecimalString(value) });
+  const money = (value: string) => formatMoney(value, "full");
   return (
     <Space orientation="vertical" size={12} style={{ width: "100%" }}>
       <Alert type="info" showIcon title={t("liquidation.intro")} />
@@ -144,6 +145,7 @@ function LiquidationPanelAvailable({ data }: { data: ContractOverview }) {
                           onOk: () =>
                             decide.mutateAsync({
                               contractId,
+                              liquidationId: record.id,
                               choice: "ACCEPT",
                             }),
                         })
@@ -156,7 +158,9 @@ function LiquidationPanelAvailable({ data }: { data: ContractOverview }) {
                 {data.canWithdrawLiquidation ? (
                   <Button
                     loading={withdraw.isPending}
-                    onClick={() => withdraw.mutate({ contractId })}
+                    onClick={() =>
+                      withdraw.mutate({ contractId, liquidationId: record.id })
+                    }
                     data-testid="liquidation-withdraw"
                   >
                     {t("liquidation.withdraw")}
@@ -175,22 +179,22 @@ function LiquidationPanelAvailable({ data }: { data: ContractOverview }) {
                 {
                   key: "value",
                   label: t("liquidation.totals.value"),
-                  children: million(record.totals.valueVnd),
+                  children: money(record.totals.valueVnd),
                 },
                 {
                   key: "paid",
                   label: t("liquidation.totals.paid"),
-                  children: million(record.totals.paidVnd),
+                  children: money(record.totals.paidVnd),
                 },
                 {
                   key: "penalty",
                   label: t("liquidation.totals.penalty"),
-                  children: million(record.totals.penaltyVnd),
+                  children: money(record.totals.penaltyVnd),
                 },
                 {
                   key: "rejected",
                   label: t("liquidation.totals.rejected"),
-                  children: million(record.totals.rejectedVnd),
+                  children: money(record.totals.rejectedVnd),
                 },
               ]}
             />
@@ -246,11 +250,16 @@ function LiquidationPanelAvailable({ data }: { data: ContractOverview }) {
         }}
         confirmLoading={propose.isPending || decide.isPending}
         onCancel={() => setDialog(null)}
-        onOk={() =>
-          dialog === "REJECT"
-            ? decide.mutate({ contractId, choice: "REJECT", note })
-            : propose.mutate({ contractId, note })
-        }
+        onOk={() => {
+          if (dialog === "PROPOSE") propose.mutate({ contractId, note });
+          if (dialog === "REJECT" && record)
+            decide.mutate({
+              contractId,
+              liquidationId: record.id,
+              choice: "REJECT",
+              note,
+            });
+        }}
         destroyOnHidden
       >
         {dialog === "PROPOSE" ? (
@@ -278,7 +287,7 @@ function LiquidationPanelAvailable({ data }: { data: ContractOverview }) {
   );
 }
 
-export function LiquidationPanel({ data }: { data?: ContractOverview }) {
+export function LiquidationPanel({ data }: { data?: LifecyclePanelData }) {
   return data ? (
     <LiquidationPanelAvailable data={data} />
   ) : (
