@@ -545,11 +545,15 @@ export async function getStepChallenge(
 export async function approveStepChallenge(
   sessionId: string,
   stepNo: number,
-  code: string,
-): Promise<{ status: "APPROVED" }> {
-  return platform.post<{ status: "APPROVED" }>(
+  input: {
+    code?: string;
+    transactionId?: string;
+    decision: "APPROVE" | "REJECT";
+  },
+): Promise<{ status: "APPROVED" | "REJECTED" }> {
+  return platform.post<{ status: "APPROVED" | "REJECTED" }>(
     `/signing-sessions/${encodeURIComponent(sessionId)}/steps/${stepNo}/challenge`,
-    { code },
+    input,
   );
 }
 
@@ -595,38 +599,47 @@ export async function correctSigningSession(
 
 /** Reads active remote challenge state for SigningMethodPage when awaiting a device. */
 export async function getSigningRequest(
-  contractId: string,
+  sessionId: string,
   stepNo: number,
 ): Promise<SigningRequest | null> {
   try {
-    const session = await getSigningSession(contractId);
-    const step = session.steps.find((s) => s.stepNo === stepNo);
-    const challenge =
-      step?.status === "SIGNED"
-        ? { status: "SIGNED" as const, code: undefined, expiresAt: undefined }
-        : await getStepChallenge(session.id, stepNo);
+    const session = await getSigningSession(sessionId);
+    let step = session.steps.find((s) => s.stepNo === stepNo);
+    let challenge: DeviceChallengeResponse = { status: "SIGNED" };
+    if (step?.status !== "SIGNED") {
+      try {
+        challenge = await getStepChallenge(session.id, stepNo);
+      } catch (error) {
+        if (!(error instanceof ApiError && error.status === 404)) throw error;
+        // Approval may have been reconciled between the session and challenge reads.
+        const updated = await getSigningSession(session.id);
+        step = updated.steps.find((s) => s.stepNo === stepNo);
+        if (step?.status !== "SIGNED") return null;
+      }
+    }
+    const method = challenge.method ?? step?.method ?? readLastMethod();
     return {
       id: `${session.id}:${stepNo}`,
-      contractCode: contractId,
+      contractCode: session.contractId,
       stepNo,
-      method: step?.method ?? readLastMethod(),
+      method,
       status:
-        challenge.status === "SIGNED"
+        step?.status === "SIGNED"
           ? "COMPLETED"
           : challenge.status === "REJECTED"
             ? "REJECTED"
             : challenge.status === "EXPIRED"
               ? "EXPIRED"
               : "PENDING",
-      code: challenge.code ?? "",
+      code: challenge.confirmationMode ? "" : (challenge.code ?? ""),
       sentAt: new Date().toISOString(),
       expiresAt:
         challenge.expiresAt ?? new Date(Date.now() + 5 * 60_000).toISOString(),
       autoConfirmAt: null,
       remote: true,
-      channel: "MOBILE_APP",
-      transactionId: challenge.code ? `${session.id}-${stepNo}` : null,
-      hash: session.documentSha256,
+      channel: method === "USB_TOKEN" ? "USB_TOKEN" : "MOBILE_APP",
+      transactionId: challenge.transactionId ?? null,
+      hash: challenge.hash ?? session.documentSha256,
       failure: null,
     };
   } catch (error) {
