@@ -60,6 +60,67 @@ const overview = {
   deadLetters: null,
 };
 
+it("filters internal writes from the bounded journal preview and keeps a preview failure local", async () => {
+  let previewRequests = 0;
+  server.use(
+    http.get("/api/v1/audit/overview", () =>
+      ok({ ...overview, auditEntries: 12 }),
+    ),
+    http.get("/api/v1/audit-entries", ({ request }) => {
+      expect(new URL(request.url).searchParams.get("limit")).toBe("30");
+      previewRequests++;
+      return previewRequests === 1
+        ? fail(503, "UNAVAILABLE")
+        : ok(
+            page([
+              {
+                ...row,
+                id: "internal",
+                action: "SYSTEM_WRITE",
+                recordId: "hidden-record",
+              },
+              { ...row, eventSource: "contract" },
+            ]),
+          );
+    }),
+  );
+  renderWithApp(<DashboardPage />, {
+    user: testUser({
+      role: "ADMIN_AUDITOR",
+      permissions: ["audit-entries:read"],
+    }),
+  });
+  expect(await screen.findByText("Recent audit activity")).toBeInTheDocument();
+  await userEvent.click(
+    await screen.findByRole("button", { name: "Try again" }),
+  );
+  expect(await screen.findByText("users · u1")).toBeInTheDocument();
+  expect(screen.getByText("contract")).toBeVisible();
+  expect(screen.queryByText(/hidden-record/)).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("link", { name: /verify hash chains/i }),
+  ).not.toBeInTheDocument();
+});
+
+it("shows the DLQ action to system administrators without requesting audit records", async () => {
+  server.use(
+    http.get("/api/v1/audit/overview", () =>
+      ok({ ...overview, deadLetters: 3 }),
+    ),
+    http.get("/api/v1/audit-entries", () => {
+      throw new Error("Unexpected journal request");
+    }),
+  );
+  renderWithApp(<DashboardPage />, {
+    user: testUser({ role: "SYSTEM_ADMIN", permissions: ["dlq:manage"] }),
+  });
+  expect(
+    await screen.findByRole("link", { name: /inspect failed messages/i }),
+  ).toHaveAttribute("href", "/audit/dlq");
+  expect(await screen.findByText("3")).toBeVisible();
+  expect(screen.queryByText("Recent audit activity")).not.toBeInTheDocument();
+});
+
 beforeEach(async () => {
   await i18next.changeLanguage("en");
 });

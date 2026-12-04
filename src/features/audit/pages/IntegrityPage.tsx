@@ -1,4 +1,13 @@
-import { Alert, Button, Descriptions, Row, Space, Tag, Col } from "antd";
+import {
+  Alert,
+  Button,
+  Collapse,
+  Descriptions,
+  Row,
+  Space,
+  Tag,
+  Col,
+} from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -9,6 +18,7 @@ import { PageState } from "@/shared/ui/PageState";
 import { AnchorPanel } from "../components/AnchorPanel";
 import { auditApi } from "../api";
 import { CodeValue } from "../audit-ui";
+import styles from "../Audit.module.css";
 
 function IntegrityPage() {
   const { t } = useTranslation("audit");
@@ -17,6 +27,9 @@ function IntegrityPage() {
     queryKey: ["audit", "verify"],
     queryFn: auditApi.verify,
   });
+  const chains = report.data?.chains ?? [];
+  const broken = chains.filter((chain) => !chain.ok).length;
+  const valid = chains.filter((chain) => chain.ok && chain.sealed > 0).length;
   return (
     <AppPage
       active="audit"
@@ -44,11 +57,24 @@ function IntegrityPage() {
             style={{ width: "100%" }}
             data-testid="integrity-chains"
           >
-            {report.data.chains.some((chain) => !chain.ok) && (
+            <div className={styles.chainHeader}>
+              <Tag color="success">
+                {t("tv6.workspace.validCount", { count: valid })}
+              </Tag>
+              <Tag color={broken ? "error" : undefined}>
+                {t("tv6.workspace.brokenCount", { count: broken })}
+              </Tag>
+              <Tag>
+                {t("tv6.workspace.emptyCount", {
+                  count: chains.length - valid - broken,
+                })}
+              </Tag>
+            </div>
+            {broken > 0 && (
               <Alert type="warning" showIcon title={t("integrity.broken")} />
             )}
             <Row gutter={[12, 12]}>
-              {report.data.chains.map((chain) => (
+              {chains.map((chain) => (
                 <Col xs={24} lg={12} key={chain.source}>
                   <BaseCard title={chain.source}>
                     <Descriptions
@@ -89,11 +115,6 @@ function IntegrityPage() {
                           children: chain.unsealed ?? "?",
                         },
                         {
-                          key: "head",
-                          label: t("integrity.chain.head"),
-                          children: <CodeValue value={chain.head?.hash} />,
-                        },
-                        {
                           key: "anchor",
                           label: t("tv6.anchor"),
                           children: chain.anchor
@@ -109,6 +130,35 @@ function IntegrityPage() {
                               },
                             ]
                           : []),
+                      ]}
+                    />
+                    <Collapse
+                      size="small"
+                      items={[
+                        {
+                          key: "head",
+                          label: t("tv6.workspace.chainMetadata"),
+                          children: (
+                            <Descriptions
+                              column={1}
+                              size="small"
+                              items={[
+                                {
+                                  key: "seq",
+                                  label: t("tv6.sequence"),
+                                  children: chain.head?.seq ?? "—",
+                                },
+                                {
+                                  key: "head",
+                                  label: t("integrity.chain.head"),
+                                  children: (
+                                    <CodeValue value={chain.head?.hash} />
+                                  ),
+                                },
+                              ]}
+                            />
+                          ),
+                        },
                       ]}
                     />
                   </BaseCard>

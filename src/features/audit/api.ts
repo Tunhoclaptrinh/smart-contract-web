@@ -24,6 +24,7 @@ export interface Page<T> {
 export interface Entry {
   id: string;
   source: Source;
+  eventSource?: Source;
   seq: number;
   action: string;
   resource: string;
@@ -69,12 +70,13 @@ export const auditApi = {
       "/audit-entries/export" +
         (source ? `?${new URLSearchParams({ source })}` : ""),
     ),
-  list: (page: number, source?: Source) =>
+  list: (page: number, source?: Source, limit?: number) =>
     platform.get<Page<Entry>>(
       "/audit-entries?" +
         new URLSearchParams({
           page: String(page),
           ...(source ? { source } : {}),
+          ...(limit ? { limit: String(limit) } : {}),
         }),
     ),
   verify: () => platform.get<{ chains: Chain[] }>("/audit/verify"),

@@ -124,9 +124,20 @@ export function DetailDrawer({
   );
 }
 
-export function CodeValue({ value }: { value: string | null | undefined }) {
+export function CodeValue({
+  value,
+  compact,
+}: {
+  value: string | null | undefined;
+  compact?: boolean;
+}) {
   return value ? (
-    <Typography.Text className={styles.code} code copyable={{ text: value }}>
+    <Typography.Text
+      className={compact ? styles.codeCompact : styles.code}
+      code
+      copyable={{ text: value }}
+      ellipsis={compact ? { tooltip: value } : undefined}
+    >
       {value}
     </Typography.Text>
   ) : (

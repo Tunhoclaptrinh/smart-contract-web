@@ -1,10 +1,12 @@
 import { Alert } from "antd";
 import { DataTable, PageContainer } from "@scw/ui";
 import { useTranslation } from "react-i18next";
-import { withPermission } from "@/shared/auth/Can";
+import { Link } from "react-router-dom";
+import { Can, withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
+import styles from "../Audit.module.css";
 
-// Execution currently exposes write endpoints only. Keep the old table and tabs ready for the read endpoint.
+// The execution service exposes the exception workspace for individual milestones.
 function ExceptionQueuePage() {
   const { t } = useTranslation("audit");
   return (
@@ -14,6 +16,16 @@ function ExceptionQueuePage() {
           type="info"
           showIcon
           title={t("exceptions.unavailable")}
+          description={
+            <div className={styles.exceptionNotice}>
+              <span>{t("exceptions.perMilestone")}</span>
+              <Can permission="contracts:read">
+                <Link to="/execution/contracts">
+                  {t("exceptions.openExecution")}
+                </Link>
+              </Can>
+            </div>
+          }
           data-testid="exceptions-unavailable"
         />
         <DataTable
