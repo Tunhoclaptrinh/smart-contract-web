@@ -128,7 +128,12 @@ function pages() {
     },
     // Payment approval (TV5, payment service): the organization's payment orders, or one milestone's.
     {
-      path: "/approvals/:contractId?/:milestoneNo?",
+      path: "/approvals",
+      lazy: () =>
+        import("@/features/milestones/pages/PaymentApprovalPage").then(asRoute),
+    },
+    {
+      path: "/approvals/:contractId/:milestoneNo",
       lazy: () =>
         import("@/features/milestones/pages/PaymentApprovalPage").then(asRoute),
     },

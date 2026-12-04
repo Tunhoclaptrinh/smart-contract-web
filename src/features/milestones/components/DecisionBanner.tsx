@@ -12,7 +12,7 @@ import type { Decision, Evaluation } from "../types";
 import type { Milestone } from "../api";
 import { usePermission } from "@/shared/auth/Can";
 import { statusRepeatsDecision } from "@/shared/lib/domain";
-import { capabilities } from "../legacyApi";
+import { milestoneApprovalPath, milestoneActionPath } from "../api";
 import { formatDateTime } from "@/shared/lib/format";
 import { MilestoneStatusTag } from "@/shared/ui/DomainTags";
 import { ActionBar } from "@/shared/ui/ActionBar";
@@ -45,7 +45,8 @@ function DecisionBannerAvailable({
   const navigate = useNavigate();
   const mayTransfer = usePermission("payments:transfer");
   const maySubmit = usePermission("evidence:submit");
-  const mayApprove = usePermission("approvals:approve");
+  const mayApprove =
+    usePermission("approvals:vote") && milestone.status === "WAITING_APPROVAL";
   const mayDispute = usePermission("disputes:open");
   const mayResolve = usePermission("disputes:resolve");
   const actions = {
@@ -110,11 +111,6 @@ function DecisionBannerAvailable({
           },
         ]}
       />
-      {canVote && !capabilities.approvalPreview ? (
-        <div className={styles.projected}>
-          <UnavailablePanel featureKey="approvalPreview" />
-        </div>
-      ) : null}
       <div className={styles.next}>
         <span>{t("decision.next")}</span>{" "}
         <b>{t("liveDecision.missingValue")}</b>
@@ -151,10 +147,7 @@ function DecisionBannerAvailable({
                     label: t("decision.actions.submit"),
                     pinned: true,
                     button: { type: "primary" } as const,
-                    onClick: () =>
-                      navigate(
-                        `/submissions/${contract.id}/${milestone.sequence}`,
-                      ),
+                    onClick: () => navigate(milestoneActionPath(milestone.id)),
                   },
                 ]
               : []),
@@ -170,7 +163,7 @@ function DecisionBannerAvailable({
                     } as const,
                     onClick: () =>
                       navigate(
-                        `/approvals/${contract.id}/${milestone.sequence}`,
+                        milestoneApprovalPath(contract.id, milestone.sequence),
                       ),
                   },
                 ]

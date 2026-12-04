@@ -788,6 +788,7 @@
     "unavailableShort": "Data unavailable",
     "currency": "VND",
     "paymentUnavailable": "Unit: VND. Decision and payment totals are unavailable.",
+    "paymentCalculated": "Unit: VND. Amounts use the latest evaluation.",
     "nameUnavailable": "Person name unavailable",
     "download": "Download document",
     "eventId": "Event ID",
@@ -823,6 +824,13 @@
     "conflict": "The data or state has changed. Reload and review before trying again."
   },
   "payment": {
+    "preview": {
+      "title": "Preview if you approve",
+      "hypothetical": "This preview includes your approval vote.",
+      "result": "The current result is {{decision}}.",
+      "loading": "Calculating amounts from the contract terms.",
+      "unavailable": "Calculated amounts for this milestone are unavailable."
+    },
     "unsupported": "Not supported yet",
     "notConnected": {
       "title": "Execution and decision are not connected",

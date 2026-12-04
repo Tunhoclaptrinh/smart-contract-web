@@ -15,7 +15,7 @@ export const contract = {
   code: "CT0103",
   title: "Thiết bị mạng",
   valueVnd: "10000000",
-  buyer: { name: "Nova An" },
+  buyer: { id: "B010", name: "Nova An" },
   supplier: { name: "Phú Minh" },
 };
 export const milestone = {
@@ -68,6 +68,7 @@ export function execution(pending = milestone.pending) {
     http.get("*/api/v1/executions/CT0103", () =>
       ok({ contract, milestones: [{ ...milestone, pending }] }),
     ),
+    http.get("*/api/v1/milestones/MS0412/evidence", () => ok([])),
     http.get("*/api/v1/contract-files/*/view", () =>
       fail(404, "RECORD_NOT_FOUND"),
     ),

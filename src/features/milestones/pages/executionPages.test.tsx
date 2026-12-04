@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
+import * as executionApi from "../api";
 import {
   blockingConditions,
   executionPath,
@@ -321,50 +322,45 @@ describe("milestone evidence workspace", () => {
     expect(evidenceOptions(action, "BUYER")).toEqual([]);
   });
 
-  it("submits the PDF metadata through the execution API", async () => {
+  it("uploads the original PDF and submits the Signing receipt to Execution", async () => {
     loadMilestone();
     let input: unknown;
+    // The browser sends FormData. jsdom does not serialize its File objects through fetch.
+    const upload = vi
+      .spyOn(executionApi, "uploadEvidenceDocument")
+      .mockResolvedValue({
+        id: "DOC1",
+        name: "bien-ban.pdf",
+        sha256: "aa".repeat(32),
+        mediaType: "application/pdf",
+      });
     server.use(
       http.post(endpoint, async ({ request }) => {
         input = await request.json();
         return ok({ id: "EV1" }, { status: 201 });
       }),
     );
-    const bytes = new Uint8Array([1, 2, 3]);
-    const digest = vi
-      .fn()
-      .mockResolvedValue(new Uint8Array(32).fill(170).buffer);
-    vi.stubGlobal("crypto", {
-      ...crypto,
-      randomUUID: crypto.randomUUID.bind(crypto),
-      subtle: { digest },
+    const file = new File(["%PDF-1.7"], "bien-ban.pdf", {
+      type: "application/pdf",
     });
-    try {
-      const file = new File([bytes], "bien-ban.pdf", {
-        type: "application/pdf",
-      });
-      Object.defineProperty(file, "arrayBuffer", {
-        value: async () => bytes.buffer,
-      });
-      show();
-      await userEvent.upload(
-        await screen.findByLabelText("Chọn hoặc kéo thả tệp chứng từ"),
-        file,
-      );
-      await userEvent.click(
-        screen.getByRole("button", { name: "Nộp chứng từ" }),
-      );
-      expect(await screen.findByText("Đã ghi chứng từ")).toBeVisible();
-      expect(digest).toHaveBeenCalledWith("SHA-256", bytes.buffer);
-      expect(input).toEqual({
-        eventType: "SERVICE_COMPLETED",
-        fileName: "bien-ban.pdf",
-        sha256: "aa".repeat(32),
-        mediaType: "application/pdf",
-      });
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    show();
+    await userEvent.upload(
+      await screen.findByLabelText("Chọn hoặc kéo thả tệp chứng từ"),
+      file,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Nộp chứng từ" }));
+    expect(
+      await screen.findByText(/Hệ thống đang kiểm tra tính toàn vẹn/),
+    ).toBeVisible();
+    expect(upload).toHaveBeenCalledWith(action.id, "SERVICE_COMPLETED", file);
+    expect(input).toEqual({
+      eventType: "SERVICE_COMPLETED",
+      documentId: "DOC1",
+      fileName: "bien-ban.pdf",
+      sha256: "aa".repeat(32),
+      mediaType: "application/pdf",
+    });
+    upload.mockRestore();
   });
 
   it("shows information about recorded evidence", async () => {
