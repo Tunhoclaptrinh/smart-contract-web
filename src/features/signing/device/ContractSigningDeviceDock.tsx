@@ -15,13 +15,16 @@ export function ContractSigningDeviceDock({
   sessionId,
   stepNo,
   pending = false,
+  open,
+  onOpenChange,
 }: {
   sessionId: string;
   stepNo: number;
   pending?: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation("signing");
-  const [open, setOpen] = useState(false);
   const [qr, setQr] = useState(false);
   const phoneUrl = `${window.location.origin}/device${pending ? `?session=${encodeURIComponent(sessionId)}&step=${stepNo}` : ""}`;
   return (
@@ -52,7 +55,10 @@ export function ContractSigningDeviceDock({
               size="small"
               icon={<CloseOutlined />}
               aria-label={t("device.dock.close")}
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setQr(false);
+                onOpenChange(false);
+              }}
             />
           </div>
           {qr ? (
@@ -77,7 +83,10 @@ export function ContractSigningDeviceDock({
             icon={<MobileOutlined />}
             aria-label={t("device.dock.title")}
             aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
+            onClick={() => {
+              setQr(false);
+              onOpenChange(!open);
+            }}
             data-testid="signing-dock-toggle"
           />
         </Badge>

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import "../test/mock-pdf";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -93,6 +93,13 @@ function renderMethod(path: string, user = buyerUser) {
 }
 
 describe("SigningMethodPage", () => {
+  beforeEach(() => {
+    server.use(
+      http.get("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
+        fail(404, "DEVICE_CHALLENGE_NOT_FOUND"),
+      ),
+    );
+  });
   it("redirects to verification when the user's step is already SIGNED", async () => {
     server.use(
       http.get("*/api/v1/signing-sessions/:id", () =>
@@ -123,10 +130,11 @@ describe("SigningMethodPage", () => {
     expect(await screen.findByText("Sequence route")).toBeTruthy();
   });
 
-  it("submits digital sign and moves to sequence when next signer remains", async () => {
+  it("submits an image signature and moves to sequence when the next signer remains", async () => {
     const initial = buildSession({
       step1Status: "CURRENT",
       step2Status: "WAITING",
+      digitalRequired: false,
     });
     const afterSign = buildSession({
       step1Status: "SIGNED",
@@ -152,66 +160,107 @@ describe("SigningMethodPage", () => {
     const user = userEvent.setup();
     renderMethod("/contracts/c-1/signing/1", buyerUser);
 
-    await user.click(await screen.findByText("USB token"));
+    await user.click(await screen.findByText("Ảnh chữ ký"));
     await user.click(screen.getByTestId("sign-now"));
 
     expect(await screen.findByText("Sequence route")).toBeTruthy();
-    expect(captured.body?.method).toBe("USB_TOKEN");
+    expect(captured.body?.method).toBe("IMAGE");
+    expect(captured.body?.deviceApproval).toBe(false);
     expect(captured.body?.documentSha256).toBe("d".repeat(64));
   });
 
-  it("shows RemoteWaiting when backend returns 202 PENDING_PROVIDER and allows approving code", async () => {
-    const session = buildSession({
-      step1Status: "SIGNED",
-      step2Status: "CURRENT",
-    });
-    let approvedCode: string | null = null;
+  it.each([
+    ["USB token", "USB_TOKEN"],
+    ["VNPT SmartCA", "VNPT_SMARTCA"],
+    ["Viettel MySign", "VIETTEL_MYSIGN"],
+  ])(
+    "requires the PIN on the simulated device for %s",
+    async (label, method) => {
+      const session = buildSession({
+        step1Status: "SIGNED",
+        step2Status: "CURRENT",
+      });
+      let approvedCode: string | null = null;
+      let requested = false;
+      const afterSign = buildSession({
+        step1Status: "SIGNED",
+        step2Status: "SIGNED",
+      });
 
-    server.use(
-      http.get("*/api/v1/signing-sessions/:id", () => ok(session)),
-      http.get("*/api/v1/contracts/:id", () =>
-        ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
-      ),
-      http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
-      http.post("*/api/v1/signing-sessions/:id/steps/:step/sign", () =>
-        ok(
-          {
-            status: "PENDING_PROVIDER",
-            requestId: "req-99",
-            transactionId: "tx-99",
-            stepNo: 2,
-          },
-          { status: 202 },
+      server.use(
+        http.get("*/api/v1/signing-sessions/:id", () =>
+          ok(approvedCode === "4821" ? afterSign : session),
         ),
-      ),
-      http.get("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
-        ok({
-          status: "PENDING",
-          code: "4821",
-          expiresAt: "2099-01-01T00:00:00Z",
-        }),
-      ),
-      http.post(
-        "*/api/v1/signing-sessions/:id/steps/:step/challenge",
-        async ({ request }) => {
-          const body = (await request.json()) as { code: string };
-          approvedCode = body.code;
-          return ok({ status: "APPROVED" });
-        },
-      ),
-    );
+        http.get("*/api/v1/contracts/:id", () =>
+          ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
+        ),
+        http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
+        http.post(
+          "*/api/v1/signing-sessions/:id/steps/:step/sign",
+          async ({ request }) => {
+            const input = await request.json();
+            expect(input).toMatchObject({ method, deviceApproval: true });
+            requested = true;
+            return ok(
+              {
+                status: "PENDING_PROVIDER",
+                requestId: "req-99",
+                transactionId: "tx-99",
+                stepNo: 2,
+              },
+              { status: 202 },
+            );
+          },
+        ),
+        http.get("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
+          requested
+            ? ok({
+                status: "PENDING",
+                code: "4821",
+                method,
+                expiresAt: "2099-01-01T00:00:00Z",
+              })
+            : fail(404, "DEVICE_CHALLENGE_NOT_FOUND"),
+        ),
+        http.post(
+          "*/api/v1/signing-sessions/:id/steps/:step/challenge",
+          async ({ request }) => {
+            const body = (await request.json()) as { code: string };
+            approvedCode = body.code;
+            return body.code === "4821"
+              ? ok({ status: "APPROVED" })
+              : fail(422, "DEVICE_CODE_INVALID");
+          },
+        ),
+      );
 
-    const user = userEvent.setup();
-    renderMethod("/contracts/c-1/signing/2", supplierUser);
+      const user = userEvent.setup();
+      renderMethod("/contracts/c-1/signing/2", supplierUser);
 
-    await user.click(await screen.findByTestId("sign-now"));
-    expect(await screen.findByTestId("remote-waiting")).toBeTruthy();
-    expect(await screen.findByTestId("remote-code")).toHaveTextContent("4821");
-    expect(screen.getByTestId("remote-cancel")).toBeDisabled();
+      await user.click(await screen.findByText(label));
+      await user.click(await screen.findByTestId("sign-now"));
+      expect(await screen.findByTestId("remote-waiting")).toBeTruthy();
+      expect(await screen.findByTestId("remote-code")).toHaveTextContent(
+        "4821",
+      );
+      expect(screen.getByTestId("remote-cancel")).toBeDisabled();
 
-    await user.click(await screen.findByTestId("remote-approve-challenge"));
-    await waitFor(() => expect(approvedCode).toBe("4821"));
-  });
+      await user.click(await screen.findByTestId("remote-open-device"));
+      const input = await screen.findByLabelText("Nhập mã xác nhận bốn chữ số");
+      await waitFor(() =>
+        expect(screen.getByTestId("device-code")).toHaveTextContent("4821"),
+      );
+      if (method === "USB_TOKEN") {
+        expect(input).toBeDisabled();
+        await user.click(screen.getByTestId("device-insert-token"));
+      }
+      await waitFor(() => expect(input).toBeEnabled());
+      await user.type(input, "4821");
+      await user.click(screen.getByRole("button", { name: "Xác nhận mã" }));
+      expect(await screen.findByText("Verification route")).toBeTruthy();
+      expect(approvedCode).toBe("4821");
+    },
+  );
 
   it("allows step 2 signer to reject and request document changes", async () => {
     const session = buildSession({

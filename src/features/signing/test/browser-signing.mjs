@@ -216,17 +216,19 @@ try {
   // Optional visual fixtures cover device UI without changing provider configuration.
   // All device responses below are mocked in this browser only, then disabled before real signing.
   if (process.env.TV3_VISUAL_DEVICE_MOCK === "1") {
+    let mockApproved = false;
     const requestHandler = (message) => {
       const event = JSON.parse(message.data);
       if (event.method !== "Fetch.requestPaused") return;
       const request = event.params;
       const sign = new URL(request.request.url).pathname.endsWith("/sign");
+      if (!sign && request.request.method === "POST") mockApproved = true;
       const data = sign
         ? { status: "PENDING_PROVIDER", requestId: "visual-fixture" }
         : request.request.method === "POST"
           ? { status: "APPROVED" }
           : {
-              status: "PENDING",
+              status: mockApproved ? "APPROVED" : "PENDING",
               code: "1234",
               expiresAt: new Date(Date.now() + 120000).toISOString(),
             };
@@ -252,10 +254,9 @@ try {
         },
       ],
     });
-    await click('input[type="checkbox"]');
     await click("[data-testid=sign-now]");
     await until(
-      'document.querySelector("[data-testid=remote-code]")?.textContent.includes("1 2 3 4")',
+      'document.querySelector("[data-testid=remote-code]")?.textContent === "1234"',
     );
     await capture("mock-device-waiting");
     await click("[data-testid=signing-dock-toggle]");
@@ -271,13 +272,11 @@ try {
       'document.querySelector("[data-testid=device-code]")?.textContent === "1234"',
     );
     await capture("mock-device-request");
-    await evaluate("document.getElementById('signing-device-code').focus()");
+    await click("#signing-device-code:not(:disabled)");
     await cdp("Input.insertText", { text: "1234" });
-    await evaluate(
-      "[...document.querySelectorAll('button')].find(button=>button.innerText.trim()==='Xác nhận mã').click()",
-    );
+    await click("[data-testid=device-confirm-code]:not(:disabled)");
     await until(
-      'document.body.innerText.includes("Đã xác nhận mã. Đang chờ backend hoàn tất chữ ký.")',
+      'document.body.innerText.includes("Đã duyệt yêu cầu. Đang chờ hệ thống hoàn tất chữ ký.")',
     );
     await capture("mock-device-approved-waiting");
     await cdp("Fetch.disable");
@@ -287,14 +286,38 @@ try {
       '!!document.querySelector("[data-testid=sign-now]:not(:disabled)")',
     );
   }
-  await click("[data-testid=sign-now]");
+  const confirmOnDevice = async () => {
+    await click("[data-testid=sign-now]");
+    await click("[data-testid=remote-open-device]");
+    await until('!!document.querySelector("[data-confirmation-mode]")');
+    const mode = await evaluate(
+      'document.querySelector("[data-confirmation-mode]").dataset.confirmationMode',
+    );
+    if (mode === "APP_APPROVAL") {
+      await click("[data-testid=device-confirm-code]:not(:disabled)");
+      return;
+    }
+    let pin = "1234";
+    if (mode === "TOKEN_PIN") {
+      await click("[data-testid=device-insert-token]");
+    } else {
+      await click("[data-testid=device-panel] details summary");
+      pin = await evaluate(
+        'document.querySelector("[data-testid=device-code]").textContent',
+      );
+    }
+    await click("#signing-device-code:not(:disabled)");
+    await cdp("Input.insertText", { text: pin });
+    await click("[data-testid=device-confirm-code]:not(:disabled)");
+  };
+  await confirmOnDevice();
   await until('location.pathname.endsWith("/signing")');
   await login("supplier@phuminh.vn");
   await open(`/contracts/${contractId}/signing/2`);
   await until(
     '!!document.querySelector("[data-testid=sign-now]:not(:disabled)")',
   );
-  await click("[data-testid=sign-now]");
+  await confirmOnDevice();
   await until(
     'location.pathname.endsWith("/signing") || location.pathname.startsWith("/verify/")',
   );

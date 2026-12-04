@@ -48,20 +48,75 @@ describe("contract signing challenges", () => {
     expect(screen.getByRole("button", { name: "Xác nhận mã" })).toBeEnabled();
   });
   it("does not claim the signature is complete merely because the code was approved", async () => {
+    let approved = false;
     server.use(
-      http.post("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
-        ok({ status: "APPROVED" }),
+      http.get("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
+        ok({
+          status: approved ? "APPROVED" : "PENDING",
+          method: "VNPT_SMARTCA",
+          confirmationMode: "APP_APPROVAL",
+          transactionId: "tx-smartca",
+        }),
+      ),
+      http.post(
+        "*/api/v1/signing-sessions/:id/steps/:step/challenge",
+        async ({ request }) => {
+          expect(await request.json()).toEqual({
+            decision: "APPROVE",
+            transactionId: "tx-smartca",
+          });
+          approved = true;
+          return ok({ status: "APPROVED" });
+        },
       ),
     );
     mount();
-    await enterCode("4821");
-    await userEvent.click(screen.getByRole("button", { name: "Xác nhận mã" }));
+    const approve = await screen.findByRole("button", {
+      name: "Duyệt yêu cầu ký",
+    });
+    expect(screen.queryByLabelText("Nhập mã xác nhận bốn chữ số")).toBeNull();
+    await waitFor(() => expect(approve).toBeEnabled());
+    await userEvent.click(approve);
     expect(
       await screen.findByText(
-        "Đã xác nhận mã. Đang chờ backend hoàn tất chữ ký.",
+        "Đã duyệt yêu cầu. Đang chờ hệ thống hoàn tất chữ ký.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByTestId("device-result")).not.toBeInTheDocument();
+  });
+  it("puts the MySign code in the simulated inbox and submits it for the same transaction", async () => {
+    let confirmed = false;
+    server.use(
+      http.get("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
+        ok({
+          status: confirmed ? "APPROVED" : "PENDING",
+          method: "VIETTEL_MYSIGN",
+          confirmationMode: "MESSAGE_OTP",
+          transactionId: "tx-mysign",
+          code: "8392",
+        }),
+      ),
+      http.post(
+        "*/api/v1/signing-sessions/:id/steps/:step/challenge",
+        async ({ request }) => {
+          expect(await request.json()).toEqual({
+            code: "8392",
+            decision: "APPROVE",
+            transactionId: "tx-mysign",
+          });
+          confirmed = true;
+          return ok({ status: "APPROVED" });
+        },
+      ),
+    );
+    mount();
+    await userEvent.click(
+      await screen.findByText("Mở hộp tin nhắn MySign mô phỏng"),
+    );
+    expect(screen.getByTestId("device-code")).toHaveTextContent("8392");
+    await enterCode("8392");
+    await userEvent.click(screen.getByRole("button", { name: "Xác nhận mã" }));
+    expect(await screen.findByText(/Đã duyệt yêu cầu/)).toBeInTheDocument();
   });
   it("does not allow approving another account's step", async () => {
     mount("someone-else");

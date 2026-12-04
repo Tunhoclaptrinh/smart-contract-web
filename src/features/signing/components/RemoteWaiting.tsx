@@ -7,22 +7,14 @@ import shared from "./shared.module.css";
 import styles from "./RemoteWaiting.module.css";
 
 /**
- * While the person confirms on their device. The screen never signs by itself: it shows the code
- * the device shows, what is being signed (its hash) and how long the request lasts, and moves on
- * when the signing service reports the result.
+ * Show what is being signed and wait for Signing to report the result.
  */
 export function RemoteWaiting({
   request,
-  resending,
-  approving,
-  onResend,
-  onApproveCode,
+  onOpenDevice,
 }: {
   request: SigningRequest;
-  resending: boolean;
-  approving?: boolean;
-  onResend: () => void;
-  onApproveCode?: (code: string) => void;
+  onOpenDevice: () => void;
 }) {
   const { t } = useTranslation("signing");
   const [now, setNow] = useState(() => Date.now());
@@ -32,7 +24,7 @@ export function RemoteWaiting({
   }, []);
   const left = Math.max(0, Date.parse(request.expiresAt) - now);
   const token = request.channel === "USB_TOKEN";
-  const connecting = !request.code || request.code === "····";
+  const legacyCode = request.code && request.code !== "····";
 
   return (
     <section
@@ -54,11 +46,13 @@ export function RemoteWaiting({
         </div>
         <Spin size="small" />
       </div>
-      <div className={styles.code}>
-        <span>{t("remote.code")}</span>
-        <b data-testid="remote-code">{connecting ? "····" : request.code}</b>
-        <small>{t("remote.codeHint")}</small>
-      </div>
+      {legacyCode ? (
+        <div className={styles.code}>
+          <span>{t("remote.code")}</span>
+          <b data-testid="remote-code">{request.code}</b>
+          <small>{t("remote.codeHint")}</small>
+        </div>
+      ) : null}
       <dl className={styles.facts}>
         <div>
           <dt>{t("remote.hash")}</dt>
@@ -88,8 +82,18 @@ export function RemoteWaiting({
         <li>
           <Trans t={t} i18nKey="remote.steps.open" components={{ b: <b /> }} />
         </li>
-        <li>{t("remote.steps.match")}</li>
-        <li>{t(token ? "remote.steps.token" : "remote.steps.pin")}</li>
+        <li>{t(legacyCode ? "remote.steps.match" : "remote.steps.review")}</li>
+        <li>
+          {t(
+            token
+              ? "remote.steps.token"
+              : legacyCode
+                ? "remote.steps.pin"
+                : request.method === "VIETTEL_MYSIGN"
+                  ? "remote.steps.otp"
+                  : "remote.steps.approve",
+          )}
+        </li>
       </ol>
       <div className={styles.actions}>
         <Tooltip title={t("unavailable.cancelRequest")}>
@@ -97,22 +101,12 @@ export function RemoteWaiting({
             {t("remote.cancel")}
           </Button>
         </Tooltip>
-        {onApproveCode && !connecting ? (
-          <Button
-            type="primary"
-            loading={approving}
-            onClick={() => onApproveCode(request.code)}
-            data-testid="remote-approve-challenge"
-          >
-            {t("device.actions.approve")}
-          </Button>
-        ) : null}
         <Button
-          onClick={onResend}
-          loading={resending}
-          data-testid="remote-resend"
+          type="primary"
+          onClick={onOpenDevice}
+          data-testid="remote-open-device"
         >
-          {t("remote.resend")}
+          {t("btl.openDevice")}
         </Button>
       </div>
     </section>
