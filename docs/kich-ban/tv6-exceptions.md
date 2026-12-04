@@ -7,4 +7,4 @@ Dùng `owner@novaan.vn` có quyền `exceptions:read` và tài khoản nhà cung
 
 Chạy `pnpm screenshots --scenario docs/kich-ban/tv6-exceptions.scenario.json` để chụp khung được cấp quyền, và `pnpm screenshots --scenario docs/kich-ban/tv6-access.scenario.json` để chụp luồng bị chặn.
 
-Ảnh [Ngoại lệ 1280 px](anh/tv6-exceptions-1280-03-hang-doi.png) · [390 px](anh/tv6-exceptions-390-03-hang-doi.png).
+Ảnh [Ngoại lệ 1280 px](anh/tv6-exceptions-1280-04-hang-doi.png) · [390 px](anh/tv6-exceptions-390-04-hang-doi.png).

@@ -29,6 +29,119 @@
   overflow-wrap: anywhere;
 }
 
+.codeCompact {
+  display: inline-block;
+  max-width: min(100%, 22ch);
+  vertical-align: middle;
+}
+
+.overviewMetrics {
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-muted);
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.overviewSingle {
+  width: min(100%, 680px);
+}
+.overviewList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.overviewList > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.overviewEntry,
+.actionLink {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 0;
+}
+
+.actionLink {
+  color: inherit;
+  border-radius: 8px;
+  padding-inline: 8px;
+}
+.actionLink:hover,
+.actionLink:focus-visible {
+  color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+
+.entryMeta {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  font-size: 12px;
+}
+.entryMeta :global(.ant-tag) {
+  margin-inline-end: 0;
+}
+.resultCount {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.chainHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.exceptionNotice {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.exceptionNotice a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 991px) {
+  .overviewGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575px) {
+  .code :global(.ant-typography-copy),
+  .codeCompact :global(.ant-typography-copy) {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .overviewEntry {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .entryMeta {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
 .inbox {
   list-style: none;
   padding: 0;
@@ -67,8 +180,15 @@
 
 .noticeBody {
   display: grid;
+  min-width: 0;
   gap: 5px;
   overflow-wrap: anywhere;
+}
+
+.noticeSubject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .noticeTitle {

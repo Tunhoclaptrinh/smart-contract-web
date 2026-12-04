@@ -8,7 +8,10 @@
       "goto": "/exceptions"
     },
     {
-      "expectText": "Execution chưa cung cấp API đọc danh sách ngoại lệ."
+      "expectText": "Chưa có danh sách ngoại lệ tổng hợp"
+    },
+    {
+      "expectText": "Mở danh sách hợp đồng đang thực hiện"
     },
     {
       "screenshot": "hang-doi"

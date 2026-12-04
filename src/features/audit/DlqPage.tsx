@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "@/shared/lib/format";
 import { auditApi, type DeadLetter } from "./api";
+import styles from "./Audit.module.css";
 import {
   AuditTable,
   CodeValue,
@@ -67,7 +68,13 @@ function DlqPage() {
           }
           onPaginationChange={({ current }) => setPage(current ?? 1)}
           columns={[
-            { title: t("tv6.queue"), dataIndex: "queue" },
+            {
+              title: t("tv6.queue"),
+              dataIndex: "queue",
+              render: (value: string) => (
+                <span className={styles.code}>{value}</span>
+              ),
+            },
             {
               title: t("tv6.event"),
               dataIndex: "eventType",
@@ -76,7 +83,7 @@ function DlqPage() {
             {
               title: t("tv6.eventId"),
               dataIndex: "eventId",
-              render: (value) => <CodeValue value={value} />,
+              render: (value) => <CodeValue value={value} compact />,
             },
             {
               title: t("tv6.attempts"),

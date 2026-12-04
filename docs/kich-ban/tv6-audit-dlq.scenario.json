@@ -1,0 +1,11 @@
+{
+  "name": "tv6-audit-dlq",
+  "login": "sysadmin@scw.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/audit/dlq" },
+    { "expectText": "Hàng đợi lỗi" },
+    { "screenshot": "hang-doi-loi" }
+  ]
+}
