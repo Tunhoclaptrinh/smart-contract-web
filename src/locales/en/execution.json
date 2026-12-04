@@ -42,6 +42,7 @@
   "actionSubmitted": "Evidence recorded",
   "actionApproved": "Milestone approved",
   "actionRejected": "Milestone rejected",
+  "approvalInfoRequested": "Request for more information recorded",
   "disputeOpened": "Dispute opened",
   "actionUnexpectedError": "Could not record the action",
   "errors": {
@@ -125,6 +126,7 @@
   "historyKind": {
     "EVIDENCE": "Evidence recorded",
     "APPROVAL": "Approval",
+    "APPROVAL_INFO_REQUESTED": "More information requested during approval",
     "REJECTION": "Rejection",
     "DISPUTE_OPENED": "Dispute opened",
     "EXCEPTION_PROPOSED": "Exception proposed",
@@ -177,13 +179,20 @@
   "invalidEvidenceFile": "Choose a non-empty PDF, PNG, JPG, DOCX, or XLSX file.",
   "invalidPdf": "Choose a non-empty PDF file.",
   "removeFile": "Remove file",
-  "evidenceMetadataOnly": "The system records the filename, hash and invoice details. The original file is not stored yet.",
+  "evidenceBatchReceived": "Files submitted. Integrity and signature verification is in progress.",
+  "supportingEvidence": "Supporting documents",
+  "supportingEvidenceFile": "Supporting document",
+  "chooseSupportingEvidence": "Choose supporting document",
+  "evidenceSubmittedBy": "Submitted by {{name}}",
+  "evidenceReplace": "Verification failed. Submit a replacement file.",
   "noEvidenceToSubmit": "You have no evidence to submit for this milestone.",
   "recordedEvidence": "Recorded evidence",
   "noEvidence": "No evidence file information has been recorded yet.",
   "evidenceStatus": {
     "UNVERIFIED": "Unverified",
-    "VERIFIED": "Verified"
+    "VERIFYING": "Verifying",
+    "VERIFIED": "Verified",
+    "REJECTED": "Verification failed"
   },
   "approvalTitle": "Milestone approval",
   "disputes": {

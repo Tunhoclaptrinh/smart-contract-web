@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import {
+  contract,
   execution,
   executionDown,
   open,
@@ -11,6 +12,7 @@ import {
   openMilestone,
   order,
   page,
+  milestone,
 } from "./paymentTestKit";
 
 /** Every call that could change a payment order: none may happen from a locked control. */
@@ -28,6 +30,110 @@ function watchWrites() {
   );
   return writes;
 }
+
+it("lets the contract owner review evidence and act without access to payment orders", async () => {
+  execution([
+    {
+      ...milestone.pending[0],
+      subject: "CONTRACT_OWNER",
+      key: "APPROVAL:CONTRACT_OWNER",
+    },
+  ]);
+  let request: unknown;
+  let payments = 0;
+  server.use(
+    http.get("*/api/v1/payment-orders", () => {
+      payments++;
+      return ok(page());
+    }),
+    http.get("*/api/v1/milestones/MS0412/evidence", () =>
+      ok([
+        {
+          id: "EV-1",
+          eventType: "DELIVERY",
+          fileName: "Giao hàng.pdf",
+          sha256: "a".repeat(64),
+          submittedAt: "2026-10-10T00:00:00Z",
+          verificationStatus: "UNVERIFIED",
+        },
+      ]),
+    ),
+    http.post(
+      "*/api/v1/milestones/MS0412/approval-info-requests",
+      async ({ request: body }) => {
+        request = await body.json();
+        return ok({ id: "INFO-1" }, { status: 201 });
+      },
+    ),
+  );
+  openMilestone(
+    testUser({
+      permissions: ["contracts:read", "approvals:read", "approvals:vote"],
+    }),
+  );
+  expect(await screen.findByText("Giao hàng.pdf")).toBeVisible();
+  expect(screen.getByRole("link", { name: "Việc cần làm" })).toHaveAttribute(
+    "href",
+    "/tasks",
+  );
+  expect(screen.getByTestId("approve-payment")).toBeEnabled();
+  expect(screen.getByTestId("vote-request-info")).toBeDisabled();
+  await userEvent.type(screen.getByRole("textbox"), "Cần biên bản bổ sung");
+  await userEvent.click(screen.getByTestId("vote-request-info"));
+  await waitFor(() =>
+    expect(request).toEqual({ note: "Cần biên bản bổ sung" }),
+  );
+  expect(payments).toBe(0);
+  expect(screen.queryByTestId("create-payment-order")).not.toBeInTheDocument();
+});
+
+it("shows the amounts from the owner's dry-run approval before any vote is submitted", async () => {
+  execution();
+  const writes = watchWrites();
+  server.use(
+    http.get("*/api/v1/executions/CT0103", () =>
+      ok({
+        contract: { ...contract, binding: { sealedAt: "2026-10-01" } },
+        milestones: [
+          {
+            ...milestone,
+            pending: [
+              {
+                key: "APPROVAL:CONTRACT_OWNER",
+                kind: "APPROVAL",
+                state: "BLOCKING",
+                side: "BUYER",
+                subject: "CONTRACT_OWNER",
+              },
+            ],
+          },
+        ],
+      }),
+    ),
+    http.get("*/api/v1/milestones/MS0412/approval-preview", () =>
+      ok({
+        decision: "PENALTY",
+        reasonCode: "LATE_PENALTY",
+        persisted: false,
+        amounts: {
+          plannedVnd: "10000000",
+          penaltyVnd: "500000",
+          payableVnd: "9500000",
+        },
+      }),
+    ),
+  );
+  openMilestone(
+    testUser({
+      role: "CONTRACT_OWNER",
+      permissions: ["contracts:read", "approvals:read", "approvals:vote"],
+    }),
+  );
+  expect(await screen.findByText("Xem trước nếu bạn phê duyệt")).toBeVisible();
+  expect(screen.getByLabelText(/^500\.000/)).toBeInTheDocument();
+  expect(screen.getByLabelText(/9\.500\.000/)).toBeInTheDocument();
+  expect(writes).toEqual([]);
+});
 
 describe("payment approval: the list of orders", () => {
   it("shows each order with its amount in full VND and a link to the order by its own id", async () => {
@@ -231,25 +337,38 @@ describe("payment approval: the journey and the blocks of the old screen", () =>
   });
 
   it.each([
-    ["execution answers", () => execution()],
-    ["execution is down", () => executionDown()],
-  ])("keeps every block of the screen when %s", async (_name, setup) => {
-    setup();
-    server.use(http.get("*/api/v1/payment-orders", () => ok(page())));
-    openMilestone();
-    expect(await screen.findByTestId("vote-locked")).toBeInTheDocument();
-    expect(screen.getByTestId("create-payment-order")).toBeInTheDocument();
-    expect(screen.getByTestId("create-locked")).toBeInTheDocument();
-    for (const id of ["vote-reject", "vote-request-info", "approve-payment"])
-      expect(screen.getByTestId(id)).toBeDisabled();
-    for (const text of [
-      /Kết quả nếu bạn phê duyệt/,
+    [
+      "execution answers",
+      execution,
+      /Chưa có thông tin tệp chứng từ được lưu/,
+      /Phê duyệt tài chính/,
+    ],
+    [
+      "execution is down",
+      executionDown,
       /Danh sách bằng chứng của mốc chưa có API/,
       /Tiến độ phê duyệt theo vai trò chưa có API/,
-      /Lập lệnh chi/,
-    ])
-      expect(screen.getAllByText(text).length).toBeGreaterThan(0);
-  });
+    ],
+  ])(
+    "keeps every block of the screen when %s",
+    async (_name, setup, evidenceText, progressText) => {
+      setup();
+      server.use(http.get("*/api/v1/payment-orders", () => ok(page())));
+      openMilestone();
+      expect(await screen.findByTestId("vote-locked")).toBeInTheDocument();
+      expect(screen.getByTestId("create-payment-order")).toBeInTheDocument();
+      expect(screen.getByTestId("create-locked")).toBeInTheDocument();
+      for (const id of ["vote-reject", "vote-request-info", "approve-payment"])
+        expect(screen.getByTestId(id)).toBeDisabled();
+      for (const text of [
+        /Kết quả nếu bạn phê duyệt/,
+        evidenceText,
+        progressText,
+        /Lập lệnh chi/,
+      ])
+        expect(screen.getAllByText(text).length).toBeGreaterThan(0);
+    },
+  );
 
   it("shows the journey without data, not nothing, when execution is down", async () => {
     executionDown();

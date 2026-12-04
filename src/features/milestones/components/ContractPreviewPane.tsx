@@ -3,7 +3,6 @@ import {
   tv4WorkflowDemo,
 } from "../lib/dependencyFixtures";
 import { MockContractPreview } from "./MockContractPreview";
-import { capabilities } from "../legacyApi";
 import { UnavailablePanel } from "./UnavailablePanel";
 import { useRef } from "react";
 import styles from "./ContractPreviewPane.module.css";
@@ -15,7 +14,12 @@ import { downloadBlob } from "@scw/ui";
 import type { SignMethod, SignStepStatus, Side } from "@scw/contracts";
 import { platform } from "@/shared/api/platform";
 import { useCurrentUser } from "@/shared/auth/session";
+import { usePermission } from "@/shared/auth/Can";
 import { formatDateTime } from "@/shared/lib/format";
+import { downloadDocumentContent } from "@/features/signing/api";
+import { openSigningPdf } from "@/features/signing/lib/pdf";
+import { PdfPageImage as SigningPdfPage } from "@/features/signing/components/PdfPageImage";
+import { signedContractDocumentQuery } from "../api";
 import { PendingSignatureSlot, SignedMark } from "./DemoSignatureMarks";
 import { PdfPageImage } from "./PdfPageImage";
 
@@ -43,6 +47,23 @@ interface ContractView {
 
 const percent = (value: number, of: number) => `${(value / of) * 100}%`;
 
+async function pdfPages(id: string, signal: AbortSignal) {
+  const pdf = await openSigningPdf(id, signal);
+  try {
+    return await Promise.all(
+      Array.from({ length: pdf.numPages }, async (_, index) => {
+        const pageNo = index + 1;
+        const { width, height } = (await pdf.getPage(pageNo)).getViewport({
+          scale: 1,
+        });
+        return { pageNo, width, height };
+      }),
+    );
+  } finally {
+    await pdf.loadingTask.destroy();
+  }
+}
+
 /**
  * The contract document beside an action: every page as an image, with demo signatures and seals
  * drawn over the signing areas by signing state. When it is the signed-in user's turn, their own box
@@ -52,26 +73,81 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
   const { t } = useTranslation("common");
   const { t: ts } = useTranslation("signing");
   const user = useCurrentUser();
-  const filesEnabled = capabilities.contractFiles || tv4DependencyFixtures;
+  const canRead = usePermission("documents:read");
+  const canDownload = usePermission("documents:download");
   const pagesRef = useRef<HTMLDivElement>(null);
   const view = useQuery({
     queryKey: ["contract-view", user.id, contractId],
-    enabled: filesEnabled,
+    enabled: tv4DependencyFixtures,
     queryFn: () =>
       platform.get<ContractView>(
         `/contract-files/${encodeURIComponent(contractId)}/view`,
       ),
   });
+  const signed = useQuery({
+    ...signedContractDocumentQuery(contractId, user.id),
+    enabled: canRead && canDownload && !tv4DependencyFixtures,
+  });
+  const documentId =
+    signed.data?.document.kind === "PDF" ? signed.data.document.id : undefined;
+  const pages = useQuery({
+    queryKey: ["execution-contract-pdf", user.id, documentId],
+    enabled: !!documentId,
+    queryFn: ({ signal }) => pdfPages(documentId!, signal),
+  });
   const download = useMutation({
     mutationFn: async (document: ContractView["document"]) =>
       downloadBlob(
-        await platform.download(
-          `/contract-files/${encodeURIComponent(contractId)}/${encodeURIComponent(document.id)}/download`,
-        ),
+        tv4DependencyFixtures
+          ? await platform.download(
+              `/contract-files/${encodeURIComponent(contractId)}/${encodeURIComponent(document.id)}/download`,
+            )
+          : await downloadDocumentContent(document.id),
         document.name,
       ),
   });
-  const data = view.data;
+  const live = signed.data;
+  const pageSizes = pages.data ?? [];
+  const marks = live?.session.steps.flatMap((step) => {
+    const position = (
+      live.document.signaturePositions ?? live.session.signaturePositions
+    )?.find((item) => item.signerUserId === step.signerUserId);
+    const page = pageSizes.find((item) => item.pageNo === position?.page);
+    if (!position || !page) return [];
+    const parties = live.session.contractSnapshot?.parties;
+    return [
+      {
+        ...step,
+        organizationName:
+          (step.party === "BUYER"
+            ? parties?.buyer?.name
+            : parties?.supplier?.name) ?? step.organizationId,
+        mine: step.signerUserId === user.id,
+        page: position.page,
+        x: position.x * page.width,
+        y: position.y * page.height,
+        w: position.width * page.width,
+        h: position.height * page.height,
+      },
+    ];
+  });
+  const data: ContractView | undefined = tv4DependencyFixtures
+    ? view.data
+    : live
+      ? {
+          document: {
+            ...live.document,
+            simulated: live.session.steps.some(
+              (step) => step.proof?.provider === "LOCAL_ED25519",
+            ),
+          },
+          pages: pageSizes,
+          marks: marks ?? [],
+        }
+      : undefined;
+  const loading = tv4DependencyFixtures
+    ? view.isPending
+    : signed.isLoading || (!!documentId && pages.isPending);
   const signingPage = data?.marks[0]?.page;
   const caption = (mark: ContractView["marks"][number]) =>
     mark.method === "IMAGE"
@@ -83,7 +159,7 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
           at: mark.signedAt ? formatDateTime(mark.signedAt) : "",
         });
 
-  if (!filesEnabled) {
+  if (!tv4DependencyFixtures && !loading && !data && !signed.isError) {
     return tv4WorkflowDemo ? (
       <MockContractPreview contractId={contractId} />
     ) : (
@@ -129,12 +205,16 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
           </Space>
         ) : null}
       </div>
-      {view.isPending ? (
+      {loading ? (
         <Spin tip={t("contractPane.loading")}>
           <div style={{ height: 240 }} />
         </Spin>
       ) : null}
-      {view.isError || download.isError ? (
+      {view.isError ||
+      signed.isError ||
+      pages.isError ||
+      download.isError ||
+      (data && !loading && !data.pages.length) ? (
         <Alert
           type="warning"
           showIcon
@@ -157,11 +237,19 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
                 overflow: "hidden",
               }}
             >
-              <PdfPageImage
-                contractId={contractId}
-                documentId={data.document.id}
-                page={page.pageNo}
-              />
+              {tv4DependencyFixtures ? (
+                <PdfPageImage
+                  contractId={contractId}
+                  documentId={data.document.id}
+                  page={page.pageNo}
+                />
+              ) : (
+                <SigningPdfPage
+                  contractId={contractId}
+                  documentId={data.document.id}
+                  page={page.pageNo}
+                />
+              )}
               {data.marks
                 .filter((mark) => mark.page === page.pageNo)
                 .map((mark) => (

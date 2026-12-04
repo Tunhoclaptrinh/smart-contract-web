@@ -1,10 +1,11 @@
-import { Descriptions, Tag, Typography } from "antd";
+import { Descriptions, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "@/shared/lib/format";
 import { Money } from "@/shared/ui/Money";
 import type { EvidenceRecord } from "../api";
 import styles from "../pages/EvidenceSubmissionPage.module.css";
 import { PdfTile } from "./PdfTile";
+import { EvidenceDocumentLink } from "./EvidenceDocumentLink";
 
 export function EvidenceViewer({ records }: { records: EvidenceRecord[] }) {
   const { t } = useTranslation("execution");
@@ -16,15 +17,18 @@ export function EvidenceViewer({ records }: { records: EvidenceRecord[] }) {
     <div key={record.id} className={`${styles.file} ${styles.fileExtra}`}>
       <PdfTile variant="plain" />
       <div className={styles.fileInfo} style={{ overflowWrap: "anywhere" }}>
-        <strong>{record.fileName}</strong>
+        <EvidenceDocumentLink record={record} />
         <div className={styles.fileMeta}>
           {formatDateTime(record.submittedAt)}
+          {record.signedBy && (
+            <> · {t("evidenceSubmittedBy", { name: record.signedBy })}</>
+          )}
         </div>
-        <Tag>
-          {t(`evidenceStatus.${record.verificationStatus}`, {
-            defaultValue: t("evidenceStatus.UNVERIFIED"),
-          })}
-        </Tag>
+        {record.verificationStatus === "REJECTED" && (
+          <Typography.Text type="danger">
+            {t("evidenceReplace")}
+          </Typography.Text>
+        )}
         <Typography.Paragraph
           copyable={{ text: record.sha256 }}
           className={styles.fileMeta}

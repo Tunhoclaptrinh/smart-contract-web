@@ -1,5 +1,5 @@
 import { formatMoney } from "@/shared/lib/format";
-import type { EvidenceRecord } from "../api";
+import { downloadEvidenceDocument, type EvidenceRecord } from "../api";
 import { capabilities } from "../legacyApi";
 import { useMutation } from "@tanstack/react-query";
 import { DownloadOutlined } from "@ant-design/icons";
@@ -81,19 +81,46 @@ export function EvidenceDocumentLink({
   record?: EvidenceRecord;
 }) {
   const { t } = useTranslation("milestones");
+  const failed = useApiErrorMessage();
+  const download = useMutation({
+    mutationFn: async (value: EvidenceRecord) => {
+      if (value.documentId)
+        downloadBlob(
+          await downloadEvidenceDocument(value.documentId),
+          value.fileName,
+        );
+    },
+    onError: failed,
+  });
   return record ? (
     <Space wrap>
-      <span>{record.fileName}</span>
-      <Tag>
+      {record.documentId ? (
+        <Button
+          type="link"
+          size="small"
+          icon={<DownloadOutlined />}
+          loading={download.isPending}
+          onClick={() => download.mutate(record)}
+          style={{ paddingInline: 0 }}
+        >
+          {record.fileName}
+        </Button>
+      ) : (
+        <span>{record.fileName}</span>
+      )}
+      <Tag
+        color={
+          record.verificationStatus === "VERIFIED"
+            ? "success"
+            : record.verificationStatus === "REJECTED"
+              ? "error"
+              : undefined
+        }
+      >
         {t(`execution:evidenceStatus.${record.verificationStatus}`, {
           defaultValue: t("execution:evidenceStatus.UNVERIFIED"),
         })}
       </Tag>
-      <Tooltip title={t("restore.missing.documents")}>
-        <Button disabled size="small" icon={<DownloadOutlined />}>
-          {t("restore.download")}
-        </Button>
-      </Tooltip>
     </Space>
   ) : event && capabilities.contractFiles ? (
     <EvidenceDocumentLinkAvailable event={event} />

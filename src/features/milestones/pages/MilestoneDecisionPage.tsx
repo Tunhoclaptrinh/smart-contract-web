@@ -227,10 +227,14 @@ function MilestoneDecisionPage() {
                 featureKey="decisionPending"
               />
             )}
-            {showDemo && milestone && !capabilities.acceptance ? (
+            {showDemo && milestone && !reference.contract?.binding ? (
               <MockAcceptancePanel milestone={milestone} closed={closed} />
             ) : (
-              <AcceptancePanel />
+              <AcceptancePanel
+                milestoneId={
+                  reference.contract?.binding ? milestone?.id : undefined
+                }
+              />
             )}
             {mockDecision && milestone ? (
               <MockDecisionPanels milestone={milestone} closed={closed} />

@@ -788,6 +788,7 @@
     "unavailableShort": "Chưa có dữ liệu",
     "currency": "VND",
     "paymentUnavailable": "Đơn vị: VND. Chưa có số liệu quyết định và thanh toán.",
+    "paymentCalculated": "Đơn vị: VND. Số liệu tính theo kết quả chấm mới nhất.",
     "nameUnavailable": "Chưa có tên người dùng",
     "download": "Tải tài liệu",
     "eventId": "Mã sự kiện",
@@ -823,14 +824,21 @@
     "conflict": "Dữ liệu đã thay đổi hoặc trạng thái không còn cho phép. Hãy tải lại và kiểm tra trước khi thử tiếp."
   },
   "payment": {
+    "preview": {
+      "title": "Xem trước nếu bạn phê duyệt",
+      "hypothetical": "Kết quả chạy thử với phiếu phê duyệt của bạn.",
+      "result": "Kết quả tính hiện tại là {{decision}}.",
+      "loading": "Đang tính tiền theo điều kiện hợp đồng.",
+      "unavailable": "Chưa có kết quả tính tiền cho mốc này."
+    },
     "unsupported": "Chưa hỗ trợ",
     "notConnected": {
-      "title": "Chưa nối execution và decision",
-      "body": "Lệnh chi cần xác nhận mốc từ execution và quyết định từ decision. Hai dịch vụ này chưa nối nên backend trả 503; không có lệnh chi nào được tạo."
+      "title": "Chưa nối bước xác nhận lệnh chi",
+      "body": "Lệnh chi cần bước giữ mốc và xác nhận kết quả chấm trước khi lưu."
     },
     "figures": {
       "noData": "Chưa có dữ liệu",
-      "noPenalty": "Phạt do decision tính; API chưa trả",
+      "noPenalty": "Xem khoản phạt trong quyết định của mốc",
       "noPayable": "Chưa có lệnh chi"
     },
     "explain": {
