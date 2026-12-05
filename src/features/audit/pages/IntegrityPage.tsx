@@ -16,9 +16,25 @@ import { withPermission, usePermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { PageState } from "@/shared/ui/PageState";
 import { AnchorPanel } from "../components/AnchorPanel";
-import { auditApi } from "../api";
+import { auditApi, type Chain } from "../api";
 import { CodeValue } from "../audit-ui";
 import styles from "../Audit.module.css";
+
+function signaturePending(chain: Chain) {
+  return (
+    !chain.ok &&
+    chain.attestation === "UNAVAILABLE" &&
+    chain.anchor === "MATCH" &&
+    !chain.firstBroken
+  );
+}
+
+const signatureColors = {
+  VERIFIED: "success",
+  INVALID: "error",
+  UNAVAILABLE: "warning",
+  UNSIGNED: "default",
+} as const;
 
 function IntegrityPage() {
   const { t } = useTranslation("audit");
@@ -28,7 +44,8 @@ function IntegrityPage() {
     queryFn: auditApi.verify,
   });
   const chains = report.data?.chains ?? [];
-  const broken = chains.filter((chain) => !chain.ok).length;
+  const pending = chains.filter(signaturePending).length;
+  const broken = chains.filter((chain) => !chain.ok).length - pending;
   const valid = chains.filter((chain) => chain.ok && chain.sealed > 0).length;
   return (
     <AppPage
@@ -64,9 +81,14 @@ function IntegrityPage() {
               <Tag color={broken ? "error" : undefined}>
                 {t("tv6.workspace.brokenCount", { count: broken })}
               </Tag>
+              {pending > 0 && (
+                <Tag color="warning">
+                  {t("integrity.attestation.pendingCount", { count: pending })}
+                </Tag>
+              )}
               <Tag>
                 {t("tv6.workspace.emptyCount", {
-                  count: chains.length - valid - broken,
+                  count: chains.length - valid - broken - pending,
                 })}
               </Tag>
             </div>
@@ -87,19 +109,23 @@ function IntegrityPage() {
                           children: (
                             <Tag
                               color={
-                                !chain.ok
-                                  ? "error"
-                                  : chain.sealed > 0
-                                    ? "success"
-                                    : undefined
+                                signaturePending(chain)
+                                  ? "warning"
+                                  : !chain.ok
+                                    ? "error"
+                                    : chain.sealed > 0
+                                      ? "success"
+                                      : undefined
                               }
                             >
                               {t(
-                                !chain.ok
-                                  ? "tv6.broken"
-                                  : chain.sealed > 0
-                                    ? "tv6.valid"
-                                    : "tv6.unknown",
+                                signaturePending(chain)
+                                  ? "integrity.attestation.pending"
+                                  : !chain.ok
+                                    ? "tv6.broken"
+                                    : chain.sealed > 0
+                                      ? "tv6.valid"
+                                      : "tv6.unknown",
                               )}
                             </Tag>
                           ),
@@ -120,6 +146,17 @@ function IntegrityPage() {
                           children: chain.anchor
                             ? t("tv6.anchorStatus." + chain.anchor)
                             : "?",
+                        },
+                        {
+                          key: "attestation",
+                          label: t("integrity.attestation.title"),
+                          children: chain.attestation ? (
+                            <Tag color={signatureColors[chain.attestation]}>
+                              {t("integrity.attestation." + chain.attestation)}
+                            </Tag>
+                          ) : (
+                            t("integrity.attestation.none")
+                          ),
                         },
                         ...(chain.firstBroken
                           ? [

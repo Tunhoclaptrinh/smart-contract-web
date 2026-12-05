@@ -47,6 +47,7 @@ export interface Chain {
   head: { seq: number; hash: string } | null;
   firstBroken: { seq: number; problem: string } | null;
   anchor: string | null;
+  attestation?: "VERIFIED" | "INVALID" | "UNAVAILABLE" | "UNSIGNED" | null;
 }
 
 export interface Anchor {

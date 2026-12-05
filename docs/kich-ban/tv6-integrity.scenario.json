@@ -11,7 +11,7 @@
       "waitFor": "css=[data-testid=integrity-chains]"
     },
     {
-      "expectText": "Mốc neo đã ghi"
+      "expectText": "Đã xác minh chữ ký"
     },
     {
       "screenshot": "danh-sach-chuoi"
