@@ -358,6 +358,37 @@ function apiStub(urlPath, user) {
         deadLetters: user.permissions.includes("dlq:manage") ? 1 : null,
       },
     };
+  if (path === "/exceptions")
+    return {
+      success: true,
+      data: {
+        items: [
+          {
+            contract: { ...EXECUTION, origin: "SEED" },
+            milestone: { ...MILESTONE, status: "ON_HOLD" },
+            state: "OPEN",
+            reasonCode: "UNAUTHORIZED_EVENT",
+            candidates: [
+              {
+                id: "long-exception-event-fixture-1",
+                eventType: "DELIVERY",
+                documentId: "BIEN-BAN-GIAO-HANG-000001",
+              },
+            ],
+            requests: [],
+            canPropose: true,
+            canDecide: false,
+            evaluation: null,
+          },
+        ],
+        total: 1,
+        scopeTotal: 1,
+        page: 1,
+        limit: 20,
+        totalPages: 1,
+        facets: { state: [{ value: "OPEN", count: 1 }] },
+      },
+    };
   if (path === "/audit-entries") {
     return {
       success: true,
@@ -649,7 +680,7 @@ try {
       path: "/exceptions",
       file: "exceptions-390.png",
       auth: true,
-      ready: '[data-testid="exceptions-unavailable"]',
+      ready: '[data-testid="exception-queue"]',
     },
     {
       path: "/guide",

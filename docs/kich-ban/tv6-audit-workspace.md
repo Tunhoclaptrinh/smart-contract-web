@@ -7,7 +7,7 @@ Dùng web local và gateway Docker với dữ liệu demo. Tài khoản kiểm t
 3. Mở `/integrity`. Kiểm số chuỗi hợp lệ, sai lệch và chưa có bản ghi. Mở **Đầu chuỗi và mã băm** để thấy số thứ tự và mã băm. Kiểm tra lại và xác nhận hiển thị theo kết quả mới.
 4. Mở `/audit/notifications`. Kiểm thời gian và trạng thái đọc. Khi mã đối tượng dài, rê chuột hoặc focus để xem nội dung đầy đủ.
 5. Đăng nhập quản trị hệ thống và mở `/audit/dlq`. Nếu có tin lỗi, kiểm sao chép ID đầy đủ. Chỉ tin đủ điều kiện mới có thể phát lại.
-6. Đăng nhập chủ hợp đồng và mở `/exceptions`. Mong đợi thấy lý do bảng tổng hợp chưa có dữ liệu và đường dẫn đến danh sách thực hiện hợp đồng. Từ chi tiết mốc có thể mở hồ sơ ngoại lệ hiện có.
+6. Đăng nhập chủ hợp đồng và mở `/exceptions`. Trên stack có API tổng hợp, xem dữ liệu và mở chi tiết theo [kịch bản Ngoại lệ](tv6-exceptions.md). Nếu stack chưa có endpoint mới, màn báo chưa có danh sách và dẫn tới danh sách thực hiện hợp đồng.
 7. Đăng nhập nhà cung cấp và mở trực tiếp `/integrity` và `/exceptions`. Mong đợi bị chặn quyền trước khi hiển thị dữ liệu.
 8. Kiểm tra 1280 px và 390 px. Thứ tự đọc là số liệu, hoạt động gần đây rồi thao tác. Màn hình di động xếp một cột và không cuộn ngang. Trạng thái chuỗi, nguồn và thời gian vẫn đọc được khi đóng chi tiết.
 
