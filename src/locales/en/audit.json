@@ -168,6 +168,17 @@
     "noApiData": "No data available to display"
   },
   "integrity": {
+    "attestation": {
+      "title": "Anchor signature",
+      "VERIFIED": "Signature verified",
+      "INVALID": "Invalid signature or anchor data",
+      "UNAVAILABLE": "Verification key temporarily unavailable",
+      "UNSIGNED": "Unsigned internal anchor",
+      "none": "No signature result",
+      "pending": "Signature check pending",
+      "pendingCount_one": "{{count}} chain awaiting signature check",
+      "pendingCount_other": "{{count}} chains awaiting signature check"
+    },
     "title": "Integrity check",
     "rerun": "Check again",
     "ok": "Intact",

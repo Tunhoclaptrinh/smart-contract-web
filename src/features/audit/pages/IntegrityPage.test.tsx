@@ -53,6 +53,9 @@ describe("integrity dashboard", () => {
     });
 
     expect(await screen.findByText("identity")).toBeInTheDocument();
+    expect(
+      screen.getByText(i18next.t("audit:integrity.attestation.none")),
+    ).toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
     expect(
       screen.queryByText("hash-fixture-chain-head"),
@@ -72,6 +75,60 @@ describe("integrity dashboard", () => {
     fireEvent.click(screen.getByTestId("integrity-rerun"));
     await waitFor(() => expect(checks).toBe(2));
   });
+
+  it.each([
+    ["VERIFIED", true, "tv6.valid"],
+    ["UNSIGNED", true, "tv6.valid"],
+    ["INVALID", false, "tv6.broken"],
+    ["UNAVAILABLE", false, "integrity.attestation.pending"],
+  ] as const)(
+    "shows %s for the anchor signature",
+    async (attestation, chainOk, stateKey) => {
+      server.use(
+        http.get("*/api/v1/audit/verify", () =>
+          ok({
+            chains: [
+              {
+                source: "audit",
+                ok: chainOk,
+                sealed: 1,
+                unsealed: 0,
+                firstBroken: null,
+                head: { seq: 1, hash: "hash-fixture-chain-head" },
+                anchor: "MATCH",
+                attestation,
+              },
+            ],
+          }),
+        ),
+      );
+      renderWithApp(<IntegrityPage />, {
+        user: testUser({
+          role: "AUDITOR",
+          permissions: ["audit-entries:verify"],
+        }),
+      });
+
+      expect(
+        await screen.findByText(
+          i18next.t(`audit:integrity.attestation.${attestation}`),
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(i18next.t(`audit:${stateKey}`)),
+      ).toBeInTheDocument();
+      if (attestation === "UNAVAILABLE") {
+        expect(
+          screen.getByText(
+            i18next.t("audit:tv6.workspace.brokenCount", { count: 0 }),
+          ),
+        ).toBeInTheDocument();
+        expect(
+          screen.queryByText(i18next.t("audit:integrity.broken")),
+        ).not.toBeInTheDocument();
+      }
+    },
+  );
 
   it("blocks users without verification permission", () => {
     renderWithApp(<IntegrityPage />);

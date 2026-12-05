@@ -442,6 +442,7 @@ function apiStub(urlPath, user) {
             head: { seq: 4, hash: "a".repeat(64) },
             firstBroken: null,
             anchor: "MATCH",
+            attestation: "VERIFIED",
           },
         ],
       },

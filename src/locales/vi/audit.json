@@ -168,6 +168,17 @@
     "noApiData": "Chưa có dữ liệu để hiển thị"
   },
   "integrity": {
+    "attestation": {
+      "title": "Chữ ký neo",
+      "VERIFIED": "Đã xác minh chữ ký",
+      "INVALID": "Chữ ký hoặc dữ liệu neo sai",
+      "UNAVAILABLE": "Tạm thời không tra được khóa",
+      "UNSIGNED": "Neo nội bộ chưa ký",
+      "none": "Chưa có kết quả chữ ký",
+      "pending": "Chờ kiểm chữ ký",
+      "pendingCount_one": "{{count}} chuỗi chờ kiểm chữ ký",
+      "pendingCount_other": "{{count}} chuỗi chờ kiểm chữ ký"
+    },
     "title": "Kiểm tra toàn vẹn",
     "rerun": "Kiểm tra lại",
     "ok": "Toàn vẹn",
