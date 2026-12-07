@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Checkbox, Modal, Tag, Tooltip, Input } from "antd";
+import { Alert, Button, Modal, Tag, Tooltip, Input } from "antd";
 import { ContractSigningDeviceDock } from "../device/ContractSigningDeviceDock";
 import { SigningError } from "../components/SigningError";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,6 @@ import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
 import { PageState } from "@/shared/ui/PageState";
 import {
-  approveStepChallenge,
   createSigningSession,
   errorCodeOf,
   getSigningOverview,
@@ -110,38 +109,49 @@ function MethodSelection({
   );
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
-  const [remoteRequest, setRemoteRequest] = useState<SigningRequest | null>(
-    null,
-  );
+  const [createdSessionId, setCreatedSessionId] = useState<string>();
+  const [deviceOpen, setDeviceOpen] = useState(false);
   const completed = useRef(false);
+  const sessionId = overview.sessionId ?? createdSessionId;
+  const turnIsOpen =
+    step?.status === "CURRENT" &&
+    overview.myStepNo === stepNo &&
+    overview.currentStepNo === stepNo &&
+    overview.sessionStatus === "IN_PROGRESS";
 
   const pollRequest = useQuery({
-    queryKey: signingKeys.request(contractId, stepNo),
-    queryFn: () => getSigningRequest(contractId, stepNo),
-    enabled: Boolean(overview.sessionId) && remoteRequest?.status === "PENDING",
+    queryKey: [...signingKeys.request(sessionId ?? "", stepNo), userId],
+    queryFn: () => getSigningRequest(sessionId!, stepNo),
+    enabled: Boolean(sessionId) && turnIsOpen,
     refetchInterval: (query) =>
       query.state.data?.status === "PENDING" ? 3000 : false,
   });
 
-  const current = pollRequest.data ?? remoteRequest;
+  const current = pollRequest.data;
   const waiting = current?.status === "PENDING" && Boolean(current.remote);
+  const sequencePath = `/contracts/${encodeURIComponent(contractId)}/signing`;
+  const verificationPath = `/verify/${encodeURIComponent(contractId)}`;
+  const nextPath = overview.steps.some(
+    (candidate) => candidate.stepNo > stepNo && candidate.status !== "SIGNED",
+  )
+    ? sequencePath
+    : verificationPath;
 
   useEffect(() => {
     if (current?.status !== "COMPLETED" || completed.current) return;
     completed.current = true;
-    void navigate(`/verify/${encodeURIComponent(contractId)}`);
+    void navigate(nextPath);
     void queryClient.invalidateQueries({
       queryKey: ["pending-task-count", userId],
     });
     void queryClient.invalidateQueries({ queryKey: ["signing"] });
-  }, [current?.status, contractId, navigate, queryClient, userId]);
+  }, [current?.status, nextPath, navigate, queryClient, userId]);
 
-  const [deviceApproval, setDeviceApproval] = useState(false);
   const operationKeys = useRef(new Map<string, string>());
   const sign = useMutation({
     mutationFn: async () => {
-      const sessionId =
-        overview.sessionId ??
+      const targetSessionId =
+        sessionId ??
         (
           await createSigningSession({
             contractId,
@@ -150,11 +160,10 @@ function MethodSelection({
           })
         ).id;
       const identity = JSON.stringify([
-        sessionId,
+        targetSessionId,
         stepNo,
         selected,
         overview.documentSha256,
-        deviceApproval,
       ]);
       let operationKey = operationKeys.current.get(identity);
       if (!operationKey) {
@@ -162,11 +171,11 @@ function MethodSelection({
         operationKeys.current.set(identity, operationKey);
       }
       const result = await signSigningStep({
-        sessionId,
+        sessionId: targetSessionId,
         stepNo,
         method: selected,
         documentSha256: overview.documentSha256,
-        deviceApproval,
+        deviceApproval: selected !== "IMAGE",
         operationKey,
       });
       if (result.status === "SIGNED") {
@@ -191,10 +200,13 @@ function MethodSelection({
         hash: overview.documentSha256 ?? null,
         failure: null,
       };
-      return { kind: "PENDING_PROVIDER" as const, request: nextRequest };
+      return {
+        kind: "PENDING_PROVIDER" as const,
+        sessionId: targetSessionId,
+        request: nextRequest,
+      };
     },
     onSuccess: (outcome) => {
-      void queryClient.invalidateQueries({ queryKey: ["signing"] });
       if (outcome.kind === "SIGNED") {
         completed.current = true;
         void queryClient.invalidateQueries({
@@ -206,17 +218,12 @@ function MethodSelection({
             : `/verify/${encodeURIComponent(contractId)}`,
         );
       } else {
-        setRemoteRequest(outcome.request);
+        setCreatedSessionId(outcome.sessionId);
+        queryClient.setQueryData(
+          [...signingKeys.request(outcome.sessionId, stepNo), userId],
+          outcome.request,
+        );
       }
-    },
-  });
-
-  const approveChallenge = useMutation({
-    mutationFn: async (code: string) => {
-      if (!overview.sessionId) return;
-      await approveStepChallenge(overview.sessionId, stepNo, code);
-    },
-    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["signing"] });
     },
   });
@@ -233,18 +240,19 @@ function MethodSelection({
     },
   });
 
-  const sequencePath = `/contracts/${encodeURIComponent(contractId)}/signing`;
   if (!step) return <Navigate to={sequencePath} replace />;
   if (step.status === "SIGNED" && overview.myStepNo === stepNo) {
     return (
-      <Navigate to={`/verify/${encodeURIComponent(contractId)}`} replace />
+      <Navigate
+        to={
+          waiting || current?.status === "COMPLETED"
+            ? nextPath
+            : verificationPath
+        }
+        replace
+      />
     );
   }
-  const turnIsOpen =
-    step.status === "CURRENT" &&
-    overview.myStepNo === stepNo &&
-    overview.currentStepNo === stepNo &&
-    overview.sessionStatus === "IN_PROGRESS";
   if (!turnIsOpen && !completed.current && current?.status !== "COMPLETED") {
     return <Navigate to={sequencePath} replace />;
   }
@@ -280,19 +288,12 @@ function MethodSelection({
         </Tooltip>
       </div>
 
-      <SigningError error={pollRequest.error ?? approveChallenge.error} />
+      <SigningError error={pollRequest.error} />
       <div className={styles.layout}>
         {waiting && current ? (
           <RemoteWaiting
             request={current}
-            resending={sign.isPending}
-            approving={approveChallenge.isPending}
-            onResend={() => {
-              operationKeys.current.clear();
-              setSelected(current.method);
-              sign.mutate();
-            }}
-            onApproveCode={(code) => approveChallenge.mutate(code)}
+            onOpenDevice={() => setDeviceOpen(true)}
           />
         ) : (
           <section className={cx(shared.card, styles.methods)}>
@@ -340,12 +341,6 @@ function MethodSelection({
               </p>
             ) : null}
             <SignaturePlacementPreview config={overview} stepNo={step.stepNo} />
-            <Checkbox
-              checked={deviceApproval}
-              onChange={(event) => setDeviceApproval(event.target.checked)}
-            >
-              {t("btl.deviceApproval")}
-            </Checkbox>
             <SigningSubject overview={overview} />
             <div className={styles.footer}>
               {stepNo >= 2 && overview.sessionId ? (
@@ -367,10 +362,15 @@ function MethodSelection({
                 disabled={
                   selected === "IMAGE" && overview.digitalSignatureRequired
                 }
-                onClick={() => sign.mutate()}
+                onClick={() => {
+                  if (current && current.status !== "PENDING")
+                    operationKeys.current.clear();
+                  setDeviceOpen(false);
+                  sign.mutate();
+                }}
                 data-testid="sign-now"
               >
-                {t("lite.signNow")}
+                {t(selected === "IMAGE" ? "lite.signNow" : "remote.send")}
               </Button>
             </div>
           </section>
@@ -400,11 +400,13 @@ function MethodSelection({
           data-testid="signing-reject-reason"
         />
       </Modal>
-      {overview.sessionId ? (
+      {sessionId ? (
         <ContractSigningDeviceDock
-          sessionId={overview.sessionId}
+          sessionId={sessionId}
           stepNo={stepNo}
-          pending={waiting && deviceApproval}
+          pending={waiting}
+          open={deviceOpen}
+          onOpenChange={setDeviceOpen}
         />
       ) : null}
     </ContractSideLayout>

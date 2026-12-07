@@ -10,7 +10,7 @@ import { fold, MAX_PAGE_SIZE } from "@scw/contracts";
 import { DataTable, DetailModal, PageContainer } from "@scw/ui";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { withPermission } from "@/shared/auth/Can";
+import { usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
 import { formatDate } from "@/shared/lib/format";
@@ -22,6 +22,7 @@ import {
   executionPath,
   listTasks,
   milestoneActionPath,
+  milestoneApprovalPath,
   milestoneDecisionPath,
   type ExecutionTask,
 } from "../api";
@@ -42,15 +43,21 @@ async function loadTasks(signal: AbortSignal) {
   return [...tasks.values()];
 }
 
-function taskPath(task: ExecutionTask) {
+function taskPath(task: ExecutionTask, mayReadApprovals: boolean) {
+  if (task.kind === "REVIEW_AMENDMENT")
+    return `${executionPath(task.contractId)}?tab=amendments`;
+  if (task.kind === "REVIEW_LIQUIDATION" || task.kind === "LIQUIDATE_CONTRACT")
+    return `${executionPath(task.contractId)}?tab=liquidation`;
   if (task.kind === "DECIDE_EXCEPTION")
     return `${milestoneDecisionPath(task.contractId, task.sequence)}#exceptions`;
   if (task.kind === "RESOLVE_DISPUTE")
     return disputePath(task.contractId, task.sequence);
   if (task.kind === "TRANSFER_PAYMENT")
-    return `/approvals/${encodeURIComponent(task.contractId)}/${task.sequence}`;
+    return milestoneApprovalPath(task.contractId, task.sequence);
   if (task.kind === "APPROVE_PAYMENT")
-    return `${milestoneActionPath(task.milestoneId)}#approval`;
+    return mayReadApprovals
+      ? milestoneApprovalPath(task.contractId, task.sequence)
+      : `${milestoneActionPath(task.milestoneId)}#approval`;
   if (task.kind === "FOLLOW_UP" || task.kind === "REVIEW_EXCEPTION")
     return executionPath(task.contractId);
   return milestoneActionPath(task.milestoneId);
@@ -59,6 +66,7 @@ function taskPath(task: ExecutionTask) {
 function TaskInboxPage() {
   const { t } = useTranslation(["execution", "milestones", "domain"]);
   const navigate = useNavigate();
+  const mayReadApprovals = usePermission("approvals:read");
   const { id: userId } = useCurrentUser();
   const result = useQuery({
     queryKey: ["execution-tasks", userId],
@@ -174,7 +182,7 @@ function TaskInboxPage() {
                     {row.contractTitle}
                   </Link>
                   <div className={styles.secondary}>
-                    <Link to={taskPath(row)}>
+                    <Link to={taskPath(row, mayReadApprovals)}>
                       {t("domain:milestoneNo", { no: row.sequence })}
                     </Link>
                   </div>
@@ -195,7 +203,7 @@ function TaskInboxPage() {
               primary={{
                 label: kind(row),
                 icon: <ArrowRightOutlined />,
-                onClick: () => navigate(taskPath(row)),
+                onClick: () => navigate(taskPath(row, mayReadApprovals)),
               }}
               menu={[
                 {

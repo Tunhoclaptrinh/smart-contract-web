@@ -34,6 +34,23 @@ for (const [mode, Page, path, route] of [
       http.get("*/api/v1/executions/c-live", () =>
         ok({ contract, milestones: [milestone] }),
       ),
+      http.get("*/api/v1/milestones/m-live/acceptance-requests", () =>
+        ok({
+          canRequest: false,
+          canDecline: false,
+          requests: [
+            {
+              id: "acceptance-1",
+              state: "OPEN",
+              eventTypes: ["ACCEPTANCE"],
+              note: "Biên bản đã sẵn sàng",
+              requestedAt: "2026-10-05T01:00:00Z",
+              respondBy: "2026-10-10",
+              requestedBy: { id: "supplier", name: "Nhà cung cấp" },
+            },
+          ],
+        }),
+      ),
     );
   describe(`restored ${mode} workflow`, () => {
     it("requires matrix permission before making a request", () => {
@@ -51,10 +68,13 @@ for (const [mode, Page, path, route] of [
       );
       show();
       expect(await screen.findByTestId("milestone-journey")).toBeVisible();
+      expect(await screen.findByTestId("acceptance-panel")).toHaveTextContent(
+        "Biên bản đã sẵn sàng",
+      );
       expect(
         screen.getAllByText(i18n.t("restore.unavailable", { ns: "milestones" }))
           .length,
-      ).toBeGreaterThanOrEqual(3);
+      ).toBeGreaterThanOrEqual(2);
       expect(obsoleteCalls).toBe(0);
       expect(screen.queryByText("default")).not.toBeInTheDocument();
     });

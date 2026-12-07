@@ -137,15 +137,15 @@
     "title": "Evidence exceptions",
     "tiles": {
       "OPEN": "No proposal yet",
-      "PROPOSED": "Waiting for a second controller",
+      "PROPOSED": "Pending review",
       "DECIDED": "Decided"
     },
     "columns": {
       "milestone": "Milestone",
       "reason": "Why held",
-      "events": "Voidable events",
+      "events": "Voidable evidence",
       "requests": "Proposals",
-      "amount": "Milestone value (million VND)",
+      "amount": "Milestone value",
       "buyer": "Buyer",
       "supplier": "Supplier",
       "contract": "Contract"
@@ -157,11 +157,28 @@
     },
     "none": "None",
     "open": "Open the trace and act",
-    "searchPlaceholder": "Search contract, milestone, buyer or event ID",
-    "unavailable": "Execution does not yet provide an exception listing endpoint.",
+    "searchPlaceholder": "Search contracts, milestones or evidence",
+    "searchLabel": "Search evidence exceptions",
+    "tabCount": "{{label}} ({{formatted}})",
+    "noResults": "No matching milestone exceptions",
+    "previousProposals": "Previous proposals",
+    "unavailable": "The exception queue is not available yet",
+    "perMilestone": "Exception records are available in each contract milestone's details.",
+    "openExecution": "Open contracts in execution",
     "noApiData": "No data available to display"
   },
   "integrity": {
+    "attestation": {
+      "title": "Anchor signature",
+      "VERIFIED": "Signature verified",
+      "INVALID": "Invalid signature or anchor data",
+      "UNAVAILABLE": "Verification key temporarily unavailable",
+      "UNSIGNED": "Unsigned internal anchor",
+      "none": "No signature result",
+      "pending": "Signature check pending",
+      "pendingCount_one": "{{count}} chain awaiting signature check",
+      "pendingCount_other": "{{count}} chains awaiting signature check"
+    },
     "title": "Integrity check",
     "rerun": "Check again",
     "ok": "Intact",
@@ -400,6 +417,25 @@
       "approval_recorded": "Approval recorded"
     },
     "dlqTruncated": "A queue exceeds the 1,000-entry display limit.",
-    "anchorList": "Recorded anchors"
+    "anchorList": "Recorded anchors",
+    "workspace": {
+      "recent": "Recent audit activity",
+      "openJournal": "Open journal",
+      "noRecent": "There are no user or business actions in the latest records.",
+      "actions": "Audit actions",
+      "verifyHint": "Verify hash chains and inspect discrepancies",
+      "dlqHint": "Inspect failed messages and replay eligible ones",
+      "notificationsHint": "Review and manage your notifications",
+      "emitter": "Emitted by {{source}}",
+      "emitterLabel": "Event producer",
+      "resultCount": "{{formatted}} matching records",
+      "chainMetadata": "Chain head and hash",
+      "validCount_one": "{{count}} valid chain",
+      "validCount_other": "{{count}} valid chains",
+      "brokenCount_one": "{{count}} broken chain",
+      "brokenCount_other": "{{count}} broken chains",
+      "emptyCount_one": "{{count}} empty chain",
+      "emptyCount_other": "{{count}} empty chains"
+    }
   }
 }

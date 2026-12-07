@@ -137,15 +137,15 @@
     "title": "Ngoại lệ chứng từ",
     "tiles": {
       "OPEN": "Chưa có đề xuất",
-      "PROPOSED": "Chờ người thứ hai",
+      "PROPOSED": "Chờ xử lý",
       "DECIDED": "Đã quyết định"
     },
     "columns": {
       "milestone": "Mốc",
       "reason": "Lý do giữ",
-      "events": "Event có thể vô hiệu",
+      "events": "Chứng từ có thể vô hiệu",
       "requests": "Đề xuất",
-      "amount": "Giá trị mốc (triệu VND)",
+      "amount": "Giá trị mốc",
       "buyer": "Bên mua",
       "supplier": "Nhà cung cấp",
       "contract": "Hợp đồng"
@@ -157,11 +157,28 @@
     },
     "none": "Chưa có",
     "open": "Mở truy vết và xử lý",
-    "searchPlaceholder": "Tìm theo mã hợp đồng, mã mốc, bên mua, mã sự kiện (không cần dấu)",
-    "unavailable": "Execution chưa cung cấp API đọc danh sách ngoại lệ.",
+    "searchPlaceholder": "Tìm hợp đồng, mốc hoặc chứng từ",
+    "searchLabel": "Tìm ngoại lệ chứng từ",
+    "tabCount": "{{label}} ({{formatted}})",
+    "noResults": "Chưa có mốc ngoại lệ phù hợp",
+    "previousProposals": "Đề xuất trước đó",
+    "unavailable": "Chưa có danh sách ngoại lệ tổng hợp",
+    "perMilestone": "Hồ sơ ngoại lệ đang có trong chi tiết từng mốc thực hiện hợp đồng.",
+    "openExecution": "Mở danh sách hợp đồng đang thực hiện",
     "noApiData": "Chưa có dữ liệu để hiển thị"
   },
   "integrity": {
+    "attestation": {
+      "title": "Chữ ký neo",
+      "VERIFIED": "Đã xác minh chữ ký",
+      "INVALID": "Chữ ký hoặc dữ liệu neo sai",
+      "UNAVAILABLE": "Tạm thời không tra được khóa",
+      "UNSIGNED": "Neo nội bộ chưa ký",
+      "none": "Chưa có kết quả chữ ký",
+      "pending": "Chờ kiểm chữ ký",
+      "pendingCount_one": "{{count}} chuỗi chờ kiểm chữ ký",
+      "pendingCount_other": "{{count}} chuỗi chờ kiểm chữ ký"
+    },
     "title": "Kiểm tra toàn vẹn",
     "rerun": "Kiểm tra lại",
     "ok": "Toàn vẹn",
@@ -400,6 +417,25 @@
       "approval_recorded": "Đã ghi nhận phê duyệt"
     },
     "dlqTruncated": "Có hàng đợi vượt giới hạn 1.000 mục hiển thị.",
-    "anchorList": "Mốc neo đã ghi"
+    "anchorList": "Mốc neo đã ghi",
+    "workspace": {
+      "recent": "Nhật ký gần đây",
+      "openJournal": "Xem nhật ký",
+      "noRecent": "Chưa có thao tác nghiệp vụ hoặc đăng nhập trong các bản ghi gần nhất.",
+      "actions": "Thao tác kiểm toán",
+      "verifyHint": "Kiểm tra chuỗi băm và xem sai lệch nếu có",
+      "dlqHint": "Xem thông điệp lỗi và phát lại khi đủ điều kiện",
+      "notificationsHint": "Xem và xử lý thông báo của bạn",
+      "emitter": "Phát bởi {{source}}",
+      "emitterLabel": "Dịch vụ phát sự kiện",
+      "resultCount": "{{formatted}} mục trong bộ lọc",
+      "chainMetadata": "Đầu chuỗi và mã băm",
+      "validCount_one": "{{count}} chuỗi hợp lệ",
+      "validCount_other": "{{count}} chuỗi hợp lệ",
+      "brokenCount_one": "{{count}} chuỗi có sai lệch",
+      "brokenCount_other": "{{count}} chuỗi có sai lệch",
+      "emptyCount_one": "{{count}} chuỗi chưa có bản ghi",
+      "emptyCount_other": "{{count}} chuỗi chưa có bản ghi"
+    }
   }
 }

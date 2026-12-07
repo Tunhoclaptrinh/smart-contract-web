@@ -13,7 +13,9 @@ export interface EvidenceDraft {
 
 const formats = ".pdf,.png,.jpg,.jpeg,.docx,.xlsx";
 export const isEvidenceFile = (file: File) =>
-  file.size > 0 && /\.(pdf|png|jpe?g|docx|xlsx)$/i.test(file.name);
+  file.size > 0 &&
+  file.size <= 20 * 1024 * 1024 &&
+  /\.(pdf|png|jpe?g|docx|xlsx)$/i.test(file.name);
 
 export function EvidenceSlot({
   item,
@@ -39,11 +41,14 @@ export function EvidenceSlot({
   const { t } = useTranslation(["execution", "domain", "milestones"]);
   const [dragging, setDragging] = useState(false);
   const [invalid, setInvalid] = useState(false);
-  const name = t(`domain:eventType.${item.subject}`, {
-    defaultValue: t(`condition.${item.subject}`, {
-      defaultValue: t("condition.unknown"),
-    }),
-  });
+  const name =
+    item.subject === "OTHER"
+      ? t("supportingEvidenceFile")
+      : t(`domain:eventType.${item.subject}`, {
+          defaultValue: t(`condition.${item.subject}`, {
+            defaultValue: t("condition.unknown"),
+          }),
+        });
   const pick = (file?: File) => {
     if (!file || busy) return;
     const valid = isEvidenceFile(file);
@@ -102,7 +107,7 @@ export function EvidenceSlot({
         </div>
       ) : (
         <label
-          className={`${styles.file} ${styles.fileEmpty} ${styles.dropzone} ${dragging ? styles.dropzoneActive : ""}`}
+          className={`${styles.file} ${styles.fileEmpty} ${styles.dropzone} ${styles.slotDropzone} ${dragging ? styles.dropzoneActive : ""}`}
           onDragOver={(event) => {
             event.preventDefault();
             if (!busy) setDragging(true);
@@ -113,6 +118,10 @@ export function EvidenceSlot({
           <PdfTile variant="unsigned" />
           <span className={styles.fileInfo}>
             <strong>{name}</strong>
+            <span className={styles.fileMeta}>
+              {" "}
+              · {t("milestones:submit.file.empty")}
+            </span>
           </span>
           <span className={styles.textButton}>
             {t("milestones:submit.file.choose")}

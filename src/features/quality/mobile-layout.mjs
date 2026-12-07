@@ -20,6 +20,9 @@ const OUT_DIR = resolve(
   ROOT,
   process.env.MOBILE_SCREENSHOT_DIR || "docs/bao-cao/anh-giao-dien",
 );
+const selectedPaths = new Set(
+  process.env.MOBILE_ROUTES?.split(",").filter(Boolean) ?? [],
+);
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -68,7 +71,26 @@ const AUDIT_USER = {
   email: "auditor@scw.vn",
   displayName: "Kiểm toán viên",
   role: "AUDITOR",
-  permissions: ["audit-entries:read", "audit:export"],
+  permissions: [
+    "audit-entries:read",
+    "audit:export",
+    "audit-entries:verify",
+    "anchors:read",
+  ],
+};
+
+const SYSTEM_ADMIN = {
+  ...FIXTURE_USER,
+  id: "u-system-admin",
+  email: "sysadmin@scw.vn",
+  displayName: "Quản trị viên hệ thống",
+  role: "SYSTEM_ADMIN",
+  permissions: ["dlq:manage"],
+};
+const usersByToken = {
+  "mock-auditor": AUDIT_USER,
+  "mock-system-admin": SYSTEM_ADMIN,
+  "mock-token": FIXTURE_USER,
 };
 
 const EXECUTION = {
@@ -328,7 +350,44 @@ function apiStub(urlPath, user) {
   if (path === "/audit/overview")
     return {
       success: true,
-      data: { unreadNotifications: 2, auditEntries: 12, deadLetters: 0 },
+      data: {
+        unreadNotifications: 2,
+        auditEntries: user.permissions.includes("audit-entries:read")
+          ? 12
+          : null,
+        deadLetters: user.permissions.includes("dlq:manage") ? 1 : null,
+      },
+    };
+  if (path === "/exceptions")
+    return {
+      success: true,
+      data: {
+        items: [
+          {
+            contract: { ...EXECUTION, origin: "SEED" },
+            milestone: { ...MILESTONE, status: "ON_HOLD" },
+            state: "OPEN",
+            reasonCode: "UNAUTHORIZED_EVENT",
+            candidates: [
+              {
+                id: "long-exception-event-fixture-1",
+                eventType: "DELIVERY",
+                documentId: "BIEN-BAN-GIAO-HANG-000001",
+              },
+            ],
+            requests: [],
+            canPropose: true,
+            canDecide: false,
+            evaluation: null,
+          },
+        ],
+        total: 1,
+        scopeTotal: 1,
+        page: 1,
+        limit: 20,
+        totalPages: 1,
+        facets: { state: [{ value: "OPEN", count: 1 }] },
+      },
     };
   if (path === "/audit-entries") {
     return {
@@ -338,6 +397,7 @@ function apiStub(urlPath, user) {
           {
             id: "audit-item",
             source: "audit",
+            eventSource: "decision",
             seq: 1,
             action: "decision.made",
             resource: "evaluations",
@@ -382,6 +442,7 @@ function apiStub(urlPath, user) {
             head: { seq: 4, hash: "a".repeat(64) },
             firstBroken: null,
             anchor: "MATCH",
+            attestation: "VERIFIED",
           },
         ],
       },
@@ -418,7 +479,48 @@ function apiStub(urlPath, user) {
   if (path === "/notifications")
     return {
       success: true,
-      data: { items: [], total: 0, page: 1, limit: 20, totalPages: 0 },
+      data: {
+        items:
+          user === AUDIT_USER
+            ? [
+                {
+                  id: "notice-1",
+                  type: "decision.made",
+                  subject: {
+                    resource: "evaluations",
+                    id: "evaluation-with-a-long-trace-reference",
+                  },
+                  createdAt: "2026-12-03T03:00:00Z",
+                  readAt: null,
+                },
+              ]
+            : [],
+        total: user === AUDIT_USER ? 1 : 0,
+        page: 1,
+        limit: 20,
+        totalPages: 1,
+      },
+    };
+  if (path === "/dlq")
+    return {
+      success: true,
+      data: {
+        items: [
+          {
+            id: "dead-1",
+            queue: "execution.contracts",
+            eventType: "contract.activated",
+            eventId: "31c40a19-f2cc-4db0-ab39-7a107c4eae69",
+            attempts: 3,
+            parkedAt: null,
+            replayable: true,
+          },
+        ],
+        total: 1,
+        page: 1,
+        limit: 20,
+        totalPages: 1,
+      },
     };
   if (path === "/workflow/tasks/getTaskInbox")
     return { success: true, data: [] };
@@ -433,9 +535,8 @@ const server = createServer(async (req, res) => {
   if (reqUrl.startsWith("/api/v1")) {
     res.writeHead(200, { "Content-Type": "application/json" });
     const user =
-      req.headers.authorization === "Bearer mock-auditor"
-        ? AUDIT_USER
-        : FIXTURE_USER;
+      usersByToken[req.headers.authorization?.replace("Bearer ", "")] ??
+      FIXTURE_USER;
     res.end(JSON.stringify(apiStub(reqUrl, user)));
     return;
   }
@@ -580,7 +681,7 @@ try {
       path: "/exceptions",
       file: "exceptions-390.png",
       auth: true,
-      ready: '[data-testid="exceptions-unavailable"]',
+      ready: '[data-testid="exception-queue"]',
     },
     {
       path: "/guide",
@@ -631,13 +732,27 @@ try {
       auth: true,
       ready: "[data-testid='payment-instruction']",
     },
-    { path: "/audit/overview", file: "audit-390.png", auth: true },
+    {
+      path: "/audit/overview",
+      file: "audit-390.png",
+      auth: true,
+      auditor: true,
+      ready: "[data-testid='audit-overview-recent']",
+    },
     {
       path: "/audit/entries",
       file: "audit-csv-390.png",
       auth: true,
       auditor: true,
       ready: "[data-testid='audit-csv-download']:enabled",
+    },
+    { path: "/audit/dlq", file: "audit-dlq-390.png", auth: true, admin: true },
+    {
+      path: "/audit/notifications",
+      file: "audit-notifications-390.png",
+      auth: true,
+      auditor: true,
+      ready: "[data-testid='audit-inbox']",
     },
     { path: "/account", file: "account-390.png", auth: true },
   ];
@@ -652,13 +767,23 @@ try {
   });
 
   const report = [];
-  for (const route of routes) {
+  const routesToCheck = selectedPaths.size
+    ? routes.filter(({ path }) => selectedPaths.has(path))
+    : routes;
+  if (!routesToCheck.length)
+    throw new Error("MOBILE_ROUTES did not match a route");
+  for (const route of routesToCheck) {
+    const token = route.auditor
+      ? "mock-auditor"
+      : route.admin
+        ? "mock-system-admin"
+        : "mock-token";
     await cdp("Runtime.evaluate", {
       expression: route.auth
         ? `
           localStorage.setItem("scw.onboarding", "done");
-          localStorage.setItem("scw.session.userId", ${JSON.stringify(route.auditor ? AUDIT_USER.id : FIXTURE_USER.id)});
-          localStorage.setItem("scw.accessToken", ${JSON.stringify(route.auditor ? "mock-auditor" : "mock-token")});
+          localStorage.setItem("scw.session.userId", ${JSON.stringify(usersByToken[token].id)});
+          localStorage.setItem("scw.accessToken", ${JSON.stringify(token)});
         `
         : `
           localStorage.setItem("scw.onboarding", "done");

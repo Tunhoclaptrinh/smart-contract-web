@@ -186,6 +186,10 @@ export interface DeviceChallengeResponse {
     | "EXPIRED";
   code?: string;
   expiresAt?: string;
+  method?: SignMethod;
+  confirmationMode?: "TOKEN_PIN" | "APP_APPROVAL" | "MESSAGE_OTP";
+  transactionId?: string;
+  hash?: string;
 }
 
 export interface VerificationEvidence {

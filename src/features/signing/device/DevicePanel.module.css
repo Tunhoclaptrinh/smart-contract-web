@@ -168,6 +168,16 @@
   color: var(--color-primary-dark);
 }
 
+.code summary {
+  cursor: pointer;
+}
+
+.message {
+  display: grid;
+  justify-items: center;
+  margin-top: 4px;
+}
+
 .facts {
   margin: 0;
   display: grid;

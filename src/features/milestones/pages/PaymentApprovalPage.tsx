@@ -5,8 +5,10 @@ import { Alert, App as AntApp, Button, Input, Modal } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import type { ApprovalSlot } from "@scw/contracts";
-import { Can, withPermission } from "@/shared/auth/Can";
+import type { ApprovalSlot, ApprovalRole } from "@scw/contracts";
+import { Can, usePermission } from "@/shared/auth/Can";
+import { Forbidden } from "@/shared/auth/Forbidden";
+import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
 import { statusRepeatsDecision, statusTone } from "@/shared/lib/domain";
 import { formatDateTime } from "@/shared/lib/format";
@@ -15,7 +17,15 @@ import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
 import { KeyFigures, SideCard, SideSection } from "@/shared/ui/SidePanel";
 import { ToneTag } from "@/shared/ui/ToneTag";
-import type { PendingItem } from "../api";
+import {
+  approveMilestone,
+  getApprovalPreview,
+  listEvidence,
+  refreshWorkflow,
+  rejectMilestone,
+  requestApprovalInfo,
+  type PendingItem,
+} from "../api";
 import { useMilestoneRef } from "../hooks/useMilestoneRef";
 import { ContractSideLayout } from "../components/ContractSideLayout";
 import { JourneyUnavailable } from "../components/JourneyUnavailable";
@@ -26,6 +36,8 @@ import {
   type EvidenceEvent,
 } from "../components/EvidenceDrawer";
 import { PdfTile } from "../components/PdfTile";
+import { EvidenceViewer } from "../components/EvidenceViewer";
+import { GuideButton } from "../components/GuideButton";
 import {
   createPaymentOrder,
   errorCodeOf,
@@ -49,16 +61,15 @@ function useErrorText() {
   };
 }
 
-/**
- * Payment approval of a milestone. The approval vote (approve, reject, request info) has no
- * backend yet, so it is drawn and locked; creating the payment order is its own action on
- * `POST /payment-orders`. Without a milestone in the route, the organization's payment orders.
- */
-function PaymentApprovalPage() {
-  const { t } = useTranslation("milestones");
+/** Milestone approvals and the separately authorized payment-order workspace. */
+export default function PaymentApprovalPage() {
+  const { t } = useTranslation(["milestones", "execution", "approvals"]);
+  const { t: td } = useTranslation("domain");
   const params = useParams();
   const [search] = useSearchParams();
   const orderId = search.get("order");
+  const canTransfer = usePermission("payments:transfer");
+  const canReadApprovals = usePermission("approvals:read");
   const contractId = params.contractId;
   const sequence = params.milestoneNo ? Number(params.milestoneNo) : undefined;
   const valid =
@@ -66,14 +77,24 @@ function PaymentApprovalPage() {
     sequence !== undefined &&
     Number.isInteger(sequence) &&
     sequence > 0;
-  const title = t("nav.approvals");
+  const milestoneView = valid && !orderId;
+  const title = milestoneView ? t("execution:tasks") : t("approvals:nav");
   // The same read the workspace makes (one cache entry): the title names the milestone as the old screen did.
-  const named = useMilestoneRef(contractId ?? "", sequence ?? 0, valid);
+  const named = useMilestoneRef(
+    contractId ?? "",
+    sequence ?? 0,
+    milestoneView && (canReadApprovals || canTransfer),
+  );
+  if (milestoneView ? !canReadApprovals && !canTransfer : !canTransfer)
+    return <Forbidden />;
   return (
     <AppPage
-      active="approvals"
+      active={milestoneView ? "executionTasks" : "approvals"}
       breadcrumb={[
-        { label: title, to: valid || orderId ? "/approvals" : undefined },
+        {
+          label: title,
+          to: milestoneView ? "/tasks" : orderId ? "/approvals" : undefined,
+        },
         ...(orderId
           ? [{ label: t("payment.order.title") }]
           : valid
@@ -81,12 +102,18 @@ function PaymentApprovalPage() {
                 {
                   label: t("approve.title", {
                     no: sequence,
-                    name: named.milestone?.name ?? contractId,
+                    name: named.milestone
+                      ? td(
+                          `milestoneType.${named.milestone.type ?? named.milestone.name}`,
+                          { defaultValue: named.milestone.name },
+                        )
+                      : contractId,
                   }),
                 },
               ]
             : []),
       ]}
+      extra={milestoneView ? <GuideButton topic="tasks" /> : undefined}
       contentClassName={styles.content}
     >
       {orderId ? (
@@ -101,8 +128,6 @@ function PaymentApprovalPage() {
     </AppPage>
   );
 }
-
-export default withPermission(PaymentApprovalPage, "payments:transfer");
 
 function LoadError({
   error,
@@ -270,7 +295,12 @@ function ApprovalWorkspace({
   const { t } = useTranslation("milestones");
   const { t: td } = useTranslation("domain");
   const { t: tc } = useTranslation("common");
+  const { t: te } = useTranslation("execution");
   const { message } = AntApp.useApp();
+  const canTransfer = usePermission("payments:transfer");
+  const canVote = usePermission("approvals:vote");
+  const canReadApprovals = usePermission("approvals:read");
+  const actor = useCurrentUser();
   const queryClient = useQueryClient();
   const errorText = useErrorText();
   const noteId = useId();
@@ -287,16 +317,78 @@ function ApprovalWorkspace({
     milestoneId,
     settled,
   } = useMilestoneRef(contractId, sequence);
+  const recorded = useQuery({
+    queryKey: ["milestone-evidence", milestoneId],
+    queryFn: ({ signal }) => listEvidence(milestoneId!, signal),
+    enabled: !!milestoneId,
+    refetchInterval: ({ state }) =>
+      state.data?.some(
+        ({ verificationStatus }) => verificationStatus === "VERIFYING",
+      )
+        ? 1800
+        : false,
+  });
+  const hasVote =
+    detail?.status === "WAITING_APPROVAL" &&
+    detail.pending.some(
+      ({ kind, state, subject }) =>
+        kind === "APPROVAL" && state === "BLOCKING" && subject === actor.role,
+    );
+  const preview = useQuery({
+    queryKey: [
+      "approval-preview",
+      actor.id,
+      milestoneId,
+      detail?.status,
+      detail?.evaluation?.evaluationId,
+    ],
+    queryFn: ({ signal }) => getApprovalPreview(milestoneId!, signal),
+    enabled:
+      canReadApprovals &&
+      !!milestoneId &&
+      !!info?.binding &&
+      (!!hasVote || !detail?.evaluation),
+    retry: false,
+  });
   const orders = useQuery({
-    queryKey: ["payment-orders", "milestone", milestoneId],
+    queryKey: ["payment-orders", "milestone", actor.id, milestoneId],
     queryFn: ({ signal }) =>
       listPaymentOrders({ milestoneId, limit: 1 }, signal),
-    enabled: settled && !!milestoneId,
+    enabled: canTransfer && settled && !!milestoneId,
+  });
+  const mayRespond =
+    canVote &&
+    !!detail &&
+    !!info?.buyer.id &&
+    actor.organizationId === info.buyer.id &&
+    !["PAYMENT_REQUESTED", "COMPLETED", "REJECTED"].includes(detail.status) &&
+    info.lifecycle !== "CLOSED";
+  const vote = useMutation({
+    mutationFn: (choice: "approve" | "reject" | "requestInfo") => {
+      const id = detail!.id;
+      if (choice === "approve")
+        return approveMilestone(id, note.trim() || undefined);
+      if (choice === "reject") return rejectMilestone(id, note.trim());
+      return requestApprovalInfo(id, note.trim());
+    },
+    onSuccess: async (_, choice) => {
+      setNote("");
+      message.success(
+        te(
+          choice === "approve"
+            ? "actionApproved"
+            : choice === "reject"
+              ? "actionRejected"
+              : "approvalInfoRequested",
+        ),
+      );
+      await refreshWorkflow(queryClient);
+    },
   });
 
   const create = useMutation({
     mutationFn: () => {
-      if (!milestoneId || !MILESTONE_ID_VERIFIED)
+      if (!canTransfer || !milestoneId || !MILESTONE_ID_VERIFIED)
         return Promise.reject(new Error("MILESTONE_ID_UNVERIFIED"));
       // A key belongs to one milestone: the same body with the same key is a safe repeat.
       if (key.current?.milestone !== milestoneId)
@@ -316,14 +408,19 @@ function ApprovalWorkspace({
     },
   });
 
-  if (!settled || (milestoneId && orders.isPending))
+  if (!settled || (canTransfer && milestoneId && orders.isPending))
     return <PageState kind="loading" />;
-  if (orders.isError)
+  if (canTransfer && orders.isError)
     return (
       <LoadError error={orders.error} onRetry={() => void orders.refetch()} />
     );
 
-  const order: PaymentOrder | undefined = orders.data?.items[0];
+  const order: PaymentOrder | undefined = canTransfer
+    ? orders.data?.items[0]
+    : undefined;
+  const decision = preview.data ?? detail?.evaluation;
+  const previewingVote = hasVote && preview.data && !preview.data.persisted;
+  const decisionType = order?.decision.decision ?? decision?.decision;
   const canCreate = MILESTONE_ID_VERIFIED && !!milestoneId;
   const buyerName = info?.buyer.name;
   // Only evidence still missing belongs in this block; approvals have their own block below.
@@ -331,9 +428,30 @@ function ApprovalWorkspace({
     (item) =>
       ["EVIDENCE", "UNAUTHORIZED"].includes(item.kind) && item.state !== "DONE",
   );
-  // Execution has no evidence list and payment no approval slots yet: both stay empty, never invented.
-  const evidence: EvidenceEvent[] = [];
-  const slots: ApprovalSlot[] = [];
+  const slots: ApprovalSlot[] = (detail?.pending ?? []).flatMap((item) =>
+    item.kind === "APPROVAL" && item.subject
+      ? [
+          {
+            role: item.subject as ApprovalRole,
+            required: true,
+            partyId: info?.buyer.id ?? "",
+            personName: "",
+            state:
+              item.state === "DONE"
+                ? ("APPROVED" as const)
+                : ("PENDING" as const),
+            at: null,
+            eventId: null,
+            isYou:
+              mayRespond &&
+              item.subject === actor.role &&
+              item.state === "BLOCKING",
+          },
+        ]
+      : [],
+  );
+  const mayApprove =
+    detail?.status === "WAITING_APPROVAL" && slots.some((slot) => slot.isYou);
   const heading = info ? `${info.code} · ${info.title}` : contractId;
 
   return (
@@ -377,20 +495,20 @@ function ApprovalWorkspace({
           title={
             <span className={styles.titleRow}>
               {t(
-                order
-                  ? "approve.proposal.currentTitle"
-                  : "approve.proposal.title",
+                previewingVote
+                  ? "payment.preview.title"
+                  : order || decision?.persisted
+                    ? "approve.proposal.currentTitle"
+                    : "approve.proposal.title",
               )}
-              {order ? (
-                <DecisionTag decision={order.decision.decision} />
-              ) : null}
+              {decisionType ? <DecisionTag decision={decisionType} /> : null}
               {detail &&
               detail.status in statusTone &&
               !(
-                order &&
+                decisionType &&
                 statusRepeatsDecision(
                   detail.status as keyof typeof statusTone,
-                  order.decision.decision,
+                  decisionType,
                 )
               ) ? (
                 <MilestoneStatusTag
@@ -422,8 +540,9 @@ function ApprovalWorkspace({
               {
                 key: "penalty",
                 label: t("approve.proposal.penalty"),
-                value: "—",
-                description: t("payment.figures.noPenalty"),
+                value: (
+                  <Money value={decision?.amounts.penaltyVnd} context="full" />
+                ),
               },
               {
                 key: "payable",
@@ -431,10 +550,13 @@ function ApprovalWorkspace({
                 value: order ? (
                   <Money value={order.amountVnd} context="full" />
                 ) : (
-                  "—"
+                  <Money value={decision?.amounts.payableVnd} context="full" />
                 ),
-                description: order ? undefined : t("payment.figures.noPayable"),
-                tone: order ? "success" : undefined,
+                tone:
+                  order ||
+                  (decision && BigInt(decision.amounts.payableVnd) > 0n)
+                    ? "success"
+                    : undefined,
               },
             ]}
           />
@@ -448,8 +570,18 @@ function ApprovalWorkspace({
                   <Money value={order.amountVnd} context="full" />
                 </b>
               </>
+            ) : previewingVote ? (
+              t("payment.preview.hypothetical")
+            ) : decision ? (
+              td(`reason.${decision.reasonCode}`, {
+                defaultValue: t("payment.preview.result", {
+                  decision: td(`decision.${decision.decision}`),
+                }),
+              })
+            ) : preview.isFetching ? (
+              t("payment.preview.loading")
             ) : (
-              t("payment.explain.none")
+              t("payment.preview.unavailable")
             )}
           </p>
         </SideSection>
@@ -461,17 +593,17 @@ function ApprovalWorkspace({
         ) : null}
 
         <SideSection title={t("approve.documents.title")}>
-          <Alert
-            type="info"
-            showIcon
-            title={t("payment.documents.unavailable")}
-            style={{ marginBottom: 8 }}
-          />
-          <ul className={styles.documents}>
-            <EvidenceRows
-              events={evidence}
-              plannedVnd={detail?.plannedVnd ?? "0"}
+          {recorded.data ? (
+            <EvidenceViewer records={recorded.data} />
+          ) : (
+            <Alert
+              type="info"
+              showIcon
+              title={t("payment.documents.unavailable")}
+              style={{ marginBottom: 8 }}
             />
+          )}
+          <ul className={styles.documents}>
             {missing.map((item) => (
               <li key={item.key} className={styles.document}>
                 <PdfTile variant="plain" />
@@ -502,12 +634,14 @@ function ApprovalWorkspace({
         </SideSection>
 
         <SideSection title={t("payment.progress.title")}>
-          <Alert
-            type="info"
-            showIcon
-            title={t("payment.progress.unavailable")}
-            style={{ marginBottom: slots.length ? 8 : 0 }}
-          />
+          {!slots.length && (
+            <Alert
+              type="info"
+              showIcon
+              title={t("payment.progress.unavailable")}
+              style={{ marginBottom: slots.length ? 8 : 0 }}
+            />
+          )}
           <ol className={styles.steps}>
             {slots.map((slot, index) => (
               <StepItem key={slot.role} slot={slot} index={index} />
@@ -516,18 +650,29 @@ function ApprovalWorkspace({
         </SideSection>
 
         <SideSection>
-          <Alert
-            type="warning"
-            showIcon
-            data-testid="vote-locked"
-            title={t("payment.vote.locked")}
-            style={{ marginBottom: 12 }}
-          />
+          {!mayRespond && (
+            <Alert
+              type="warning"
+              showIcon
+              data-testid="vote-locked"
+              title={t("payment.vote.locked")}
+              style={{ marginBottom: 12 }}
+            />
+          )}
+          {vote.isError && (
+            <Alert
+              type="error"
+              showIcon
+              title={te(`errors.${errorCodeOf(vote.error)}`, {
+                defaultValue: te("actionUnexpectedError"),
+              })}
+            />
+          )}
           <div className={styles.noteBlock}>
             <label htmlFor={noteId} className={styles.noteLabel}>
               {t("approve.note.label")}
               <DemoFillButton
-                disabled
+                disabled={!mayRespond || vote.isPending}
                 onClick={() => {
                   setNote(
                     t("workLite.approve.demoNote", {
@@ -544,7 +689,7 @@ function ApprovalWorkspace({
               id={noteId}
               rows={2}
               value={note}
-              disabled
+              disabled={!mayRespond || vote.isPending}
               placeholder={t("approve.note.placeholder")}
               maxLength={2000}
               showCount
@@ -552,13 +697,19 @@ function ApprovalWorkspace({
             />
           </div>
           <div className={styles.actions}>
-            <Button danger disabled data-testid="vote-reject">
+            <Button
+              danger
+              disabled={!mayRespond || !note.trim() || vote.isPending}
+              onClick={() => vote.mutate("reject")}
+              data-testid="vote-reject"
+            >
               {t("approve.actions.reject")}
             </Button>
             <Button
               color="orange"
               variant="outlined"
-              disabled
+              disabled={!mayRespond || !note.trim() || vote.isPending}
+              onClick={() => vote.mutate("requestInfo")}
               data-testid="vote-request-info"
             >
               {t("approve.actions.requestInfo")}
@@ -566,7 +717,8 @@ function ApprovalWorkspace({
             <Button
               color="green"
               variant="solid"
-              disabled
+              disabled={!mayApprove || vote.isPending}
+              onClick={() => vote.mutate("approve")}
               data-testid="approve-payment"
             >
               {t("approve.actions.approve")}
@@ -574,53 +726,55 @@ function ApprovalWorkspace({
           </div>
         </SideSection>
 
-        <SideSection title={t("payment.create.title")}>
-          <p className={styles.explain}>
-            {t("payment.create.hint", { id: milestoneId ?? "—" })}
-          </p>
-          {!canCreate ? (
-            <Alert
-              type="warning"
-              showIcon
-              data-testid="create-locked"
-              title={t("payment.create.idUnverified.title")}
-              description={t("payment.create.idUnverified.body")}
-              style={{ margin: "12px 0" }}
-            />
-          ) : null}
-          {createError ? (
-            <Alert
-              type={isUpstreamUnavailable(createError) ? "warning" : "error"}
-              showIcon
-              role="alert"
-              data-testid="payment-create-error"
-              title={errorText(createError)}
-              style={{ margin: "12px 0" }}
-            />
-          ) : null}
-          {order ? (
-            <Alert type="info" showIcon title={t("payment.create.exists")} />
-          ) : (
-            <Can permission="payments:transfer">
-              {(allowed) => (
-                <div className={styles.actions}>
-                  <Button
-                    type="primary"
-                    disabled={!allowed || !canCreate || create.isPending}
-                    loading={create.isPending}
-                    onClick={() => setConfirming(true)}
-                    data-testid="create-payment-order"
-                    title={
-                      allowed ? undefined : t("payment.create.noPermission")
-                    }
-                  >
-                    {t("payment.create.action")}
-                  </Button>
-                </div>
-              )}
-            </Can>
-          )}
-        </SideSection>
+        {canTransfer && (
+          <SideSection title={t("payment.create.title")}>
+            <p className={styles.explain}>
+              {t("payment.create.hint", { id: milestoneId ?? "—" })}
+            </p>
+            {!canCreate ? (
+              <Alert
+                type="warning"
+                showIcon
+                data-testid="create-locked"
+                title={t("payment.create.idUnverified.title")}
+                description={t("payment.create.idUnverified.body")}
+                style={{ margin: "12px 0" }}
+              />
+            ) : null}
+            {createError ? (
+              <Alert
+                type={isUpstreamUnavailable(createError) ? "warning" : "error"}
+                showIcon
+                role="alert"
+                data-testid="payment-create-error"
+                title={errorText(createError)}
+                style={{ margin: "12px 0" }}
+              />
+            ) : null}
+            {order ? (
+              <Alert type="info" showIcon title={t("payment.create.exists")} />
+            ) : (
+              <Can permission="payments:transfer">
+                {(allowed) => (
+                  <div className={styles.actions}>
+                    <Button
+                      type="primary"
+                      disabled={!allowed || !canCreate || create.isPending}
+                      loading={create.isPending}
+                      onClick={() => setConfirming(true)}
+                      data-testid="create-payment-order"
+                      title={
+                        allowed ? undefined : t("payment.create.noPermission")
+                      }
+                    >
+                      {t("payment.create.action")}
+                    </Button>
+                  </div>
+                )}
+              </Can>
+            )}
+          </SideSection>
+        )}
       </SideCard>
       <Modal
         open={confirming}
@@ -672,8 +826,10 @@ function StepItem({ slot, index }: { slot: ApprovalSlot; index: number }) {
         {marker}
       </span>
       <div className={styles.stepBody}>
-        <b>{td(`approvalRole.${slot.role}`)}</b> ·{" "}
-        {slot.isYou ? t("approve.progress.you") : slot.personName}
+        <b>{td(`approvalRole.${slot.role}`)}</b>
+        {slot.isYou || slot.personName ? (
+          <> · {slot.isYou ? t("approve.progress.you") : slot.personName}</>
+        ) : null}
         <div className={styles.stepSub}>
           {slot.state === "PENDING"
             ? t(

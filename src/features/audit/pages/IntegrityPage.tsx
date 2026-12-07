@@ -1,4 +1,13 @@
-import { Alert, Button, Descriptions, Row, Space, Tag, Col } from "antd";
+import {
+  Alert,
+  Button,
+  Collapse,
+  Descriptions,
+  Row,
+  Space,
+  Tag,
+  Col,
+} from "antd";
 import { ReloadOutlined } from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -7,8 +16,25 @@ import { withPermission, usePermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { PageState } from "@/shared/ui/PageState";
 import { AnchorPanel } from "../components/AnchorPanel";
-import { auditApi } from "../api";
+import { auditApi, type Chain } from "../api";
 import { CodeValue } from "../audit-ui";
+import styles from "../Audit.module.css";
+
+function signaturePending(chain: Chain) {
+  return (
+    !chain.ok &&
+    chain.attestation === "UNAVAILABLE" &&
+    chain.anchor === "MATCH" &&
+    !chain.firstBroken
+  );
+}
+
+const signatureColors = {
+  VERIFIED: "success",
+  INVALID: "error",
+  UNAVAILABLE: "warning",
+  UNSIGNED: "default",
+} as const;
 
 function IntegrityPage() {
   const { t } = useTranslation("audit");
@@ -17,6 +43,10 @@ function IntegrityPage() {
     queryKey: ["audit", "verify"],
     queryFn: auditApi.verify,
   });
+  const chains = report.data?.chains ?? [];
+  const pending = chains.filter(signaturePending).length;
+  const broken = chains.filter((chain) => !chain.ok).length - pending;
+  const valid = chains.filter((chain) => chain.ok && chain.sealed > 0).length;
   return (
     <AppPage
       active="audit"
@@ -44,11 +74,29 @@ function IntegrityPage() {
             style={{ width: "100%" }}
             data-testid="integrity-chains"
           >
-            {report.data.chains.some((chain) => !chain.ok) && (
+            <div className={styles.chainHeader}>
+              <Tag color="success">
+                {t("tv6.workspace.validCount", { count: valid })}
+              </Tag>
+              <Tag color={broken ? "error" : undefined}>
+                {t("tv6.workspace.brokenCount", { count: broken })}
+              </Tag>
+              {pending > 0 && (
+                <Tag color="warning">
+                  {t("integrity.attestation.pendingCount", { count: pending })}
+                </Tag>
+              )}
+              <Tag>
+                {t("tv6.workspace.emptyCount", {
+                  count: chains.length - valid - broken - pending,
+                })}
+              </Tag>
+            </div>
+            {broken > 0 && (
               <Alert type="warning" showIcon title={t("integrity.broken")} />
             )}
             <Row gutter={[12, 12]}>
-              {report.data.chains.map((chain) => (
+              {chains.map((chain) => (
                 <Col xs={24} lg={12} key={chain.source}>
                   <BaseCard title={chain.source}>
                     <Descriptions
@@ -61,19 +109,23 @@ function IntegrityPage() {
                           children: (
                             <Tag
                               color={
-                                !chain.ok
-                                  ? "error"
-                                  : chain.sealed > 0
-                                    ? "success"
-                                    : undefined
+                                signaturePending(chain)
+                                  ? "warning"
+                                  : !chain.ok
+                                    ? "error"
+                                    : chain.sealed > 0
+                                      ? "success"
+                                      : undefined
                               }
                             >
                               {t(
-                                !chain.ok
-                                  ? "tv6.broken"
-                                  : chain.sealed > 0
-                                    ? "tv6.valid"
-                                    : "tv6.unknown",
+                                signaturePending(chain)
+                                  ? "integrity.attestation.pending"
+                                  : !chain.ok
+                                    ? "tv6.broken"
+                                    : chain.sealed > 0
+                                      ? "tv6.valid"
+                                      : "tv6.unknown",
                               )}
                             </Tag>
                           ),
@@ -89,16 +141,22 @@ function IntegrityPage() {
                           children: chain.unsealed ?? "?",
                         },
                         {
-                          key: "head",
-                          label: t("integrity.chain.head"),
-                          children: <CodeValue value={chain.head?.hash} />,
-                        },
-                        {
                           key: "anchor",
                           label: t("tv6.anchor"),
                           children: chain.anchor
                             ? t("tv6.anchorStatus." + chain.anchor)
                             : "?",
+                        },
+                        {
+                          key: "attestation",
+                          label: t("integrity.attestation.title"),
+                          children: chain.attestation ? (
+                            <Tag color={signatureColors[chain.attestation]}>
+                              {t("integrity.attestation." + chain.attestation)}
+                            </Tag>
+                          ) : (
+                            t("integrity.attestation.none")
+                          ),
                         },
                         ...(chain.firstBroken
                           ? [
@@ -109,6 +167,35 @@ function IntegrityPage() {
                               },
                             ]
                           : []),
+                      ]}
+                    />
+                    <Collapse
+                      size="small"
+                      items={[
+                        {
+                          key: "head",
+                          label: t("tv6.workspace.chainMetadata"),
+                          children: (
+                            <Descriptions
+                              column={1}
+                              size="small"
+                              items={[
+                                {
+                                  key: "seq",
+                                  label: t("tv6.sequence"),
+                                  children: chain.head?.seq ?? "—",
+                                },
+                                {
+                                  key: "head",
+                                  label: t("integrity.chain.head"),
+                                  children: (
+                                    <CodeValue value={chain.head?.hash} />
+                                  ),
+                                },
+                              ]}
+                            />
+                          ),
+                        },
                       ]}
                     />
                   </BaseCard>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Button, Pagination, Tag } from "antd";
+import { Alert, Button, Pagination, Tag, Tooltip } from "antd";
 import { BellOutlined, CheckOutlined } from "@ant-design/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -43,7 +43,11 @@ export default function NotificationsPage() {
         retry={() => void list.refetch()}
       >
         {items.length ? (
-          <ul className={styles.inbox} aria-label={t("tv6.notifications")}>
+          <ul
+            className={styles.inbox}
+            aria-label={t("tv6.notifications")}
+            data-testid="audit-inbox"
+          >
             {items.map((row) => (
               <li
                 key={row.id}
@@ -67,9 +71,17 @@ export default function NotificationsPage() {
                       {t(row.readAt ? "tv6.read" : "tv6.unreadBadge")}
                     </Tag>
                   </div>
-                  <span className={styles.muted}>
-                    {row.subject.resource} · {row.subject.id}
-                  </span>
+                  <Tooltip
+                    title={`${row.subject.resource} · ${row.subject.id}`}
+                    trigger={["hover", "focus"]}
+                  >
+                    <span
+                      className={`${styles.muted} ${styles.noticeSubject}`}
+                      tabIndex={0}
+                    >
+                      {row.subject.resource} · {row.subject.id}
+                    </span>
+                  </Tooltip>
                   <time className={styles.muted} dateTime={row.createdAt}>
                     {formatDateTime(row.createdAt)}
                   </time>

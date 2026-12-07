@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import i18next from "i18next";
 import { describe, expect, it } from "vitest";
 import { renderWithApp, testUser } from "@/test/render";
 import { http, ok, server } from "@/test/server";
@@ -17,7 +18,7 @@ describe("integrity dashboard", () => {
               ok: true,
               sealed: 1,
               unsealed: 7,
-              head: null,
+              head: { seq: 1, hash: "hash-fixture-chain-head" },
               firstBroken: null,
               anchor: "MATCH",
             },
@@ -52,11 +53,82 @@ describe("integrity dashboard", () => {
     });
 
     expect(await screen.findByText("identity")).toBeInTheDocument();
+    expect(
+      screen.getByText(i18next.t("audit:integrity.attestation.none")),
+    ).toBeInTheDocument();
     expect(screen.getByText("7")).toBeInTheDocument();
+    expect(
+      screen.queryByText("hash-fixture-chain-head"),
+    ).not.toBeInTheDocument();
+    const summary = screen.getByText(
+      i18next.t("audit:tv6.workspace.chainMetadata"),
+    );
+    fireEvent.click(summary);
+    expect(summary.closest("[role='button']")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    expect(
+      await screen.findByText("hash-fixture-chain-head"),
+    ).toBeInTheDocument();
     expect(await screen.findByText("execution")).toBeInTheDocument();
     fireEvent.click(screen.getByTestId("integrity-rerun"));
     await waitFor(() => expect(checks).toBe(2));
   });
+
+  it.each([
+    ["VERIFIED", true, "tv6.valid"],
+    ["UNSIGNED", true, "tv6.valid"],
+    ["INVALID", false, "tv6.broken"],
+    ["UNAVAILABLE", false, "integrity.attestation.pending"],
+  ] as const)(
+    "shows %s for the anchor signature",
+    async (attestation, chainOk, stateKey) => {
+      server.use(
+        http.get("*/api/v1/audit/verify", () =>
+          ok({
+            chains: [
+              {
+                source: "audit",
+                ok: chainOk,
+                sealed: 1,
+                unsealed: 0,
+                firstBroken: null,
+                head: { seq: 1, hash: "hash-fixture-chain-head" },
+                anchor: "MATCH",
+                attestation,
+              },
+            ],
+          }),
+        ),
+      );
+      renderWithApp(<IntegrityPage />, {
+        user: testUser({
+          role: "AUDITOR",
+          permissions: ["audit-entries:verify"],
+        }),
+      });
+
+      expect(
+        await screen.findByText(
+          i18next.t(`audit:integrity.attestation.${attestation}`),
+        ),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(i18next.t(`audit:${stateKey}`)),
+      ).toBeInTheDocument();
+      if (attestation === "UNAVAILABLE") {
+        expect(
+          screen.getByText(
+            i18next.t("audit:tv6.workspace.brokenCount", { count: 0 }),
+          ),
+        ).toBeInTheDocument();
+        expect(
+          screen.queryByText(i18next.t("audit:integrity.broken")),
+        ).not.toBeInTheDocument();
+      }
+    },
+  );
 
   it("blocks users without verification permission", () => {
     renderWithApp(<IntegrityPage />);

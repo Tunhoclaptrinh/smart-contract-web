@@ -4,7 +4,6 @@ import { ApiError } from "@scw/api-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
-  Link,
   useLocation,
   useNavigate,
   useParams,
@@ -13,27 +12,37 @@ import {
 import { Can, usePermission, withPermission } from "@/shared/auth/Can";
 import { useSession } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
+import { formatDate } from "@/shared/lib/format";
+import { DecisionTag } from "@/shared/ui/DomainTags";
+import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
-import { SideCard, SideSection } from "@/shared/ui/SidePanel";
+import { KeyFigures, SideCard, SideSection } from "@/shared/ui/SidePanel";
 import {
   approveMilestone,
   executionPath,
   executionQuery,
+  getEvidencePreview,
   getMilestone,
   listEvidence,
+  milestoneApprovalPath,
   milestoneDecisionPath,
+  milestoneProcessing,
   refreshWorkflow,
   rejectMilestone,
   submitEvidence,
+  submitEvidenceBatch,
+  uploadEvidenceDocument,
   type EvidenceInput,
   type Milestone,
 } from "../api";
 import { AmountsPanel } from "../components/AmountsPanel";
 import { ConditionsPanel } from "../components/ConditionsPanel";
 import { EvidenceViewer } from "../components/EvidenceViewer";
+import { AcceptancePanel } from "../components/AcceptancePanel";
 import { InvoiceFormModal } from "../components/InvoiceFormModal";
 import { MilestoneJourney } from "../components/MilestoneJourney";
 import { ContractSideLayout } from "../components/ContractSideLayout";
+import { GuideButton } from "../components/GuideButton";
 import { tv4WorkflowDemo } from "../lib/dependencyFixtures";
 import { demoPaymentHash, demoPaymentReadiness } from "../lib/workflowDemo";
 import { capabilities } from "../legacyApi";
@@ -44,7 +53,7 @@ import styles from "./EvidenceSubmissionPage.module.css";
 export const evidenceOptions = (milestone: Milestone, side?: string) => [
   ...new Set(
     milestone.pending.flatMap((item) =>
-      item.kind === "EVIDENCE" &&
+      ["EVIDENCE", "UNAUTHORIZED"].includes(item.kind) &&
       item.state === "BLOCKING" &&
       item.subject &&
       (!side || item.side === side)
@@ -53,22 +62,6 @@ export const evidenceOptions = (milestone: Milestone, side?: string) => [
     ),
   ),
 ];
-
-async function fileMetadata(
-  file: File,
-): Promise<Pick<EvidenceInput, "fileName" | "sha256" | "mediaType">> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
-    await file.arrayBuffer(),
-  );
-  return {
-    fileName: file.name,
-    sha256: Array.from(new Uint8Array(digest), (byte) =>
-      byte.toString(16).padStart(2, "0"),
-    ).join(""),
-    ...(file.type && { mediaType: file.type }),
-  };
-}
 
 function EvidenceSubmissionPage() {
   const { t } = useTranslation(["execution", "domain", "milestones"]);
@@ -81,6 +74,8 @@ function EvidenceSubmissionPage() {
     queryKey: ["execution-milestone", milestoneId],
     queryFn: ({ signal }) => getMilestone(milestoneId ?? "", signal),
     enabled: !!milestoneId,
+    refetchInterval: ({ state }) =>
+      milestoneProcessing(state.data) ? 1800 : false,
   });
   const result = milestoneId ? direct : execution;
   const milestone = milestoneId
@@ -96,10 +91,17 @@ function EvidenceSubmissionPage() {
           : []),
         {
           label: milestone
-            ? `${milestone.sequence}. ${t(`domain:milestoneType.${milestone.name}`, { defaultValue: milestone.name })}`
+            ? t("milestones:submit.title", {
+                no: milestone.sequence,
+                name: t(
+                  `domain:milestoneType.${milestone.type ?? milestone.name}`,
+                  { defaultValue: milestone.name },
+                ),
+              })
             : t("actionWorkspace"),
         },
       ]}
+      extra={<GuideButton topic="tasks" />}
     >
       {result.isPending && <PageState kind="loading" />}
       {result.isError && (
@@ -130,6 +132,7 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
   const { user } = useSession();
   const client = useQueryClient();
   const canSubmit = usePermission("evidence:submit");
+  const mayReadApprovals = usePermission("approvals:read");
   const side =
     user?.role === "SUPPLIER"
       ? "SUPPLIER"
@@ -137,9 +140,12 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
         ? "BUYER"
         : undefined;
   const options = canSubmit && side ? evidenceOptions(milestone, side) : [];
-  const locked = ["COMPLETED", "REJECTED", "PAYMENT_REQUESTED"].includes(
-    milestone.status,
-  );
+  const locked = [
+    "COMPLETED",
+    "PAID_WITH_PENALTY",
+    "REJECTED",
+    "PAYMENT_REQUESTED",
+  ].includes(milestone.status);
   const mayApprove =
     !locked &&
     milestone.status === "WAITING_APPROVAL" &&
@@ -154,12 +160,27 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
     !capabilities.paymentInstruction &&
     demoPaymentReadiness(milestone, false) === "ready";
   useEffect(() => {
+    if (hash === "#approval" && mayReadApprovals) {
+      void navigate(
+        milestoneApprovalPath(milestone.contractId, milestone.sequence),
+        { replace: true },
+      );
+      return;
+    }
     if (hash === "#approval" && !locked) {
       approvalSection.current?.scrollIntoView?.({ block: "start" });
     }
-  }, [hash, locked]);
+  }, [
+    hash,
+    locked,
+    mayReadApprovals,
+    milestone.contractId,
+    milestone.sequence,
+    navigate,
+  ]);
   const [search] = useSearchParams();
   const [drafts, setDrafts] = useState<Record<string, EvidenceDraft>>({});
+  const [attachments, setAttachments] = useState<EvidenceDraft[]>([]);
   const [invoiceFile, setInvoiceFile] = useState<File>();
   const [note, setNote] = useState("");
   const [feedback, setFeedback] = useState<{
@@ -169,6 +190,23 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
   const ready = Object.entries(drafts).filter(([eventType]) =>
     options.includes(eventType),
   );
+  const eventTypes = ready
+    .map(([type]) => type)
+    .sort()
+    .join(",");
+  const { data: preview } = useQuery({
+    queryKey: [
+      "evidence-preview",
+      user?.id,
+      milestone.id,
+      eventTypes,
+      milestone.evaluation?.evaluationId,
+    ],
+    queryFn: ({ signal }) =>
+      getEvidencePreview(milestone.id, eventTypes, signal),
+    enabled: !!eventTypes && !!milestone.evaluation && !locked,
+    retry: false,
+  });
   const remove = (eventType: string) =>
     setDrafts((existing) =>
       Object.fromEntries(
@@ -178,24 +216,49 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
   const recorded = useQuery({
     queryKey: ["milestone-evidence", milestone.id],
     queryFn: ({ signal }) => listEvidence(milestone.id, signal),
+    refetchInterval: ({ state }) =>
+      state.data?.some(
+        ({ verificationStatus }) => verificationStatus === "VERIFYING",
+      )
+        ? 1800
+        : false,
   });
   const errorText = (error: unknown) =>
     error instanceof ApiError
       ? t(`errors.${error.code}`, { defaultValue: t("actionUnexpectedError") })
       : t("actionUnexpectedError");
   const submission = useMutation({
-    mutationFn: async (items: [string, EvidenceDraft][]) => {
-      for (const [eventType, { file, invoice }] of items) {
-        await submitEvidence(milestone.id, {
+    mutationFn: async (draftBatch: [string, EvidenceDraft][]) => {
+      const items: EvidenceInput[] = [];
+      for (const [eventType, { file, invoice }] of draftBatch) {
+        const document = await uploadEvidenceDocument(
+          milestone.id,
           eventType,
-          ...(await fileMetadata(file)),
+          file,
+        );
+        items.push({
+          eventType,
+          documentId: document.id,
+          fileName: document.name,
+          sha256: document.sha256,
+          mediaType: document.mediaType,
           ...(invoice && { invoice }),
         });
-        remove(eventType);
       }
+      if (items.length === 1) await submitEvidence(milestone.id, items[0]);
+      else await submitEvidenceBatch(milestone.id, items);
     },
-    onSuccess: () =>
-      setFeedback({ type: "success", text: t("actionSubmitted") }),
+    onSuccess: (_, submitted) => {
+      setDrafts((existing) =>
+        Object.fromEntries(
+          Object.entries(existing).filter(
+            ([key]) => !submitted.some(([type]) => type === key),
+          ),
+        ),
+      );
+      setAttachments([]);
+      setFeedback({ type: "success", text: t("evidenceBatchReceived") });
+    },
     onSettled: () => refreshWorkflow(client),
   });
   const vote = useMutation({
@@ -240,6 +303,14 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
       }
     >
       <SideCard>
+        {milestone.evaluation && (
+          <AcceptancePanel
+            milestoneId={milestone.id}
+            verifying={milestone.pending.some(
+              ({ kind, state }) => kind === "EVIDENCE" && state === "WAITING",
+            )}
+          />
+        )}
         {feedback && (
           <Alert type={feedback.type} showIcon title={feedback.text} />
         )}
@@ -247,9 +318,21 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
           <Alert type="error" showIcon title={errorText(submission.error)} />
         )}
         <SideSection title={t("milestones:submit.required.title")}>
+          {milestone.dueDate && (
+            <p className={styles.penaltyLine}>
+              {t("milestones:conditionLine.due", {
+                due: formatDate(milestone.dueDate),
+                defaultValue: `${t("due")} ${formatDate(milestone.dueDate)}`,
+              })}
+            </p>
+          )}
           <Space orientation="vertical" size="middle" style={{ width: "100%" }}>
             {milestone.pending
-              .filter((item) => item.kind === "EVIDENCE" && item.subject)
+              .filter(
+                (item) =>
+                  ["EVIDENCE", "UNAUTHORIZED"].includes(item.kind) &&
+                  item.subject,
+              )
               .map((item) => (
                 <EvidenceSlot
                   key={item.key}
@@ -275,12 +358,16 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
                 type="info"
                 showIcon
                 title={t(
-                  locked ? "errors.MILESTONE_LOCKED" : "noEvidenceToSubmit",
+                  locked
+                    ? "errors.MILESTONE_LOCKED"
+                    : recorded.data?.some(
+                          ({ verificationStatus }) =>
+                            verificationStatus === "VERIFYING",
+                        )
+                      ? "evidenceBatchReceived"
+                      : "noEvidenceToSubmit",
                 )}
               />
-            )}
-            {!!options.length && !locked && (
-              <Alert type="info" showIcon title={t("evidenceMetadataOnly")} />
             )}
           </Space>
           <InvoiceFormModal
@@ -299,6 +386,45 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
             }}
           />
         </SideSection>
+        {!!options.length && !locked && (
+          <SideSection title={t("supportingEvidence")}>
+            <Space orientation="vertical" style={{ width: "100%" }}>
+              {Array.from(
+                {
+                  length:
+                    attachments.length +
+                    Number(attachments.length + options.length < 16),
+                },
+                (_, index) => (
+                  <EvidenceSlot
+                    key={index}
+                    item={{
+                      key: "OTHER",
+                      kind: "EVIDENCE",
+                      side: side ?? "",
+                      state: "BLOCKING",
+                      subject: "OTHER",
+                    }}
+                    draft={attachments[index]}
+                    enabled
+                    showSide={false}
+                    busy={submission.isPending}
+                    focused={false}
+                    label={t("chooseSupportingEvidence")}
+                    onPick={(file) =>
+                      setAttachments((files) => [...files, { file }])
+                    }
+                    onRemove={() =>
+                      setAttachments((files) =>
+                        files.filter((_, i) => i !== index),
+                      )
+                    }
+                  />
+                ),
+              )}
+            </Space>
+          </SideSection>
+        )}
         <SideSection title={t("recordedEvidence")}>
           {recorded.isPending && <PageState kind="loading" />}
           {recorded.isError && (
@@ -310,90 +436,141 @@ function EvidenceWorkspace({ milestone }: { milestone: Milestone }) {
             </Space>
           )}
         </SideSection>
-        <Can permission="approvals:vote">
-          {!locked && (
-            <div
-              id="approval"
-              ref={approvalSection}
-              style={{ scrollMarginTop: 72 }}
-            >
-              <SideSection title={t("approvalTitle")}>
-                <Space orientation="vertical" style={{ width: "100%" }}>
-                  {demoPaymentReady && (
-                    <Can permission="contracts:read">
-                      <Alert
-                        type="success"
-                        showIcon
-                        title={t("milestones:workflowDemo.approvalComplete")}
-                        description={
-                          <Button
-                            type="primary"
-                            onClick={() =>
-                              navigate(
-                                `${milestoneDecisionPath(milestone.contractId, milestone.sequence)}${demoPaymentHash}`,
-                              )
-                            }
-                          >
-                            {t("milestones:workflowDemo.openPayment")}
-                          </Button>
-                        }
-                      />
-                    </Can>
-                  )}
-                  <Input.TextArea
-                    aria-label={t("note")}
-                    placeholder={t("note")}
-                    maxLength={4000}
-                    rows={3}
-                    value={note}
-                    onChange={(event) => setNote(event.target.value)}
-                  />
-                  <div className={styles.actions}>
-                    <Button
-                      danger
-                      disabled={!note.trim() || vote.isPending}
-                      loading={vote.isPending && vote.variables === "reject"}
-                      onClick={() => vote.mutate("reject")}
-                    >
-                      {t("reject")}
-                    </Button>
-                    <Button
-                      type="primary"
-                      disabled={!mayApprove || vote.isPending}
-                      loading={vote.isPending && vote.variables === "approve"}
-                      onClick={() => vote.mutate("approve")}
-                    >
-                      {t("approve")}
-                    </Button>
-                  </div>
-                </Space>
+        {options.length > 0 && !locked && (
+          <SideSection>
+            {preview && (
+              <SideSection
+                title={
+                  <Space wrap>
+                    {t("milestones:submit.preview.title")}{" "}
+                    <DecisionTag decision={preview.decision} />
+                  </Space>
+                }
+              >
+                <KeyFigures
+                  items={[
+                    {
+                      key: "penalty",
+                      label: t("milestones:approve.proposal.penalty"),
+                      value: (
+                        <Money
+                          value={preview.amounts.penaltyVnd}
+                          context="full"
+                        />
+                      ),
+                    },
+                    {
+                      key: "payable",
+                      label: t("milestones:approve.proposal.payable"),
+                      value: (
+                        <Money
+                          value={preview.amounts.payableVnd}
+                          context="full"
+                        />
+                      ),
+                    },
+                  ]}
+                />
+                <p>{t(`domain:reason.${preview.reasonCode}`)}</p>
               </SideSection>
+            )}
+            <p className={styles.lockNote}>
+              {t("milestones:workLite.evidence.lockNote")}
+            </p>
+            <div className={styles.actions}>
+              <Button onClick={() => void navigate("/tasks")}>
+                {t("milestones:submit.later")}
+              </Button>
+              <Button
+                type="primary"
+                disabled={ready.length !== options.length}
+                loading={submission.isPending}
+                onClick={() => {
+                  setFeedback(undefined);
+                  submission.mutate([
+                    ...ready,
+                    ...attachments.map((draft): [string, EvidenceDraft] => [
+                      "OTHER",
+                      draft,
+                    ]),
+                  ]);
+                }}
+              >
+                {options.length > 1
+                  ? t("milestones:submit.submit", { count: options.length })
+                  : t("submitEvidence")}
+              </Button>
             </div>
-          )}
-        </Can>
+          </SideSection>
+        )}
+        {!mayReadApprovals && (
+          <Can permission="approvals:vote">
+            {!locked && (
+              <div
+                id="approval"
+                ref={approvalSection}
+                style={{ scrollMarginTop: 72 }}
+              >
+                <SideSection title={t("approvalTitle")}>
+                  <Space orientation="vertical" style={{ width: "100%" }}>
+                    {demoPaymentReady && (
+                      <Can permission="contracts:read">
+                        <Alert
+                          type="success"
+                          showIcon
+                          title={t("milestones:workflowDemo.approvalComplete")}
+                          description={
+                            <Button
+                              type="primary"
+                              onClick={() =>
+                                navigate(
+                                  `${milestoneDecisionPath(milestone.contractId, milestone.sequence)}${demoPaymentHash}`,
+                                )
+                              }
+                            >
+                              {t("milestones:workflowDemo.openPayment")}
+                            </Button>
+                          }
+                        />
+                      </Can>
+                    )}
+                    <Input.TextArea
+                      aria-label={t("note")}
+                      placeholder={t("note")}
+                      maxLength={4000}
+                      rows={3}
+                      value={note}
+                      onChange={(event) => setNote(event.target.value)}
+                    />
+                    <div className={styles.actions}>
+                      <Button
+                        danger
+                        disabled={!note.trim() || vote.isPending}
+                        loading={vote.isPending && vote.variables === "reject"}
+                        onClick={() => vote.mutate("reject")}
+                      >
+                        {t("reject")}
+                      </Button>
+                      <Button
+                        type="primary"
+                        disabled={!mayApprove || vote.isPending}
+                        loading={vote.isPending && vote.variables === "approve"}
+                        onClick={() => vote.mutate("approve")}
+                      >
+                        {t("approve")}
+                      </Button>
+                    </div>
+                  </Space>
+                </SideSection>
+              </div>
+            )}
+          </Can>
+        )}
         <SideSection title={t("status.title")}>
           <Tag>{t(`status.${milestone.status}`)}</Tag>
         </SideSection>
         <AmountsPanel milestone={milestone} />
         <ConditionsPanel items={milestone.pending} />
-        <SideSection>
-          <div className={styles.actions}>
-            <Link to="/tasks">{t("milestones:submit.later")}</Link>
-            <Button
-              type="primary"
-              disabled={!ready.length || locked}
-              loading={submission.isPending}
-              onClick={() => {
-                setFeedback(undefined);
-                submission.mutate(ready);
-              }}
-            >
-              {ready.length > 1
-                ? t("milestones:submit.submit", { count: ready.length })
-                : t("submitEvidence")}
-            </Button>
-          </div>
-        </SideSection>
       </SideCard>
     </ContractSideLayout>
   );
