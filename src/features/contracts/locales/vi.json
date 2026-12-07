@@ -139,7 +139,9 @@
       "documents": "Nộp:",
       "noSubmitter": "Chưa ai nộp chứng từ này",
       "byRole": "Duyệt theo vai trò: {{roles}}",
-      "roleNobody": "{{role}} (chưa ai giữ vai trò này)"
+      "roleNobody": "{{role}} (chưa ai giữ vai trò này)",
+      "deviationReviewerMissing": "Hợp đồng có điều khoản \"Không chấp nhận\" so với chuẩn của công ty: cần {{roles}} duyệt ngoại lệ trước khi ký. Thêm một người như vậy vào thành viên để họ thấy và duyệt được hợp đồng.",
+      "or": " hoặc "
     },
     "toReview": "Xem hợp đồng",
     "sentToSign": "Đã lưu. Hợp đồng chuyển sang ký: đặt vị trí ký cho từng người.",
@@ -831,5 +833,24 @@
     "copyName": "{{name}} (bản của công ty)",
     "copyTitle": "Sao chép mẫu mốc thành của công ty",
     "copyTemplateTitle": "Sao chép mẫu hợp đồng thành của công ty"
+  },
+  "deviation": {
+    "needed": "Cần pháp chế hoặc kiểm soát viên duyệt ngoại lệ trước khi chuyển sang ký.",
+    "stale": "Điều khoản đã đổi sau khi duyệt: cần duyệt lại.",
+    "approve": "Duyệt ngoại lệ",
+    "approveTitle": "Duyệt ngoại lệ điều khoản",
+    "approveHint": "Bạn chấp nhận các điều khoản \"Không chấp nhận\" ở trên cho hợp đồng này. Nếu điều khoản bị sửa sau đó, cần duyệt lại.",
+    "note": "Lý do chấp nhận",
+    "notePlaceholder": "Lý do (không bắt buộc), ví dụ: nhà cung cấp độc quyền, đã thương lượng giá.",
+    "approved": "Đã duyệt ngoại lệ",
+    "approvedBy": "{{name}} đã duyệt ngoại lệ lúc {{at}}.",
+    "reject": "Từ chối",
+    "rejectTitle": "Từ chối ngoại lệ điều khoản",
+    "rejectHint": "Hợp đồng không được chuyển sang ký đến khi điều khoản được sửa và duyệt lại. Ghi rõ lý do để người soạn biết cần sửa gì.",
+    "reason": "Lý do từ chối",
+    "reasonPlaceholder": "Ví dụ: thời hạn thanh toán 10 ngày quá ngắn, cần ít nhất 15 ngày.",
+    "reasonRequired": "Nhập lý do từ chối",
+    "rejected": "Đã từ chối ngoại lệ",
+    "rejectedBy": "{{name}} đã từ chối lúc {{at}}: “{{note}}”. Sửa điều khoản rồi xin duyệt lại."
   }
 }

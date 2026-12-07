@@ -253,7 +253,10 @@
     "TERM_DUPLICATE": "Mỗi điều khoản chỉ đặt một lần.",
     "TERM_FALLBACK_STRICTER": "Mức chấp nhận được phải nới hơn (hoặc bằng) mức chuẩn, nếu không nó không bao giờ dùng tới.",
     "SETTINGS_IS_DEFAULT": "Đây đã là cài đặt mặc định của nền tảng, không có gì để quay về.",
-    "EVIDENCE_TYPES_PLATFORM_ONLY": "Chỉ quản trị nền tảng thêm, sửa loại chứng từ (service chứng từ và quyết định đang dùng bộ cố định)."
+    "EVIDENCE_TYPES_PLATFORM_ONLY": "Chỉ quản trị nền tảng thêm, sửa loại chứng từ (service chứng từ và quyết định đang dùng bộ cố định).",
+    "DEVIATION_APPROVAL_REQUIRED": "Có điều khoản vượt mức chấp nhận được của công ty: cần pháp chế hoặc kiểm soát viên duyệt ngoại lệ trước khi chuyển sang ký.",
+    "NO_DEVIATION": "Không có điều khoản nào vượt mức chấp nhận được, không cần duyệt.",
+    "DEVIATION_SELF_APPROVAL": "Người soạn hợp đồng không tự duyệt ngoại lệ của mình."
   },
   "prepLite": {
     "digitize": {
@@ -356,7 +359,10 @@
       "CREATED": "Tạo bản nháp",
       "CHANGES_REQUESTED": "Bên bán yêu cầu sửa: {{reason}}",
       "CONFIRMED": "{{party}} xác nhận điều khoản bản {{version}}",
-      "ACTIVATED": "Hợp đồng có hiệu lực"
+      "ACTIVATED": "Hợp đồng có hiệu lực",
+      "DEVIATION_APPROVED": "{{role}} duyệt ngoại lệ điều khoản",
+      "DEVIATION_REJECTED": "{{role}} từ chối ngoại lệ điều khoản",
+      "deviationNote": "Lý do: {{note}}"
     },
     "signing": {
       "title_one": "Thứ tự ký · {{count}} lượt",

@@ -40,6 +40,21 @@ export interface TermWarning {
   note?: string;
 }
 
+/**
+ * A legal reviewer's decision on the terms beyond the fallback, with the terms as they stood
+ * (`current`, on the latest: still the same terms).
+ */
+export interface DeviationReview {
+  decision: "APPROVED" | "REJECTED";
+  userId: string;
+  name: string;
+  role: string;
+  at: string;
+  note: string | null;
+  terms: { field: StandardField; actual: string }[];
+  current?: boolean;
+}
+
 /** The platform's defaults, used until the service's arrive. */
 export const DEFAULT_TERM_STANDARDS: TermStandard[] = [
   { field: "penaltyRatePct", standard: "0.10", fallback: "0.05" },

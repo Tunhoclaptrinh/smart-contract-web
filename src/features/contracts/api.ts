@@ -469,6 +469,22 @@ export const suggestMilestones = (input: {
     input,
   );
 
+/**
+ * POST /contracts/{id}/deviation-review: a legal reviewer of the buyer (not the drafter)
+ * approves the terms beyond the company's standard terms, so the draft may go to signing, or
+ * rejects them with a reason.
+ */
+export const reviewDeviation = (
+  id: string,
+  version: number,
+  decision: "APPROVE" | "REJECT",
+  note?: string,
+) =>
+  platform.post<Contract>(
+    `/contracts/${encodeURIComponent(id)}/deviation-review`,
+    { version, decision, ...(note?.trim() ? { note: note.trim() } : {}) },
+  );
+
 /** The catalogue kinds and templates whose history the administration reads. */
 export type HistoryKind =
   | "templates"

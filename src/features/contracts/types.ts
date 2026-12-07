@@ -1,4 +1,4 @@
-import type { TermWarning } from "./lib/standards";
+import type { DeviationReview, TermWarning } from "./lib/standards";
 import type { ApprovalTier } from "./lib/draftForm";
 import type { ListPage } from "@scw/contracts";
 import type { Side } from "@scw/contracts";
@@ -436,6 +436,10 @@ export interface Contract extends ContractSummary {
   createdAt: string;
   /** The buyer's view only: terms that miss the company's standard terms (a warning, not a block). */
   termWarnings?: TermWarning[];
+  /** Buyer only: a term is beyond the fallback, so a legal reviewer approves before signing. */
+  deviationRequired?: boolean;
+  deviationReview?: DeviationReview | null;
+  deviationReviews?: DeviationReview[];
   /** Buyer only: the approval tiers the draft started with (null: an older draft). */
   approvalTiers?: ApprovalTier[] | null;
 }

@@ -71,11 +71,19 @@ export type HistoryEntry =
       userId: string;
       version: number;
     }
-  | { kind: "ACTIVATED"; at: string };
+  | { kind: "ACTIVATED"; at: string }
+  | {
+      kind: "DEVIATION_APPROVED" | "DEVIATION_REJECTED";
+      at: string;
+      userId: string;
+      role: string;
+      note: string | null;
+    };
 
 /**
  * What happened to the contract that it records, newest first: drafted, the supplier's change
- * request, each party's confirmation, activation. Steps without a date (sending, cancelling) are
+ * request, each party's confirmation, legal's decisions on deviations from the playbook (the
+ * buyer's only), activation. Steps without a date (sending, cancelling) are
  * told by the state and the notices instead.
  */
 export function historyOf(contract: Contract): HistoryEntry[] {
@@ -95,6 +103,17 @@ export function historyOf(contract: Contract): HistoryEntry[] {
       at: contract.changeRequest.requestedAt,
       reason: contract.changeRequest.reason,
       userId: contract.changeRequest.userId,
+    });
+  for (const review of contract.deviationReviews ?? [])
+    entries.push({
+      kind:
+        review.decision === "APPROVED"
+          ? "DEVIATION_APPROVED"
+          : "DEVIATION_REJECTED",
+      at: review.at,
+      userId: review.userId,
+      role: review.role,
+      note: review.note,
     });
   if (contract.activatedAt)
     entries.push({ kind: "ACTIVATED", at: contract.activatedAt });

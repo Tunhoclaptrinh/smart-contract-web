@@ -139,7 +139,9 @@
       "documents": "Submits:",
       "noSubmitter": "No one submits this document",
       "byRole": "Approved by role: {{roles}}",
-      "roleNobody": "{{role}} (nobody holds this role)"
+      "roleNobody": "{{role}} (nobody holds this role)",
+      "deviationReviewerMissing": "Some terms are \"Unacceptable\" against the company's standard: {{roles}} must approve the deviation before signing. Add such a person as a member so they can see and approve the contract.",
+      "or": " or "
     },
     "toReview": "View contract",
     "sentToSign": "Saved. The contract goes to signing: place each signer's signature.",
@@ -831,5 +833,24 @@
     "copyName": "{{name}} (company copy)",
     "copyTitle": "Copy the milestone template to your company",
     "copyTemplateTitle": "Copy the contract template to your company"
+  },
+  "deviation": {
+    "needed": "A legal reviewer or the controller must approve the deviation before sending to sign.",
+    "stale": "A term changed after the approval: it needs approving again.",
+    "approve": "Approve deviation",
+    "approveTitle": "Approve the term deviation",
+    "approveHint": "You accept the \"Unacceptable\" terms above for this contract. If a term changes later, it needs approving again.",
+    "note": "Why it is accepted",
+    "notePlaceholder": "Reason (optional), e.g. sole supplier, price negotiated.",
+    "approved": "Deviation approved",
+    "approvedBy": "{{name}} approved the deviation at {{at}}.",
+    "reject": "Reject",
+    "rejectTitle": "Reject the term deviation",
+    "rejectHint": "The contract cannot go to signing until the terms are changed and approved. Say why, so the drafter knows what to change.",
+    "reason": "Why it is rejected",
+    "reasonPlaceholder": "E.g. a 10-day payment term is too short; we need at least 15 days.",
+    "reasonRequired": "Enter the reason",
+    "rejected": "Deviation rejected",
+    "rejectedBy": "{{name}} rejected it at {{at}}: “{{note}}”. Change the terms and ask again."
   }
 }

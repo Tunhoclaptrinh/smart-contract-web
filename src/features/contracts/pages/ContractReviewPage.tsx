@@ -369,7 +369,10 @@ function ContractReviewPage() {
                 />
               ) : null}
               {data.state !== "ACTIVE" && data.state !== "CANCELLED" ? (
-                <TermWarnings contract={data} />
+                <TermWarnings
+                  contract={data}
+                  onChanged={(saved) => queryClient.setQueryData(key, saved)}
+                />
               ) : null}
               {data.state === "CHANGES_REQUESTED" && data.changeRequest ? (
                 <Alert
@@ -969,6 +972,7 @@ function HistoryPanel({
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  const { t: tc } = useTranslation("common");
   const cancelled = contract.state === "CANCELLED";
   return (
     <Space orientation="vertical" size={16} style={{ width: "100%" }}>
@@ -1011,8 +1015,17 @@ function HistoryPanel({
                         ? t("detail.history.CHANGES_REQUESTED", {
                             reason: entry.reason,
                           })
-                        : t(`detail.history.${entry.kind}`)}
+                        : "role" in entry
+                          ? t(`detail.history.${entry.kind}`, {
+                              role: tc(`roles.${entry.role}.name`),
+                            })
+                          : t(`detail.history.${entry.kind}`)}
                   </b>
+                  {"note" in entry && entry.note ? (
+                    <div data-testid="history-note">
+                      {t("detail.history.deviationNote", { note: entry.note })}
+                    </div>
+                  ) : null}
                   <div className={styles.duty}>
                     {[
                       formatDateTime(entry.at),
