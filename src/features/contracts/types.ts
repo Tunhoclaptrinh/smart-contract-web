@@ -39,6 +39,8 @@ export interface ContractTypeRow {
   workflowCount: number;
   active: boolean;
   origin: string;
+  /** The company that owns the row; null or absent: shared by the platform. */
+  organizationId?: string | null;
   updatedAt?: string;
 }
 
@@ -70,6 +72,8 @@ export interface Workflow {
   origin: string;
   stages: WorkflowStage[];
   updatedAt?: string;
+  /** The company that owns the row; null or absent: shared by the platform. */
+  organizationId?: string | null;
 }
 
 /** A rule set release the catalogue knows, with the milestone types it scores. */
@@ -91,6 +95,8 @@ export interface MilestoneTypeRow extends MilestoneDefault {
   description: string;
   active: boolean;
   origin: "SEED" | "APP";
+  /** The company that owns the row; null or absent: shared by the platform. */
+  organizationId?: string | null;
 }
 
 export interface RuleSetOption {
@@ -201,6 +207,8 @@ export interface ContractTemplate {
   documentBody?: string;
   /** Seeded with the service, or added by the administration. */
   origin?: "SEED" | "APP";
+  /** The company that owns the row; null or absent: shared by the platform. */
+  organizationId?: string | null;
   updatedAt?: string;
 }
 

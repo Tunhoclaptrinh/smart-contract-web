@@ -323,6 +323,8 @@ export interface WorkflowInput {
   contractType: string;
   stages: WorkflowStage[];
   active?: boolean;
+  /** The shared template a company copied this one from (kept in its history). */
+  copiedFrom?: string;
 }
 
 /** A new milestone template of a type (`milestone-templates:create`). */

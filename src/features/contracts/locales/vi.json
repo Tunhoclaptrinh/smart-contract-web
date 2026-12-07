@@ -605,7 +605,9 @@
       "side": "Bên nộp",
       "codeHint": "Mã chứng từ mà bên thực hiện và bên xét chi đọc trong hợp đồng; không đổi được sau khi tạo.",
       "sideHint": "Chỉ thành viên của bên này được nộp chứng từ (BR-A06); không đổi được sau khi tạo.",
-      "hint": "Bên thực hiện (TV3) và bên xét chi (TV5) phải biết mã chứng từ mới, nếu không mốc yêu cầu nó sẽ bị kẹt khi thực hiện. Báo trưởng nhóm trước khi dùng cho hợp đồng thật."
+      "hint": "Bên thực hiện mốc (TV4) và bộ chấm (TV5) hiện chỉ nhận 11 loại chứng từ có sẵn. Hợp đồng có mốc đòi loại mới sẽ bị kẹt: chứng từ không được tính là đã nộp, mốc không được trả tiền. Chỉ dùng cho hợp đồng thật khi TV4 và TV5 đã hỗ trợ.",
+      "notEvaluated": "Chưa được chấm",
+      "notEvaluatedHint": "Bên thực hiện (TV4) và bộ chấm (TV5) chưa nhận loại chứng từ này: mốc đòi nó sẽ không được trả tiền."
     },
     "nameShort": "Tên cần ít nhất 3 ký tự.",
     "descriptionShort": "Mô tả cần một câu rõ nghĩa (ít nhất 3 từ, 20 ký tự): người soạn chọn theo mô tả và máy đọc hợp đồng so hợp đồng với mô tả này."
@@ -742,5 +744,13 @@
     "reset": "Về mặc định",
     "resetConfirm": "Bỏ bộ riêng của công ty và dùng lại mặc định của nền tảng?",
     "resetDone": "Đã quay về mặc định của nền tảng"
+  },
+  "ownership": {
+    "shared": "Mẫu chung",
+    "own": "Của công ty",
+    "copy": "Sao chép thành của công ty",
+    "copyName": "{{name}} (bản của công ty)",
+    "copyTitle": "Sao chép mẫu mốc thành của công ty",
+    "copyTemplateTitle": "Sao chép mẫu hợp đồng thành của công ty"
   }
 }

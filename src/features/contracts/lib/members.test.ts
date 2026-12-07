@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { listProblems } from "./draftForm";
 import {
   coverageOf,
+  isEvaluated,
   dutiesFor,
   setApprover,
   setExecutor,
@@ -468,6 +469,12 @@ describe("step 3 by milestone", () => {
       coverageOf({ ...acceptance, approval: "NONE" }, rows, "DUAL_APPROVAL")
         .complete,
     ).toBe(true);
+  });
+
+  it("knows only the Data Pack documents as evaluated by execution and the engine", () => {
+    expect(isEvaluated("DELIVERY")).toBe(true);
+    expect(isEvaluated("INVOICE")).toBe(true);
+    expect(isEvaluated("SITE_REPORT")).toBe(false);
   });
 
   it("names the role approvers, and a custom milestone is approved by the owner even under AUTO", () => {

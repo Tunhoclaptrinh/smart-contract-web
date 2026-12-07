@@ -605,7 +605,9 @@
       "side": "Submitted by",
       "codeHint": "The document code execution and the payment decision read in the contract; it cannot change once created.",
       "sideHint": "Only members of this party submit the document (BR-A06); it cannot change once created.",
-      "hint": "Execution (TV3) and the payment decision (TV5) must know a new document code, or milestones asking for it get stuck. Tell the lead before using it on a real contract."
+      "hint": "Execution (TV4) and the decision engine (TV5) only know the 11 built-in document types. A contract with a milestone asking for a new one gets stuck: the document never counts as submitted and the milestone is never paid. Use it on a real contract only once TV4 and TV5 support it.",
+      "notEvaluated": "Not evaluated yet",
+      "notEvaluatedHint": "Execution (TV4) and the decision engine (TV5) do not know this document type yet: a milestone asking for it will not be paid."
     },
     "nameShort": "A name needs 3 characters at least.",
     "descriptionShort": "Write a clear sentence (3 words, 20 characters at least): drafters pick by it and the contract reader matches contracts to it."
@@ -742,5 +744,13 @@
     "reset": "Back to default",
     "resetConfirm": "Drop your company's own and use the platform's default again?",
     "resetDone": "Back to the platform's default"
+  },
+  "ownership": {
+    "shared": "Shared",
+    "own": "Your company",
+    "copy": "Copy to your company",
+    "copyName": "{{name}} (company copy)",
+    "copyTitle": "Copy the milestone template to your company",
+    "copyTemplateTitle": "Copy the contract template to your company"
   }
 }

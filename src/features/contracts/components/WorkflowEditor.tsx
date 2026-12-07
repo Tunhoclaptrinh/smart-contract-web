@@ -59,6 +59,7 @@ const nextId = (type: ContractTypeRow, taken: string[]) => {
 export function WorkflowEditor({
   type,
   editing,
+  copyOf,
   milestones,
   takenIds,
   canAddType = false,
@@ -69,6 +70,8 @@ export function WorkflowEditor({
   type: ContractTypeRow;
   /** undefined: closed; null: a new template; a row: editing it. */
   editing: Workflow | null | undefined;
+  /** A new template that starts as a copy of this shared one (a company's own version). */
+  copyOf?: Workflow;
   /** What the type's rule set scores, in contract order. */
   milestones: MilestoneDefault[];
   takenIds: string[];
@@ -94,7 +97,12 @@ export function WorkflowEditor({
             stages,
             active: values.active,
           })
-        : createWorkflow({ ...values, contractType: type.code, stages });
+        : createWorkflow({
+            ...values,
+            contractType: type.code,
+            stages,
+            ...(copyOf ? { copiedFrom: copyOf.id } : {}),
+          });
     },
     onSuccess: (saved) => {
       onSaved(saved);
@@ -111,12 +119,20 @@ export function WorkflowEditor({
           stages: editing.stages.map(({ sequence: _s, ...stage }) => stage),
           active: editing.active,
         }
-      : {
-          id: nextId(type, takenIds),
-          name: type.name,
-          stages: [],
-          active: true,
-        },
+      : copyOf
+        ? {
+            id: nextId(type, takenIds),
+            name: t("ownership.copyName", { name: copyOf.name }),
+            description: copyOf.description,
+            stages: copyOf.stages.map(({ sequence: _s, ...stage }) => stage),
+            active: true,
+          }
+        : {
+            id: nextId(type, takenIds),
+            name: type.name,
+            stages: [],
+            active: true,
+          },
   );
   const problem = save.isError ? problemOf(save.error) : null;
   const required = { required: true, message: t("errors.REQUIRED") };
@@ -125,7 +141,13 @@ export function WorkflowEditor({
     <FormModal<FormValues>
       open={editing !== undefined}
       width={1100}
-      title={t(editing ? "catalog.workflows.edit" : "catalog.workflows.create")}
+      title={t(
+        editing
+          ? "catalog.workflows.edit"
+          : copyOf
+            ? "ownership.copyTitle"
+            : "catalog.workflows.create",
+      )}
       initialValues={initialValues}
       loading={save.isPending}
       onClose={() => {

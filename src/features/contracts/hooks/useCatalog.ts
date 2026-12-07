@@ -1,8 +1,9 @@
+import "../registerLocales";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { listContractTypes, listEvidenceTypes } from "../api";
-import { EVENT_SIDE } from "../lib/members";
+import { EVENT_SIDE, isEvaluated } from "../lib/members";
 import type { ContractTypeRow, EvidenceTypeRow, Party } from "../types";
 
 /** Types change only when the administrator edits them. */
@@ -87,6 +88,7 @@ function useRegisterEvidence(rows: EvidenceTypeRow[] | undefined) {
  */
 export function useEvidenceTypes(includeInactive = false) {
   const { t: td } = useTranslation("domain");
+  const { t } = useTranslation("contracts");
   const query = useQuery({
     queryKey: ["contract-evidence-types", includeInactive],
     queryFn: () => listEvidenceTypes(includeInactive),
@@ -117,6 +119,12 @@ export function useEvidenceTypes(includeInactive = false) {
           (row.active || keep.includes(row.type)) &&
           (!party || row.side === party),
       )
-      .map((row) => ({ value: row.type, label: nameOf(row.type) }));
+      .map((row) => ({
+        value: row.type,
+        // A document execution and the decision engine do not know yet holds the milestone.
+        label: isEvaluated(row.type)
+          ? nameOf(row.type)
+          : `${nameOf(row.type)} · ${t("catalog.evidenceTypes.notEvaluated")}`,
+      }));
   return { query, rows: rows ?? [], options, sideOf, nameOf };
 }

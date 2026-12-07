@@ -105,6 +105,14 @@ export const EVENT_SIDE: Record<EventType, Party> = {
   WARRANTY_COMPLETED: "SUPPLIER",
 };
 
+/**
+ * Execution (TV4, `executions/milestones.ts`) and the decision engine (TV5, `policy/case4_btc.json`)
+ * know only the Data Pack documents: a milestone asking for another one is never counted as
+ * submitted and holds its payment. Until both read the submitting party from the package, a
+ * document type added in the catalogue is flagged wherever it is offered.
+ */
+export const isEvaluated = (code: string) => code in EVENT_SIDE;
+
 /** The party that submits a document code, or undefined for one it does not know. */
 export type SideOf = (type: EventType) => Party | undefined;
 export const builtInSide: SideOf = (type) =>

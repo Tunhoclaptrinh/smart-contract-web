@@ -21,6 +21,7 @@ import {
   EyeOutlined,
   HistoryOutlined,
   DeleteOutlined,
+  CopyOutlined,
 } from "@ant-design/icons";
 import {
   DataTable,
@@ -30,6 +31,7 @@ import {
   type FilterConfig,
 } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
+import { useOwnership } from "../hooks/useOwnership";
 import { AppPage } from "@/shared/layout/AppPage";
 import { Money } from "@/shared/ui/Money";
 import { MoneyInput } from "@/shared/ui/MoneyInput";
@@ -106,10 +108,15 @@ function ContractTemplatesPage() {
   const [filterValues, setFilterValues] = useState<Record<string, unknown>>({});
   // undefined: closed; null: a new template; a template: editing it.
   const [editor, setEditor] = useState<ContractTemplate | null>();
+  // A new template that starts as a copy of a shared one (a company's own version).
+  const [copyOf, setCopyOf] = useState<ContractTemplate>();
+  const ownership = useOwnership();
   // The template opened read-only (CodeCash ResourcePage `viewing`, its DetailModal).
   const [viewing, setViewing] = useState<ContractTemplate>();
   const [history, setHistory] = useState<HistoryTarget>();
   const key = ["contract-templates", "admin", canEdit];
+  /** Edited by the caller: the platform the shared templates, a company its own. */
+  const editable = (row: ContractTemplate) => canEdit && ownership.mine(row);
   const templates = useQuery({
     queryKey: key,
     queryFn: () => listTemplatesForAdmin(canEdit),
@@ -123,6 +130,7 @@ function ContractTemplatesPage() {
       void queryClient.invalidateQueries({ queryKey: ["contract-templates"] });
       void message.success(t("templates.saved"));
       setEditor(undefined);
+      setCopyOf(undefined);
     },
   });
 
@@ -210,6 +218,12 @@ function ContractTemplatesPage() {
       title: tp("fields.name"),
       sorter: (a: ContractTemplate, b: ContractTemplate) =>
         a.name.localeCompare(b.name),
+      render: (name: string, row: ContractTemplate) => (
+        <>
+          {name}
+          {ownership.tag(row)}
+        </>
+      ),
     },
     {
       key: "description",
@@ -328,17 +342,33 @@ function ContractTemplatesPage() {
             documentBody: editor.documentBody ?? "",
             active: editor.active,
           }
-        : {
-            contractType: "GOODS_SUPPLY",
-            approvalPolicy: "SINGLE_BUYER_APPROVAL",
-            valueVnd: "1000000000",
-            graceDays: 5,
-            penaltyRatePct: "0.10",
-            maxPenaltyPct: "8.00",
-            signerRoles: "CONTRACT_OWNER;SUPPLIER",
-            active: true,
-          },
-    [editor],
+        : copyOf
+          ? {
+              name: t("ownership.copyName", { name: copyOf.name }),
+              description: copyOf.description ?? "",
+              contractType: copyOf.contractType,
+              approvalPolicy: copyOf.approvalPolicy,
+              valueVnd: copyOf.valueVnd,
+              graceDays: copyOf.graceDays,
+              penaltyRatePct: copyOf.penaltyRatePct,
+              maxPenaltyPct: copyOf.maxPenaltyPct,
+              signerRoles: copyOf.signerRoles,
+              ruleSetId: copyOf.ruleSetId,
+              workflowId: copyOf.workflowId ?? undefined,
+              documentBody: copyOf.documentBody ?? "",
+              active: true,
+            }
+          : {
+              contractType: "GOODS_SUPPLY",
+              approvalPolicy: "SINGLE_BUYER_APPROVAL",
+              valueVnd: "1000000000",
+              graceDays: 5,
+              penaltyRatePct: "0.10",
+              maxPenaltyPct: "8.00",
+              signerRoles: "CONTRACT_OWNER;SUPPLIER",
+              active: true,
+            },
+    [editor, copyOf, t],
   );
   const problem = save.isError ? problemOf(save.error) : null;
   const required = { required: true, message: t("errors.REQUIRED") };
@@ -374,7 +404,14 @@ function ContractTemplatesPage() {
             onSearch={setSearch}
             searchPlaceholder={t("templates.search")}
             onRefresh={() => void templates.refetch()}
-            onAdd={canCreate ? () => setEditor(null) : undefined}
+            onAdd={
+              canCreate
+                ? () => {
+                    setCopyOf(undefined);
+                    setEditor(null);
+                  }
+                : undefined
+            }
             showActions
             actionsWidth={104}
             // As on CodeCash's ResourcePage: one primary icon (edit for an administrator, detail
@@ -382,10 +419,11 @@ function ContractTemplatesPage() {
             customActions={(row: ContractTemplate) => (
               <TableRowActions
                 primary={{
-                  label: canEdit ? tp("edit") : tp("detail"),
-                  icon: canEdit ? <EditOutlined /> : <EyeOutlined />,
-                  tone: canEdit ? "primary" : "neutral",
-                  onClick: () => (canEdit ? setEditor(row) : setViewing(row)),
+                  label: editable(row) ? tp("edit") : tp("detail"),
+                  icon: editable(row) ? <EditOutlined /> : <EyeOutlined />,
+                  tone: editable(row) ? "primary" : "neutral",
+                  onClick: () =>
+                    editable(row) ? setEditor(row) : setViewing(row),
                 }}
                 menu={[
                   {
@@ -394,7 +432,21 @@ function ContractTemplatesPage() {
                     label: tp("detail"),
                     onClick: () => setViewing(row),
                   },
-                  ...(canEdit
+                  // A shared template stays the platform's: a company copies it, then edits.
+                  ...(canCreate && !ownership.mine(row)
+                    ? [
+                        {
+                          key: "copy",
+                          icon: <CopyOutlined />,
+                          label: t("ownership.copy"),
+                          onClick: () => {
+                            setCopyOf(row);
+                            setEditor(null);
+                          },
+                        },
+                      ]
+                    : []),
+                  ...(editable(row)
                     ? [
                         {
                           key: "history",
@@ -468,11 +520,18 @@ function ContractTemplatesPage() {
       <FormModal<FormValues>
         open={editor !== undefined}
         width={860}
-        title={t(editor ? "templates.edit" : "templates.create")}
+        title={t(
+          editor
+            ? "templates.edit"
+            : copyOf
+              ? "ownership.copyTemplateTitle"
+              : "templates.create",
+        )}
         initialValues={initialValues}
         loading={save.isPending}
         onClose={() => {
           setEditor(undefined);
+          setCopyOf(undefined);
           save.reset();
         }}
         // A refusal keeps the dialog open (FormModal closes only when this resolves).
@@ -666,7 +725,7 @@ function ContractTemplatesPage() {
         record={viewing}
         onClose={() => setViewing(undefined)}
         onEdit={
-          viewing && canEdit
+          viewing && editable(viewing)
             ? (record: ContractTemplate) => {
                 setViewing(undefined);
                 setEditor(record);
