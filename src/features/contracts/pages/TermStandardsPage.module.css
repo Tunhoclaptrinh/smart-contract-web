@@ -80,3 +80,23 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Which playbook is edited: the general one or a contract type's own. */
+.scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.scopeSelect {
+  min-width: 280px;
+}
+
+@media (max-width: 575px) {
+  .scopeSelect {
+    min-width: 0;
+    width: 100%;
+  }
+}

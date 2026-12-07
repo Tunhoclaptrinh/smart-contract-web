@@ -156,6 +156,65 @@ describe("standard terms page", () => {
     ).toBeInTheDocument();
   });
 
+  it("edits one contract type's own set, which follows the general one until saved", async () => {
+    let put = "";
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.get("*/api/v1/templates/contract-types", () =>
+        ok({
+          contractTypes: [
+            { code: "GOODS_SUPPLY", name: "Cung cấp hàng hoá", active: true },
+            { code: "SERVICES", name: "Dịch vụ", active: true },
+          ],
+        }),
+      ),
+      http.get("*/api/v1/templates/term-standards", ({ request }) => {
+        const type = new URL(request.url).searchParams.get("type");
+        return ok(
+          type
+            ? company({ id: `B010:${type}`, type, customTypes: [] })
+            : company({ customTypes: ["GOODS_SUPPLY"] }),
+        );
+      }),
+      http.put("*/api/v1/templates/term-standards", async ({ request }) => {
+        put = new URL(request.url).search;
+        body = (await request.json()) as Record<string, unknown>;
+        return ok(
+          company({
+            id: "B010:SERVICES",
+            type: "SERVICES",
+            inherited: false,
+            version: 1,
+            customTypes: ["GOODS_SUPPLY", "SERVICES"],
+          }),
+        );
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await screen.findAllByTestId("term-standard");
+    await user.click(
+      within(screen.getByTestId("standards-type")).getByRole("combobox"),
+    );
+    // A type with its own set says so.
+    expect(
+      await screen.findByText("Cung cấp hàng hoá · đã đặt riêng"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByText("Dịch vụ"));
+    expect(await screen.findByText("Đang dùng bộ chung")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Loại Dịch vụ chưa có bộ riêng: đang dùng bộ chung. Lưu để đặt riêng cho loại này.",
+      ),
+    ).toBeInTheDocument();
+    await user.click(screen.getByTestId("standards-save"));
+    await waitFor(() => expect(put).toBe("?type=SERVICES"));
+    expect(body.version).toBe(0);
+    expect(
+      await screen.findByText("Đã đặt riêng cho loại này"),
+    ).toBeInTheDocument();
+  });
+
   it("shows a reader the terms without editing", async () => {
     server.use(
       http.get("*/api/v1/templates/term-standards", () => ok(company())),

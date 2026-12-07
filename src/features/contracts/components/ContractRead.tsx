@@ -110,11 +110,13 @@ export function ContractRead({
     : null;
 
   const terms = read?.result.terms;
-  // The supplier's paper against the company's playbook, before anything is taken (Ironclad).
+  // The supplier's paper against the company's playbook for its type, before anything is taken
+  // (Ironclad).
+  const playbookType = terms?.contractType ?? current.type ?? "";
   const standards =
     useQuery({
-      queryKey: ["term-standards"],
-      queryFn: getTermStandards,
+      queryKey: ["term-standards", playbookType],
+      queryFn: () => getTermStandards(playbookType || undefined),
       staleTime: 60_000,
       enabled: !!terms,
     }).data?.standards ?? DEFAULT_TERM_STANDARDS;

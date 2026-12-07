@@ -743,7 +743,16 @@
     "ownHint": "Your company's contracts use these.",
     "reset": "Back to default",
     "resetConfirm": "Drop your company's own and use the platform's default again?",
-    "resetDone": "Back to the platform's default"
+    "resetDone": "Back to the platform's default",
+    "type": {
+      "inherited": "Using the general set",
+      "inheritedHint": "{{type}} has no set of its own: the general one applies. Save to set one for this type.",
+      "own": "Set for this type",
+      "ownHint": "{{type}} contracts use this set instead of the general one.",
+      "reset": "Back to the general set",
+      "resetConfirm": "Drop the set of {{type}} and use the general one again?",
+      "resetDone": "Back to the general set"
+    }
   },
   "termStandards": {
     "title": "Standard terms",
@@ -808,7 +817,12 @@
     "noteHint": "Shown beside the warning while drafting and on the contract: why this position, what to do when the supplier asks for less, whom to ask.",
     "notePlaceholder": "For example: if the supplier asks for less than the fallback, ask legal before agreeing.",
     "readNote": "Misses your company's standard: {{terms}}",
-    "readTerm": "{{name}} {{verdict}} (standard {{standard}})"
+    "readTerm": "{{name}} {{verdict}} (standard {{standard}})",
+    "scope": "Applies to",
+    "general": "General set (every contract type)",
+    "typeOwn": "{{name}} · own set",
+    "scopeHint": "A contract type without its own set uses this general one.",
+    "scopeTypeHint": "Only contracts of this type use the set below."
   },
   "ownership": {
     "shared": "Shared",

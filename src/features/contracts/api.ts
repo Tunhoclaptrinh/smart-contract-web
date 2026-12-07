@@ -503,7 +503,8 @@ export const getHistory = (kind: HistoryKind, id: string) =>
     kind === "templates"
       ? `/templates/${encodeURIComponent(id)}/history`
       : kind === "approval-tiers" || kind === "term-standards"
-        ? `/templates/${kind}/history`
+        ? // A contract type's own playbook: its row id is `<owner>:<type>`.
+          `/templates/${kind}/history${id.includes(":") ? `?type=${encodeURIComponent(id.split(":")[1])}` : ""}`
         : `/templates/${kind}/${encodeURIComponent(id)}/history`,
   );
 
@@ -560,19 +561,33 @@ export const resetApprovalTiers = () =>
 export interface TermStandards extends CompanySetting {
   standards: TermStandard[];
   default?: TermStandard[];
+  /** The contract type read; null for the general playbook. */
+  type?: string | null;
+  /** The contract types with a playbook of their own. */
+  customTypes?: string[];
 }
 
+/** `/templates/term-standards`, for one contract type when given (else the general one). */
+const termStandardsPath = (type?: string) =>
+  type
+    ? `/templates/term-standards?type=${encodeURIComponent(type)}`
+    : "/templates/term-standards";
+
 /** GET /templates/term-standards (`contract-templates:read`). */
-export const getTermStandards = () =>
-  platform.get<TermStandards>("/templates/term-standards");
+export const getTermStandards = (type?: string) =>
+  platform.get<TermStandards>(termStandardsPath(type));
 
 /** PUT /templates/term-standards (`contract-templates:update`): the whole set, at the version read. */
-export const setTermStandards = (standards: TermStandard[], version: number) =>
-  platform.put<TermStandards>("/templates/term-standards", {
+export const setTermStandards = (
+  standards: TermStandard[],
+  version: number,
+  type?: string,
+) =>
+  platform.put<TermStandards>(termStandardsPath(type), {
     standards,
     version,
   });
 
-/** DELETE /templates/term-standards: back to the platform's standard terms. */
-export const resetTermStandards = () =>
-  platform.delete<TermStandards>("/templates/term-standards");
+/** DELETE /templates/term-standards: back to the playbook above (the general one, the platform's). */
+export const resetTermStandards = (type?: string) =>
+  platform.delete<TermStandards>(termStandardsPath(type));

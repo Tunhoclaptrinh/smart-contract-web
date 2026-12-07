@@ -73,11 +73,13 @@ export function useTermsForm({
     enabled: !draftTiers,
   }).data?.tiers;
   const tiers = draftTiers ?? companyTiers ?? DEFAULT_APPROVAL_TIERS;
-  // The company's standard terms: a term below them is flagged, never refused.
+  // The company's standard terms for the type chosen: a term below them is flagged, never refused.
+  const playbookType = value.type ?? "";
   const standards =
     useQuery({
-      queryKey: ["term-standards"],
-      queryFn: getTermStandards,
+      queryKey: ["term-standards", playbookType],
+      queryFn: () => getTermStandards(playbookType || undefined),
+      placeholderData: (previous) => previous,
       staleTime: 60_000,
     }).data?.standards ?? DEFAULT_TERM_STANDARDS;
 

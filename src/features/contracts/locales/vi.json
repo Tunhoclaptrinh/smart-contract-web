@@ -743,7 +743,16 @@
     "ownHint": "Hợp đồng của công ty bạn dùng bộ này.",
     "reset": "Về mặc định",
     "resetConfirm": "Bỏ bộ riêng của công ty và dùng lại mặc định của nền tảng?",
-    "resetDone": "Đã quay về mặc định của nền tảng"
+    "resetDone": "Đã quay về mặc định của nền tảng",
+    "type": {
+      "inherited": "Đang dùng bộ chung",
+      "inheritedHint": "Loại {{type}} chưa có bộ riêng: đang dùng bộ chung. Lưu để đặt riêng cho loại này.",
+      "own": "Đã đặt riêng cho loại này",
+      "ownHint": "Hợp đồng loại {{type}} dùng bộ này thay cho bộ chung.",
+      "reset": "Về bộ chung",
+      "resetConfirm": "Bỏ bộ riêng của loại {{type}} và dùng lại bộ chung?",
+      "resetDone": "Đã quay về bộ chung"
+    }
   },
   "termStandards": {
     "title": "Điều khoản chuẩn",
@@ -808,7 +817,12 @@
     "noteHint": "Hiện cạnh cảnh báo khi soạn và trên trang hợp đồng: vì sao đặt mức này, nhà cung cấp đòi khác thì làm gì, hỏi ai.",
     "notePlaceholder": "Ví dụ: nhà cung cấp đòi kém hơn mức chấp nhận được thì hỏi pháp chế trước khi đồng ý.",
     "readNote": "Lệch chuẩn công ty: {{terms}}",
-    "readTerm": "{{name}} {{verdict}} (chuẩn {{standard}})"
+    "readTerm": "{{name}} {{verdict}} (chuẩn {{standard}})",
+    "scope": "Áp dụng cho",
+    "general": "Bộ chung (mọi loại hợp đồng)",
+    "typeOwn": "{{name}} · đã đặt riêng",
+    "scopeHint": "Loại hợp đồng nào chưa có bộ riêng thì dùng bộ chung này.",
+    "scopeTypeHint": "Chỉ hợp đồng thuộc loại này dùng bộ dưới đây."
   },
   "ownership": {
     "shared": "Mẫu chung",

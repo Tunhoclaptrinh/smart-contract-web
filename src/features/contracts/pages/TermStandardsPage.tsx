@@ -2,7 +2,16 @@ import "../registerLocales";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Button, Card, Form, Input, Typography } from "antd";
+import {
+  Alert,
+  App,
+  Button,
+  Card,
+  Form,
+  Input,
+  Select,
+  Typography,
+} from "antd";
 import {
   CheckCircleOutlined,
   CloseCircleOutlined,
@@ -19,6 +28,7 @@ import {
   type TermStandards,
 } from "../api";
 import { CompanySettingBar } from "../components/CompanySettingBar";
+import { useContractTypes } from "../hooks/useCatalog";
 import { HistoryDrawer, type HistoryTarget } from "../components/HistoryDrawer";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
@@ -34,7 +44,8 @@ import {
 import styles from "./TermStandardsPage.module.css";
 
 const POSITION = /^\d{1,5}(?:\.\d{1,2})?$/;
-const QUERY_KEY = ["term-standards"];
+/** "" is the general playbook, every other value a contract type's own. */
+const GENERAL = "";
 
 /** Every term on the page, in the playbook's order, with what the company stored for it. */
 function rowsOf(saved: TermStandard[]): TermStandard[] {
@@ -55,7 +66,9 @@ function rowsOf(saved: TermStandard[]): TermStandard[] {
  * The company's standard terms (TV2, contract service `/templates/term-standards`), as a contract
  * playbook (Ironclad Playbooks, Harvey): for each term the position the company wants and the one
  * it still accepts after a look. A draft that misses them is flagged to the buyer on the review
- * page and while drafting; nothing is refused (the legal cap stays the hard check). New in the
+ * page and while drafting; nothing is refused (the legal cap stays the hard check). Each contract
+ * type may keep its own (Ironclad keeps a playbook per contract type), else the general one
+ * applies: the type picked at the top says which is edited. New in the
  * BTL: CodeCash had no playbook, so there is no old screen to port.
  */
 function TermStandardsPage() {
@@ -68,18 +81,32 @@ function TermStandardsPage() {
   const [form] = Form.useForm<{ standards: TermStandard[] }>();
   const watched = Form.useWatch("standards", form);
   const [history, setHistory] = useState<HistoryTarget>();
+  const [type, setType] = useState(GENERAL);
+  const contractTypes = useContractTypes();
+  const queryKey = ["term-standards", type];
 
   const standards = useQuery({
-    queryKey: QUERY_KEY,
-    queryFn: getTermStandards,
+    queryKey,
+    queryFn: () => getTermStandards(type || undefined),
   });
+  // The types with their own playbook, as the last general read listed them.
+  const general = queryClient.getQueryData<TermStandards>([
+    "term-standards",
+    GENERAL,
+  ]);
+  const customTypes = standards.data?.customTypes ?? general?.customTypes ?? [];
   useEffect(() => {
     if (standards.data)
       form.setFieldsValue({ standards: rowsOf(standards.data.standards) });
   }, [standards.data, form]);
 
   const stored = (saved: TermStandards) => {
-    queryClient.setQueryData(QUERY_KEY, saved);
+    queryClient.setQueryData(queryKey, saved);
+    // Drafts read the playbook of their type; the other reads list `customTypes` again.
+    void queryClient.invalidateQueries({
+      queryKey: ["term-standards"],
+      predicate: (query) => query.queryKey[1] !== type,
+    });
     void queryClient.invalidateQueries({ queryKey: ["catalog-history"] });
   };
   const failed = (error: unknown) => {
@@ -96,6 +123,7 @@ function TermStandardsPage() {
           ...(row.note?.trim() ? { note: row.note.trim() } : {}),
         })),
         standards.data!.version,
+        type || undefined,
       ),
     onSuccess: (saved) => {
       stored(saved);
@@ -104,10 +132,12 @@ function TermStandardsPage() {
     onError: failed,
   });
   const reset = useMutation({
-    mutationFn: resetTermStandards,
+    mutationFn: () => resetTermStandards(type || undefined),
     onSuccess: (saved) => {
       stored(saved);
-      message.success(t("companySetting.resetDone"));
+      message.success(
+        t(type ? "companySetting.type.resetDone" : "companySetting.resetDone"),
+      );
     },
     onError: failed,
   });
@@ -174,6 +204,36 @@ function TermStandardsPage() {
               title={t("termStandards.intro")}
               style={{ marginBottom: 12 }}
             />
+            <div className={styles.scope}>
+              <Typography.Text strong>
+                {t("termStandards.scope")}
+              </Typography.Text>
+              <Select
+                value={type}
+                onChange={setType}
+                className={styles.scopeSelect}
+                aria-label={t("termStandards.scope")}
+                data-testid="standards-type"
+                options={[
+                  { value: GENERAL, label: t("termStandards.general") },
+                  ...contractTypes.types.map((row) => ({
+                    value: row.code,
+                    label: customTypes.includes(row.code)
+                      ? t("termStandards.typeOwn", {
+                          name: contractTypes.nameOf(row.code),
+                        })
+                      : contractTypes.nameOf(row.code),
+                  })),
+                ]}
+              />
+              <Typography.Text type="secondary">
+                {t(
+                  type
+                    ? "termStandards.scopeTypeHint"
+                    : "termStandards.scopeHint",
+                )}
+              </Typography.Text>
+            </div>
             <Card
               loading={standards.isPending}
               title={
@@ -181,6 +241,7 @@ function TermStandardsPage() {
                   <CompanySettingBar
                     id={standards.data.id}
                     inherited={standards.data.inherited}
+                    typeName={type ? contractTypes.nameOf(type) : undefined}
                     canEdit={canEdit}
                     resetting={reset.isPending}
                     onReset={() => reset.mutate()}
@@ -188,7 +249,9 @@ function TermStandardsPage() {
                       setHistory({
                         kind: "term-standards",
                         id: standards.data.id,
-                        name: t("termStandards.historyName"),
+                        name: type
+                          ? `${t("termStandards.historyName")} · ${contractTypes.nameOf(type)}`
+                          : t("termStandards.historyName"),
                       })
                     }
                   />
