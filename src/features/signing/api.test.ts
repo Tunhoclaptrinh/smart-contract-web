@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { platform } from "@/shared/api/platform";
 import { http, ok, fail, server } from "@/test/server";
 import "./test/mock-pdf";
 import {
@@ -215,6 +216,114 @@ describe("integration with authoritative signing APIs", () => {
     expect(positions).toMatchObject({
       positions: [{ signerUserId: "u-owner", page: 1, x: 0.1, width: 0.2 }],
     });
+  });
+  it("signs the contract sample with the signers' names when nothing was uploaded", async () => {
+    let generated = 0;
+    let sampled: { signers?: { name: string }[] } | undefined;
+    let uploaded: FormDataEntryValue | null = null;
+    server.use(
+      http.get("*/api/v1/signing-sessions/:id", () =>
+        fail(404, "SIGNING_NOT_FOUND"),
+      ),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({
+          id: "C1",
+          code: "C1",
+          title: "Cung cấp máy chủ",
+          state: "AGREED",
+          organizationId: "B010",
+          supplierId: "S015",
+          valueVnd: "1000000000",
+          signers: [
+            { party: "BUYER", userId: "u-owner" },
+            { party: "SUPPLIER", userId: "u-supplier" },
+          ],
+          milestones: [],
+        }),
+      ),
+      http.get("*/api/v1/directory/people", ({ request }) =>
+        ok({
+          organization: { id: "x", name: "x", kind: "BUYER" },
+          total: 1,
+          items: new URL(request.url).searchParams.get("organizationId")
+            ? [
+                {
+                  userId: "u-supplier",
+                  name: "Vũ Thanh Hà",
+                  email: "",
+                  role: "SUPPLIER",
+                  title: "",
+                },
+              ]
+            : [
+                {
+                  userId: "u-owner",
+                  name: "Nguyễn Văn An",
+                  email: "",
+                  role: "CONTRACT_OWNER",
+                  title: "",
+                },
+              ],
+        }),
+      ),
+      http.get("*/api/v1/signing-sessions/contracts/:id/setup", () =>
+        ok({
+          status: "AGREED",
+          signers: [
+            {
+              stepNo: 1,
+              signerUserId: "u-owner",
+              signerName: "u-owner",
+              party: "BUYER",
+              organizationId: "B010",
+            },
+            {
+              stepNo: 2,
+              signerUserId: "u-supplier",
+              signerName: "u-supplier",
+              party: "SUPPLIER",
+              organizationId: "S015",
+            },
+          ],
+        }),
+      ),
+      http.post("*/api/v1/contracts/samples", async ({ request }) => {
+        sampled = (await request.json()) as typeof sampled;
+        return new Response(new Blob(["%PDF-1.3"]), {
+          headers: { "Content-Type": "application/pdf" },
+        });
+      }),
+      http.post("*/api/v1/signing-sessions/contracts/:id/document", () => {
+        generated++;
+        return ok({ id: "D1" });
+      }),
+      http.get("*/api/v1/documents/:id", () =>
+        ok({ id: "D2", sha256: "b".repeat(64), frozen: false }),
+      ),
+    );
+    // jsdom's FormData does not reach the mock server through fetch, so the upload is recorded.
+    const request = platform.request.bind(platform);
+    const upload = vi
+      .spyOn(platform, "request")
+      .mockImplementation((path, init) => {
+        if (path !== "/documents" || !(init?.body instanceof FormData))
+          return request(path, init);
+        uploaded = init.body.get("purpose");
+        return Promise.resolve({ id: "D2" } as never);
+      });
+    const config = await getSigningConfig("C1");
+    upload.mockRestore();
+    expect(generated).toBe(0);
+    expect(uploaded).toBe("PRIMARY");
+    expect(config.documentId).toBe("D2");
+    expect(sampled?.signers?.map((signer) => signer.name)).toEqual([
+      "Nguyễn Văn An",
+      "Vũ Thanh Hà",
+    ]);
+    expect(config.steps.map((step) => step.signerName)).toEqual([
+      "Nguyễn Văn An",
+      "Vũ Thanh Hà",
+    ]);
   });
   it("forwards a stable operation key when retrying the same signing request", async () => {
     const keys: (string | null)[] = [];

@@ -1,11 +1,15 @@
 import "./registerLocales";
 import { ApiError } from "@scw/api-client";
+import i18n from "@/i18n";
 import { platform } from "@/shared/api/platform";
+import { listPeople, renderContractSample } from "@/features/contracts/api";
+import { contractSample } from "@/features/contracts/lib/sample";
 import { openSigningPdf } from "./lib/pdf";
 import { documentSlots } from "./lib/default-slots";
 import { demoContractTitle } from "@/features/contracts/lib/demo-contract-title";
 import type { Contract } from "@/features/contracts/types";
 import { PAGE_WIDTH } from "./lib/signature-layout";
+import { pageGeometry, type PdfTextItem } from "./lib/pdf-geometry";
 import type {
   DeviceChallengeResponse,
   DocumentRecord,
@@ -161,19 +165,17 @@ async function buildPreviewPages(
     for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
       const page = await pdf.getPage(pageNo);
       const viewport = page.getViewport({ scale: 1 });
-      pages.push({
-        pageNo,
-        width: PAGE_WIDTH,
-        height: (viewport.height * PAGE_WIDTH) / viewport.width,
-        widthPt: viewport.width,
-        heightPt: viewport.height,
-        contentCheck: "MANUAL",
-        heading: "ARTICLE_14",
-        textLineCount: 0,
-        hasSignatureBlock: false,
-        blocks: [],
-        blockedZones: [],
-      });
+      const text = await page.getTextContent();
+      pages.push(
+        pageGeometry(
+          pageNo,
+          viewport.width,
+          viewport.height,
+          text.items.flatMap((item): PdfTextItem[] =>
+            "str" in item ? [item] : [],
+          ),
+        ),
+      );
     }
     return pages;
   } finally {
@@ -308,6 +310,47 @@ async function tryGetDocument(id?: string): Promise<DocumentRecord | null> {
   }
 }
 
+/**
+ * The names of both parties' people (identity `GET /directory/people`), so a turn shows and the
+ * contract prints "Vũ Thanh Hà" rather than "u-supplier". A list that cannot be read leaves ids.
+ */
+async function peopleNames(
+  contract: Contract | null,
+): Promise<(userId: string) => string | undefined> {
+  const lists = await Promise.allSettled([
+    listPeople(),
+    ...(contract?.supplierId ? [listPeople(contract.supplierId)] : []),
+  ]);
+  const names = new Map<string, string>();
+  for (const list of lists)
+    if (list.status === "fulfilled")
+      for (const person of list.value.items)
+        if (person.name.trim()) names.set(person.userId, person.name.trim());
+  return (userId) => names.get(userId);
+}
+
+/**
+ * The document of an agreed contract nobody uploaded a file for: the contract sample the drafter
+ * previewed (`POST /contracts/samples`), with its "VỊ TRÍ KÝ nn" page, stored as the primary
+ * document as CodeCash signed its generated contract. Signing's own generated summary lacks the
+ * Vietnamese glyphs and the printed signing areas; it stays the fallback when the sample cannot
+ * be drawn or stored.
+ */
+async function sampleDocument(
+  contract: Contract,
+  nameOf: (userId: string) => string | undefined,
+): Promise<DocumentRecord> {
+  const language = i18n.language?.startsWith("en") ? "en" : "vi";
+  const pdf = await renderContractSample({
+    ...contractSample(contract, nameOf),
+    language,
+  });
+  const file = new File([pdf], `${contract.code}.pdf`, {
+    type: "application/pdf",
+  });
+  return uploadPrimaryDocument(contract.id, file);
+}
+
 export async function getSigningConfig(
   contractId: string,
   existingDocumentId?: string,
@@ -324,18 +367,26 @@ export async function getSigningConfig(
 
   const contract = await tryGetContract(session?.contractId ?? contractId);
   const setup = session ? null : await getSigningSetup(contractId);
+  const nameOf = await peopleNames(contract);
   let documentId =
     session?.documentId ?? existingDocumentId ?? setup?.documentId;
   if (!session && setup?.status !== "AGREED")
     throw new ApiError(409, "CONTRACT_NOT_AGREED", "");
   if (!documentId && loadPreview && setup?.status === "AGREED")
-    documentId = (await generateContractDocument(contractId)).id;
+    documentId = (
+      (contract &&
+        (await sampleDocument(contract, nameOf).catch(() => null))) ??
+      (await generateContractDocument(contractId))
+    ).id;
   const document = await tryGetDocument(documentId);
   const previewPages = loadPreview ? await buildPreviewPages(documentId) : [];
   const looks = readStoredLooks(contractId);
 
   if (session) {
-    const steps = mapSessionSteps(session, contract);
+    const steps = mapSessionSteps(session, contract).map((step) => ({
+      ...step,
+      signerName: nameOf(step.signerUserId) ?? step.signerName,
+    }));
     const positions =
       document?.signaturePositions ?? session.signaturePositions;
     const mappedSlots = positionsToSlots(positions, steps, previewPages, looks);
@@ -385,7 +436,7 @@ export async function getSigningConfig(
     stepNo: signer.stepNo,
     party: signer.party,
     signerUserId: signer.signerUserId,
-    signerName: signer.signerName,
+    signerName: nameOf(signer.signerUserId) ?? signer.signerName,
     signerTitle: "",
     signerRole: null,
     organizationId: signer.organizationId,

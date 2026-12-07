@@ -8,7 +8,7 @@
     "steps": {
       "UPLOAD": "Upload",
       "SIGN_POSITIONS": "Signature positions",
-      "REVIEW": "Preview and confirm",
+      "REVIEW": "Clause review",
       "SIGN": "Sign",
       "EFFECTIVE": "In force"
     },

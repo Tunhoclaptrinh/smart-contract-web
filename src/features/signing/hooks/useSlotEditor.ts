@@ -24,7 +24,7 @@ import {
   type DragState,
   type Looks,
 } from "../lib/signature-layout";
-import { printedAreas } from "../lib/signer-placement";
+import { printedAreas, snapIntoArea } from "../lib/signer-placement";
 import type { SigningScreenConfig } from "../types";
 
 /** Slot boxes, looks, selection and pointer/keyboard editing of the signature layout. */
@@ -87,6 +87,12 @@ export function useSlotEditor(contractId: string, config: SigningScreenConfig) {
       ...current,
       [stepNo]: box ? fit(box, pageHeightOf(previewPages, box.page)) : null,
     }));
+  };
+
+  /** A box placed by hand near the signer's printed area goes inside it (`snapIntoArea`). */
+  const snap = (stepNo: number, box: Box): Box => {
+    const step = steps.find((item) => item.stepNo === stepNo);
+    return step ? snapIntoArea(box, printedAreas(config, step)) : box;
   };
 
   const pointOnPage = (event: PointerEvent, el: HTMLElement) => {
@@ -196,12 +202,29 @@ export function useSlotEditor(contractId: string, config: SigningScreenConfig) {
       /* capture may already be released */
     }
     if (state.mode === "draw" && !state.moved) {
-      put(state.id, {
-        page: state.page,
-        x: state.sx - 100,
-        y: state.sy - 45,
-        w: 190,
-        h: 72,
+      put(
+        state.id,
+        snap(state.id, {
+          page: state.page,
+          x: state.sx - 100,
+          y: state.sy - 45,
+          w: 190,
+          h: 72,
+        }),
+      );
+    } else if (state.mode === "move") {
+      // A box dragged and let go near its area settles inside it.
+      setBoxes((current) => {
+        const box = current[state.id];
+        return box
+          ? {
+              ...current,
+              [state.id]: fit(
+                snap(state.id, box),
+                pageHeightOf(previewPages, box.page),
+              ),
+            }
+          : current;
       });
     }
   };
