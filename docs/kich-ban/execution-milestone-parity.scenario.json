@@ -1,0 +1,20 @@
+{
+  "name": "execution-milestone-parity",
+  "login": "supplier@phuminh.vn",
+  "lang": "vi",
+  "viewports": ["1280x900", "390x844"],
+  "steps": [
+    { "goto": "/execution/contracts/CT0104" },
+    { "waitFor": "css=[data-testid=milestone-item]:nth-child(2) [data-testid=milestone-action-submit]" },
+    { "expectText": "Hoàn thành dịch vụ" },
+    { "click": "css=[data-testid=milestone-item]:nth-child(2) [data-testid=waiting-on]" },
+    { "expectText": "Mở màn xử lý" },
+    { "screenshot": "chung-tu-va-nguoi-xu-ly" },
+    { "goto": "/execution/contracts/CT0104" },
+    { "click": "css=[data-testid=milestone-item]:nth-child(2) [data-testid=milestone-action-submit]" },
+    { "expectText": "Hoá đơn" },
+    { "goto": "/execution/contracts/CT0104" },
+    { "expectText": "Nghiệm thu cuối" },
+    { "waitFor": "css=[data-testid=milestone-item]:nth-child(3):not(:has([data-testid=milestone-action-submit]))" }
+  ]
+}

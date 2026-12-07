@@ -16,7 +16,10 @@ function load(rows = [milestone]) {
     http.get("*/api/v1/contracts/c-live", () => ok(terms)),
   );
 }
-const show = (path = "/execution/contracts/c-live") =>
+const show = (
+  path = "/execution/contracts/c-live",
+  user = testUser({ permissions: ["contracts:read"] }),
+) =>
   renderWithApp(
     <Routes>
       <Route
@@ -24,7 +27,7 @@ const show = (path = "/execution/contracts/c-live") =>
         element={<ContractDetailPage />}
       />
     </Routes>,
-    { path, user: testUser({ permissions: ["contracts:read"] }) },
+    { path, user },
   );
 
 describe("restored contract detail", () => {
@@ -77,10 +80,10 @@ describe("restored contract detail", () => {
     expect(screen.getAllByTestId("milestone-item")).toHaveLength(1);
     expect(screen.getByText(/Done/)).toBeVisible();
   });
-  it("retains native keyboard expansion and the improved journey", async () => {
+  it("expands the compact summary with the native keyboard button", async () => {
     load();
     show();
-    await screen.findByTestId("milestone-journey");
+    await screen.findByTestId("waiting-on");
     const toggle = screen
       .getByTestId("milestone-head")
       .querySelector("button")!;
@@ -89,7 +92,55 @@ describe("restored contract detail", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     await userEvent.keyboard(" ");
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByTestId("milestone-journey")).toBeVisible();
+    expect(screen.getByTestId("waiting-on")).toBeVisible();
+  });
+  it("shows execution evidence, approvals and the next party with contracts:read", async () => {
+    load([
+      {
+        ...milestone,
+        pending: [
+          ...milestone.pending,
+          {
+            key: "APPROVAL:CONTRACT_OWNER",
+            kind: "APPROVAL",
+            side: "BUYER",
+            state: "WAITING",
+            subject: "CONTRACT_OWNER",
+          },
+        ],
+      },
+    ]);
+    let decisionReads = 0;
+    server.use(
+      http.get("*/api/v1/decisions/m-live", () => {
+        decisionReads++;
+        return new Response(null, { status: 403 });
+      }),
+    );
+    show(
+      undefined,
+      testUser({
+        role: "SUPPLIER",
+        permissions: ["contracts:read", "evidence:submit"],
+      }),
+    );
+    const card = await screen.findByTestId("milestone-item");
+    expect(
+      within(card).getByText(/Phê duyệt 0\/1|Approvals 0\/1/),
+    ).toBeVisible();
+    const next = within(card).getByTestId("waiting-on");
+    expect(next).toHaveTextContent("Phú Minh");
+    expect(next).toHaveTextContent(
+      i18n.t("eventType.SERVICE_COMPLETED", { ns: "domain" }),
+    );
+    expect(within(card).getByTestId("milestone-action-submit")).toBeVisible();
+    await userEvent.click(next);
+    expect(
+      await screen.findByRole("link", {
+        name: i18n.t("pending.open", { ns: "milestones" }),
+      }),
+    ).toHaveAttribute("href", "/submissions/c-live/1");
+    expect(decisionReads).toBe(0);
   });
   it("reads evidence only on the event tab and preserves its full table", async () => {
     load();

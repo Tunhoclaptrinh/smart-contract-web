@@ -293,23 +293,27 @@ describe("live stored decisions", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows the same latest decision on the contract milestone and journey", async () => {
+  it("shows the latest reason in the summary and opens the full decision journey", async () => {
     load();
     server.use(
       http.get("*/api/v1/contracts/c-live", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/executions/c-live/lifecycle", () =>
+        fail(404, "NOT_FOUND"),
+      ),
     );
     show(undefined, "/execution/contracts/c-live");
     const item = await screen.findByTestId("milestone-item");
-    await waitFor(() =>
-      expect(within(item).getByTestId("milestone-journey")).toHaveTextContent(
-        i18n.t("decision.RELEASE", { ns: "domain" }),
-      ),
-    );
     expect(
-      within(item).getByText(
+      await within(item).findByText(
         i18n.t("reason.ALL_CONDITIONS_MET", { ns: "domain" }),
       ),
     ).toBeVisible();
+    await userEvent.click(within(item).getByTestId("milestone-trace"));
+    await waitFor(() =>
+      expect(screen.getByTestId("milestone-journey")).toHaveTextContent(
+        i18n.t("decision.RELEASE", { ns: "domain" }),
+      ),
+    );
   });
 
   it("only unlocks the decision capability", () => {

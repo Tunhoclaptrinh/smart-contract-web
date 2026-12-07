@@ -44,7 +44,7 @@ export function pendingTitle(td: TFunction, item: PendingItem) {
 const rolesText = (tc: TFunction, item: Pick<PendingItem, "roles">) =>
   item.roles.map((role) => tc(`roles.${role}.name`)).join(" / ");
 
-function StateIcon({ item }: { item: PendingItem }) {
+function StateIcon({ item }: { item: Pick<PendingItem, "state"> }) {
   const { t: td } = useTranslation("domain");
   const label = td(`pendingState.${item.state}`);
   if (item.state === "DONE")
@@ -620,6 +620,90 @@ export function WaitingOnLine({
         data-testid="waiting-on"
       >
         {text}
+      </button>
+    </Popover>
+  );
+}
+
+/** The execution overview exposes blocking conditions and their parties, without assignee details. */
+export function ExecutionWaitingOn({
+  items,
+  buyer,
+  supplier,
+  actionPath,
+}: {
+  items: ExecutionPendingItem[];
+  buyer: string;
+  supplier: string;
+  actionPath: string;
+}) {
+  const { t } = useTranslation("milestones");
+  const { t: td } = useTranslation("domain");
+  const groups = new Map<string, ExecutionPendingItem[]>();
+  for (const item of items) {
+    if (item.state !== "BLOCKING") continue;
+    const key = `${item.side}:${item.kind}`;
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  const entries = Array.from(groups, ([key, group]) => {
+    const { side, kind } = group[0];
+    const party = side === "SUPPLIER" ? supplier : buyer;
+    const title = td(`pendingKind.${kind}`, {
+      defaultValue: t("execution:condition.unknown"),
+    });
+    const labels = group
+      .map(({ subject }) => {
+        if (!subject) return title;
+        const vocabulary = kind === "APPROVAL" ? "approvalRole" : "eventType";
+        return td(`${vocabulary}.${subject}`, { defaultValue: title });
+      })
+      .join(", ");
+    const who =
+      kind === "APPROVAL"
+        ? `${party} · ${labels}`
+        : `${party} · ${td(`side.${side}`)}`;
+    return {
+      key,
+      title: kind === "EVIDENCE" ? title : labels,
+      who,
+      subjects: kind === "EVIDENCE" ? labels : null,
+      text: kind === "APPROVAL" ? who : `${who} (${labels})`,
+    };
+  });
+  if (!entries.length) return <span className={styles.pendingMuted}>—</span>;
+
+  return (
+    <Popover
+      trigger={["hover", "click"]}
+      placement="bottomLeft"
+      content={
+        <ul className={`${styles.pendingList} ${styles.pendingPreview}`}>
+          {entries.map(({ key, title, who, subjects }) => (
+            <li key={key} className={styles.pendingRow} data-state="BLOCKING">
+              <StateIcon item={{ state: "BLOCKING" }} />
+              <div className={styles.pendingMain}>
+                <b>{title}</b>
+                <div className={styles.pendingMuted}>{who}</div>
+                {subjects ? (
+                  <div className={styles.pendingMuted}>{subjects}</div>
+                ) : null}
+              </div>
+              <Link className={styles.pendingLink} to={actionPath}>
+                {t("pending.open")}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      }
+    >
+      <button
+        type="button"
+        className={styles.pendingTitle}
+        data-testid="waiting-on"
+      >
+        {entries.map(({ text }) => text).join("; ")}
       </button>
     </Popover>
   );
