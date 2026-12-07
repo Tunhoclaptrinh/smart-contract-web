@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useTranslation } from "react-i18next";
 import { Tag, Typography } from "antd";
 import { formatDecimalString } from "@/shared/lib/format";

@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { Grid, Steps } from "antd";
 import { useTranslation } from "react-i18next";
 

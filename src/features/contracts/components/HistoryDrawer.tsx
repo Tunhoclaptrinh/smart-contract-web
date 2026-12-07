@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Drawer, Empty, Skeleton, Tag, Timeline, Typography } from "antd";

@@ -1,3 +1,4 @@
+import "../registerLocales";
 import type { ReactNode } from "react";
 import { Alert, Button, Divider, Form, Select, Tag, Typography } from "antd";
 import { PlusOutlined } from "@ant-design/icons";

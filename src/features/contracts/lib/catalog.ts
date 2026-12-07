@@ -1,3 +1,4 @@
+import "../registerLocales";
 /** A share as hundredths ("12.5" → 1250); anything else counts as 0. */
 const hundredths = (value: unknown) => {
   const match = /^(\d{1,3})(?:[.,](\d{1,2}))?$/.exec(

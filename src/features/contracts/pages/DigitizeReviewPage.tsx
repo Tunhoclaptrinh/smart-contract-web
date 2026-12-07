@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { DemoFillButton } from "@/shared/ui/DemoFillButton";
 import { Alert, Button, Collapse, Input, Table, Tag } from "antd";
 import { useState } from "react";

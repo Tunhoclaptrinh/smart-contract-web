@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { demoContractTitle } from "../lib/demo-contract-title";
 import { TableRowActions } from "@/shared/ui/TableRowActions";
 import { ClickableCell } from "@/shared/ui/ClickableCell";

@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useTranslation } from "react-i18next";
 import { App } from "antd";
 import { deleteRow, type HistoryKind } from "../api";

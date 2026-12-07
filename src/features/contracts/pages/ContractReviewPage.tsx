@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useState, type ReactNode } from "react";
 import { demoContractTitle } from "../lib/demo-contract-title";
 import { useTranslation } from "react-i18next";

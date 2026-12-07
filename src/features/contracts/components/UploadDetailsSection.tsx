@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { Col, Form, Input, Row, Select, Space } from "antd";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";

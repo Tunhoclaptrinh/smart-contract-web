@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getApprovalTiers } from "../api";

@@ -1,3 +1,4 @@
+import "../registerLocales";
 import {
   useCallback,
   useEffect,

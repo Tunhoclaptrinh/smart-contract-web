@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, Button, Select, Space } from "antd";

@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { Col, Divider, Form, Input, InputNumber, Row, Select } from "antd";
 import { useTranslation } from "react-i18next";
 import { LEGAL_PENALTY_CAP_PCT } from "@scw/contracts";

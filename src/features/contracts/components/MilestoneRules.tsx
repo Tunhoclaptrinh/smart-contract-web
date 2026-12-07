@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
