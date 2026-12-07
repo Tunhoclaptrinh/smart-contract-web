@@ -731,5 +731,16 @@
     },
     "supplierNotice": "You only see the contracts the buyer sent you for review.",
     "newDraft": "Draft a contract"
+  },
+  "companySetting": {
+    "platform": "Platform default",
+    "platformHint": "Companies that set none of their own use these.",
+    "inherited": "Using the default",
+    "inheritedHint": "Your company has set none of its own: the platform's apply. Save to keep your company's own.",
+    "own": "Set for your company",
+    "ownHint": "Your company's contracts use these.",
+    "reset": "Back to default",
+    "resetConfirm": "Drop your company's own and use the platform's default again?",
+    "resetDone": "Back to the platform's default"
   }
 }

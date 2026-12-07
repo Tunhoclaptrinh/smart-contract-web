@@ -508,7 +508,7 @@ export const getHistory = (kind: HistoryKind, id: string) =>
  * (409 SEED_NOT_DELETABLE) or one still used (409 STILL_IN_USE, WORKFLOW_IS_DEFAULT): retire it.
  */
 export const deleteRow = (
-  kind: Exclude<HistoryKind, "contract-types">,
+  kind: Exclude<HistoryKind, "contract-types" | "approval-tiers">,
   id: string,
 ) =>
   platform.delete<void>(
@@ -517,18 +517,34 @@ export const deleteRow = (
       : `/templates/${kind}/${encodeURIComponent(id)}`,
   );
 
-/** The approval tiers by contract value, with the version an edit sends back. */
-export interface ApprovalTiers {
+/**
+ * A company setting (approval tiers, standard terms): the caller's company row, or the platform's
+ * while the company has none (`inherited`, `version` 0: the first save creates the company row).
+ */
+interface CompanySetting {
+  /** "DEFAULT" for the platform's row, else the company's code. */
   id: string;
   version: number;
-  tiers: ApprovalTier[];
   updatedAt: string | null;
+  /** The company has no row of its own yet: it uses the platform's. */
+  inherited?: boolean;
 }
 
-/** GET /templates/approval-tiers: any signed-in user (drafting checks the policy against it). */
+/** The approval tiers by contract value, with the version an edit sends back. */
+export interface ApprovalTiers extends CompanySetting {
+  tiers: ApprovalTier[];
+  /** The platform's tiers, sent to a company so it sees what a reset returns to. */
+  default?: ApprovalTier[];
+}
+
+/** GET /templates/approval-tiers: any signed-in user, the tiers of their own company. */
 export const getApprovalTiers = () =>
   platform.get<ApprovalTiers>("/templates/approval-tiers");
 
 /** PUT /templates/approval-tiers (`contract-templates:update`): the whole list, at the version read. */
 export const setApprovalTiers = (tiers: ApprovalTier[], version: number) =>
   platform.put<ApprovalTiers>("/templates/approval-tiers", { tiers, version });
+
+/** DELETE /templates/approval-tiers: the company goes back to the platform's tiers. */
+export const resetApprovalTiers = () =>
+  platform.delete<ApprovalTiers>("/templates/approval-tiers");

@@ -1,3 +1,4 @@
+import type { ApprovalTier } from "./lib/draftForm";
 import type { ListPage } from "@scw/contracts";
 import type { Side } from "@scw/contracts";
 
@@ -424,6 +425,8 @@ export interface Contract extends ContractSummary {
   cancelReason: string | null;
   activatedAt: string | null;
   createdAt: string;
+  /** Buyer only: the approval tiers the draft started with (null: an older draft). */
+  approvalTiers?: ApprovalTier[] | null;
 }
 
 /** A step of the contract's life a member takes (`POST /contracts/{id}/transitions`). */

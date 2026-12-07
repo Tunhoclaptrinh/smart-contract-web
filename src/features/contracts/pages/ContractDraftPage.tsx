@@ -397,6 +397,7 @@ function ContractDraftPage() {
               signingSteps={contract.data?.signers.length ?? 0}
               milestones={contract.data?.milestones}
               onRead={setPreread}
+              tiers={contract.data?.approvalTiers}
               signers={
                 contract.data
                   ? sampleSigners(

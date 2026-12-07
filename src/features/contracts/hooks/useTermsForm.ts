@@ -8,6 +8,7 @@ import {
   DEMO_TERMS,
   termProblems,
   tierOf,
+  type ApprovalTier,
   type TermsForm,
 } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
@@ -37,6 +38,7 @@ export function useTermsForm({
   initial,
   templates,
   problems,
+  tiers: draftTiers,
   onChange,
   onSubmit,
 }: {
@@ -44,6 +46,8 @@ export function useTermsForm({
   templates: ContractTemplate[];
   /** Fields the service refused, by form field (`fieldProblems`). */
   problems: Record<string, string>;
+  /** The tiers a saved draft started with (the service checks it against them). */
+  tiers?: ApprovalTier[] | null;
   onChange?: (values: TermsForm) => void;
   onSubmit: (values: TermsForm) => void;
 }) {
@@ -54,12 +58,13 @@ export function useTermsForm({
   const [dirty, setDirty] = useState<Record<string, boolean>>({});
   const [titleError, setTitleError] = useState(false);
   // The administrator's approval tiers; the defaults until they arrive (the service decides).
-  const tiers =
-    useQuery({
-      queryKey: ["approval-tiers"],
-      queryFn: getApprovalTiers,
-      staleTime: 60_000,
-    }).data?.tiers ?? DEFAULT_APPROVAL_TIERS;
+  const companyTiers = useQuery({
+    queryKey: ["approval-tiers"],
+    queryFn: getApprovalTiers,
+    staleTime: 60_000,
+    enabled: !draftTiers,
+  }).data?.tiers;
+  const tiers = draftTiers ?? companyTiers ?? DEFAULT_APPROVAL_TIERS;
 
   const update = (next: TermsForm) => {
     setValue(next);

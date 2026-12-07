@@ -249,7 +249,8 @@
     "APPROVAL_POLICY_TOO_WEAK": "Giá trị hợp đồng này cần chính sách duyệt chặt hơn (xem dòng nhắc dưới ô).",
     "TIER_ZERO_MISSING": "Phải có một mức áp dụng cho mọi hợp đồng (trên 0 đồng).",
     "TIER_DUPLICATE": "Hai mức không được cùng một số tiền.",
-    "TIER_LOOSER_THAN_BELOW": "Mức tiền cao hơn không được cho chọn chính sách mà mức thấp hơn không cho."
+    "TIER_LOOSER_THAN_BELOW": "Mức tiền cao hơn không được cho chọn chính sách mà mức thấp hơn không cho.",
+    "SETTINGS_IS_DEFAULT": "Đây đã là cài đặt mặc định của nền tảng, không có gì để quay về."
   },
   "prepLite": {
     "digitize": {

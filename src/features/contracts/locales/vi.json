@@ -731,5 +731,16 @@
     },
     "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát.",
     "newDraft": "Soạn hợp đồng"
+  },
+  "companySetting": {
+    "platform": "Mặc định của nền tảng",
+    "platformHint": "Công ty nào chưa đặt riêng thì dùng bộ này.",
+    "inherited": "Đang dùng mặc định",
+    "inheritedHint": "Công ty bạn chưa đặt riêng: đang dùng bộ của nền tảng. Lưu để có bộ của công ty.",
+    "own": "Đã đặt riêng cho công ty",
+    "ownHint": "Hợp đồng của công ty bạn dùng bộ này.",
+    "reset": "Về mặc định",
+    "resetConfirm": "Bỏ bộ riêng của công ty và dùng lại mặc định của nền tảng?",
+    "resetDone": "Đã quay về mặc định của nền tảng"
   }
 }

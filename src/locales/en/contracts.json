@@ -249,7 +249,8 @@
     "APPROVAL_POLICY_TOO_WEAK": "This contract value needs a stricter approval policy (see the note below the field).",
     "TIER_ZERO_MISSING": "One tier must apply to every contract (above 0).",
     "TIER_DUPLICATE": "Two tiers cannot have the same amount.",
-    "TIER_LOOSER_THAN_BELOW": "A higher tier cannot allow a policy a lower tier refuses."
+    "TIER_LOOSER_THAN_BELOW": "A higher tier cannot allow a policy a lower tier refuses.",
+    "SETTINGS_IS_DEFAULT": "This is already the platform's default; there is nothing to go back to."
   },
   "prepLite": {
     "digitize": {

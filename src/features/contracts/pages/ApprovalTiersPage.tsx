@@ -12,17 +12,19 @@ import {
   Space,
   Typography,
 } from "antd";
-import {
-  DeleteOutlined,
-  HistoryOutlined,
-  PlusOutlined,
-} from "@ant-design/icons";
+import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { PageContainer } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { MoneyInput } from "@/shared/ui/MoneyInput";
 import { PageState } from "@/shared/ui/PageState";
-import { getApprovalTiers, setApprovalTiers } from "../api";
+import {
+  getApprovalTiers,
+  resetApprovalTiers,
+  setApprovalTiers,
+  type ApprovalTiers,
+} from "../api";
+import { CompanySettingBar } from "../components/CompanySettingBar";
 import { HistoryDrawer, type HistoryTarget } from "../components/HistoryDrawer";
 import { problemOf, type ApprovalTier } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
@@ -40,7 +42,8 @@ const MAX_TIERS = 6;
 /**
  * Approval tiers by contract value (TV2, contract service `/templates/approval-tiers`): which
  * approval policies a contract above each amount may choose, as companies set approval by amount
- * (SAP, Coupa). The system administrator edits the whole list; drafting reads it and the service
+ * (SAP, Coupa). Each company administrator sets its own (until then the platform's apply), the
+ * system administrator the platform's; drafting reads them and the service
  * refuses a policy the value's tier leaves out. New in the BTL: CodeCash let any value choose any
  * policy, so there is no old screen to port.
  */
@@ -63,6 +66,14 @@ function ApprovalTiersPage() {
     if (tiers.data) form.setFieldsValue({ tiers: tiers.data.tiers });
   }, [tiers.data, form]);
 
+  const stored = (saved: ApprovalTiers) => {
+    queryClient.setQueryData(["approval-tiers"], saved);
+    void queryClient.invalidateQueries({ queryKey: ["catalog-history"] });
+  };
+  const failed = (error: unknown) => {
+    const problem = problemOf(error);
+    message.error(errorText(problem.issues[0]?.code ?? problem.code));
+  };
   const save = useMutation({
     // The first tier is every contract: its amount is 0 whatever the form holds.
     mutationFn: (rows: ApprovalTier[]) =>
@@ -74,14 +85,18 @@ function ApprovalTiersPage() {
         tiers.data!.version,
       ),
     onSuccess: (saved) => {
-      queryClient.setQueryData(["approval-tiers"], saved);
-      void queryClient.invalidateQueries({ queryKey: ["catalog-history"] });
+      stored(saved);
       message.success(t("approvalTiers.saved"));
     },
-    onError: (error) => {
-      const problem = problemOf(error);
-      message.error(errorText(problem.issues[0]?.code ?? problem.code));
+    onError: (error) => failed(error),
+  });
+  const reset = useMutation({
+    mutationFn: resetApprovalTiers,
+    onSuccess: (saved) => {
+      stored(saved);
+      message.success(t("companySetting.resetDone"));
     },
+    onError: (error) => failed(error),
   });
 
   return (
@@ -103,7 +118,27 @@ function ApprovalTiersPage() {
               title={t("approvalTiers.intro")}
               style={{ marginBottom: 12 }}
             />
-            <Card loading={tiers.isPending}>
+            <Card
+              loading={tiers.isPending}
+              title={
+                tiers.data ? (
+                  <CompanySettingBar
+                    id={tiers.data.id}
+                    inherited={tiers.data.inherited}
+                    canEdit={canEdit}
+                    resetting={reset.isPending}
+                    onReset={() => reset.mutate()}
+                    onHistory={() =>
+                      setHistory({
+                        kind: "approval-tiers",
+                        id: tiers.data.id,
+                        name: t("approvalTiers.historyName"),
+                      })
+                    }
+                  />
+                ) : null
+              }
+            >
               <Form
                 form={form}
                 layout="vertical"
@@ -206,22 +241,6 @@ function ApprovalTiersPage() {
                       data-testid="tiers-save"
                     >
                       {t("approvalTiers.save")}
-                    </Button>
-                  )}
-                  {canEdit && (
-                    <Button
-                      icon={<HistoryOutlined />}
-                      disabled={false}
-                      onClick={() =>
-                        setHistory({
-                          kind: "approval-tiers",
-                          id: "DEFAULT",
-                          name: t("approvalTiers.historyName"),
-                        })
-                      }
-                      data-testid="tiers-history"
-                    >
-                      {t("approvalTiers.history")}
                     </Button>
                   )}
                 </Space>
