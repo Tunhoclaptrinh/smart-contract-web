@@ -1,0 +1,82 @@
+/* One term per row: what it is, the two positions, then the scale they make. */
+.term {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.2fr) minmax(140px, 0.8fr) minmax(
+      140px,
+      0.8fr
+    );
+  gap: 8px 16px;
+  align-items: start;
+  padding: 16px 0 4px;
+  border-bottom: 1px solid var(--ant-color-split, #f0f0f0);
+}
+
+.term:first-child {
+  padding-top: 0;
+}
+
+.name {
+  display: block;
+  font-weight: 600;
+}
+
+.direction {
+  display: block;
+  margin-top: 2px;
+}
+
+.input {
+  margin-bottom: 8px;
+}
+
+/* The three zones a value of the draft falls in, read left to right as the buyer sees them. */
+.scale {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.ok {
+  color: var(--ant-color-success-text, #389e0d);
+  background: var(--ant-color-success-bg, #f6ffed);
+}
+
+.review {
+  color: var(--ant-color-warning-text, #d46b08);
+  background: var(--ant-color-warning-bg, #fffbe6);
+}
+
+.unacceptable {
+  color: var(--ant-color-error-text, #cf1322);
+  background: var(--ant-color-error-bg, #fff2f0);
+}
+
+.note {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  margin-top: 16px;
+}
+
+@media (max-width: 720px) {
+  .term {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .term > :first-child {
+    grid-column: 1 / -1;
+  }
+}

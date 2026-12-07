@@ -250,6 +250,8 @@
     "TIER_ZERO_MISSING": "Phải có một mức áp dụng cho mọi hợp đồng (trên 0 đồng).",
     "TIER_DUPLICATE": "Hai mức không được cùng một số tiền.",
     "TIER_LOOSER_THAN_BELOW": "Mức tiền cao hơn không được cho chọn chính sách mà mức thấp hơn không cho.",
+    "TERM_DUPLICATE": "Mỗi điều khoản chỉ đặt một lần.",
+    "TERM_FALLBACK_STRICTER": "Mức chấp nhận được phải nới hơn (hoặc bằng) mức chuẩn, nếu không nó không bao giờ dùng tới.",
     "SETTINGS_IS_DEFAULT": "Đây đã là cài đặt mặc định của nền tảng, không có gì để quay về.",
     "EVIDENCE_TYPES_PLATFORM_ONLY": "Chỉ quản trị nền tảng thêm, sửa loại chứng từ (service chứng từ và quyết định đang dùng bộ cố định)."
   },

@@ -179,6 +179,32 @@ describe("ContractRead", () => {
     expect(onApply.mock.calls[0][0]).not.toHaveProperty("supplierId");
   });
 
+  it("flags the supplier's terms that miss the company's standard terms before taking them", async () => {
+    server.use(
+      http.post("*/contracts/milestone-suggestions", () => ok(RESULT)),
+    );
+    const user = userEvent.setup();
+    renderWithApp(
+      <AntApp>
+        <ContractRead
+          current={{}}
+          typeName={(code) => code}
+          suppliers={SUPPLIERS}
+          onApply={vi.fn()}
+        />
+      </AntApp>,
+    );
+    await user.upload(screen.getByTestId("contract-read-file"), pdf());
+    const table = await screen.findByTestId("contract-read-table");
+    // 15 days to pay is the fallback (30 the standard): needs review; the penalty meets it.
+    expect(
+      await within(table).findByText(
+        /Lệch chuẩn công ty: Thời hạn thanh toán Cần xem xét \(chuẩn từ 30 ngày\)/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(table).queryByText(/Phạt chậm mỗi ngày Cần/)).toBeNull();
+  });
+
   it("asks for the terms by hand when the model fails", async () => {
     server.use(
       http.post("*/contracts/milestone-suggestions", () =>

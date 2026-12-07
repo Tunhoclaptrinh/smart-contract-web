@@ -745,6 +745,71 @@
     "resetConfirm": "Bỏ bộ riêng của công ty và dùng lại mặc định của nền tảng?",
     "resetDone": "Đã quay về mặc định của nền tảng"
   },
+  "termStandards": {
+    "title": "Điều khoản chuẩn",
+    "intro": "Mức điều khoản công ty muốn có trong hợp đồng mua. Mỗi điều khoản có mức chuẩn và mức chấp nhận được sau khi xem xét. Bản nháp lệch chuẩn được nhắc cho bên mua khi soạn và khi rà soát; không chặn lưu (trần phạt theo luật vẫn là kiểm tra bắt buộc).",
+    "fields": {
+      "penaltyRatePct": "Phạt chậm mỗi ngày",
+      "maxPenaltyPct": "Trần phạt",
+      "graceDays": "Số ngày ân hạn",
+      "paymentTermDays": "Thời hạn thanh toán"
+    },
+    "direction": {
+      "MIN": "Bên mua muốn ít nhất mức này",
+      "MAX": "Bên mua muốn nhiều nhất mức này"
+    },
+    "standard": "Mức chuẩn",
+    "standardHint": "Hợp đồng đạt mức này thì không có gì cần xem.",
+    "fallback": "Mức chấp nhận được",
+    "fallbackHint": "Lệch chuẩn nhưng chưa quá mức này thì cần xem xét; quá mức này là không chấp nhận. Để trống: cứ lệch chuẩn là không chấp nhận.",
+    "noFallback": "Không có",
+    "format": "Nhập số, tối đa hai chữ số thập phân (dùng dấu chấm).",
+    "suffix": {
+      "percent": "%",
+      "days": "ngày"
+    },
+    "unit": {
+      "percent": "{{value}} %",
+      "days": "{{value}} ngày"
+    },
+    "zone": {
+      "MIN": {
+        "ok": "từ {{standard}}",
+        "okFallback": "từ {{fallback}}",
+        "review": "từ {{fallback}} đến dưới {{standard}}: cần xem xét",
+        "unacceptable": "dưới {{fallback}}: không chấp nhận",
+        "unacceptableNoFallback": "dưới {{standard}}: không chấp nhận"
+      },
+      "MAX": {
+        "ok": "đến {{standard}}",
+        "okFallback": "đến {{fallback}}",
+        "review": "trên {{standard}} đến {{fallback}}: cần xem xét",
+        "unacceptable": "trên {{fallback}}: không chấp nhận",
+        "unacceptableNoFallback": "trên {{standard}}: không chấp nhận"
+      }
+    },
+    "verdict": {
+      "REVIEW": "Cần xem xét",
+      "UNACCEPTABLE": "Không chấp nhận"
+    },
+    "warning": {
+      "REVIEW": "Cần xem xét: chuẩn công ty là {{standard}}.",
+      "UNACCEPTABLE": "Không chấp nhận theo chuẩn công ty ({{standard}})."
+    },
+    "reviewTitle": "{{count}} điều khoản lệch chuẩn của công ty",
+    "reviewRow": " {{name}}: hợp đồng ghi {{actual}}, chuẩn {{standard}}.",
+    "reviewFallback": "Chấp nhận được {{fallback}}.",
+    "historyRow": "{{name}}: {{standard}} (chấp nhận {{fallback}})",
+    "historyName": "điều khoản chuẩn",
+    "save": "Lưu",
+    "saved": "Đã lưu điều khoản chuẩn",
+    "useStandard": "Dùng mức chuẩn",
+    "note": "Hướng dẫn cho người soạn",
+    "noteHint": "Hiện cạnh cảnh báo khi soạn và trên trang hợp đồng: vì sao đặt mức này, nhà cung cấp đòi khác thì làm gì, hỏi ai.",
+    "notePlaceholder": "Ví dụ: nhà cung cấp đòi kém hơn mức chấp nhận được thì hỏi pháp chế trước khi đồng ý.",
+    "readNote": "Lệch chuẩn công ty: {{terms}}",
+    "readTerm": "{{name}} {{verdict}} (chuẩn {{standard}})"
+  },
   "ownership": {
     "shared": "Mẫu chung",
     "own": "Của công ty",

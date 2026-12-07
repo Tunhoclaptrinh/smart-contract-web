@@ -43,6 +43,7 @@ import { ToneTag } from "@/shared/ui/ToneTag";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { getContract, transitionContract } from "../api";
 import { AgreementStrip } from "../components/AgreementStrip";
+import { TermWarnings } from "../components/TermWarnings";
 import { CommentDock } from "../components/CommentDock";
 import { ContractDocuments } from "../components/ContractDocuments";
 import { MilestoneRules } from "../components/MilestoneRules";
@@ -366,6 +367,9 @@ function ContractReviewPage() {
                     ) : undefined
                   }
                 />
+              ) : null}
+              {data.state !== "ACTIVE" && data.state !== "CANCELLED" ? (
+                <TermWarnings contract={data} />
               ) : null}
               {data.state === "CHANGES_REQUESTED" && data.changeRequest ? (
                 <Alert

@@ -8,6 +8,7 @@ import { platform } from "@/shared/api/platform";
 import { listParams, toListPage } from "./lib/listing";
 import { toTemplateBody } from "./lib/templates";
 import type { ApprovalTier } from "./lib/draftForm";
+import type { TermStandard } from "./lib/standards";
 import type {
   Contract,
   ContractPage,
@@ -475,7 +476,8 @@ export type HistoryKind =
   | "milestone-types"
   | "evidence-types"
   | "workflows"
-  | "approval-tiers";
+  | "approval-tiers"
+  | "term-standards";
 
 /** One field a write changed, before and after (null when it had none). */
 export interface HistoryChange {
@@ -500,8 +502,8 @@ export const getHistory = (kind: HistoryKind, id: string) =>
   platform.get<{ entries: HistoryEntry[] }>(
     kind === "templates"
       ? `/templates/${encodeURIComponent(id)}/history`
-      : kind === "approval-tiers"
-        ? "/templates/approval-tiers/history"
+      : kind === "approval-tiers" || kind === "term-standards"
+        ? `/templates/${kind}/history`
         : `/templates/${kind}/${encodeURIComponent(id)}/history`,
   );
 
@@ -510,7 +512,10 @@ export const getHistory = (kind: HistoryKind, id: string) =>
  * (409 SEED_NOT_DELETABLE) or one still used (409 STILL_IN_USE, WORKFLOW_IS_DEFAULT): retire it.
  */
 export const deleteRow = (
-  kind: Exclude<HistoryKind, "contract-types" | "approval-tiers">,
+  kind: Exclude<
+    HistoryKind,
+    "contract-types" | "approval-tiers" | "term-standards"
+  >,
   id: string,
 ) =>
   platform.delete<void>(
@@ -550,3 +555,24 @@ export const setApprovalTiers = (tiers: ApprovalTier[], version: number) =>
 /** DELETE /templates/approval-tiers: the company goes back to the platform's tiers. */
 export const resetApprovalTiers = () =>
   platform.delete<ApprovalTiers>("/templates/approval-tiers");
+
+/** The company's standard terms (playbook), with the version an edit sends back. */
+export interface TermStandards extends CompanySetting {
+  standards: TermStandard[];
+  default?: TermStandard[];
+}
+
+/** GET /templates/term-standards (`contract-templates:read`). */
+export const getTermStandards = () =>
+  platform.get<TermStandards>("/templates/term-standards");
+
+/** PUT /templates/term-standards (`contract-templates:update`): the whole set, at the version read. */
+export const setTermStandards = (standards: TermStandard[], version: number) =>
+  platform.put<TermStandards>("/templates/term-standards", {
+    standards,
+    version,
+  });
+
+/** DELETE /templates/term-standards: back to the platform's standard terms. */
+export const resetTermStandards = () =>
+  platform.delete<TermStandards>("/templates/term-standards");

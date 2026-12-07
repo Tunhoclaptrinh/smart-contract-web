@@ -113,6 +113,11 @@ const platform: NavItem = {
       ns: "platform",
     },
     {
+      to: "/platform/term-standards",
+      labelKey: "resources.term-standards",
+      ns: "platform",
+    },
+    {
       to: "/platform/permissions",
       labelKey: "permissions.title",
       ns: "platform",
@@ -262,6 +267,7 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/platform/contract-templates", "contract-templates:read"],
   ["/platform/contract-types", "contract-templates:read"],
   ["/platform/approval-tiers", "contract-templates:update"],
+  ["/platform/term-standards", "contract-templates:read"],
   ["/verify/:contractId", "signing:verify"],
   ["/verify", "signing:verify"],
   ["/signing/new", "signing:sign"],

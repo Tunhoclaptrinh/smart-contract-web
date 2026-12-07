@@ -745,6 +745,71 @@
     "resetConfirm": "Drop your company's own and use the platform's default again?",
     "resetDone": "Back to the platform's default"
   },
+  "termStandards": {
+    "title": "Standard terms",
+    "intro": "The terms your company wants in its purchase contracts. Each has a standard position and a fallback still accepted after a review. A draft that misses them is flagged to the buyer while drafting and on review; nothing is refused (the legal penalty cap stays the hard check).",
+    "fields": {
+      "penaltyRatePct": "Late penalty per day",
+      "maxPenaltyPct": "Penalty cap",
+      "graceDays": "Grace days",
+      "paymentTermDays": "Payment term"
+    },
+    "direction": {
+      "MIN": "The buyer wants at least this",
+      "MAX": "The buyer wants at most this"
+    },
+    "standard": "Standard",
+    "standardHint": "A contract at this position needs no look.",
+    "fallback": "Fallback",
+    "fallbackHint": "Short of the standard but within this needs a review; beyond it is unacceptable. Empty: anything short of the standard is unacceptable.",
+    "noFallback": "None",
+    "format": "Enter a number with at most two decimals (use a point).",
+    "suffix": {
+      "percent": "%",
+      "days": "days"
+    },
+    "unit": {
+      "percent": "{{value}} %",
+      "days": "{{value}} days"
+    },
+    "zone": {
+      "MIN": {
+        "ok": "{{standard}} or more",
+        "okFallback": "{{fallback}} or more",
+        "review": "{{fallback}} to under {{standard}}: needs review",
+        "unacceptable": "under {{fallback}}: unacceptable",
+        "unacceptableNoFallback": "under {{standard}}: unacceptable"
+      },
+      "MAX": {
+        "ok": "up to {{standard}}",
+        "okFallback": "up to {{fallback}}",
+        "review": "over {{standard}} to {{fallback}}: needs review",
+        "unacceptable": "over {{fallback}}: unacceptable",
+        "unacceptableNoFallback": "over {{standard}}: unacceptable"
+      }
+    },
+    "verdict": {
+      "REVIEW": "Needs review",
+      "UNACCEPTABLE": "Unacceptable"
+    },
+    "warning": {
+      "REVIEW": "Needs review: your company's standard is {{standard}}.",
+      "UNACCEPTABLE": "Unacceptable by your company's standard ({{standard}})."
+    },
+    "reviewTitle": "{{count}} terms miss your company's standard",
+    "reviewRow": " {{name}}: the contract states {{actual}}, the standard is {{standard}}.",
+    "reviewFallback": "Accepted: {{fallback}}.",
+    "historyRow": "{{name}}: {{standard}} (accepted {{fallback}})",
+    "historyName": "standard terms",
+    "save": "Save",
+    "saved": "Standard terms saved",
+    "useStandard": "Use the standard",
+    "note": "Guidance for drafters",
+    "noteHint": "Shown beside the warning while drafting and on the contract: why this position, what to do when the supplier asks for less, whom to ask.",
+    "notePlaceholder": "For example: if the supplier asks for less than the fallback, ask legal before agreeing.",
+    "readNote": "Misses your company's standard: {{terms}}",
+    "readTerm": "{{name}} {{verdict}} (standard {{standard}})"
+  },
   "ownership": {
     "shared": "Shared",
     "own": "Your company",

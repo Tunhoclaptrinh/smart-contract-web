@@ -188,6 +188,11 @@ function pages() {
         import("@/features/contracts/pages/ApprovalTiersPage").then(asRoute),
     },
     {
+      path: "/platform/term-standards",
+      lazy: () =>
+        import("@/features/contracts/pages/TermStandardsPage").then(asRoute),
+    },
+    {
       path: "/platform/:resource?",
       lazy: () => import("@/features/platform/ResourcePage").then(asRoute),
     },

@@ -250,6 +250,8 @@
     "TIER_ZERO_MISSING": "One tier must apply to every contract (above 0).",
     "TIER_DUPLICATE": "Two tiers cannot have the same amount.",
     "TIER_LOOSER_THAN_BELOW": "A higher tier cannot allow a policy a lower tier refuses.",
+    "TERM_DUPLICATE": "Set each term once.",
+    "TERM_FALLBACK_STRICTER": "The fallback must be looser than (or equal to) the standard, or it never applies.",
     "SETTINGS_IS_DEFAULT": "This is already the platform's default; there is nothing to go back to.",
     "EVIDENCE_TYPES_PLATFORM_ONLY": "Only the platform administrators add or edit document types (the evidence and decision services know a fixed set)."
   },

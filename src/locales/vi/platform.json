@@ -23,7 +23,8 @@
     "audit": "Nhật ký hệ thống",
     "contract-templates": "Mẫu hợp đồng",
     "contract-types": "Loại hợp đồng",
-    "approval-tiers": "Mức duyệt theo giá trị"
+    "approval-tiers": "Mức duyệt theo giá trị",
+    "term-standards": "Điều khoản chuẩn"
   },
   "fields": {
     "accounts": "Tài khoản",
