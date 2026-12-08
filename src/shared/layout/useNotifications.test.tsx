@@ -114,6 +114,7 @@ function wrapHook() {
 
 function renderLayoutAtHome(
   user = testUser({ role: "CONTRACT_OWNER", permissions: ["tasks:read"] }),
+  presentation?: import("./NotificationDrawer").NotificationPresentation,
 ) {
   const store = createAppStore();
   store.dispatch(signedIn(user));
@@ -123,9 +124,13 @@ function renderLayoutAtHome(
   const router = createMemoryRouter(
     [
       {
-        element: <AppLayout />,
+        element: <AppLayout notificationPresentation={presentation} />,
         children: [
           { path: "/home", element: <div data-testid="home-body">ok</div> },
+          {
+            path: "/tasks",
+            element: <div data-testid="notification-destination" />,
+          },
         ],
       },
     ],
@@ -520,6 +525,42 @@ describe("OpenAPI replacements for legacy workflow endpoints", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("CONTRACT_ACTIVATED")).toBeInTheDocument();
     expect(screen.queryByTestId("notifications-live")).not.toBeInTheDocument();
+  });
+
+  it("uses the supplied notification label and destination", async () => {
+    const target = vi.fn(async () => "/tasks");
+    server.use(
+      http.get("*/api/v1/notifications", () =>
+        ok({
+          items: [SAMPLE_NOTIFICATIONS[0]],
+          total: 1,
+          page: 1,
+          limit: 30,
+          totalPages: 1,
+        }),
+      ),
+      http.patch("*/api/v1/notifications/n-1/read", () =>
+        ok(SAMPLE_NOTIFICATIONS[0]),
+      ),
+    );
+    renderLayoutAtHome(undefined, {
+      describe: () => ({ title: "Có cập nhật", subject: undefined }),
+      target,
+    });
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("header-notifications"));
+    await user.click(
+      await screen.findByText("Thông báo", {
+        selector: ".ant-segmented-item-label *",
+      }),
+    );
+    await user.click(
+      await screen.findByRole("button", { name: /Có cập nhật/ }),
+    );
+    expect(
+      await screen.findByTestId("notification-destination"),
+    ).toBeInTheDocument();
+    expect(target).toHaveBeenCalledOnce();
   });
 
   it("handles window focus event inside AppLayout without opening /notifications/stream", async () => {
