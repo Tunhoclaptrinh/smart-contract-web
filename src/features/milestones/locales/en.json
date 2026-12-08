@@ -900,6 +900,18 @@
     },
     "order": {
       "title": "Payment order",
+      "idLabel": "Payment order ID",
+      "contractLabel": "Contract",
+      "milestoneLabel": "Milestone",
+      "evaluationLabel": "Pinned evaluation ID",
+      "reservationLabel": "S4 reservation state",
+      "reservationStates": {
+        "CONFIRMED": "S4 Confirmed",
+        "CONFIRMATION_PENDING": "S4 Confirmation Pending",
+        "UNKNOWN": "Tracked by payment order"
+      },
+      "reconcileAction": "Reconcile S4 confirmation",
+      "reconcileDone": "S4 confirmation reconciled for this payment order.",
       "state": {
         "APPROVED": "Payment order created from the decision; not sent to the bank yet.",
         "SENT": "Payment order sent to the bank.",
@@ -918,32 +930,111 @@
         "FAILED": "Failed"
       }
     },
+    "transfer": {
+      "title": "Bank transfer",
+      "notSent": "No bank transfer has been dispatched for this order yet.",
+      "sendAction": "Send bank transfer",
+      "reconcileAction": "Reconcile status",
+      "retryAction": "Retry with same key",
+      "refreshAction": "Refresh",
+      "statusLabel": "Transfer status",
+      "providerLabel": "Payment provider",
+      "referenceLabel": "Bank reference",
+      "transferIdLabel": "Provider transfer ID",
+      "attemptsLabel": "Attempts",
+      "status": {
+        "PENDING": "Pending",
+        "PROCESSING": "Processing",
+        "SETTLED": "Settled",
+        "FAILED": "Failed"
+      },
+      "provider": {
+        "SIMULATOR": "Bank Simulator",
+        "PAYOS": "payOS Payout (Live)"
+      },
+      "simulatedNotice": "Simulated transaction via Bank Simulator — no real funds moved.",
+      "liveNotice": "Live payOS Payout channel (enabled only when backend LIVE_PAYOUT_ENABLED=true).",
+      "recovery": {
+        "title": "Recovery state",
+        "RETRYING": "Automatic reconciliation retrying (attempt {{count}})",
+        "MANUAL_RECONCILIATION_REQUIRED": "Manual reconciliation required",
+        "RECOVERED": "Recovered",
+        "IDLE": "Idle",
+        "manualNotice": "Automatic retries reached the limit while the bank outcome remains uncertain. The transfer is not marked FAILED; reconcile manually before taking further action."
+      },
+      "timeoutNotice": "The dispatch request timed out or lost connection. The bank outcome is uncertain (neither settled nor failed), and no replacement transfer was created. Reconcile using the original transfer reference.",
+      "onlyFinanceApprover": "Only a buyer Finance Approver with payments:transfer permission may send, reconcile, or retry a bank transfer.",
+      "confirm": {
+        "title": "Confirm bank transfer",
+        "body": "Verify the approved amount and recipient before dispatching to the bank. This action uses a stable idempotency key for this payment order.",
+        "amountLabel": "Amount",
+        "recipientLabel": "Notification recipient / Beneficiary",
+        "providerLabel": "Channel",
+        "submit": "Confirm & send",
+        "cancel": "Cancel"
+      },
+      "beneficiary": {
+        "title": "Beneficiary details",
+        "name": "Account holder",
+        "bin": "Bank BIN",
+        "account": "Account number",
+        "managedByBackend": "Verified by backend at dispatch"
+      },
+      "history": {
+        "title": "Dispatch & reconciliation history",
+        "empty": "No dispatch attempts recorded yet.",
+        "attempt": "Attempt #{{number}} · {{outcome}}"
+      }
+    },
     "list": {
       "title": "Payment orders of the organization",
       "empty": "No payment orders yet.",
       "open": "Open",
-      "hint": "Pick an order to see its details. New orders are created from the milestone screen."
+      "hint": "Pick an order to inspect details, reconcile S4 confirmation, and manage bank transfer. New orders are created from the milestone screen.",
+      "searchPlaceholder": "Filter by milestone ID",
+      "statusFilter": "Order status",
+      "allStatuses": "All statuses",
+      "clearFilters": "Clear filters",
+      "totalCount": "{{total}} payment orders"
     },
     "errors": {
       "UPSTREAM_UNAVAILABLE": "Execution or decision cannot be reached. No payment order was created.",
-      "UPSTREAM_ERROR": "The confirmation from execution or decision was incomplete. No payment order was created.",
+      "UPSTREAM_ERROR": "The confirmation from upstream was incomplete or invalid.",
+      "UPSTREAM_TIMEOUT": "The bank timed out. It may have accepted the instruction; reconcile before retrying.",
       "PERMISSION_DENIED": "You are not allowed to do this.",
       "AUTHENTICATION_REQUIRED": "Your session has ended. Sign in again.",
       "INVALID_SESSION": "Your session has ended. Sign in again.",
       "ORDER_EXISTS": "This milestone already has a payment order.",
+      "ORDER_NOT_CONFIRMED": "The payment order has not been confirmed.",
+      "TRANSFER_EXISTS": "A bank instruction already exists. Reconcile it.",
+      "TRANSFER_FINAL": "The transfer is final and cannot be sent again.",
+      "TRANSFER_IN_PROGRESS": "The instruction is being processed. Reload its status.",
+      "TRANSFER_NOT_FOUND": "No bank transfer exists for this order yet.",
+      "NO_NOTIFICATION_RECIPIENTS": "No verified notification recipients could be resolved.",
+      "RECIPIENT_METADATA_MISSING": "Notification recipient metadata is missing on an older transfer intent.",
+      "BANK_PROVIDER_MISMATCH": "Configured bank provider does not match the transfer's locked provider.",
+      "LIVE_PAYOUT_DISABLED": "Live payouts are disabled on the backend.",
+      "PAYOS_CREDENTIALS_MISSING": "payOS credentials are not configured on the backend.",
+      "BENEFICIARY_VERIFICATION_MISSING": "Verified beneficiary bank details are missing for live payout.",
+      "BENEFICIARY_ORG_MISMATCH": "Beneficiary organization cannot match the buyer organization.",
+      "PAYOUT_AMOUNT_LIMIT_EXCEEDED": "Amount exceeds the per-transaction payout limit.",
+      "DAILY_PAYOUT_LIMIT_EXCEEDED": "Daily payout limit exceeded.",
+      "DEMO_MODE_LIVE_PAYOUT_FORBIDDEN": "Live payouts are forbidden in demo mode.",
+      "DEMO_DATA_LIVE_PAYOUT_FORBIDDEN": "Demo data cannot be used for live payouts.",
+      "RESERVATION_STATE_CONFLICT": "S4 reservation state conflict; reload and review.",
+      "RESERVATION_MISMATCH": "S4 reservation details do not match this payment order.",
       "DECISION_NOT_PAYABLE": "The current decision does not allow paying this milestone.",
+      "DECISION_CHANGED": "The Decision evaluation changed from the pinned reference.",
+      "EVALUATION_NOT_PINNED": "The milestone does not have a pinned Decision evaluation.",
+      "MILESTONE_NOT_ELIGIBLE": "This milestone is not eligible for a payment order.",
+      "RESERVATION_IN_PROGRESS": "An S4 reservation is already in progress for this milestone.",
       "IDEMPOTENCY_IN_PROGRESS": "The earlier request is still being processed. Reload the payment orders and try later.",
       "IDEMPOTENCY_KEY_REUSED": "The request key was used with other content. Try again.",
       "RECORD_NOT_FOUND": "Payment order not found.",
-      "VALIDATION_ERROR": "The milestone id is not valid.",
+      "VALIDATION_ERROR": "Invalid input.",
       "NETWORK": "The server cannot be reached. Check the network and try again.",
       "UNKNOWN": "That did not work. Try again later.",
-      "UPSTREAM_TIMEOUT": "The bank timed out. It may have accepted the instruction; reconcile before retrying.",
-      "CIRCUIT_OPEN": "Bank connection is temporarily open. Wait, then reconcile.",
-      "TRANSFER_IN_PROGRESS": "The instruction is being processed. Reload its status.",
-      "TRANSFER_EXISTS": "A bank instruction already exists. Reconcile it.",
-      "TRANSFER_FINAL": "The transfer is final and cannot be sent again.",
-      "ORDER_NOT_CONFIRMED": "The payment order has not been confirmed."
+      "CIRCUIT_OPEN": "Bank connection is temporarily open. Wait, then reconcile."
     },
     "bank": {
       "title": "Bank transfer",
