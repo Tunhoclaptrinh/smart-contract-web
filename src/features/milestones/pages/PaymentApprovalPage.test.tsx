@@ -285,19 +285,14 @@ describe("payment approval: one milestone", () => {
     expect(writes).toEqual([]);
   });
 
-  it("locks the creation of an order while the milestone id cannot be confirmed", async () => {
+  it("allows confirmation using the milestone id read from execution", async () => {
     execution();
-    const writes = watchWrites();
     server.use(http.get("*/api/v1/payment-orders", () => ok(page())));
     openMilestone();
-    expect(await screen.findByTestId("create-locked")).toHaveTextContent(
-      /Chưa xác định được mã mốc/,
-    );
-    const button = screen.getByTestId("create-payment-order");
-    expect(button).toBeDisabled();
+    const button = await screen.findByTestId("create-payment-order");
+    expect(button).toBeEnabled();
     await userEvent.click(button);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(writes).toEqual([]);
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 
   it("never asks payment about a milestone id it had to invent when execution is down", async () => {
@@ -311,9 +306,7 @@ describe("payment approval: one milestone", () => {
     );
     openMilestone();
     expect(await screen.findByTestId("create-locked")).toBeInTheDocument();
-    expect(
-      screen.getByText(/Chưa xác định được mã mốc tương thích với payment/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Chưa đọc được mã mốc/)).toBeInTheDocument();
     expect(asked).toEqual([]);
   });
 });
@@ -357,7 +350,8 @@ describe("payment approval: the journey and the blocks of the old screen", () =>
       openMilestone();
       expect(await screen.findByTestId("vote-locked")).toBeInTheDocument();
       expect(screen.getByTestId("create-payment-order")).toBeInTheDocument();
-      expect(screen.getByTestId("create-locked")).toBeInTheDocument();
+      if (_name === "execution is down")
+        expect(screen.getByTestId("create-locked")).toBeInTheDocument();
       for (const id of ["vote-reject", "vote-request-info", "approve-payment"])
         expect(screen.getByTestId(id)).toBeDisabled();
       for (const text of [

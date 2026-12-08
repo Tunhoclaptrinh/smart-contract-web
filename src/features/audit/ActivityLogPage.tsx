@@ -5,9 +5,11 @@ import { ApiError } from "@scw/api-client";
 import { DownloadOutlined, EyeOutlined } from "@ant-design/icons";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { usePermission } from "@/shared/auth/Can";
 import { formatDateTime, formatNumber } from "@/shared/lib/format";
 import { auditApi, sources, type Entry, type Source } from "./api";
+import { AuditHash } from "./components/AuditHash";
 import {
   AuditTable,
   CodeValue,
@@ -24,6 +26,7 @@ function ActivityLogPage() {
   const [source, setSource] = useState<Source>();
   const [detail, setDetail] = useState<Entry | null>(null);
   const mayExport = usePermission(["audit:export", "audit-entries:read"]);
+  const mayVerify = usePermission("audit-entries:verify");
   const csv = useMutation({
     mutationFn: async (selectedSource?: Source) => {
       const file = await auditApi.exportEntries(selectedSource);
@@ -174,6 +177,7 @@ function ActivityLogPage() {
               type="link"
               icon={<EyeOutlined aria-hidden />}
               onClick={() => setDetail(entry)}
+              data-testid={`audit-entry-${entry.id}`}
             >
               {t("detail.view")}
             </Button>
@@ -212,13 +216,42 @@ function ActivityLogPage() {
             {
               key: "hash",
               label: t("auditDetail.hash"),
-              value: <CodeValue value={detail.hash} />,
+              value: (
+                <AuditHash
+                  key={detail.id}
+                  value={detail.hash}
+                  kind="entry"
+                  source={detail.source}
+                  sequence={detail.seq}
+                />
+              ),
             },
             {
               key: "previous",
               label: t("tv6.previousHash"),
-              value: <CodeValue value={detail.prevHash} />,
+              value: (
+                <AuditHash
+                  key={detail.id}
+                  value={detail.prevHash}
+                  kind="previous"
+                  source={detail.source}
+                  sequence={detail.seq}
+                />
+              ),
             },
+            ...(mayVerify
+              ? [
+                  {
+                    key: "verify",
+                    label: t("integrity.title"),
+                    value: (
+                      <Link className={styles.hashLink} to="/integrity">
+                        {t("hashCheck.openIntegrity")}
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
           ]
         }
       />

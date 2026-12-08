@@ -586,7 +586,13 @@
       "deadline": "Deadline",
       "done": "Done",
       "progress": "Approval progress",
-      "grace": "Grace ends"
+      "grace": "Grace ends",
+      "order": "Order ID",
+      "created": "Created at",
+      "opened": "Opened at",
+      "reason": "Reason",
+      "payable": "Payable amount",
+      "evaluated": "Evaluated at"
     },
     "noPeople": "No account holds this role yet",
     "ruleValue": "Rule {{priority}} · {{reason}}",
@@ -622,7 +628,17 @@
     "disputeOpen_other": "{{count}} open",
     "disputeNone": "No open dispute",
     "paymentDone": "Paid",
-    "paymentWaiting": "Awaiting approval"
+    "paymentWaiting": "Awaiting approval",
+    "details": {
+      "unavailable": "No data available",
+      "paymentHint": "The milestone's payment order step.",
+      "approvalsRecorded_one": "{{count}} role approved",
+      "approvalsRecorded_other": "{{count}} roles approved",
+      "dispute": {
+        "OPEN": "Open dispute",
+        "RESOLVED": "Resolved dispute"
+      }
+    }
   },
   "invoice": {
     "form": {
@@ -878,8 +894,8 @@
         "cancel": "Back"
       },
       "idUnverified": {
-        "title": "No compatible milestone id yet",
-        "body": "Execution has no API to confirm the milestone id, and payment, execution and the sample data use different id forms (<contract>:<sequence> and MS0412). No id is sent to payment until both sides agree."
+        "title": "Milestone could not be read",
+        "body": "Reload to read the milestone from execution before creating an order."
       }
     },
     "order": {
@@ -984,15 +1000,15 @@
     "errors": {
       "UPSTREAM_UNAVAILABLE": "Execution or decision cannot be reached. No payment order was created.",
       "UPSTREAM_ERROR": "The confirmation from upstream was incomplete or invalid.",
-      "UPSTREAM_TIMEOUT": "The bank request timed out; the outcome is uncertain and requires reconciliation.",
+      "UPSTREAM_TIMEOUT": "The bank timed out. It may have accepted the instruction; reconcile before retrying.",
       "PERMISSION_DENIED": "You are not allowed to do this.",
       "AUTHENTICATION_REQUIRED": "Your session has ended. Sign in again.",
       "INVALID_SESSION": "Your session has ended. Sign in again.",
       "ORDER_EXISTS": "This milestone already has a payment order.",
-      "ORDER_NOT_CONFIRMED": "S4 reservation is not confirmed yet (CONFIRMATION_PENDING). Reconcile S4 before sending a bank transfer.",
-      "TRANSFER_EXISTS": "A bank transfer already exists for this payment order.",
-      "TRANSFER_FINAL": "This bank transfer is already in a terminal state.",
-      "TRANSFER_IN_PROGRESS": "A bank transfer dispatch is already in progress. Wait a moment and refresh.",
+      "ORDER_NOT_CONFIRMED": "The payment order has not been confirmed.",
+      "TRANSFER_EXISTS": "A bank instruction already exists. Reconcile it.",
+      "TRANSFER_FINAL": "The transfer is final and cannot be sent again.",
+      "TRANSFER_IN_PROGRESS": "The instruction is being processed. Reload its status.",
       "TRANSFER_NOT_FOUND": "No bank transfer exists for this order yet.",
       "NO_NOTIFICATION_RECIPIENTS": "No verified notification recipients could be resolved.",
       "RECIPIENT_METADATA_MISSING": "Notification recipient metadata is missing on an older transfer intent.",
@@ -1017,7 +1033,25 @@
       "RECORD_NOT_FOUND": "Payment order not found.",
       "VALIDATION_ERROR": "Invalid input.",
       "NETWORK": "The server cannot be reached. Check the network and try again.",
-      "UNKNOWN": "That did not work. Try again later."
+      "UNKNOWN": "That did not work. Try again later.",
+      "CIRCUIT_OPEN": "Bank connection is temporarily open. Wait, then reconcile."
+    },
+    "bank": {
+      "title": "Bank transfer",
+      "send": "Send transfer",
+      "confirm": "Send the amount confirmed on this payment order?",
+      "reconcile": "Reconcile",
+      "retry": "Retry the same instruction",
+      "refresh": "Reload bank status",
+      "reference": "Bank reference",
+      "history": "Processing history",
+      "unavailable": "Bank state could not be read. Reload before sending.",
+      "status": {
+        "PENDING": "Awaiting bank",
+        "PROCESSING": "Bank processing",
+        "SETTLED": "Settled",
+        "FAILED": "Transfer failed"
+      }
     }
   },
   "liveDecision": {

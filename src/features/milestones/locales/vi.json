@@ -586,7 +586,13 @@
       "deadline": "Hạn",
       "done": "Đã làm",
       "progress": "Tiến độ phê duyệt",
-      "grace": "Hết ân hạn"
+      "grace": "Hết ân hạn",
+      "order": "Mã lệnh",
+      "created": "Lập lúc",
+      "opened": "Mở lúc",
+      "reason": "Lý do",
+      "payable": "Số tiền được chi",
+      "evaluated": "Đánh giá lúc"
     },
     "noPeople": "Chưa có tài khoản nào giữ vai trò này",
     "ruleValue": "Luật {{priority}} · {{reason}}",
@@ -622,7 +628,17 @@
     "disputeOpen_other": "{{count}} đang mở",
     "disputeNone": "Không có tranh chấp mở",
     "paymentDone": "Đã chi",
-    "paymentWaiting": "Chờ duyệt chi"
+    "paymentWaiting": "Chờ duyệt chi",
+    "details": {
+      "unavailable": "Chưa có dữ liệu",
+      "paymentHint": "Bước xử lý lệnh chi của mốc.",
+      "approvalsRecorded_one": "{{count}} vai trò đã duyệt",
+      "approvalsRecorded_other": "{{count}} vai trò đã duyệt",
+      "dispute": {
+        "OPEN": "Tranh chấp đang mở",
+        "RESOLVED": "Tranh chấp đã xử lý"
+      }
+    }
   },
   "invoice": {
     "form": {
@@ -878,8 +894,8 @@
         "cancel": "Quay lại"
       },
       "idUnverified": {
-        "title": "Chưa xác định được mã mốc tương thích",
-        "body": "Execution chưa có API để xác nhận mã mốc, và payment, execution, dữ liệu mẫu đang dùng ba dạng mã khác nhau (<hợp đồng>:<số mốc> và MS0412). Chưa gửi mã nào cho payment cho tới khi hai bên chốt."
+        "title": "Chưa đọc được mã mốc",
+        "body": "Tải lại để đọc mốc từ phần thực hiện trước khi lập lệnh chi."
       }
     },
     "order": {
@@ -984,15 +1000,15 @@
     "errors": {
       "UPSTREAM_UNAVAILABLE": "Chưa kết nối được execution hoặc decision. Không có lệnh chi nào được tạo.",
       "UPSTREAM_ERROR": "Xác nhận từ upstream không đầy đủ hoặc không hợp lệ.",
-      "UPSTREAM_TIMEOUT": "Hết thời gian chờ phản hồi từ ngân hàng; kết quả chưa xác định, cần đối soát lại.",
+      "UPSTREAM_TIMEOUT": "Ngân hàng chưa trả lời kịp. Lệnh có thể đã được nhận; hãy đối soát trước khi thử lại.",
       "PERMISSION_DENIED": "Bạn không có quyền thực hiện thao tác này.",
       "AUTHENTICATION_REQUIRED": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
       "INVALID_SESSION": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
       "ORDER_EXISTS": "Mốc này đã có lệnh chi.",
-      "ORDER_NOT_CONFIRMED": "Lệnh chi chưa xác nhận giữ chỗ S4 (CONFIRMATION_PENDING). Hãy đối soát S4 trước khi chuyển tiền.",
-      "TRANSFER_EXISTS": "Lệnh chi này đã có giao dịch chuyển tiền.",
-      "TRANSFER_FINAL": "Giao dịch chuyển tiền đã ở trạng thái cuối, không thể gửi lại.",
-      "TRANSFER_IN_PROGRESS": "Giao dịch chuyển tiền đang được xử lý đồng thời. Vui lòng đợi và làm mới.",
+      "ORDER_NOT_CONFIRMED": "Lệnh chi chưa được xác nhận.",
+      "TRANSFER_EXISTS": "Đã có lệnh gửi ngân hàng. Hãy đối soát.",
+      "TRANSFER_FINAL": "Giao dịch đã kết thúc; không gửi lại.",
+      "TRANSFER_IN_PROGRESS": "Lệnh đang xử lý. Hãy tải lại trạng thái.",
       "TRANSFER_NOT_FOUND": "Chưa có giao dịch chuyển tiền cho lệnh chi này.",
       "NO_NOTIFICATION_RECIPIENTS": "Không xác định được người nhận thông báo hợp lệ.",
       "RECIPIENT_METADATA_MISSING": "Thiếu thông tin người nhận thông báo trên giao dịch cũ.",
@@ -1017,7 +1033,25 @@
       "RECORD_NOT_FOUND": "Không tìm thấy lệnh chi.",
       "VALIDATION_ERROR": "Dữ liệu đầu vào không hợp lệ.",
       "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
-      "UNKNOWN": "Không thực hiện được. Thử lại sau."
+      "UNKNOWN": "Không thực hiện được. Thử lại sau.",
+      "CIRCUIT_OPEN": "Kết nối ngân hàng đang tạm ngắt. Chờ một lát rồi đối soát."
+    },
+    "bank": {
+      "title": "Chuyển tiền ngân hàng",
+      "send": "Chuyển tiền",
+      "confirm": "Xác nhận chuyển tiền theo số tiền trên lệnh chi?",
+      "reconcile": "Đối soát",
+      "retry": "Thử lại cùng lệnh",
+      "refresh": "Tải lại trạng thái ngân hàng",
+      "reference": "Mã giao dịch",
+      "history": "Lịch sử xử lý",
+      "unavailable": "Chưa đọc được trạng thái ngân hàng. Tải lại trước khi gửi.",
+      "status": {
+        "PENDING": "Đang chờ ngân hàng",
+        "PROCESSING": "Ngân hàng đang xử lý",
+        "SETTLED": "Đã tất toán",
+        "FAILED": "Chuyển tiền thất bại"
+      }
     }
   },
   "liveDecision": {

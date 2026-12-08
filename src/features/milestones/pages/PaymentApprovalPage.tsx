@@ -56,7 +56,6 @@ import {
   getPaymentOrder,
   isUpstreamUnavailable,
   listPaymentOrders,
-  MILESTONE_ID_VERIFIED,
   newIdempotencyKey,
   type PaymentOrder,
   type PaymentOrderStatus,
@@ -409,7 +408,7 @@ function PaymentOrderDetail({ orderId }: { orderId: string }) {
               },
             ]}
           />
-          <PaymentOrderPanel order={data} />
+          <PaymentOrderPanel order={data} hideBankActions />
         </SideSection>
         <BankTransferPanel order={data} />
       </SideCard>
@@ -520,7 +519,7 @@ function ApprovalWorkspace({
 
   const create = useMutation({
     mutationFn: () => {
-      if (!canTransfer || !milestoneId || !MILESTONE_ID_VERIFIED)
+      if (!canTransfer || !milestoneId)
         return Promise.reject(new Error("MILESTONE_ID_UNVERIFIED"));
       // A key belongs to one milestone: the same body with the same key is a safe repeat.
       if (key.current?.milestone !== milestoneId)
@@ -553,7 +552,7 @@ function ApprovalWorkspace({
   const decision = preview.data ?? detail?.evaluation;
   const previewingVote = hasVote && preview.data && !preview.data.persisted;
   const decisionType = order?.decision.decision ?? decision?.decision;
-  const canCreate = MILESTONE_ID_VERIFIED && !!milestoneId;
+  const canCreate = !!milestoneId;
   const buyerName = info?.buyer.name;
   // Only evidence still missing belongs in this block; approvals have their own block below.
   const missing: PendingItem[] = (detail?.pending ?? []).filter(
@@ -600,6 +599,8 @@ function ApprovalWorkspace({
           <MilestoneJourney
             milestone={detail}
             current="approval"
+            contract={info}
+            order={order}
             // The approval stage belongs to this screen, not to the execution one.
             links={{
               approval: `/approvals/${encodeURIComponent(contractId)}/${sequence}`,

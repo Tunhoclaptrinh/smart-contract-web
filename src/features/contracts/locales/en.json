@@ -220,6 +220,13 @@
       "apply": "Fill the form",
       "replaces": "The form has: {{typed}}",
       "notFound": "Not found, type it",
+      "unsure": "The reader is unsure: check the sentence before taking it",
+      "typeMissing": {
+        "title": "No contract type fits",
+        "drafter": "Pick the closest type in the form, or ask your company administrator to add this type.",
+        "admin": "Pick the closest type, or add a new one (describe it with the sentence above) and read the file again.",
+        "add": "Add a contract type"
+      },
       "milestones": "Read {{count}} payment instalments. Save this step; on step 2 you confirm each milestone.",
       "noMilestones": "No payment instalment found in the file. Enter the milestones on step 2.",
       "fields": {
@@ -262,17 +269,6 @@
     }
   },
   "review": {
-    "agreement": {
-      "title": "Agreement of both parties",
-      "BUYER": "Buyer",
-      "SUPPLIER": "Supplier",
-      "confirmed": "Confirmed version {{version}}",
-      "waiting": "Not confirmed yet",
-      "notSent": "Not sent for review",
-      "agreed": "Both parties agreed on the terms of version {{version}}.",
-      "hint": "Any change to the terms voids the confirmations; both parties confirm again.",
-      "draftHint": "Not sent to signing yet: once checked, send it to signing; the supplier signs or refuses at their turn."
-    },
     "actions": {
       "REQUEST_CHANGES": "Request changes",
       "CONFIRM": "Confirm the terms",
@@ -556,7 +552,7 @@
       "ruleSetHint": "The rule set of payment decisions (TV5) that scores this type's milestones. Fixed once the type has payment schedule templates.",
       "nextStep": "Once saved, the type's payment schedule templates open so you can tick its milestones; drafters can use the type once it has one.",
       "workflowsOf": "{{count}} payment schedule templates",
-      "descriptionHint": "Which contracts this type is for: purchase, lease, works… The contract reader uses this sentence to recognise the type of an uploaded file.",
+      "descriptionHint": "The contract reader uses this to recognise the type of an uploaded file. Cover three things: what the contract buys, leases or builds; the phrases such contracts use (e.g. \"equipment lease\", \"the lessor\"); and when another type should be used instead.",
       "advanced": "Advanced: milestone rule set ({{ruleSet}})",
       "advancedNone": "not picked",
       "flow": "How it fits: (1) Milestone catalogue: the milestones the payment side can score (Signing, Delivery, Acceptance…), shared by types of the same rule set. (2) Payment schedule template: tick milestones from the catalogue, set shares and due dates. (3) Contract template: picks one schedule. Open (1) and (2) from \"Payment schedule templates\" in each type's menu."
@@ -596,7 +592,7 @@
       "codeHint": "The milestone type code in the payment decision rule set; it cannot change once created.",
       "offsetHint": "Suggested due day from the contract start; also orders the milestones.",
       "decisionHint": "Rule set {{ruleSetId}} of the payment decision (TV5) must have rules for this code, or milestones of it cannot be released.",
-      "descriptionHint": "When this milestone happens, in the words contracts use (e.g. \"The buyer checks the goods and signs the acceptance record\"). Suggesting milestones from a contract file relies on it to pick the right type."
+      "descriptionHint": "Suggesting milestones from a contract file relies on this to pick the right type. Cover three things: when this instalment is paid; the phrases contracts use (e.g. \"after the acceptance record is signed\"); and how it differs from the nearest type (e.g. delivery is receiving the goods, acceptance is after they pass inspection)."
     },
     "evidenceTypes": {
       "title": "Document types",

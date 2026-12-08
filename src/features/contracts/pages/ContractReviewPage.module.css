@@ -415,6 +415,11 @@
   margin-bottom: 16px;
 }
 
+/* Nothing to say (a signed contract, say): no gap above the tabs. */
+.notices:empty {
+  display: none;
+}
+
 .timelineWrap,
 .tabPanel {
   min-width: 0;

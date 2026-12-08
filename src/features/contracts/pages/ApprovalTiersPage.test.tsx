@@ -120,14 +120,9 @@ describe("approval tiers", () => {
     expect(screen.getAllByTestId("approval-tier")).toHaveLength(1);
   });
 
-  it("shows a reader the tiers without editing", async () => {
-    server.use(
-      http.get("*/api/v1/templates/approval-tiers", () => ok(tiers())),
-    );
+  it("is the administrators' screen: a drafter, who only reads the tiers, gets the forbidden page", () => {
     renderPage(["contract-templates:read"]);
-    await screen.findAllByTestId("approval-tier");
-    expect(screen.queryByTestId("tiers-save")).toBeNull();
-    expect(screen.queryByTestId("tier-add")).toBeNull();
+    expect(screen.getByTestId("forbidden")).toBeInTheDocument();
   });
 
   it("tells a company it uses the platform's tiers until it saves its own, then lets it go back", async () => {

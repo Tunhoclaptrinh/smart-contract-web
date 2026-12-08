@@ -1,11 +1,27 @@
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { App as AntApp } from "antd";
 import i18n from "i18next";
+import { Route, Routes } from "react-router-dom";
 import { afterEach, describe, expect, it } from "vitest";
-import { testUser } from "@/test/render";
+import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
-import { open, openList, order } from "./paymentTestKit";
+import { openList, order } from "./paymentTestKit";
 import { maskAccountNumber } from "../paymentOrders";
+import PaymentApprovalPage from "./PaymentApprovalPage";
+
+const open = (path: string, user = financeApprover) =>
+  renderWithApp(
+    <AntApp>
+      <Routes>
+        <Route
+          path="/approvals/:contractId?/:milestoneNo?"
+          element={<PaymentApprovalPage />}
+        />
+      </Routes>
+    </AntApp>,
+    { path, user },
+  );
 
 const financeApprover = testUser({
   id: "u-fin",

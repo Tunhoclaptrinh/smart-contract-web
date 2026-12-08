@@ -31,15 +31,6 @@ export interface PaymentOrderPage {
   totalPages: number;
 }
 
-/**
- * Whether the milestone id execution returns (`Milestone.id`) is known to be the id payment takes
- * in `POST /payment-orders`. It is not: payment's code says execution builds `<contractId>:<sequence>`,
- * the web's execution contract and the sample data use ids such as `MS0412`, and execution has no
- * implementation to settle it. Until it is confirmed, no order is created from a milestone id the
- * screen was handed, and none is ever built by joining the contract id and the sequence.
- */
-export const MILESTONE_ID_VERIFIED = false;
-
 export function listPaymentOrders(
   query: {
     milestoneId?: string;
@@ -103,16 +94,16 @@ export interface TransferAttempt {
 export interface BankTransfer {
   id: string;
   orderId: string;
-  organizationId: string;
-  transferId: string | null;
+  organizationId?: string;
+  transferId?: string | null;
   amountVnd: string;
   status: BankTransferStatus;
   attempts: number;
   reference: string | null;
-  error: string | null;
+  error?: string | null;
   history: TransferAttempt[];
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
   provider?: BankProviderName;
   providerPayoutId?: string | null;
   providerTransactionId?: string | null;
@@ -141,11 +132,20 @@ export const reconcilePaymentOrder = (id: string) =>
     { method: "POST" },
   );
 
-export const getBankTransfer = (orderId: string, signal?: AbortSignal) =>
-  platform.get<BankTransfer>(
-    `/payment-orders/${encodeURIComponent(orderId)}/bank-transfers`,
-    signal,
-  );
+export async function getBankTransfer(
+  orderId: string,
+  signal?: AbortSignal,
+): Promise<BankTransfer | null> {
+  try {
+    return await platform.get<BankTransfer>(
+      `/payment-orders/${encodeURIComponent(orderId)}/bank-transfers`,
+      signal,
+    );
+  } catch (error) {
+    if (isTransferNotFound(error)) return null;
+    throw error;
+  }
+}
 
 export const getBankTransferHistory = (orderId: string, signal?: AbortSignal) =>
   platform.get<BankTransferHistory>(

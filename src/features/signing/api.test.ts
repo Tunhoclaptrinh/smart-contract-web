@@ -54,6 +54,28 @@ beforeEach(() =>
 );
 
 describe("integration with authoritative signing APIs", () => {
+  it("opens an existing signer session without requesting the restricted people directory", async () => {
+    const forbidden = vi.fn();
+    let directoryReads = 0;
+    window.addEventListener("scw:forbidden", forbidden);
+    server.use(
+      http.get("*/api/v1/documents/:id", () =>
+        ok({ id: "D1", name: "contract.pdf", frozen: true }),
+      ),
+      http.get("*/api/v1/directory/people", () => {
+        directoryReads++;
+        return fail(403, "PERMISSION_DENIED");
+      }),
+    );
+    try {
+      const result = await getSigningConfig("C1", undefined, false);
+      expect(result.steps[0].signerName).toBe("An");
+      expect(directoryReads).toBe(0);
+      expect(forbidden).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener("scw:forbidden", forbidden);
+    }
+  });
   it("does not mark a stored proof valid while backend verification is still pending", async () => {
     server.use(
       http.get("*/api/v1/verifications/:id", () =>
