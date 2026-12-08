@@ -267,13 +267,22 @@
       "namePlaceholder": "Tên công ty như trong hợp đồng",
       "taxCode": "Mã số thuế",
       "email": "Email liên hệ",
-      "emailHint": "Để bạn gửi link đăng ký cho họ; hệ thống chưa tự gửi thư.",
+      "emailHint": "Để soạn sẵn email mời đăng ký; hệ thống chưa tự gửi thư.",
       "registered": "{{name}} đã đăng ký với mã số thuế này.",
       "link": "Liên kết",
-      "hint": "Gửi nhà cung cấp link {{link}} để tự đăng ký, ghi đúng mã số thuế. Đăng ký xong, hợp đồng tự liên kết; trước đó vẫn lưu nháp được nhưng chưa gửi ký.",
+      "hint": "Nhà cung cấp chưa có tài khoản: sao chép lời mời (link đăng ký và mã số thuế) gửi cho họ qua email hoặc Zalo. Họ đăng ký xong, hợp đồng tự liên kết; trước đó vẫn lưu nháp được nhưng chưa gửi ký.",
       "tag": "Chờ đăng ký",
       "waiting": "{{name}} (MST {{taxCode}}) chưa có tài khoản, nên chưa gửi ký được.",
-      "waitingHint": "Gửi họ link {{link}} để tự đăng ký với đúng mã số thuế; đăng ký xong hợp đồng tự liên kết. Đã có công ty trên hệ thống thì chọn ở bước 1."
+      "waitingHint": "Gửi họ lời mời đăng ký với đúng mã số thuế; đăng ký xong hợp đồng tự liên kết. Đã có công ty trên hệ thống thì chọn ở bước 1.",
+      "invite": {
+        "copy": "Sao chép lời mời",
+        "mail": "Soạn email",
+        "copied": "Đã sao chép lời mời, dán vào email hoặc Zalo để gửi.",
+        "copyFailed": "Trình duyệt không cho sao chép; hãy chọn và sao chép link bằng tay.",
+        "subject": "Mời đăng ký tài khoản để ký hợp đồng",
+        "untitled": "hợp đồng giữa hai bên",
+        "body": "Kính gửi {{name}},\n\nĐể xem và ký \"{{title}}\", quý công ty vui lòng đăng ký tài khoản tại:\n{{link}}\n\nKhi đăng ký, chọn loại công ty \"Nhà cung cấp\" và ghi mã số thuế {{taxCode}} để hệ thống tự liên kết hợp đồng.\n\nTrân trọng."
+      }
     }
   },
   "review": {

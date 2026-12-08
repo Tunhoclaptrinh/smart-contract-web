@@ -267,13 +267,22 @@
       "namePlaceholder": "Company name as in the contract",
       "taxCode": "Tax code",
       "email": "Contact email",
-      "emailHint": "So you can send them the sign-up link; the system does not send mail yet.",
+      "emailHint": "To prepare the sign-up email; the system does not send mail yet.",
       "registered": "{{name}} has registered with this tax code.",
       "link": "Link",
-      "hint": "Send the supplier {{link}} to sign up with this tax code. Once they do, the contract is linked; until then you can save the draft but not send it to sign.",
+      "hint": "The supplier has no account yet: copy the invitation (sign-up link and tax code) and send it by email or chat. Once they sign up, the contract is linked; until then you can save the draft but not send it to sign.",
       "tag": "Awaiting sign-up",
       "waiting": "{{name}} (tax code {{taxCode}}) has no account yet, so the contract cannot be sent to sign.",
-      "waitingHint": "Send them {{link}} to sign up with the same tax code; the contract is linked once they do. If the company is already on the system, pick it in step 1."
+      "waitingHint": "Send them the sign-up invitation with the same tax code; the contract is linked once they sign up. If the company is already on the system, pick it in step 1.",
+      "invite": {
+        "copy": "Copy invitation",
+        "mail": "Write email",
+        "copied": "Invitation copied: paste it into an email or chat.",
+        "copyFailed": "The browser blocked copying; select and copy the link by hand.",
+        "subject": "Please sign up to sign our contract",
+        "untitled": "our contract",
+        "body": "Dear {{name}},\n\nTo review and sign \"{{title}}\", please sign your company up at:\n{{link}}\n\nWhen signing up, choose the company type \"Supplier\" and enter the tax code {{taxCode}} so the contract is linked automatically.\n\nBest regards."
+      }
     }
   },
   "review": {

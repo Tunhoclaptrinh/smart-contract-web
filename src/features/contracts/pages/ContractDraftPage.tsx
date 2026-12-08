@@ -25,6 +25,7 @@ import {
   transitionContract,
 } from "../api";
 import { MembersStep } from "../components/MembersStep";
+import { SupplierInvite } from "../components/SupplierInvite";
 import { ContractPreview } from "../components/ContractPreview";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
 import { MilestoneSuggest } from "../components/MilestoneSuggest";
@@ -373,9 +374,15 @@ function ContractDraftPage() {
                 name: contract.data.pendingSupplier.name,
                 taxCode: contract.data.pendingSupplier.taxCode,
               })}
-              description={t("draft.pendingSupplier.waitingHint", {
-                link: `${window.location.origin}/register`,
-              })}
+              description={
+                <Space orientation="vertical" size="small">
+                  {t("draft.pendingSupplier.waitingHint")}
+                  <SupplierInvite
+                    supplier={contract.data.pendingSupplier}
+                    contractTitle={contract.data.title}
+                  />
+                </Space>
+              }
             />
           ) : null}
           {restored && !draftId && step === 0 ? (

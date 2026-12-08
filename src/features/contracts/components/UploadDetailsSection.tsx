@@ -4,6 +4,7 @@ import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { MoneyInput } from "@/shared/ui/MoneyInput";
 import { taxKey } from "../lib/draftForm";
+import { SupplierInvite } from "./SupplierInvite";
 import { TITLE_MAX_LENGTH } from "../lib/uploadDraft";
 import type { TermsFormState } from "../hooks/useTermsForm";
 import type { ContractTemplate, ContractType, Workflow } from "../types";
@@ -349,9 +350,13 @@ export function UploadDetailsSection({
               type="info"
               showIcon
               style={{ marginBottom: 16 }}
-              title={t("draft.pendingSupplier.hint", {
-                link: `${window.location.origin}/register`,
-              })}
+              title={t("draft.pendingSupplier.hint")}
+              description={
+                <SupplierInvite
+                  supplier={pending}
+                  contractTitle={value.title}
+                />
+              }
               data-testid="terms-pending-hint"
             />
           )}
