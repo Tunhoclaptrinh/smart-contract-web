@@ -33,12 +33,17 @@ import { StatisticsCard } from "../StatisticCard";
 import { FilterBuilder } from "./FilterBuilder";
 import { ExportModal } from "./ExportModal";
 import { ImportModal } from "./ImportModal";
-import { DataTableProps, DataTableColumn } from "./types";
+import {
+  DataTableProps,
+  DataTableColumn,
+  FilterConfig,
+  ExportOptions,
+} from "./types";
 import { ColumnSettings } from "./ColumnSettings";
 import { MobileCardList } from "./MobileCardList";
 import { columnId, useHiddenColumns } from "./columnPrefs";
 import { exportToCSV, exportToJSON } from "../../../utils/export";
-export const DataTable = <T extends Record<string, any>>({
+export const DataTable = <T extends object>({
   data,
   dataSource,
   loading = false,
@@ -121,14 +126,14 @@ export const DataTable = <T extends Record<string, any>>({
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [importModalOpen, setImportModalOpen] = useState(false);
-  const [activeFilters, setActiveFilters] = useState<any[]>([]);
+  const [activeFilters, setActiveFilters] = useState<FilterConfig[]>([]);
   const [operators, setOperators] = useState<Record<string, string>>({});
   const [enabledFilters, setEnabledFilters] = useState<Record<string, boolean>>(
     {},
   );
-  const [internalSelectedRowKeys, setInternalSelectedRowKeys] = useState<any[]>(
-    [],
-  );
+  const [internalSelectedRowKeys, setInternalSelectedRowKeys] = useState<
+    React.Key[]
+  >([]);
   // A filter set from outside (a statistic tile, a tab, a link) is shown as an active condition
   // too, so the builder and its badge always describe what the rows are filtered by.
   const hasValue = (value: unknown) =>
@@ -157,7 +162,7 @@ export const DataTable = <T extends Record<string, any>>({
     if (!query) return true;
     if (searchFields.length > 0) {
       return searchFields.some((field) => {
-        const val = item[field];
+        const val = (item as Record<string, unknown>)[String(field)];
         return (
           val !== undefined &&
           val !== null &&
@@ -174,7 +179,7 @@ export const DataTable = <T extends Record<string, any>>({
   });
   const activeSelectedRowKeys =
     controlledSelectedRowKeys || internalSelectedRowKeys;
-  const handleSelectChange = (keys: any[], rows: any[]) => {
+  const handleSelectChange = (keys: React.Key[], rows: T[]) => {
     if (onSelectChange) {
       onSelectChange(keys, rows);
     } else {
@@ -199,12 +204,14 @@ export const DataTable = <T extends Record<string, any>>({
       key: "actions",
       width: actionsWidth,
       fixed: "right",
-      render: (_: any, record: T) => {
+      render: (_: unknown, record: T) => {
         if (customActions) return customActions(record);
         const recKey =
           typeof rowKey === "function"
             ? rowKey(record)
-            : record[rowKey] || record.id || record._id;
+            : (record as Record<string, unknown>)[rowKey] ||
+              (record as Record<string, unknown>).id ||
+              (record as Record<string, unknown>)._id;
         return (
           <Space size={4}>
             {onView && (
@@ -227,7 +234,7 @@ export const DataTable = <T extends Record<string, any>>({
                 icon={<DeleteOutlined />}
                 tooltip={uiText("table.delete")}
                 danger
-                onClick={() => onDelete(recKey)}
+                onClick={() => onDelete(String(recKey))}
               />
             )}
           </Space>
@@ -263,7 +270,7 @@ export const DataTable = <T extends Record<string, any>>({
     if (onClearFilters) onClearFilters();
     setFilterModalOpen(false);
   };
-  const handleExportDefault = (options: any) => {
+  const handleExportDefault = (options: ExportOptions) => {
     if (onExport) {
       onExport(options);
     } else {
@@ -284,12 +291,15 @@ export const DataTable = <T extends Record<string, any>>({
       const rows = options.columns?.length
         ? scoped.map((record) =>
             Object.fromEntries(
-              options.columns.map((key: string) => [key, record[key]]),
+              options.columns!.map((key: string) => [
+                key,
+                (record as Record<string, unknown>)[key],
+              ]),
             ),
           )
         : scoped;
       if (options.format === "json") exportToJSON(rows, exportFilename);
-      else exportToCSV(rows, exportFilename);
+      else exportToCSV<object>(rows, exportFilename);
     }
   };
   const batchActionsMenu = {
@@ -517,7 +527,7 @@ export const DataTable = <T extends Record<string, any>>({
         <MobileCardList<T>
           columns={shownColumns.filter((c) => !c.hidden)}
           data={filteredData}
-          rowKey={rowKey as any}
+          rowKey={rowKey}
           loading={loading}
           empty={
             <EmptyState
@@ -541,14 +551,14 @@ export const DataTable = <T extends Record<string, any>>({
           }
           onPageChange={(current, pageSize) => {
             setLocalPagination({ current, pageSize });
-            onPaginationChange?.({ current, pageSize } as any, {}, {} as any);
+            onPaginationChange?.({ current, pageSize }, {}, {});
           }}
         />
       ) : (
         <Table
           className="main-table"
           rowKey={rowKey}
-          columns={shownColumns as any}
+          columns={shownColumns}
           dataSource={filteredData}
           loading={loading}
           size={size}
@@ -571,7 +581,18 @@ export const DataTable = <T extends Record<string, any>>({
               current: page.current ?? 1,
               pageSize: page.pageSize ?? 10,
             });
-            onPaginationChange?.(page, filters, sorter);
+            onPaginationChange?.(
+              page,
+              Object.fromEntries(
+                Object.entries(filters).map(([key, values]) => [
+                  key,
+                  values?.map((value) =>
+                    typeof value === "bigint" ? String(value) : value,
+                  ) ?? null,
+                ]),
+              ),
+              sorter,
+            );
           }}
           scroll={scroll || { x: 1000 }}
           locale={{
@@ -624,14 +645,14 @@ export const DataTable = <T extends Record<string, any>>({
         }}
         loading={exportLoading}
         totalRecords={totalCount}
-        columns={columns as any}
+        columns={columns}
         fieldLabelMap={fieldLabelMap}
       />
 
       <ImportModal
         visible={importModalOpen}
         onCancel={() => setImportModalOpen(false)}
-        columns={importColumns || (columns as any)}
+        columns={importColumns || columns}
         onImport={(file) => {
           if (onImport) onImport(file);
           setImportModalOpen(false);

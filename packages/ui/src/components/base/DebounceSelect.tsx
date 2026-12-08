@@ -6,7 +6,7 @@ export function DebounceSelect<
     key?: string;
     label: React.ReactNode;
     value: string | number;
-  } = any,
+  } = { key?: string; label: React.ReactNode; value: string | number },
 >({
   fetchOptions,
   debounceTimeout = 500,
@@ -33,7 +33,7 @@ export function DebounceSelect<
           setFetching(false);
         });
     };
-    let timeoutId: any = null;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     return (value: string) => {
       if (timeoutId) {
         clearTimeout(timeoutId);

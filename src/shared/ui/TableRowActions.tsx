@@ -23,7 +23,7 @@ export const ACTION_TONE_COLOR: Record<ActionTone, ButtonProps["color"]> = {
   neutral: "default",
 };
 
-/** Compact table actions, matching UniFlow; toolbar and form actions keep visible text. */
+/** Compact table row actions; toolbar and form actions keep visible text. UI lineage: docs/NGUON_GOC.md. */
 export function TableRowActions({
   primary,
   menu,

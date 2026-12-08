@@ -68,7 +68,7 @@ const roleColor: Record<string, string> = {
 };
 
 /**
- * Persistent frame for signed-in routes, following UniFlow's MainLayout: a full-width header
+ * Persistent frame for signed-in routes: a full-width header
  * (brand, help/language/theme, notifications, account), a sidebar below it and the routed page.
  * Pages publish their breadcrumb and active nav entry through `AppPage`.
  */

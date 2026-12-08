@@ -10,22 +10,22 @@ export interface DetailItem {
   value: React.ReactNode;
   span?: number;
 }
-export interface DetailModalProps {
+export interface DetailModalProps<T = unknown> {
   open: boolean;
   title?: React.ReactNode;
   entityName?: string;
-  record?: any;
+  record?: T;
   items?: DetailItem[];
   status?: string;
   statusLabel?: string;
   onClose: () => void;
-  onEdit?: (record: any) => void;
-  onDelete?: (record: any) => void;
+  onEdit?: (record: T) => void;
+  onDelete?: (record: T) => void;
   extraActions?: React.ReactNode;
   width?: number | string;
   children?: React.ReactNode;
 }
-export const DetailModal: React.FC<DetailModalProps> = ({
+export const DetailModal = <T,>({
   open,
   title,
   entityName = uiText("detail.defaultEntity"),
@@ -39,7 +39,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
   extraActions,
   width = 640,
   children,
-}) => {
+}: DetailModalProps<T>) => {
   return (
     <Modal
       open={open}
