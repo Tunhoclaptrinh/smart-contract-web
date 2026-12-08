@@ -30,6 +30,8 @@ export default function PublicVerifyPage() {
         margin: "40px auto",
         padding: "0 16px",
         display: "grid",
+        gridTemplateColumns: "minmax(0, 1fr)",
+        overflowWrap: "anywhere",
         gap: 16,
       }}
     >

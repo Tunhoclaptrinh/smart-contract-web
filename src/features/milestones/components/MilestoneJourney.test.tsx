@@ -1,11 +1,14 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { renderWithApp } from "@/test/render";
+import { renderWithApp, testUser } from "@/test/render";
+import { fail, http, ok, server } from "@/test/server";
 import type { Milestone } from "../api";
 import { JourneyUnavailable } from "./JourneyUnavailable";
 import { MilestoneJourney } from "./MilestoneJourney";
 import { MockPaymentPanel } from "./MockWorkflowPanels";
+import sample from "../test/decision-fixture.json";
+import type { Evaluation } from "../types";
 
 const milestone: Milestone = {
   id: "MS0412",
@@ -71,6 +74,89 @@ describe("milestone journey (shared with execution)", () => {
     expect(within(nav).getByText("Đang chặn")).toBeInTheDocument();
     expect(nav.querySelector("[aria-current='page']")).toHaveTextContent(
       /Phê duyệt/,
+    );
+  });
+
+  it.each([
+    ["evidence", /^Chứng từ$/, /Nhà cung cấp · Phú Minh/, /12\/10\/2026/],
+    ["approval", /^Phê duyệt$/, /Bên mua · Nova An/, /Tiến độ phê duyệt/],
+    ["dispute", /^Tranh chấp$/, /Đối chiếu số lượng đã giao/, /Mở lúc/],
+    ["decision", /^Quyết định$/, /Số tiền được chi/, /Đánh giá lúc/],
+    ["payment", /^Chi trả$/, /Chờ duyệt chi/, /Phê duyệt tài chính/],
+  ] as const)(
+    "opens details for the %s stage on hover",
+    async (key, name, text, detail) => {
+      server.use(
+        http.get("*/api/v1/milestones/MS0412/evidence", () => ok([])),
+        http.get("*/api/v1/rule-sets", () => ok([])),
+        http.get("*/api/v1/milestones/MS0412/disputes", () =>
+          ok([
+            {
+              id: "ds-1",
+              note: "Đối chiếu số lượng đã giao",
+              openedAt: "2026-10-10T08:00:00Z",
+              status: "OPEN",
+              history: [],
+            },
+          ]),
+        ),
+      );
+      renderWithApp(
+        <MilestoneJourney
+          milestone={{
+            ...milestone,
+            pending: [
+              ...milestone.pending,
+              {
+                key: "PAYMENT",
+                kind: "PAYMENT",
+                state: "BLOCKING",
+                side: "BUYER",
+                subject: "PAYMENT",
+              },
+            ],
+          }}
+          contract={{
+            id: milestone.contractId,
+            code: "CT0103",
+            title: "Giao hàng",
+            valueVnd: "10000000",
+            buyer: { name: "Nova An" },
+            supplier: { name: "Phú Minh" },
+          }}
+          evaluation={sample as Evaluation}
+        />,
+        {
+          user: testUser({ permissions: ["contracts:read", "disputes:read"] }),
+        },
+      );
+      await userEvent.hover(stage(name));
+      const card = within(await screen.findByTestId(`journey-details-${key}`));
+      expect(await card.findByText(text)).toBeInTheDocument();
+      expect(await card.findByText(detail)).toBeInTheDocument();
+    },
+  );
+
+  it("opens the current step on keyboard focus and dismisses it with Escape", async () => {
+    server.use(
+      http.get("*/api/v1/executions/CT0103", () =>
+        fail(403, "CONTRACT_ACCESS_DENIED"),
+      ),
+      http.get("*/api/v1/milestones/MS0412/evidence", () => ok([])),
+    );
+    renderWithApp(
+      <MilestoneJourney milestone={milestone} current="evidence" />,
+    );
+    await userEvent.tab();
+    expect(stage(/^Chứng từ$/)).toHaveFocus();
+    expect(
+      await screen.findByTestId("journey-details-evidence"),
+    ).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("journey-details-evidence"),
+      ).not.toBeInTheDocument(),
     );
   });
 });

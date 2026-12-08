@@ -1,0 +1,30 @@
+{
+  "name": "tv6-doi-chieu-ma-bam",
+  "login": "auditor@scw.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/audit/entries" },
+    { "click": "text=Xem chi tiết" },
+    { "click": "label=Đối chiếu mã băm bản ghi" },
+    { "expectText": "Mã băm tham chiếu" },
+    { "screenshot": "hop-doi-chieu" },
+    {
+      "type": {
+        "into": "css=[role=dialog] input",
+        "text": "abc"
+      }
+    },
+    { "click": "text=So sánh mã băm" },
+    { "expectText": "Nhập đúng 64 ký tự hex" },
+    { "screenshot": "sai-dinh-dang" },
+    { "goto": "/integrity" },
+    { "waitFor": "css=[data-testid=integrity-chains]" },
+    { "click": "css=[data-testid=integrity-rerun]" },
+    { "expectText": "Mốc neo đã ghi" },
+    { "screenshot": "kiem-lai-chuoi" },
+    { "goto": "/guide/integrity" },
+    { "expectText": "Đối tác xác minh hợp đồng" },
+    { "screenshot": "huong-dan" }
+  ]
+}

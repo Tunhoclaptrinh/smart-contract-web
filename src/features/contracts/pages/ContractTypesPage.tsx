@@ -503,4 +503,5 @@ function ContractTypesPage() {
   );
 }
 
-export default withPermission(ContractTypesPage, "contract-templates:read");
+// The company's settings are its administrators': drafters only read them while drafting.
+export default withPermission(ContractTypesPage, "contract-templates:update");

@@ -1,4 +1,36 @@
 {
+  "hashCheck": {
+    "copy": "Copy {{label}}",
+    "copied": "Full hash copied",
+    "open": "Compare {{label}}",
+    "compare": "Compare",
+    "reference": "Reference hash (64 hex characters)",
+    "check": "Compare hashes",
+    "match": "The hashes match",
+    "mismatch": "The hashes differ",
+    "invalid": "Enter exactly 64 hexadecimal characters (0–9 or A–F).",
+    "scope": "This compares two values. To check journal history and anchor signatures, an auditor opens Integrity and selects Run again.",
+    "guide": "Guide to using hashes",
+    "openIntegrity": "Open chain and anchor signature verification",
+    "kinds": {
+      "entry": {
+        "label": "record hash",
+        "hint": "Compare with a saved hash for source {{source}}, entry #{{sequence}}. Include the source and sequence when sharing it with a colleague."
+      },
+      "previous": {
+        "label": "previous hash",
+        "hint": "Entry #{{sequence}} in {{source}} stores this link to the preceding entry. Compare it with that entry's record hash. At the start of a chain, the reference may be all zeroes or the head from before a reset."
+      },
+      "head": {
+        "label": "chain head hash",
+        "hint": "Compare the head of {{source}} at entry #{{sequence}} with an anchor from the same source and sequence. The chain can grow after the anchor is created."
+      },
+      "anchor": {
+        "label": "anchored head hash",
+        "hint": "This anchor records the head of {{source}} at entry #{{sequence}}. Copy it to compare with the journal at the same position."
+      }
+    }
+  },
   "breadcrumb": {
     "activityLog": "Activity log"
   },

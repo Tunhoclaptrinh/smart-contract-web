@@ -1,16 +1,9 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import { execution, openMilestone, order, page } from "./paymentTestKit";
-
-// The creation flow is wired but locked until execution and payment agree on the milestone id.
-// These tests turn the lock off to prove the flow itself is right once they do.
-vi.mock("../paymentOrders", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../paymentOrders")>()),
-  MILESTONE_ID_VERIFIED: true,
-}));
 
 /** The confirmation dialog's own button: the page has a button of the same name behind it. */
 async function confirmCreate() {

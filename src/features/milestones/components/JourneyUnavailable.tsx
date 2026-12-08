@@ -1,6 +1,8 @@
 import { MinusCircleOutlined } from "@ant-design/icons";
+import { Popover } from "antd";
 import { useTranslation } from "react-i18next";
 import type { JourneyStage } from "./MilestoneJourney";
+import { PendingDetailCard } from "./PendingItems";
 import styles from "./MilestoneJourney.module.css";
 
 const STAGES: JourneyStage[] = [
@@ -26,17 +28,33 @@ export function JourneyUnavailable({ current }: { current?: JourneyStage }) {
       <ol>
         {STAGES.map((stage) => (
           <li key={stage}>
-            <span
-              className={styles.stage}
-              data-state="none"
-              aria-current={current === stage ? "page" : undefined}
+            <Popover
+              trigger={["hover", "focus"]}
+              placement="bottom"
+              destroyOnHidden
+              content={
+                <PendingDetailCard
+                  title={t(`journey.${stage}`)}
+                  hint={t("journeyState.none")}
+                  rows={[]}
+                />
+              }
             >
-              <MinusCircleOutlined className={styles.none} />
-              <span className={styles.text}>
-                <span className={styles.name}>{t(`journey.${stage}`)}</span>
-                <span className={styles.status}>{t("journeyState.none")}</span>
+              <span
+                className={styles.stage}
+                data-state="none"
+                aria-current={current === stage ? "page" : undefined}
+                tabIndex={0}
+              >
+                <MinusCircleOutlined className={styles.none} />
+                <span className={styles.text}>
+                  <span className={styles.name}>{t(`journey.${stage}`)}</span>
+                  <span className={styles.status}>
+                    {t("journeyState.none")}
+                  </span>
+                </span>
               </span>
-            </span>
+            </Popover>
           </li>
         ))}
       </ol>

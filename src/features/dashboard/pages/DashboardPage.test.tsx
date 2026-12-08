@@ -8,6 +8,24 @@ import DashboardPage from "./DashboardPage";
 
 describe("overview dashboard", () => {
   afterEach(() => vi.restoreAllMocks());
+  it.each(["vi", "en"])(
+    "translates unknown KPI counts and numeric plurals in %s",
+    (lng) => {
+      const t = i18n.getFixedT(lng, "dashboard");
+      for (const key of ["paidHint", "payableHint"]) {
+        expect(t(`kpi.${key}`, { count: "—", pct: "—" })).toContain("—");
+        expect(t(`kpi.${key}`, { count: "—", pct: "—" })).not.toContain("kpi.");
+      }
+      if (lng === "en") {
+        expect(t("kpi.paidHint", { count: 1, pct: 10 })).toBe(
+          "10% of planned · 1 milestone",
+        );
+        expect(t("kpi.payableHint", { count: 2 })).toBe(
+          "2 milestones await a payment order",
+        );
+      }
+    },
+  );
   it("reads the visible executions and lets the user browse the due calendar", async () => {
     const contract = {
       id: "c-1",
@@ -88,6 +106,12 @@ describe("overview dashboard", () => {
     expect(table.querySelectorAll("thead th")).toHaveLength(3);
     expect(screen.getByTestId("dashboard-status")).toBeInTheDocument();
     expect(screen.getByTestId("kpi-paid")).toHaveTextContent("—");
+    expect(screen.getByTestId("kpi-payable")).not.toHaveTextContent(
+      "kpi.payableHint",
+    );
+    expect(screen.getByTestId("kpi-payable")).toHaveTextContent(
+      /— (mốc chờ lệnh chi|milestones await a payment order)/,
+    );
     await user.click(
       within(screen.getByTestId("dashboard-spread")).getByText(
         /Milestones|Mốc/i,

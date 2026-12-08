@@ -31,15 +31,6 @@ export interface PaymentOrderPage {
   totalPages: number;
 }
 
-/**
- * Whether the milestone id execution returns (`Milestone.id`) is known to be the id payment takes
- * in `POST /payment-orders`. It is not: payment's code says execution builds `<contractId>:<sequence>`,
- * the web's execution contract and the sample data use ids such as `MS0412`, and execution has no
- * implementation to settle it. Until it is confirmed, no order is created from a milestone id the
- * screen was handed, and none is ever built by joining the contract id and the sequence.
- */
-export const MILESTONE_ID_VERIFIED = false;
-
 export function listPaymentOrders(
   query: {
     milestoneId?: string;
@@ -90,3 +81,39 @@ export function errorCodeOf(error: unknown): string {
 /** The backend answered that execution or decision cannot confirm the milestone yet. */
 export const isUpstreamUnavailable = (error: unknown) =>
   error instanceof HttpError && error.status === 503;
+
+/** Bank state is separate from the payment order; only Payment determines settlement. */
+export interface BankTransfer {
+  id: string;
+  orderId: string;
+  amountVnd: string;
+  status: "PENDING" | "PROCESSING" | "SETTLED" | "FAILED";
+  reference: string | null;
+  attempts: number;
+  history: { number: number; actorId: string; at: string; outcome: string }[];
+}
+const bankPath = (orderId: string) =>
+  `/payment-orders/${encodeURIComponent(orderId)}/bank-transfers`;
+export async function getBankTransfer(orderId: string, signal?: AbortSignal) {
+  try {
+    return await platform.get<BankTransfer>(bankPath(orderId), signal);
+  } catch (error) {
+    if (
+      error instanceof HttpError &&
+      error.status === 404 &&
+      error.code === "TRANSFER_NOT_FOUND"
+    )
+      return null;
+    throw error;
+  }
+}
+export const sendBankTransfer = (orderId: string) =>
+  platform.request<BankTransfer>(bankPath(orderId), { method: "POST" });
+export const reconcileBankTransfer = (orderId: string) =>
+  platform.request<BankTransfer>(`${bankPath(orderId)}/reconcile`, {
+    method: "POST",
+  });
+export const retryBankTransfer = (orderId: string) =>
+  platform.request<BankTransfer>(`${bankPath(orderId)}/retry`, {
+    method: "POST",
+  });

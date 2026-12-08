@@ -78,6 +78,7 @@ export interface MilestoneDecision {
   reasonCode: string;
   amounts: { plannedVnd: string; penaltyVnd: string; payableVnd: string };
   persisted: boolean;
+  evaluatedAt?: string;
   evaluationId?: string;
 }
 
