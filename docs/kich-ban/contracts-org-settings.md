@@ -1,7 +1,7 @@
 # Kịch bản: cài đặt riêng của công ty (điều khoản chuẩn, mức duyệt, mẫu riêng)
 
 Chạy: `pnpm screenshots --scenario docs/kich-ban/term-standards.scenario.json` và
-`--scenario docs/kich-ban/term-warnings.scenario.json` (web + bộ compose đang chạy).
+`--scenario docs/kich-ban/term-warnings.scenario.json` (web + bộ compose đang chạy). Duyệt ngoại lệ: `deviation-review` (bước 3, người soạn), `deviation-review-legal` (kiểm soát viên: nút duyệt, hộp từ chối), rồi từ chối một lần (API hoặc nút) và chạy `deviation-review-owner` (dòng bị từ chối, tab Lịch sử). Cần kiểm soát viên là thành viên của B010-2026-0088.
 
 1. Quản trị hệ thống mở **Quản trị hệ thống → Điều khoản chuẩn**: bốn điều khoản (phạt chậm/ngày,
    trần phạt, ngày ân hạn, thời hạn thanh toán), mỗi điều khoản có mức chuẩn, mức chấp nhận được và
