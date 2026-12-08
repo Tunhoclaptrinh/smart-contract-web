@@ -6,6 +6,7 @@ import {
   fieldProblems,
   fillEmpty,
   isCompleteTerms,
+  isStoredTerms,
   missingTerms,
   fromContract,
   fromTemplate,
@@ -269,5 +270,27 @@ describe("fillEmpty", () => {
     const typed = { title: "" };
     fillEmpty(typed, { title: "Mẫu" });
     expect(typed.title).toBe("");
+  });
+});
+
+describe("isStoredTerms", () => {
+  it("accepts what the page stored: known fields with their types, the period as dates", () => {
+    expect(
+      isStoredTerms({
+        title: "Cung cấp máy chủ",
+        graceDays: 5,
+        paymentTerms: true,
+        period: ["2027-01-01", null],
+      }),
+    ).toBe(true);
+    expect(isStoredTerms({})).toBe(true);
+  });
+
+  it("refuses anything else, so a stale or edited value opens a fresh form", () => {
+    expect(isStoredTerms(null)).toBe(false);
+    expect(isStoredTerms("draft")).toBe(false);
+    expect(isStoredTerms([1, 2])).toBe(false);
+    expect(isStoredTerms({ graceDays: "5" })).toBe(false);
+    expect(isStoredTerms({ period: [20270101] })).toBe(false);
   });
 });

@@ -80,6 +80,50 @@ export function fillEmpty<T extends object>(target: T, filler: Partial<T>): T {
   return next;
 }
 
+/** The terms form as the page keeps it in the browser: the period as two calendar dates. */
+export type StoredTerms = Omit<TermsDraft, "period"> & {
+  period?: (string | null)[] | null;
+};
+
+const STRING_FIELDS = [
+  "templateId",
+  "title",
+  "type",
+  "workflowId",
+  "supplierId",
+  "valueVnd",
+  "approvalPolicy",
+  "penaltyRatePct",
+  "maxPenaltyPct",
+  "latePaymentRatePct",
+  "reviewerId",
+] as const;
+const NUMBER_FIELDS = ["graceDays", "paymentTermDays"] as const;
+
+/**
+ * Whether a value read back from the browser has the stored form's shape: an object whose known
+ * fields, when present, have their types. Anything else (another version of the app, a hand edit)
+ * is ignored and the form opens fresh.
+ */
+export function isStoredTerms(value: unknown): value is StoredTerms {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  const optional = (key: string, type: "string" | "number" | "boolean") =>
+    record[key] === undefined ||
+    record[key] === null ||
+    typeof record[key] === type;
+  const period = record.period;
+  return (
+    STRING_FIELDS.every((key) => optional(key, "string")) &&
+    NUMBER_FIELDS.every((key) => optional(key, "number")) &&
+    optional("paymentTerms", "boolean") &&
+    (period === undefined ||
+      period === null ||
+      (Array.isArray(period) &&
+        period.every((day) => day === null || typeof day === "string")))
+  );
+}
+
 /** Whether the drafter filled every required field, so the terms can be checked and sent. */
 export function isCompleteTerms(draft: TermsDraft): draft is TermsForm {
   return missingTerms(draft).length === 0;

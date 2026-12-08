@@ -39,6 +39,7 @@ import { usePersistentDraft } from "../hooks/usePersistentDraft";
 import {
   fromContract,
   fromTemplate,
+  isStoredTerms,
   listProblems,
   problemOf,
   toTerms,
@@ -63,12 +64,9 @@ const termsCodec = {
     period: form.period?.map((day) => day?.format("YYYY-MM-DD") ?? null),
   }),
   read: (stored: unknown): TermsDraft | undefined => {
-    if (!stored || typeof stored !== "object") return undefined;
-    // What this page wrote itself (`write` above), read back from the browser: an object with
-    // the form's fields and the period as two date strings.
-    const { period, ...rest } = stored as TermsDraft & {
-      period?: (string | null)[] | null;
-    };
+    // What this page wrote itself (`write` above); anything else opens a fresh form.
+    if (!isStoredTerms(stored)) return undefined;
+    const { period, ...rest } = stored;
     // Without a valid period the template's default dates stay.
     return period?.length === 2 && period[0] && period[1]
       ? { ...rest, period: [dayjs(period[0]), dayjs(period[1])] }
