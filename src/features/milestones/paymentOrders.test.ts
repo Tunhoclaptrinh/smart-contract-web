@@ -10,7 +10,20 @@ import {
 } from "./paymentOrders";
 
 describe("payment order API", () => {
-  it("does not treat any milestone id as confirmed while execution cannot confirm it", () => {});
+  it("passes the execution milestone identifier through without rebuilding it", async () => {
+    const milestoneId = "B010-2026-0001:1";
+    let body: unknown;
+    server.use(
+      http.post("*/api/v1/payment-orders", async ({ request }) => {
+        body = await request.json();
+        return ok({ id: "o1", milestoneId }, { status: 201 });
+      }),
+    );
+    expect(
+      await createPaymentOrder(milestoneId, "pay-key-12345678"),
+    ).toMatchObject({ milestoneId });
+    expect(body).toEqual({ milestoneId });
+  });
 
   it("makes idempotency keys the API accepts, one per call", () => {
     const a = newIdempotencyKey();
