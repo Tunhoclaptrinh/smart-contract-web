@@ -19,7 +19,8 @@ pnpm check:hosting
 
 3. Commit/push `vercel.json` đã điền URL public. Cấu hình mẫu `gateway.invalid` cố tình làm
    Vercel build dừng để tránh gửi token tới một domain mẫu không thuộc dự án.
-4. Vercel → Add New Project → import `smart-contract-web` → Hobby → production branch `main`.
+4. Mở `https://vercel.com/new` (hoặc dashboard → `Create New` → `Project`), import
+   `smart-contract-web` → Hobby → production branch `main`.
    Framework Vite, Node.js 24, root thư mục repo. Install/build/output lấy từ `vercel.json`.
 5. Lấy URL production Vercel đặt vào `WEB_ORIGIN` của Identity/Blueprint Render và sync/redeploy.
 
