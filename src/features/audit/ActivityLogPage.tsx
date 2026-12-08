@@ -177,6 +177,7 @@ function ActivityLogPage() {
               type="link"
               icon={<EyeOutlined aria-hidden />}
               onClick={() => setDetail(entry)}
+              data-testid={`audit-entry-${entry.id}`}
             >
               {t("detail.view")}
             </Button>

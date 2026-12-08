@@ -46,6 +46,22 @@ pnpm screenshots --url http://127.0.0.1:4178 --scenario docs/kich-ban/tv6-doi-ch
 
 Ca sao chép rồi dán đúng mã của mục hiện tại được kiểm trong bộ test giao diện và bước 3 của kịch bản bấm tay. Bộ kiểm mobile dùng fixture để kiểm tràn ngang.
 
+### Kiểm hai bản ghi liên tiếp trên stack thật
+
+Mở preview như trên. Chạy lệnh sau từ `btl-frontend`.
+
+```powershell
+$env:WEB_URL = 'http://127.0.0.1:4178'
+node src/features/audit/tools/hash-link-scenario.mjs
+```
+
+Kịch bản đăng nhập kiểm toán viên, chọn hai mục liên tiếp đã niêm phong của nguồn `contract` và lấy **mã băm trước** của mục sau từ API. Sau đó kịch bản mở mục trước trên giao diện, đối chiếu mã nhận được, rồi thử lại với một ký tự đã đổi. Kết quả mong đợi lần lượt là **Hai mã băm khớp nhau** và **Hai mã băm khác nhau**. Kịch bản dùng dữ liệu đang có trên stack và chạy ở cả 1280 px lẫn 390 px.
+
+| Kết quả                | 1280 px                                                      | 390 px                                                      |
+| ---------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- |
+| Hai mục liên tiếp khớp | [Ảnh](anh/tv6-lien-ket-ma-bam-1280-09-ma-bam-truoc-khop.png) | [Ảnh](anh/tv6-lien-ket-ma-bam-390-09-ma-bam-truoc-khop.png) |
+| Đổi một ký tự          | [Ảnh](anh/tv6-lien-ket-ma-bam-1280-15-doi-mot-ky-tu.png)     | [Ảnh](anh/tv6-lien-ket-ma-bam-390-15-doi-mot-ky-tu.png)     |
+
 | Bước chụp tự động                       | 1280 px                                                    | 390 px                                                    |
 | --------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------- |
 | Mở hộp đối chiếu                        | [Ảnh](anh/tv6-doi-chieu-ma-bam-1280-05-hop-doi-chieu.png)  | [Ảnh](anh/tv6-doi-chieu-ma-bam-390-05-hop-doi-chieu.png)  |
