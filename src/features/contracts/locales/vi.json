@@ -220,6 +220,12 @@
       "apply": "Điền vào biểu mẫu",
       "replaces": "Biểu mẫu đang ghi: {{typed}}",
       "notFound": "Không đọc được, nhập tay",
+      "typeMissing": {
+        "title": "Chưa có loại hợp đồng phù hợp",
+        "drafter": "Chọn loại gần nhất trong biểu mẫu, hoặc nhờ quản trị công ty thêm loại này.",
+        "admin": "Chọn loại gần nhất, hoặc thêm loại mới (mô tả bằng câu trên) rồi đọc lại file.",
+        "add": "Thêm loại hợp đồng"
+      },
       "milestones": "Đọc được {{count}} đợt thanh toán. Lưu bước này, sang bước 2 bạn xác nhận từng mốc.",
       "noMilestones": "Không thấy đợt thanh toán nào trong file. Nhập mốc ở bước 2.",
       "fields": {

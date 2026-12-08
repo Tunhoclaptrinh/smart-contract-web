@@ -220,6 +220,12 @@
       "apply": "Fill the form",
       "replaces": "The form has: {{typed}}",
       "notFound": "Not found, type it",
+      "typeMissing": {
+        "title": "No contract type fits",
+        "drafter": "Pick the closest type in the form, or ask your company administrator to add this type.",
+        "admin": "Pick the closest type, or add a new one (describe it with the sentence above) and read the file again.",
+        "add": "Add a contract type"
+      },
       "milestones": "Read {{count}} payment instalments. Save this step; on step 2 you confirm each milestone.",
       "noMilestones": "No payment instalment found in the file. Enter the milestones on step 2.",
       "fields": {
