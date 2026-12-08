@@ -72,7 +72,11 @@ const roleColor: Record<string, string> = {
  * (brand, help/language/theme, notifications, account), a sidebar below it and the routed page.
  * Pages publish their breadcrumb and active nav entry through `AppPage`.
  */
-export function AppLayout() {
+export function AppLayout({
+  notificationPresentation,
+}: {
+  notificationPresentation?: import("./NotificationDrawer").NotificationPresentation;
+} = {}) {
   const { t } = useTranslation("common");
   const { t: tp } = useTranslation("platform");
   const user = useCurrentUser();
@@ -410,6 +414,7 @@ export function AppLayout() {
             open={notificationsOpen}
             userId={user.id}
             permissions={user.permissions}
+            presentation={notificationPresentation}
             feed={feed}
             live={live}
             inboxPath={inbox?.to ?? "/tasks"}
