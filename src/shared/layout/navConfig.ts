@@ -264,10 +264,12 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/submissions/:contractId/:no", "contracts:read"],
   ["/submissions/:milestoneId", "contracts:read"],
   ["/submissions", "contracts:read"],
-  ["/platform/contract-templates", "contract-templates:read"],
-  ["/platform/contract-types", "contract-templates:read"],
+  // The company's contract settings are its administrators' (ORG_ADMIN, and the platform's own):
+  // drafters read templates, types and standard terms only while drafting, as in Ironclad or Coupa.
+  ["/platform/contract-templates", "contract-templates:update"],
+  ["/platform/contract-types", "contract-templates:update"],
   ["/platform/approval-tiers", "contract-templates:update"],
-  ["/platform/term-standards", "contract-templates:read"],
+  ["/platform/term-standards", "contract-templates:update"],
   ["/verify/:contractId", "signing:verify"],
   ["/verify", "signing:verify"],
   ["/signing/new", "signing:sign"],
