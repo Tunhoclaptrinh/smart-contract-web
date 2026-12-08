@@ -6,7 +6,7 @@ import { STAT_TONE } from "@/shared/ui/statTone";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { Alert, Button, Progress, Space, Typography } from "antd";
+import { Alert, Button, Progress, Space, Tag, Typography } from "antd";
 import type { MenuProps } from "antd";
 import {
   ArrowRightOutlined,
@@ -247,7 +247,20 @@ function ContractListPage() {
       })),
       filterMultiple: false,
       filterSearch: true,
-      render: (_: unknown, c: ContractSummary) => partnerOf(c),
+      render: (_: unknown, c: ContractSummary) => (
+        <>
+          {partnerOf(c)}
+          {!supplierView && c.pendingSupplier ? (
+            <Tag
+              color="gold"
+              style={{ marginInlineStart: 8 }}
+              data-testid={`contract-pending-supplier-${c.id}`}
+            >
+              {t("draft.pendingSupplier.tag")}
+            </Tag>
+          ) : null}
+        </>
+      ),
     },
     {
       ...list.column("valueVnd"),

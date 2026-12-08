@@ -25,6 +25,7 @@ import {
   transitionContract,
 } from "../api";
 import { MembersStep } from "../components/MembersStep";
+import { SupplierInvite } from "../components/SupplierInvite";
 import { ContractPreview } from "../components/ContractPreview";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
 import { MilestoneSuggest } from "../components/MilestoneSuggest";
@@ -235,16 +236,18 @@ function ContractDraftPage() {
       );
       // Signing needs the supplier's name in the terms (no review step records it any more):
       // the directory names the supplier's company, as it lists its people.
-      const supplierName = current.supplierName?.trim()
-        ? undefined
-        : await queryClient
-            .fetchQuery({
-              queryKey: ["directory-people", current.supplierId],
-              queryFn: () => listPeople(current.supplierId),
-              staleTime: 5 * 60_000,
-            })
-            .then((list) => list.organization.name.trim() || undefined)
-            .catch(() => undefined);
+      // A supplier with no account has no directory entry: its typed name is the name.
+      const supplierName =
+        current.supplierName?.trim() || !current.supplierId
+          ? undefined
+          : await queryClient
+              .fetchQuery({
+                queryKey: ["directory-people", current.supplierId],
+                queryFn: () => listPeople(current.supplierId ?? undefined),
+                staleTime: 5 * 60_000,
+              })
+              .then((list) => list.organization.name.trim() || undefined)
+              .catch(() => undefined);
       let saved: Contract;
       try {
         saved = await patchContract(current.id, withMembers.version, {
@@ -359,6 +362,26 @@ function ContractDraftPage() {
                     ))}
                   </ul>
                 ) : undefined
+              }
+            />
+          ) : null}
+          {contract.data?.pendingSupplier && !locked ? (
+            <Alert
+              type="warning"
+              showIcon
+              data-testid="draft-pending-supplier"
+              title={t("draft.pendingSupplier.waiting", {
+                name: contract.data.pendingSupplier.name,
+                taxCode: contract.data.pendingSupplier.taxCode,
+              })}
+              description={
+                <Space orientation="vertical" size="small">
+                  {t("draft.pendingSupplier.waitingHint")}
+                  <SupplierInvite
+                    supplier={contract.data.pendingSupplier}
+                    contractTitle={contract.data.title}
+                  />
+                </Space>
               }
             />
           ) : null}
@@ -496,7 +519,7 @@ function MilestonesPanel({
             title: contract.title,
             type: contract.type,
             buyer: contract.buyerName ?? contract.organizationId,
-            supplier: contract.supplierName ?? contract.supplierId,
+            supplier: contract.supplierName ?? contract.supplierId ?? "",
             valueVnd: contract.valueVnd,
             startDate: contract.startDate,
             endDate: contract.endDate,

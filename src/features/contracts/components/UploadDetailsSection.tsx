@@ -1,8 +1,10 @@
 import "../registerLocales";
-import { Col, Form, Input, Row, Select, Space } from "antd";
+import { Alert, Button, Col, Form, Input, Row, Select, Space } from "antd";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { MoneyInput } from "@/shared/ui/MoneyInput";
+import { taxKey } from "../lib/draftForm";
+import { SupplierInvite } from "./SupplierInvite";
 import { TITLE_MAX_LENGTH } from "../lib/uploadDraft";
 import type { TermsFormState } from "../hooks/useTermsForm";
 import type { ContractTemplate, ContractType, Workflow } from "../types";
@@ -16,7 +18,8 @@ export interface UploadFormOptions {
   /** How many milestones the contract file gave: step 2 takes them instead of the schedule. */
   fromFile?: number | null;
   templates: ContractTemplate[];
-  suppliers: { id: string; name: string }[];
+  /** Supplier companies, with their tax code when they gave one (to link a pending supplier). */
+  suppliers: { id: string; name: string; taxCode?: string }[];
   /** The buyer's people who may review the digitised terms; the BTL has no directory beyond the drafter. */
   reviewers: { userId: string; name: string; role: string }[];
 }
@@ -51,8 +54,19 @@ export function UploadDetailsSection({
     titleError,
     setTitleError,
     changeSupplier,
+    changePending,
+    pickCompany,
     pickTemplate,
   } = form;
+  const pending = value.pendingSupplier;
+  // A company already registered with the tax code typed: the drafter links it at once.
+  const registered = pending
+    ? options.suppliers.find(
+        (supplier) =>
+          taxKey(supplier.taxCode) !== "" &&
+          taxKey(supplier.taxCode) === taxKey(pending.taxCode),
+      )
+    : undefined;
   // Under the schedule picked: its instalments, and the template it came from when it did.
   const workflow = options.workflows.find((row) => row.id === value.workflowId);
   const template = options.templates.find((row) => row.id === value.templateId);
@@ -179,37 +193,77 @@ export function UploadDetailsSection({
       </Form.Item>
       <Row gutter={16}>
         <Col xs={24} md={12}>
-          <Form.Item
-            label={t("contractUpload.form.supplier.label")}
-            required
-            {...feedback("supplierId")}
-          >
-            {/* Pick by name when companies may be read; otherwise type the supplier's code. */}
-            {options.suppliers.length ? (
-              <Select
-                showSearch
-                placeholder={placeholder("supplier")}
-                optionFilterProp="label"
-                value={value.supplierId || undefined}
-                onChange={changeSupplier}
-                options={options.suppliers.map((supplier) => ({
-                  value: supplier.id,
-                  // A stored name may already lead with the code ("S015 · Phú Minh").
-                  label: supplier.name.startsWith(supplier.id)
-                    ? supplier.name
-                    : `${supplier.id} · ${supplier.name}`,
-                }))}
-                data-testid="terms-supplier"
-              />
-            ) : (
+          {pending ? (
+            <Form.Item
+              label={t("draft.pendingSupplier.name")}
+              required
+              extra={
+                <Button
+                  type="link"
+                  size="small"
+                  style={{ padding: 0, height: "auto" }}
+                  onClick={() => pickCompany()}
+                  data-testid="terms-supplier-pick"
+                >
+                  {t("draft.pendingSupplier.pick")}
+                </Button>
+              }
+              {...feedback("pendingName")}
+            >
               <Input
-                placeholder={t("draft.terms.supplierPlaceholder")}
-                value={value.supplierId ?? ""}
-                onChange={(event) => changeSupplier(event.target.value)}
-                data-testid="terms-supplier"
+                value={pending.name}
+                maxLength={250}
+                placeholder={t("draft.pendingSupplier.namePlaceholder")}
+                onChange={(event) =>
+                  changePending({ name: event.target.value })
+                }
+                data-testid="terms-pending-name"
               />
-            )}
-          </Form.Item>
+            </Form.Item>
+          ) : (
+            <Form.Item
+              label={t("contractUpload.form.supplier.label")}
+              required
+              extra={
+                <Button
+                  type="link"
+                  size="small"
+                  style={{ padding: 0, height: "auto" }}
+                  onClick={() => changePending({})}
+                  data-testid="terms-supplier-pending"
+                >
+                  {t("draft.pendingSupplier.start")}
+                </Button>
+              }
+              {...feedback("supplierId")}
+            >
+              {/* Pick by name when companies may be read; otherwise type the supplier's code. */}
+              {options.suppliers.length ? (
+                <Select
+                  showSearch
+                  placeholder={placeholder("supplier")}
+                  optionFilterProp="label"
+                  value={value.supplierId || undefined}
+                  onChange={changeSupplier}
+                  options={options.suppliers.map((supplier) => ({
+                    value: supplier.id,
+                    // A stored name may already lead with the code ("S015 · Phú Minh").
+                    label: supplier.name.startsWith(supplier.id)
+                      ? supplier.name
+                      : `${supplier.id} · ${supplier.name}`,
+                  }))}
+                  data-testid="terms-supplier"
+                />
+              ) : (
+                <Input
+                  placeholder={t("draft.terms.supplierPlaceholder")}
+                  value={value.supplierId ?? ""}
+                  onChange={(event) => changeSupplier(event.target.value)}
+                  data-testid="terms-supplier"
+                />
+              )}
+            </Form.Item>
+          )}
         </Col>
         <Col xs={24} md={12}>
           <Form.Item
@@ -232,6 +286,64 @@ export function UploadDetailsSection({
           </Form.Item>
         </Col>
       </Row>
+      {pending ? (
+        <>
+          <Row gutter={16}>
+            <Col xs={24} md={12}>
+              <Form.Item
+                label={t("draft.pendingSupplier.taxCode")}
+                required
+                {...feedback("pendingTaxCode")}
+              >
+                <Input
+                  value={pending.taxCode}
+                  maxLength={14}
+                  inputMode="numeric"
+                  placeholder="0312345678"
+                  onChange={(event) =>
+                    changePending({ taxCode: event.target.value })
+                  }
+                  data-testid="terms-pending-tax-code"
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          {registered ? (
+            <Alert
+              type="success"
+              showIcon
+              style={{ marginBottom: 16 }}
+              title={t("draft.pendingSupplier.registered", {
+                name: registered.name,
+              })}
+              action={
+                <Button
+                  size="small"
+                  onClick={() => pickCompany(registered.id)}
+                  data-testid="terms-pending-link"
+                >
+                  {t("draft.pendingSupplier.link")}
+                </Button>
+              }
+              data-testid="terms-pending-registered"
+            />
+          ) : (
+            <Alert
+              type="info"
+              showIcon
+              style={{ marginBottom: 16 }}
+              title={t("draft.pendingSupplier.hint")}
+              description={
+                <SupplierInvite
+                  supplier={pending}
+                  contractTitle={value.title}
+                />
+              }
+              data-testid="terms-pending-hint"
+            />
+          )}
+        </>
+      ) : null}
       <Row gutter={16}>
         <Col xs={24} md={8}>
           <Form.Item
