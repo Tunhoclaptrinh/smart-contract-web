@@ -1,48 +1,35 @@
 import "../registerLocales";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { demoContractTitle } from "../lib/demo-contract-title";
 import { useTranslation } from "react-i18next";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, App, Space, Tabs } from "antd";
-import {
-  AuditOutlined,
-  EditOutlined,
-  HighlightOutlined,
-  HistoryOutlined,
-  OrderedListOutlined,
-  ScheduleOutlined,
-} from "@ant-design/icons";
+import { useParams } from "react-router-dom";
+import { Alert, Space, Tabs } from "antd";
 import { PageContainer } from "@scw/ui";
-import { usePermission, withPermission } from "@/shared/auth/Can";
-import { useCurrentUser } from "@/shared/auth/session";
+import { withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { formatDate } from "@/shared/lib/format";
-import { ActionBar, type BarAction } from "@/shared/ui/ActionBar";
+import { ActionBar } from "@/shared/ui/ActionBar";
 import { OriginTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
-import { useContractTypes } from "../hooks/useCatalog";
 import { Panel } from "@/shared/ui/Panel";
 import { TechnicalDetails } from "@/shared/ui/TechnicalInfo";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
-import { getContract, transitionContract } from "../api";
 import { TermWarnings } from "../components/TermWarnings";
 import { CommentDock } from "../components/CommentDock";
 import { ContractDocuments } from "../components/ContractDocuments";
 import { ContractDocumentLayout } from "../components/ContractDocumentLayout";
 import { ContractPreview } from "../components/ContractPreview";
 import { ReviewActions } from "../components/ReviewActions";
-import { useOrganizationNames } from "../hooks/useOrganizationNames";
-import { isOneOf, useUrlChoice } from "../hooks/useUrlChoice";
+import { isOneOf } from "../hooks/useUrlChoice";
+import { TABS, useContractReview } from "../hooks/useContractReview";
 import { formatDay } from "../lib/dates";
 import { problemOf } from "../lib/draftForm";
-import { useErrorText } from "../lib/errorText";
-import { canComment, hadReview, reviewActions } from "../lib/review";
-import { STATE_TONE, isEditableDraft, partyOf } from "../lib/states";
-import type { Contract, ReviewAction } from "../types";
+import { canComment, hadReview } from "../lib/review";
+import { STATE_TONE } from "../lib/states";
+import type { Contract } from "../types";
 import styles from "./ContractReviewPage.module.css";
 import { MilestoneTimeline } from "../components/review/ContractMilestones";
 import {
@@ -52,28 +39,6 @@ import {
   SigningPanel,
 } from "../components/review/ContractPanels";
 import { RUNNING, type Names } from "../components/review/types";
-
-type Problem = ReturnType<typeof problemOf>;
-/** A step refused because the contract moved on: the screen reloads it. */
-const STALE = new Set([
-  "VERSION_CONFLICT",
-  "CONFIRMATION_RESET",
-  "INVALID_TRANSITION",
-]);
-
-/** CodeCash's contract tabs, in its order; amendments and liquidation once the contract is signed. */
-const TABS = [
-  "documents",
-  "milestones",
-  "smart",
-  "events",
-  "history",
-  "signing",
-  "amendments",
-  "liquidation",
-  "participants",
-] as const;
-type TabKey = (typeof TABS)[number];
 
 /**
  * One contract (`contracts:read`, members only, BR-A01), laid out as CodeCash's contract detail:
@@ -85,180 +50,30 @@ type TabKey = (typeof TABS)[number];
  * say so, with a link to execution's page when the contract is active.
  */
 function ContractReviewPage() {
-  // Names of the types the administrator added, registered before the page draws them.
-  useContractTypes();
-  const { t } = useTranslation("contracts");
-  const { message } = App.useApp();
-  const errorText = useErrorText();
   const { id = "" } = useParams();
-  const navigate = useNavigate();
-  const user = useCurrentUser();
-  const canDraft = usePermission("contracts:draft-write");
-  const canDigitize = usePermission("contracts:digitize");
-  const canSignSlots = usePermission("contracts:signature-slots");
-  const canVerifySigning = usePermission("signing:verify");
-  const canSeeActivity = usePermission("audit-entries:read");
-  const queryClient = useQueryClient();
-  const nameOf = useOrganizationNames();
-  const [problem, setProblem] = useState<Problem>();
-  // The open tab lives in the URL (`?tab=signing`): a shared link or a reload shows the same one.
-  const [tab, setTab] = useUrlChoice<TabKey>("tab", TABS, "milestones");
-  // `?tab=comments` (a notification's link) opens the parties' thread, which is not a tab.
-  const [search] = useSearchParams();
-  const requested = search.get("tab");
-  const key = ["contract", id];
-  const contract = useQuery({ queryKey: key, queryFn: () => getContract(id) });
-
-  const step = useMutation({
-    mutationFn: ({
-      action,
-      version,
-      reason,
-    }: {
-      action: ReviewAction;
-      version: number;
-      reason?: string;
-    }) => transitionContract(id, version, action, reason),
-    onMutate: () => setProblem(undefined),
-    onSuccess: (saved: Contract, { action }) => {
-      queryClient.setQueryData(key, saved);
-      void queryClient.invalidateQueries({ queryKey: ["contracts"] });
-      void message.success(t(`review.done.${action}`));
-      // As CodeCash, a draft sent to signing goes on to its signature positions.
-      if (action === "SEND_TO_SIGN" && canSignSlots)
-        void navigate(
-          `/contracts/${encodeURIComponent(saved.id)}/sign-positions`,
-        );
-      if (action === "REOPEN" && canDraft)
-        void navigate(`/contracts/new?draft=${encodeURIComponent(saved.id)}`);
-    },
-    onError: (error) => {
-      const found = problemOf(error);
-      setProblem(found);
-      if (STALE.has(found.code))
-        void queryClient.invalidateQueries({ queryKey: key });
-    },
-  });
-
-  const data = contract.data;
-  const party = data ? partyOf(user.organizationId, data) : null;
-  const actions = data ? reviewActions(data, party, canDraft) : [];
-  const editable =
-    !!data && party === "BUYER" && canDraft && isEditableDraft(data.state);
-  const codes = [...new Set((problem?.issues ?? []).map((item) => item.code))];
-  // The names stored with the contract first; the lookup for older contracts without them.
-  const names: Names | null = data
-    ? {
-        buyer: data.buyerName ?? nameOf(data.organizationId),
-        supplier: data.supplierName ?? nameOf(data.supplierId),
-        who: (userId) =>
-          userId === user.id
-            ? t("draft.members.you", { name: user.displayName })
-            : userId,
-        organizationOf: (side) =>
-          side === "BUYER"
-            ? (data.buyerName ?? nameOf(data.organizationId))
-            : (data.supplierName ?? nameOf(data.supplierId)),
-      }
-    : null;
-  const path = data ? `/contracts/${encodeURIComponent(data.id)}` : "";
-
-  // The guide and the page's tools; the steps of the review (send, confirm) stay buttons beside.
-  const tools: BarAction[] = data
-    ? [
-        ...((data.state === "AGREED" || data.state === "SIGNING") &&
-        canVerifySigning
-          ? [
-              {
-                key: "signing",
-                label: t("contractList.actions.signNow"),
-                icon: <HighlightOutlined />,
-                pinned: true,
-                button: { type: "primary" } as const,
-                onClick: () => navigate(`${path}/signing`),
-                testId: "review-signing",
-              },
-            ]
-          : []),
-        ...(RUNNING.has(data.state)
-          ? [
-              {
-                key: "execution",
-                label: t("detail.actions.execution"),
-                icon: <ScheduleOutlined />,
-                pinned: true,
-                onClick: () =>
-                  navigate(
-                    `/execution/contracts/${encodeURIComponent(data.id)}`,
-                  ),
-                testId: "review-execution",
-              },
-            ]
-          : []),
-        ...(editable
-          ? [
-              {
-                key: "edit",
-                label: t("review.actions.edit"),
-                icon: <EditOutlined />,
-                onClick: () =>
-                  navigate(
-                    `/contracts/new?draft=${encodeURIComponent(data.id)}&step=0`,
-                  ),
-                testId: "review-edit",
-              },
-            ]
-          : []),
-        ...(party === "BUYER" && canDigitize
-          ? [
-              {
-                key: "digitize",
-                label: t("digitize.open"),
-                icon: <OrderedListOutlined />,
-                onClick: () => navigate(`${path}/digitize`),
-                testId: "review-digitize",
-              },
-            ]
-          : []),
-        ...(party === "BUYER" && canSignSlots && data.state === "AGREED"
-          ? [
-              {
-                key: "positions",
-                label: t("review.actions.signPositions"),
-                icon: <HighlightOutlined />,
-                onClick: () => navigate(`${path}/sign-positions`),
-                testId: "review-sign-positions",
-              },
-            ]
-          : []),
-        ...(data.state === "ACTIVE" && canVerifySigning
-          ? [
-              {
-                key: "verify",
-                label: t("contractList.actions.verify"),
-                icon: <AuditOutlined />,
-                onClick: () =>
-                  navigate(`/verify/${encodeURIComponent(data.id)}`),
-                testId: "review-verify",
-              },
-            ]
-          : []),
-        ...(canSeeActivity
-          ? [
-              {
-                key: "activity",
-                label: t("detail.actions.activity"),
-                icon: <HistoryOutlined />,
-                onClick: () =>
-                  navigate(
-                    `/activity-log?contract=${encodeURIComponent(data.id)}`,
-                  ),
-                testId: "review-activity",
-              },
-            ]
-          : []),
-      ]
-    : [];
+  const {
+    t,
+    errorText,
+    navigate,
+    user,
+    canVerifySigning,
+    queryClient,
+    tab,
+    setTab,
+    requested,
+    key,
+    contract,
+    step,
+    data,
+    party,
+    actions,
+    editable,
+    codes,
+    problem,
+    names,
+    path,
+    tools,
+  } = useContractReview(id);
 
   return (
     <AppPage
