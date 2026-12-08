@@ -43,6 +43,47 @@ const form = (overrides: Partial<TermsForm> = {}): TermsForm => ({
   ...overrides,
 });
 
+describe("a supplier with no account yet", () => {
+  const pendingForm = (taxCode: string, email = "") =>
+    form({
+      supplierId: "",
+      pendingSupplier: { name: " An Phát ", taxCode, email },
+    });
+
+  it("is sent instead of the company: trimmed, an empty email left out", () => {
+    const terms = toTerms(pendingForm(" 0312345678 "));
+    expect(terms).not.toHaveProperty("supplierId");
+    expect(terms.pendingSupplier).toEqual({
+      name: "An Phát",
+      taxCode: "0312345678",
+    });
+  });
+
+  it("needs a 10-digit tax code (a branch adds 3) and a valid email when given", () => {
+    expect(termProblems(pendingForm("12345"))).toMatchObject({
+      pendingTaxCode: "INVALID_TAX_CODE",
+    });
+    expect(termProblems(pendingForm("0312345678-001"))).not.toHaveProperty(
+      "pendingTaxCode",
+    );
+    expect(termProblems(pendingForm("0312345678", "abc"))).toMatchObject({
+      pendingEmail: "INVALID_EMAIL",
+    });
+  });
+
+  it("the service's refusal marks the field it names", () => {
+    expect(
+      fieldProblems([
+        { field: "pendingSupplier.taxCode", code: "INVALID_MATCHES" },
+        { field: "supplierId", code: "SUPPLIER_NOT_REGISTERED" },
+      ]),
+    ).toEqual({
+      pendingTaxCode: "INVALID_MATCHES",
+      supplierId: "SUPPLIER_NOT_REGISTERED",
+    });
+  });
+});
+
 describe("the terms form", () => {
   it("a new draft takes the template's terms and proposes payment terms (P2)", () => {
     const start = dayjs("2027-01-01");

@@ -250,7 +250,7 @@
       "applyCount": "Điền {{count}} mục vào biểu mẫu",
       "take": "Lấy {{field}}",
       "takeShort": "Lấy",
-      "supplierUnknown": "Chưa có nhà cung cấp này trong hệ thống, chọn tay trong biểu mẫu.",
+      "supplierUnknown": "Chưa có nhà cung cấp này trong hệ thống: lấy sẽ lưu là nhà cung cấp chờ đăng ký.",
       "values": {
         "grace": "ân hạn {{count}} ngày",
         "rate": "{{rate}}/ngày",
@@ -259,6 +259,21 @@
         "interest": "lãi chậm trả {{rate}}/năm",
         "taxCode": "MST {{code}}"
       }
+    },
+    "pendingSupplier": {
+      "start": "Nhà cung cấp chưa có tài khoản?",
+      "pick": "Chọn công ty đã có tài khoản",
+      "name": "Nhà cung cấp (chưa có tài khoản)",
+      "namePlaceholder": "Tên công ty như trong hợp đồng",
+      "taxCode": "Mã số thuế",
+      "email": "Email liên hệ",
+      "emailHint": "Để bạn gửi link đăng ký cho họ; hệ thống chưa tự gửi thư.",
+      "registered": "{{name}} đã đăng ký với mã số thuế này.",
+      "link": "Liên kết",
+      "hint": "Gửi nhà cung cấp link {{link}} để tự đăng ký, ghi đúng mã số thuế. Đăng ký xong, hợp đồng tự liên kết; trước đó vẫn lưu nháp được nhưng chưa gửi ký.",
+      "tag": "Chờ đăng ký",
+      "waiting": "{{name}} (MST {{taxCode}}) chưa có tài khoản, nên chưa gửi ký được.",
+      "waitingHint": "Gửi họ link {{link}} để tự đăng ký với đúng mã số thuế; đăng ký xong hợp đồng tự liên kết. Đã có công ty trên hệ thống thì chọn ở bước 1."
     }
   },
   "review": {

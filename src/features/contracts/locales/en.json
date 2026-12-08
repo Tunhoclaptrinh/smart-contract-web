@@ -250,7 +250,7 @@
       "applyCount": "Fill {{count}} items into the form",
       "take": "Take {{field}}",
       "takeShort": "Take",
-      "supplierUnknown": "This supplier is not on the platform yet: pick one in the form.",
+      "supplierUnknown": "This supplier is not on the system: taking it saves it as a supplier awaiting sign-up.",
       "values": {
         "grace": "{{count}} days' grace",
         "rate": "{{rate}} a day",
@@ -259,6 +259,21 @@
         "interest": "late interest {{rate}} a year",
         "taxCode": "tax code {{code}}"
       }
+    },
+    "pendingSupplier": {
+      "start": "Supplier has no account yet?",
+      "pick": "Pick a company with an account",
+      "name": "Supplier (no account yet)",
+      "namePlaceholder": "Company name as in the contract",
+      "taxCode": "Tax code",
+      "email": "Contact email",
+      "emailHint": "So you can send them the sign-up link; the system does not send mail yet.",
+      "registered": "{{name}} has registered with this tax code.",
+      "link": "Link",
+      "hint": "Send the supplier {{link}} to sign up with this tax code. Once they do, the contract is linked; until then you can save the draft but not send it to sign.",
+      "tag": "Awaiting sign-up",
+      "waiting": "{{name}} (tax code {{taxCode}}) has no account yet, so the contract cannot be sent to sign.",
+      "waitingHint": "Send them {{link}} to sign up with the same tax code; the contract is linked once they do. If the company is already on the system, pick it in step 1."
     }
   },
   "review": {

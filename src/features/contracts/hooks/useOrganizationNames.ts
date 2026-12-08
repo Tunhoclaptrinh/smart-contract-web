@@ -18,7 +18,9 @@ export function useOrganizations() {
   });
   const items = organizations.data?.items;
   const nameOf = useCallback(
-    (id: string) => {
+    (id: string | null | undefined) => {
+      // No supplier company yet (one with no account): nothing to name.
+      if (!id) return "";
       const name = items?.find((org) => org.id === id)?.name;
       return name ? `${id} · ${name}` : id;
     },

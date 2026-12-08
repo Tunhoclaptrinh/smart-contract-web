@@ -147,7 +147,7 @@ describe("ContractRead", () => {
     expect(file.name).toBe("hop-dong.pdf");
   });
 
-  it("reads before a contract type is picked, and leaves an unknown supplier to the drafter", async () => {
+  it("reads before a contract type is picked, and keeps an unknown supplier as one awaiting sign-up", async () => {
     server.use(
       http.post("*/contracts/milestone-suggestions", () =>
         ok({
@@ -174,9 +174,46 @@ describe("ContractRead", () => {
     expect(
       within(table).getByText(/Chưa có nhà cung cấp này trong hệ thống/),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("contract-read-take-supplier")).toBeDisabled();
+    expect(screen.getByTestId("contract-read-take-supplier")).toBeChecked();
     await user.click(screen.getByTestId("contract-read-apply"));
-    expect(onApply.mock.calls[0][0]).not.toHaveProperty("supplierId");
+    expect(onApply.mock.calls[0][0]).toMatchObject({
+      supplierId: "",
+      pendingSupplier: {
+        name: "Công ty CP Lạ Hoắc",
+        taxCode: "0101234567",
+      },
+    });
+  });
+
+  it("finds the supplier by its tax code before its name", async () => {
+    server.use(
+      http.post("*/contracts/milestone-suggestions", () =>
+        ok({
+          ...RESULT,
+          terms: { ...RESULT.terms, supplierName: "Tên viết khác hẳn" },
+        }),
+      ),
+    );
+    const onApply = vi.fn();
+    const user = userEvent.setup();
+    renderWithApp(
+      <AntApp>
+        <ContractRead
+          current={{}}
+          typeName={(code) => code}
+          suppliers={[
+            ...SUPPLIERS,
+            { id: "S099", name: "S099 · An Phát", taxCode: "0101234567" },
+          ]}
+          onApply={onApply}
+        />
+      </AntApp>,
+    );
+    await user.upload(screen.getByTestId("contract-read-file"), pdf());
+    await screen.findByTestId("contract-read-table");
+    await user.click(screen.getByTestId("contract-read-apply"));
+    expect(onApply.mock.calls[0][0]).toMatchObject({ supplierId: "S099" });
+    expect(onApply.mock.calls[0][0].pendingSupplier).toBeUndefined();
   });
 
   it("flags the supplier's terms that miss the company's standard terms before taking them", async () => {

@@ -89,6 +89,26 @@ const tile = (title: string) =>
     .find((node) => /\d/.test(node?.textContent ?? ""));
 
 describe("contract list (ported from CodeCash)", () => {
+  it("marks a contract whose supplier has no account yet", async () => {
+    serve([
+      row(),
+      row({
+        id: "B010-2026-0002",
+        code: "B010-2026-0002",
+        supplierId: null,
+        supplierName: "Nội thất An Phát",
+        pendingSupplier: { name: "Nội thất An Phát", taxCode: "0312345678" },
+      }),
+    ]);
+    renderList();
+    expect(
+      await screen.findByTestId("contract-pending-supplier-B010-2026-0002"),
+    ).toHaveTextContent("Chờ đăng ký");
+    expect(
+      screen.queryByTestId("contract-pending-supplier-B010-2026-0001"),
+    ).toBeNull();
+  });
+
   it("shows the contract, the other company by name, the full VND value and the state", async () => {
     serve([row()]);
     renderList();
