@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { LEGAL_PENALTY_CAP_PCT } from "@scw/contracts";
 import type { TermsFormState } from "../hooks/useTermsForm";
 import type { ApprovalPolicy } from "../types";
+import { formatMoney } from "@/shared/lib/format";
 import { HelpLabel } from "./HelpLabel";
 import styles from "./ContractUploadForm.module.css";
 
@@ -19,7 +20,12 @@ interface UploadTermsSectionProps {
 export function UploadTermsSection({ form, options }: UploadTermsSectionProps) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
-  const { value, set, feedback, placeholder } = form;
+  const { value, set, feedback, placeholder, tier } = form;
+  // A tier that leaves some policy out is said under the field, with what it allows.
+  const limited =
+    tier && options.policies.some((policy) => !tier.policies.includes(policy))
+      ? tier
+      : undefined;
   return (
     <>
       <Divider className={styles.divider} titlePlacement="start">
@@ -29,6 +35,16 @@ export function UploadTermsSection({ form, options }: UploadTermsSectionProps) {
         <Col xs={24}>
           <Form.Item
             {...feedback("approvalPolicy")}
+            extra={
+              limited
+                ? t("draft.terms.tierHint", {
+                    amount: formatMoney(limited.aboveVnd),
+                    policies: limited.policies
+                      .map((policy) => td(`policy.${policy}`))
+                      .join(", "),
+                  })
+                : undefined
+            }
             label={
               value.approvalPolicy ? (
                 <HelpLabel
@@ -48,6 +64,8 @@ export function UploadTermsSection({ form, options }: UploadTermsSectionProps) {
               options={options.policies.map((policy) => ({
                 value: policy,
                 label: td(`policy.${policy}`),
+                // Out of the value's tier: shown, not chosen (the service refuses it).
+                disabled: !!limited && !limited.policies.includes(policy),
               }))}
             />
           </Form.Item>

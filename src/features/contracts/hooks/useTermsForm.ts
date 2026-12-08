@@ -1,6 +1,14 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { getApprovalTiers } from "../api";
 import { useTranslation } from "react-i18next";
-import { DEMO_TERMS, termProblems, type TermsForm } from "../lib/draftForm";
+import {
+  DEFAULT_APPROVAL_TIERS,
+  DEMO_TERMS,
+  termProblems,
+  tierOf,
+  type TermsForm,
+} from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
 import type { ContractTemplate } from "../types";
 
@@ -44,6 +52,13 @@ export function useTermsForm({
   const [touched, setTouched] = useState(false);
   const [dirty, setDirty] = useState<Record<string, boolean>>({});
   const [titleError, setTitleError] = useState(false);
+  // The administrator's approval tiers; the defaults until they arrive (the service decides).
+  const tiers =
+    useQuery({
+      queryKey: ["approval-tiers"],
+      queryFn: getApprovalTiers,
+      staleTime: 60_000,
+    }).data?.tiers ?? DEFAULT_APPROVAL_TIERS;
 
   const update = (next: TermsForm) => {
     setValue(next);
@@ -56,6 +71,10 @@ export function useTermsForm({
       [key]: next,
       // CodeCash had no switch: a payment term given is the late payment terms on (P2).
       ...(key === "paymentTermDays" ? { paymentTerms: next != null } : {}),
+      // Milestone templates belong to a type: another type starts from its default.
+      ...(key === "type" && next !== value.type
+        ? { workflowId: undefined }
+        : {}),
     });
   };
 
@@ -67,13 +86,19 @@ export function useTermsForm({
   });
   const local: Record<string, string> = missing.length
     ? Object.fromEntries(missing.map((key) => [key, "REQUIRED"]))
-    : termProblems(value);
+    : termProblems(value, tiers);
   const feedback = (key: string) => {
     // The two dates are one period for the rules and the service (`formField`).
     const field = key === "startDate" || key === "endDate" ? "period" : key;
     const code =
       problems[field] ??
-      ((touched || dirty[field]) && local[field] ? local[field] : undefined);
+      ((touched ||
+        dirty[field] ||
+        // A value raised above the two-approver line marks the policy at once.
+        (field === "approvalPolicy" && dirty.valueVnd)) &&
+      local[field]
+        ? local[field]
+        : undefined);
     return {
       validateStatus: code ? ("error" as const) : undefined,
       help: code
@@ -87,7 +112,10 @@ export function useTermsForm({
     t(`contractUpload.form.placeholders.${key}`);
 
   const changeSupplier = (supplierId: string) => set("supplierId", supplierId);
-  /** A template sets the type and the default terms (CodeCash `applyPreset`). */
+  /**
+   * A template sets the type, the default terms (CodeCash `applyPreset`) and, when it names one,
+   * the milestone schedule.
+   */
   const pickTemplate = (id: string) => {
     const template = templates.find((item) => item.id === id);
     setDirty((current) => ({ ...current, templateId: true }));
@@ -96,6 +124,10 @@ export function useTermsForm({
       templateId: id,
       ...(template && {
         type: template.contractType,
+        // The template's own milestone schedule; another type starts from its default.
+        ...(template.workflowId
+          ? { workflowId: template.workflowId }
+          : template.contractType !== value.type && { workflowId: undefined }),
         approvalPolicy: template.approvalPolicy,
         graceDays: template.graceDays,
         penaltyRatePct: template.penaltyRatePct,
@@ -120,6 +152,14 @@ export function useTermsForm({
     }
     update(next);
   };
+  /** Terms read from the contract file, as the drafter confirmed them: they replace what is typed. */
+  const fillFrom = (read: Partial<TermsForm>) => {
+    setDirty((current) => ({
+      ...current,
+      ...Object.fromEntries(Object.keys(read).map((key) => [key, true])),
+    }));
+    update({ ...value, ...read });
+  };
   const onContinue = () => {
     setTouched(true);
     if (!value.title?.trim()) setTitleError(true);
@@ -129,6 +169,8 @@ export function useTermsForm({
   return {
     value,
     set,
+    /** The approval tier of the value typed: the policies it may choose. */
+    tier: tierOf(value.valueVnd, tiers),
     feedback,
     placeholder,
     titleError,
@@ -136,6 +178,7 @@ export function useTermsForm({
     changeSupplier,
     pickTemplate,
     fillAll,
+    fillFrom,
     onContinue,
   };
 }

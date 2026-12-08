@@ -4,11 +4,16 @@ import { useTranslation } from "react-i18next";
 import { MoneyInput } from "@/shared/ui/MoneyInput";
 import { TITLE_MAX_LENGTH } from "../lib/uploadDraft";
 import type { TermsFormState } from "../hooks/useTermsForm";
-import type { ContractTemplate, ContractType } from "../types";
+import type { ContractTemplate, ContractType, Workflow } from "../types";
 
 /** What the drafter may pick (CodeCash `UploadFormOptions`, the parts the BTL has). */
 export interface UploadFormOptions {
-  types: ContractType[];
+  /** The active contract types, named (`GET /templates/contract-types`). */
+  types: { value: ContractType; label: string }[];
+  /** The active milestone templates; the step offers those of the type picked. */
+  workflows: Workflow[];
+  /** How many milestones the contract file gave: step 2 takes them instead of the schedule. */
+  fromFile?: number | null;
   templates: ContractTemplate[];
   suppliers: { id: string; name: string }[];
   /** The buyer's people who may review the digitised terms; the BTL has no directory beyond the drafter. */
@@ -47,6 +52,23 @@ export function UploadDetailsSection({
     changeSupplier,
     pickTemplate,
   } = form;
+  // Under the schedule picked: its instalments, and the template it came from when it did.
+  const workflow = options.workflows.find((row) => row.id === value.workflowId);
+  const template = options.templates.find((row) => row.id === value.templateId);
+  const schedule = workflow?.stages
+    .map(
+      (stage) =>
+        `${td(`milestoneType.${stage.type}`, { defaultValue: stage.name })} ${Number(stage.paymentPercent)}%`,
+    )
+    .join(" → ");
+  const scheduleNote = options.fromFile
+    ? t("draft.terms.workflowFromFile", { count: options.fromFile })
+    : workflow && template?.workflowId === workflow.id
+      ? t("draft.terms.workflowFromTemplate", {
+          template: template.name,
+          schedule,
+        })
+      : schedule;
   const [start, end] = value.period ?? [];
   const setDate = (index: 0 | 1, text: string) => {
     const next = [start, end] as [dayjs.Dayjs, dayjs.Dayjs];
@@ -66,10 +88,38 @@ export function UploadDetailsSection({
               placeholder={placeholder("type")}
               value={value.type}
               onChange={(type) => set("type", type)}
-              options={options.types.map((type) => ({
-                value: type,
-                label: td(`contractType.${type}`),
-              }))}
+              options={options.types}
+              data-testid="terms-type"
+            />
+          </Form.Item>
+        </Col>
+        <Col xs={24} md={12}>
+          <Form.Item
+            label={t("draft.terms.workflow")}
+            tooltip={t("draft.terms.workflowHint")}
+            extra={
+              scheduleNote ? (
+                <span data-testid="terms-workflow-note">{scheduleNote}</span>
+              ) : undefined
+            }
+            {...feedback("workflowId")}
+          >
+            <Select<string>
+              allowClear
+              disabled={!value.type}
+              placeholder={t("draft.terms.workflowDefault")}
+              value={value.workflowId}
+              onChange={(id) => set("workflowId", id)}
+              options={options.workflows
+                .filter((workflow) => workflow.contractType === value.type)
+                .map((workflow) => ({
+                  value: workflow.id,
+                  label: t("draft.terms.workflowOption", {
+                    name: workflow.name,
+                    count: workflow.stages.length,
+                  }),
+                }))}
+              data-testid="terms-workflow"
             />
           </Form.Item>
         </Col>

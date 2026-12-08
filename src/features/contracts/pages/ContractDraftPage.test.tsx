@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "antd";
@@ -8,6 +8,19 @@ import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import type { Contract, ContractTemplate } from "../types";
 import ContractDraftPage from "./ContractDraftPage";
+
+// The document beside the form is rendered by the service (POST /contracts/samples).
+beforeEach(() => {
+  server.use(
+    http.post(
+      "*/api/v1/contracts/samples",
+      () =>
+        new HttpResponse(new Uint8Array([37, 80, 68, 70]), {
+          headers: { "Content-Type": "application/pdf" },
+        }),
+    ),
+  );
+});
 
 const upload = vi.hoisted(() =>
   vi.fn(async (_id: string, file: File, _purpose: string) => ({
@@ -21,6 +34,15 @@ vi.mock("../api", async (original) => ({
   ...(await original<typeof import("../api")>()),
   uploadContractFile: upload,
 }));
+
+// pdf.js does not run in jsdom: the contract file's text and the page beside the review are faked.
+vi.mock("../lib/pdf-text", () => ({
+  readPdfText: () =>
+    Promise.resolve([
+      { page: 1, text: "Giá trị hợp đồng là 750.000.000 đồng." },
+    ]),
+}));
+vi.mock("../components/PdfQuote", () => ({ PdfQuote: () => null }));
 
 /** Pastes the text in one event: typing every character re-renders the whole contract preview. */
 async function enter(
@@ -135,6 +157,10 @@ function renderDraft(path = "/contracts/new", permissions = DRAFTER) {
           path="/contracts/:id"
           element={<div data-testid="review-page" />}
         />
+        <Route
+          path="/contracts/:id/sign-positions"
+          element={<div data-testid="positions-page" />}
+        />
       </Routes>
     </App>,
     { path, user: testUser({ permissions }) },
@@ -176,20 +202,50 @@ describe("drafting a contract", () => {
     expect(String(body.startDate)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it("the sample button fills the empty fields only, and the preview follows", async () => {
+  it("the sample button fills the empty fields only, and the PDF beside the form follows", async () => {
     serveTemplates();
+    const bodies: Record<string, unknown>[] = [];
+    server.use(
+      http.post("*/api/v1/contracts/samples", async ({ request }) => {
+        bodies.push((await request.json()) as Record<string, unknown>);
+        return new HttpResponse(new Uint8Array([37, 80, 68, 70]), {
+          headers: { "Content-Type": "application/pdf" },
+        });
+      }),
+    );
     renderDraft();
     const user = userEvent.setup();
     await enter(user, await screen.findByTestId("terms-title"), "Tên của tôi");
     await user.click(screen.getByTestId("demo-fill"));
-    // A typed title is kept; the empty value is filled and shown on the paper.
+    // A typed title is kept; the empty value is filled and sent for the document.
     expect(screen.getByTestId("terms-title")).toHaveValue("Tên của tôi");
-    expect(screen.getByTestId("contract-preview")).toHaveTextContent(
-      "1.000.000.000 đồng",
+    await waitFor(
+      () =>
+        expect(bodies.at(-1)).toMatchObject({
+          language: "vi",
+          title: "Tên của tôi",
+          type: "GOODS_SUPPLY",
+          valueVnd: "1000000000",
+        }),
+      { timeout: 3000 },
     );
-    expect(screen.getByTestId("contract-preview")).toHaveTextContent(
-      "Tên của tôi",
+  });
+
+  it("falls back to the text of the terms when the PDF cannot be rendered", async () => {
+    serveTemplates();
+    server.use(
+      http.post("*/api/v1/contracts/samples", () =>
+        fail(500, "INTERNAL_ERROR"),
+      ),
     );
+    renderDraft();
+    const user = userEvent.setup();
+    await enter(user, await screen.findByTestId("terms-title"), "Tên của tôi");
+    await user.click(screen.getByTestId("demo-fill"));
+    expect(
+      await screen.findByTestId("contract-preview", {}, { timeout: 3000 }),
+    ).toHaveTextContent("1.000.000.000 đồng");
+    expect(screen.getByText("Không xem trước được tài liệu.")).toBeVisible();
   });
 
   it("shows the value grouped and sends the digits as whole VND", async () => {
@@ -212,6 +268,57 @@ describe("drafting a contract", () => {
     await enter(user, screen.getByTestId("terms-supplier"), "S015");
     await user.click(saveTerms());
     await waitFor(() => expect(body.valueVnd).toBe("950500000"));
+  });
+
+  it("follows the administrator's approval tiers before sending", async () => {
+    serveTemplates();
+    let posted = false;
+    server.use(
+      http.get("*/api/v1/templates/approval-tiers", () =>
+        ok({
+          id: "DEFAULT",
+          version: 2,
+          updatedAt: null,
+          tiers: [
+            {
+              aboveVnd: "0",
+              policies: [
+                "AUTO_IF_ALL_CONDITIONS",
+                "SINGLE_BUYER_APPROVAL",
+                "DUAL_APPROVAL",
+                "FINANCE_PLUS_OWNER",
+              ],
+            },
+            {
+              aboveVnd: "500000000",
+              policies: ["DUAL_APPROVAL", "FINANCE_PLUS_OWNER"],
+            },
+          ],
+        }),
+      ),
+      http.post("*/api/v1/contracts", () => {
+        posted = true;
+        return ok(contract(), { status: 201 });
+      }),
+    );
+    renderDraft();
+    const user = userEvent.setup();
+    const value = await screen.findByTestId("terms-value");
+    await user.clear(value);
+    // 800 million is under the default line but above this administrator's 500 million.
+    await enter(user, value, "800000000");
+    expect(
+      await screen.findByText(
+        /chỉ được chọn: Chủ hợp đồng \+ duyệt cấp 2, Tài chính \+ chủ hợp đồng/,
+      ),
+    ).toBeVisible();
+    await enter(user, screen.getByTestId("terms-title"), "X");
+    await enter(user, screen.getByTestId("terms-supplier"), "S015");
+    await user.click(saveTerms());
+    expect(
+      await screen.findByText(/cần chính sách duyệt chặt hơn/),
+    ).toBeVisible();
+    expect(posted).toBe(false);
   });
 
   it("warns before sending a penalty cap above the legal 8% (BR-A05)", async () => {
@@ -337,6 +444,131 @@ describe("editing a saved draft", () => {
     expect(body.milestones?.[0].paymentPercent).toBe("30");
   });
 
+  it("adds a milestone of the rule set and removes one, flagged as differing from the template", async () => {
+    serveTemplates();
+    serveContract(contract({ ruleSetId: "R_GOODS_STD" }));
+    let body: { milestones?: Record<string, unknown>[] } = {};
+    server.use(
+      http.get("*/api/v1/templates/milestone-types", () =>
+        ok({
+          milestoneTypes: [
+            {
+              id: "R_GOODS_STD:WARRANTY",
+              version: 1,
+              type: "WARRANTY",
+              ruleSetId: "R_GOODS_STD",
+              name: "Bảo hành",
+              description: "",
+              eventTypes: ["WARRANTY_COMPLETED"],
+              latePenalty: true,
+              offsetDays: 180,
+              active: true,
+              origin: "SEED",
+            },
+          ],
+        }),
+      ),
+      http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return ok(contract({ version: 3 }));
+      }),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("milestone-remove-1"));
+    expect(screen.getByTestId("milestone-deviation")).toHaveTextContent(
+      /Bỏ: .*Ký hợp đồng|Bỏ: .*Contract Signing/,
+    );
+    await user.click(screen.getByTestId("milestone-add"));
+    await user.click(await screen.findByTitle("Bảo hành"));
+    expect(screen.getByTestId("milestone-deviation")).toHaveTextContent(
+      "Thêm: Bảo hành",
+    );
+    // The single remaining one and the new one: shares of 60 and 40.
+    const share = screen.getByLabelText("Tỷ lệ (%) 2");
+    await user.clear(share);
+    await enter(user, share, "40");
+    expect(screen.getByTestId("milestone-total")).toHaveTextContent("100");
+    await user.click(screen.getByTestId("milestones-submit"));
+    await screen.findByTestId("members-submit");
+    expect(body.milestones).toEqual([
+      expect.objectContaining({ sequence: 2, paymentPercent: "60.00" }),
+      expect.objectContaining({
+        type: "WARRANTY",
+        paymentPercent: "40",
+        eventTypes: ["WARRANTY_COMPLETED"],
+      }),
+    ]);
+    expect(body.milestones?.[1]).not.toHaveProperty("sequence");
+  });
+
+  it('adds a "Mốc khác" the drafter names, always approved by a person', async () => {
+    serveTemplates();
+    serveContract(contract({ ruleSetId: "R_GOODS_STD" }));
+    let body: { milestones?: Record<string, unknown>[] } = {};
+    server.use(
+      http.get("*/api/v1/templates/milestone-types", () =>
+        ok({
+          milestoneTypes: [
+            {
+              id: "R_GOODS_STD:OTHER",
+              version: 1,
+              type: "OTHER",
+              ruleSetId: "R_GOODS_STD",
+              name: "Mốc khác",
+              description: "",
+              eventTypes: ["ACCEPTANCE"],
+              latePenalty: false,
+              offsetDays: 3650,
+              active: true,
+              origin: "SEED",
+            },
+          ],
+        }),
+      ),
+      http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return ok(contract({ version: 3 }));
+      }),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("milestone-add"));
+    await user.click(await screen.findByTitle("Mốc khác"));
+    expect(screen.getByTestId("milestone-deviation")).toHaveTextContent(
+      "Mốc khác (chưa đặt tên)",
+    );
+    await user.type(
+      screen.getByLabelText("Tên mốc 3"),
+      "Lắp đặt tại công trường",
+    );
+    expect(screen.getByTestId("milestone-deviation")).toHaveTextContent(
+      "Thêm: Lắp đặt tại công trường",
+    );
+    await user.type(
+      screen.getByLabelText("Yêu cầu chứng từ 3"),
+      "Có chữ ký kỹ thuật hai bên, kèm ảnh",
+    );
+    // Its approval cannot be switched off.
+    expect(screen.getByLabelText("Cần duyệt 3")).toBeDisabled();
+    expect(screen.getByLabelText("Cần duyệt 3")).toBeChecked();
+    const first = screen.getByLabelText("Tỷ lệ (%) 1");
+    await user.clear(first);
+    await enter(user, first, "30");
+    const custom = screen.getByLabelText("Tỷ lệ (%) 3");
+    await user.clear(custom);
+    await enter(user, custom, "10");
+    await user.click(screen.getByTestId("milestones-submit"));
+    await screen.findByTestId("members-submit");
+    expect(body.milestones?.[2]).toMatchObject({
+      type: "OTHER",
+      name: "Lắp đặt tại công trường",
+      approval: "CONTRACT",
+      evidenceNote: "Có chữ ký kỹ thuật hai bên, kèm ảnh",
+    });
+    expect(body.milestones?.[0]).not.toHaveProperty("name");
+  });
+
   it("shows the split problem the service found (BR-A03)", async () => {
     serveTemplates();
     serveContract(contract());
@@ -361,10 +593,10 @@ describe("editing a saved draft", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("saves the members, then the signers on the new version", async () => {
+  it("saves the members, then the signers, then goes straight to signing", async () => {
     serveTemplates();
     serveContract(contract());
-    const calls: { method: string; version: number }[] = [];
+    const calls: { method: string; version: number; action?: string }[] = [];
     server.use(
       http.put("*/api/v1/contracts/:id/members", async ({ request }) => {
         const body = (await request.json()) as { version: number };
@@ -376,16 +608,43 @@ describe("editing a saved draft", () => {
         calls.push({ method: "PATCH", version: body.version });
         return ok(contract({ version: 4 }));
       }),
+      http.post("*/api/v1/contracts/:id/transitions", async ({ request }) => {
+        const body = (await request.json()) as {
+          version: number;
+          action: string;
+        };
+        calls.push({ method: "POST", ...body });
+        return ok(contract({ version: 4, state: "AGREED" }));
+      }),
     );
     renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
     await userEvent.setup().click(await screen.findByTestId("members-submit"));
-    await waitFor(() => expect(calls).toHaveLength(2));
+    await waitFor(() => expect(calls).toHaveLength(3));
     expect(calls).toEqual([
       { method: "PUT", version: 2 },
       { method: "PATCH", version: 3 },
+      { method: "POST", version: 4, action: "SEND_TO_SIGN" },
     ]);
-    // The last step is done: the contract opens, ready to be sent for review.
-    expect(await screen.findByTestId("review-page")).toBeInTheDocument();
+    // As CodeCash, the finished draft goes on to its signature positions.
+    expect(await screen.findByTestId("positions-page")).toBeInTheDocument();
+  });
+
+  it("stays on the step with what blocks signing when the draft is not ready", async () => {
+    serveTemplates();
+    serveContract(contract());
+    server.use(
+      http.put("*/api/v1/contracts/:id/members", () =>
+        ok(contract({ version: 3 })),
+      ),
+      http.patch("*/api/v1/contracts/:id", () => ok(contract({ version: 4 }))),
+      http.post("*/api/v1/contracts/:id/transitions", () =>
+        fail(422, "SIGNER_COUNT"),
+      ),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
+    await userEvent.setup().click(await screen.findByTestId("members-submit"));
+    expect(await screen.findByTestId("draft-error")).toBeInTheDocument();
+    expect(screen.queryByTestId("positions-page")).not.toBeInTheDocument();
   });
 
   it("stays on the step when the service refuses the members", async () => {
@@ -433,6 +692,9 @@ describe("editing a saved draft", () => {
           : ok(contract({ version: 3 }));
       }),
       http.patch("*/api/v1/contracts/:id", () => ok(contract({ version: 4 }))),
+      http.post("*/api/v1/contracts/:id/transitions", () =>
+        ok(contract({ version: 4, state: "AGREED" })),
+      ),
     );
     renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
     const user = userEvent.setup();
@@ -515,6 +777,159 @@ describe("the contract's documents (CodeCash UploadDocumentSection)", () => {
     );
     expect(within(section).queryByText("phu-luc-1.pdf")).toBeNull();
     expect(screen.getByTestId("generate-contract-sample")).toBeDisabled();
+  });
+
+  it("cuts the new draft from the milestone template picked for its type", async () => {
+    const stage = {
+      sequence: 1,
+      type: "SIGNING",
+      name: "Ký",
+      paymentPercent: "100.00",
+      eventTypes: ["CONTRACT_SIGNED"],
+      latePenalty: false,
+      offsetDays: 5,
+    };
+    const flow = (id: string, name: string, contractType: string) => ({
+      id,
+      version: 1,
+      name,
+      description: "",
+      contractType,
+      ruleSetId: "R",
+      ruleSetVersion: "1.0.0",
+      active: true,
+      origin: "SEED",
+      stages: [stage],
+    });
+    server.use(
+      http.get("*/api/v1/templates", () =>
+        ok({
+          contractTemplates: [template],
+          workflows: [
+            flow("WF_GOODS_2STAGE", "Giao một lần", "GOODS_SUPPLY"),
+            flow("WF_SERVICE_3STAGE", "Dịch vụ ba giai đoạn", "SERVICES"),
+          ],
+        }),
+      ),
+    );
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.post("*/api/v1/contracts", async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        serveContract(contract());
+        return ok(contract(), { status: 201 });
+      }),
+    );
+    renderDraft();
+    const user = userEvent.setup();
+    await enter(user, await screen.findByTestId("terms-title"), "Máy chủ");
+    await enter(user, screen.getByTestId("terms-supplier"), "S015");
+    const picker = screen.getByTestId("terms-workflow");
+    await user.click(within(picker).getByRole("combobox"));
+    // Only the templates of the type picked are offered.
+    expect(screen.queryByTitle("Dịch vụ ba giai đoạn (1 mốc)")).toBeNull();
+    await user.click(await screen.findByTitle("Giao một lần (1 mốc)"));
+    await user.click(saveTerms());
+    await waitFor(() => expect(body.workflowId).toBe("WF_GOODS_2STAGE"));
+  });
+
+  it("a template that names its milestone schedule starts the draft from it", async () => {
+    server.use(
+      http.get("*/api/v1/templates", () =>
+        ok({
+          contractTemplates: [{ ...template, workflowId: "WF_GOODS_2STAGE" }],
+          workflows: [
+            {
+              id: "WF_GOODS_2STAGE",
+              version: 1,
+              name: "Giao một lần",
+              description: "",
+              contractType: "GOODS_SUPPLY",
+              ruleSetId: "R",
+              ruleSetVersion: "1.0.0",
+              active: true,
+              origin: "SEED",
+              stages: [
+                {
+                  sequence: 1,
+                  type: "SIGNING",
+                  name: "Ký",
+                  paymentPercent: "100.00",
+                  eventTypes: ["CONTRACT_SIGNED"],
+                  latePenalty: false,
+                  offsetDays: 5,
+                },
+              ],
+            },
+          ],
+        }),
+      ),
+    );
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.post("*/api/v1/contracts", async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        serveContract(contract());
+        return ok(contract(), { status: 201 });
+      }),
+    );
+    renderDraft();
+    const user = userEvent.setup();
+    await enter(user, await screen.findByTestId("terms-title"), "Máy in");
+    await enter(user, screen.getByTestId("terms-supplier"), "S015");
+    // Already chosen: the drafter picks the template only.
+    expect(screen.getByTestId("terms-workflow")).toHaveTextContent(
+      "Giao một lần",
+    );
+    // Said where it came from, with its instalments.
+    expect(screen.getByTestId("terms-workflow-note")).toHaveTextContent(
+      'Theo mẫu "Bên mua ký trước" · Ký hợp đồng 100%',
+    );
+    await user.click(saveTerms());
+    await waitFor(() => expect(body.workflowId).toBe("WF_GOODS_2STAGE"));
+  });
+
+  it("takes the terms read from the contract file and says step 2 offers its milestones", async () => {
+    serveTemplates();
+    server.use(
+      http.post("*/api/v1/contracts/milestone-suggestions", () =>
+        ok({
+          terms: {
+            title: "Cung cấp máy phát điện",
+            valueVnd: "750000000",
+            valueQuote: "Giá trị hợp đồng là 750.000.000 đồng.",
+            startDate: null,
+            endDate: null,
+            periodQuote: null,
+            contractType: "GOODS_SUPPLY",
+            contractTypeQuote: null,
+            graceDays: 3,
+            penaltyRatePct: "0.05",
+            maxPenaltyPct: "5.00",
+            penaltyQuote: null,
+            problems: ["PERIOD_MISSING", "PENALTY_QUOTE_NOT_FOUND"],
+          },
+          milestones: [{}, {}],
+          totalPercent: "100",
+          problems: [],
+          model: "gpt-4o-mini",
+        }),
+      ),
+    );
+    renderDraft();
+    const user = userEvent.setup();
+    await screen.findByTestId("terms-title");
+    await user.upload(
+      screen.getByTestId("contract-read-file"),
+      new File(["%PDF"], "hop-dong.pdf", { type: "application/pdf" }),
+    );
+    await user.click(await screen.findByTestId("contract-read-apply"));
+    expect(screen.getByTestId("terms-title")).toHaveValue(
+      "Cung cấp máy phát điện",
+    );
+    expect(screen.getByTestId("terms-workflow-note")).toHaveTextContent(
+      "Bước 2 sẽ lấy 2 đợt thanh toán đọc từ file hợp đồng",
+    );
   });
 
   it("a saved draft switches its template, as CodeCash let the drafter", async () => {

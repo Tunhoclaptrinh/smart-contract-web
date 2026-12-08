@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { Form, Typography } from "antd";
@@ -10,8 +11,18 @@ import { useOrganizations } from "../hooks/useOrganizationNames";
 import type { ContractDocumentsState } from "../hooks/useContractDocuments";
 import { useTermsForm } from "../hooks/useTermsForm";
 import type { TermsForm } from "../lib/draftForm";
-import type { ApprovalPolicy, ContractTemplate, ContractType } from "../types";
+import { useContractTypes } from "../hooks/useCatalog";
+import { sampleInput, sampleMilestones } from "../lib/sample";
+import type {
+  ApprovalPolicy,
+  ContractTemplate,
+  Milestone,
+  Party,
+  Workflow,
+} from "../types";
 import { ContractPreview } from "./ContractPreview";
+import { ContractRead } from "./ContractRead";
+import type { ContractReading } from "../lib/suggestions";
 import { FileChecksPanel } from "./FileChecksPanel";
 import { PagePreviewPanel } from "./PagePreviewPanel";
 import { UploadDetailsSection } from "./UploadDetailsSection";
@@ -20,12 +31,6 @@ import { UploadTermsSection } from "./UploadTermsSection";
 import styles from "./ContractUploadForm.module.css";
 import pageStyles from "../pages/ContractDraftPage.module.css";
 
-const TYPES: ContractType[] = [
-  "GOODS_SUPPLY",
-  "SERVICES",
-  "SOFTWARE_IMPLEMENTATION",
-  "MAINTENANCE",
-];
 const POLICIES: ApprovalPolicy[] = [
   "AUTO_IF_ALL_CONDITIONS",
   "SINGLE_BUYER_APPROVAL",
@@ -40,6 +45,8 @@ interface Props {
   code?: string;
   /** Active templates; the picker shows only while the draft is new. */
   templates: ContractTemplate[];
+  /** Active milestone templates; the drafter picks one of the type's. */
+  workflows?: Workflow[];
   initial: Partial<TermsForm>;
   /** The draft exists: its template is fixed. */
   saved: boolean;
@@ -54,6 +61,11 @@ interface Props {
   documentId?: string;
   /** How many signing turns the draft has (chosen in step 3), for the "To complete" card. */
   signingSteps?: number;
+  /** The saved draft's milestones and named signers, for the document beside the form. */
+  milestones?: Milestone[];
+  signers?: { party: Party; name: string }[];
+  /** The milestones read with the terms from the contract file, for step 2 to confirm. */
+  onRead?: (reading: ContractReading) => void;
 }
 
 /**
@@ -65,6 +77,7 @@ interface Props {
 export function TermsStep({
   code,
   templates,
+  workflows = [],
   initial,
   saved,
   problems,
@@ -74,6 +87,9 @@ export function TermsStep({
   documents,
   documentId,
   signingSteps = 0,
+  milestones,
+  signers,
+  onRead,
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: tc } = useTranslation("common");
@@ -91,8 +107,19 @@ export function TermsStep({
     onSubmit,
   });
   const { value, fillAll, onContinue } = form;
+  // How many milestones the contract file gave, once its terms were taken: step 2 offers them.
+  const [fromFile, setFromFile] = useState<number | null>(null);
+  // The types the administrator manages; a draft of a retired type keeps showing its own.
+  const contractTypes = useContractTypes();
+  const typeCodes = contractTypes.types.map((row) => row.code);
+  if (value.type && !typeCodes.includes(value.type)) typeCodes.push(value.type);
   const options = {
-    types: TYPES,
+    types: typeCodes.map((code) => ({
+      value: code,
+      label: contractTypes.nameOf(code),
+    })),
+    workflows,
+    fromFile,
     policies: POLICIES,
     templates,
     suppliers,
@@ -108,6 +135,17 @@ export function TermsStep({
 
   const formPanel = (
     <Section>
+      <ContractRead
+        current={value}
+        typeName={contractTypes.nameOf}
+        suppliers={suppliers}
+        onApply={(terms, file, result) => {
+          form.fillFrom(terms);
+          setFromFile(result.milestones.length);
+          documents?.chooseFile(file);
+          onRead?.({ file, result });
+        }}
+      />
       <Form
         className={styles.form}
         disabled={busy}
@@ -143,6 +181,36 @@ export function TermsStep({
   );
 
   const [start, end] = value.period ?? [];
+  const [savedStart, savedEnd] = initial.period ?? [];
+  // The saved milestones while what they were cut from is unchanged; else the service cuts them
+  // again from the type's milestone template, as saving would.
+  const sameCut =
+    value.type === initial.type &&
+    (value.workflowId ?? "") === (initial.workflowId ?? "") &&
+    value.valueVnd === initial.valueVnd &&
+    start?.format(DAY) === savedStart?.format(DAY) &&
+    end?.format(DAY) === savedEnd?.format(DAY);
+  const sample = sampleInput({
+    code,
+    title: value.title,
+    type: value.type,
+    workflowId: value.workflowId,
+    buyer: user.roleChipOrganization || user.organizationId,
+    supplier: value.supplierId ? nameOf(value.supplierId) : undefined,
+    valueVnd: value.valueVnd,
+    startDate: start?.format(DAY),
+    endDate: end?.format(DAY),
+    graceDays: value.graceDays,
+    penaltyRatePct: value.penaltyRatePct,
+    maxPenaltyPct: value.maxPenaltyPct,
+    approvalPolicy: value.approvalPolicy,
+    paymentTermDays: value.paymentTerms ? value.paymentTermDays : null,
+    latePaymentRatePct: value.paymentTerms ? value.latePaymentRatePct : null,
+    documentBody: documents?.value.documentBody,
+    signers,
+    milestones:
+      milestones && sameCut ? sampleMilestones(milestones) : undefined,
+  });
   const draft = (
     <ContractPreview
       terms={{
@@ -167,7 +235,8 @@ export function TermsStep({
   const side = (
     <div className={pageStyles.side}>
       <PagePreviewPanel
-        draft={draft}
+        sample={sample}
+        fallback={draft}
         file={documents?.pendingFile.current ?? undefined}
         documentId={documentId ?? undefined}
         name={documents?.value.file.name ?? ""}
