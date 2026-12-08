@@ -7,7 +7,8 @@ import type { ReviewAction } from "../types";
 
 /** How each step looks: the step that moves the review on is the main one. */
 const LOOK: Record<ReviewAction, ButtonProps> = {
-  SUBMIT_REVIEW: { type: "primary" },
+  SEND_TO_SIGN: { type: "primary" },
+  REOPEN: {},
   CONFIRM: { type: "primary", color: "green", variant: "solid" },
   REQUEST_CHANGES: { color: "orange", variant: "outlined" },
   CANCEL: { danger: true },

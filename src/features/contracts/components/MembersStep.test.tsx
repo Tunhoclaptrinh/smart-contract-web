@@ -31,9 +31,10 @@ describe("members step: signing turns", () => {
       expect.stringContaining("Phê duyệt tài chính"),
       expect.stringContaining("Chủ hợp đồng"),
     ]);
-    expect(screen.getByTestId("signer-count")).toHaveTextContent(
-      '3 lượt ký theo mẫu "Ba người ký"',
+    expect(screen.getByTestId("contract-template-picker")).toHaveTextContent(
+      'Ký theo mẫu "Ba người ký": 3 lượt',
     );
+    expect(screen.queryByTestId("signer-count")).toBeNull();
     expect(screen.queryByTestId("signer-up")).toBeNull();
   });
 
@@ -172,6 +173,7 @@ describe("members step: who carries out a milestone", () => {
         ]}
       />,
     );
+    await user.click(screen.getByText("Theo người"));
     const executes = screen.getAllByLabelText("Thực hiện mốc");
     await user.click(executes[0]);
     const options = await screen.findAllByRole("option");
@@ -182,6 +184,206 @@ describe("members step: who carries out a milestone", () => {
         .closest(".ant-select-item-option");
     expect(item(/^MS2/)).toHaveClass("ant-select-item-option-disabled");
     expect(item(/^MS1/)).not.toHaveClass("ant-select-item-option-disabled");
+  });
+});
+
+describe("members step: duties from the role", () => {
+  const milestones = [
+    { sequence: 1, type: "SIGNING", name: "Ký", eventTypes: [] },
+    { sequence: 2, type: "DELIVERY", name: "Giao", eventTypes: ["DELIVERY"] },
+  ] as unknown as Parameters<typeof MembersStep>[0]["milestones"];
+
+  it("picking a role ticks the milestones that role carries out and approves", async () => {
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={milestones}
+        approvalPolicy="FINANCE_PLUS_OWNER"
+        members={[
+          { userId: "u-owner", party: "BUYER", duties: [] },
+          { userId: "u-fin", party: "BUYER", duties: [] },
+        ]}
+      />,
+    );
+    const pick = async (index: number, name: string) => {
+      const box = screen.getAllByTestId("member-role")[index];
+      await user.click(within(box).getByRole("combobox"));
+      // The open list only: an earlier one stays in the page, hidden.
+      const option = (await screen.findAllByText(name))
+        .map((node) => node.closest(".ant-select-item-option"))
+        .filter((node) => node && !node.closest(".ant-select-dropdown-hidden"))
+        .at(-1);
+      await user.click(option as HTMLElement);
+    };
+    await pick(0, "Chủ hợp đồng");
+    await pick(1, "Phê duyệt tài chính");
+    await user.click(screen.getByText("Theo người"));
+    const [ownerExecutes, finExecutes] =
+      screen.getAllByLabelText("Thực hiện mốc");
+    const [ownerApproves, finApproves] = screen.getAllByLabelText("Duyệt mốc");
+    const tags = (input: HTMLElement) =>
+      within(input.closest(".ant-select") as HTMLElement)
+        .queryAllByText(/^MS\d/)
+        .map((node) => node.textContent?.slice(0, 3));
+    // The owner carries out the buyer's own milestone and approves the supplier's delivery.
+    expect(tags(ownerExecutes)).toEqual(["MS1"]);
+    expect(tags(ownerApproves)).toEqual(["MS2"]);
+    // Finance approves both and carries out neither.
+    expect(tags(finExecutes)).toEqual([]);
+    expect(tags(finApproves)).toEqual(["MS1", "MS2"]);
+  });
+});
+
+describe("members step: duties of the roles already given", () => {
+  const milestones = [
+    { sequence: 1, type: "SIGNING", name: "Ký", eventTypes: [] },
+    { sequence: 2, type: "DELIVERY", name: "Giao", eventTypes: ["DELIVERY"] },
+  ] as unknown as Parameters<typeof MembersStep>[0]["milestones"];
+
+  it("ticks again by role on demand, and says when the policy needs no approval from a role", async () => {
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={milestones}
+        approvalPolicy="SINGLE_BUYER_APPROVAL"
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [],
+          },
+          {
+            userId: "u-fin",
+            party: "BUYER",
+            role: "FINANCE_APPROVER",
+            duties: [],
+          },
+        ]}
+      />,
+    );
+    // One approver is enough under this policy: finance has nothing to approve.
+    expect(screen.getByTestId("member-role-idle")).toHaveTextContent(
+      "không cần vai trò này duyệt mốc",
+    );
+    await user.click(screen.getByTestId("member-fill-duties"));
+    await user.click(screen.getByText("Theo người"));
+    const [ownerApproves, finApproves] = screen.getAllByLabelText("Duyệt mốc");
+    const tags = (input: HTMLElement) =>
+      within(input.closest(".ant-select") as HTMLElement)
+        .queryAllByText(/^MS\d/)
+        .map((node) => node.textContent?.slice(0, 3));
+    expect(tags(ownerApproves)).toEqual(["MS2"]);
+    expect(tags(finApproves)).toEqual([]);
+  });
+});
+
+describe("members step: by milestone", () => {
+  const milestones = [
+    {
+      sequence: 1,
+      type: "SIGNING",
+      name: "Ký",
+      eventTypes: [],
+      approval: "NONE",
+    },
+    {
+      sequence: 2,
+      type: "DELIVERY",
+      name: "Giao",
+      eventTypes: ["DELIVERY"],
+      approval: "CONTRACT",
+    },
+  ] as unknown as Parameters<typeof MembersStep>[0]["milestones"];
+
+  it("opens by milestone, says what each lacks, and adds who carries one out", async () => {
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={milestones}
+        approvalPolicy="SINGLE_BUYER_APPROVAL"
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [
+              { sequence: 1, duty: "EXECUTOR" },
+              { sequence: 2, duty: "APPROVER" },
+            ],
+          },
+          { userId: "u-x", party: "SUPPLIER", role: "SUPPLIER", duties: [] },
+        ]}
+      />,
+    );
+    const [signing, delivery] = screen.getAllByTestId("milestone-team-card");
+    expect(signing).toHaveTextContent("Đủ người");
+    expect(signing).toHaveTextContent("Mốc này không cần duyệt");
+    // The delivery has its approver but no one to carry it out.
+    expect(delivery).toHaveTextContent("Chưa có người làm");
+    expect(screen.getByTestId("milestone-team")).toHaveTextContent(
+      "1/2 mốc đủ người",
+    );
+    await user.click(within(delivery).getByLabelText("Thêm người làm mốc 2"));
+    // Only the supplier may carry out a delivery (BR-A06); the owner approves it (BR-A07).
+    const options = (await screen.findAllByRole("option")).filter(
+      (node) => !node.closest(".ant-select-dropdown-hidden"),
+    );
+    expect(options).toHaveLength(1);
+    await user.click(
+      screen
+        .getAllByText(/u-x/)
+        .find((node) => node.closest(".ant-select-item-option"))!,
+    );
+    expect(screen.getByTestId("milestone-team")).toHaveTextContent(
+      "2/2 mốc đủ người",
+    );
+    // The same member in the table: the delivery and its document ticked.
+    await user.click(screen.getByText("Theo người"));
+    const [, supplierExecutes] = screen.getAllByLabelText("Thực hiện mốc");
+    expect(
+      within(supplierExecutes.closest(".ant-select") as HTMLElement).getByText(
+        /^MS2/,
+      ),
+    ).toBeInTheDocument();
+  });
+  it("with nobody picked, names who approves by role, and warns when nobody holds it", () => {
+    const { unmount } = renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={milestones}
+        approvalPolicy="SINGLE_BUYER_APPROVAL"
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [{ sequence: 1, duty: "EXECUTOR" }],
+          },
+        ]}
+      />,
+    );
+    const byRole = screen.getByTestId("approve-by-role");
+    expect(byRole).toHaveTextContent(
+      "Duyệt theo vai trò: Chủ hợp đồng (Bạn · Nguyễn Văn An)",
+    );
+    unmount();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={milestones}
+        approvalPolicy="SINGLE_BUYER_APPROVAL"
+        members={[
+          { userId: "u-x", party: "SUPPLIER", role: "SUPPLIER", duties: [] },
+        ]}
+      />,
+    );
+    expect(screen.getByTestId("approve-by-role")).toHaveTextContent(
+      "Chủ hợp đồng (chưa ai giữ vai trò này)",
+    );
   });
 });
 

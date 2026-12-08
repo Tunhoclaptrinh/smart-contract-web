@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { demoContractTitle } from "../lib/demo-contract-title";
 import { useTranslation } from "react-i18next";
+import { milestoneLabel } from "../lib/milestones";
+import { MilestoneBuilder } from "../components/MilestoneBuilder";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -33,6 +35,7 @@ import { ActionBar, type BarAction } from "@/shared/ui/ActionBar";
 import { OriginTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
+import { useContractTypes, useEvidenceTypes } from "../hooks/useCatalog";
 import { Panel } from "@/shared/ui/Panel";
 import { TechnicalDetails } from "@/shared/ui/TechnicalInfo";
 import { ToneTag } from "@/shared/ui/ToneTag";
@@ -41,6 +44,7 @@ import { getContract, transitionContract } from "../api";
 import { AgreementStrip } from "../components/AgreementStrip";
 import { CommentDock } from "../components/CommentDock";
 import { ContractDocuments } from "../components/ContractDocuments";
+import { MilestoneRules } from "../components/MilestoneRules";
 import { ContractDocumentLayout } from "../components/ContractDocumentLayout";
 import { ContractPreview } from "../components/ContractPreview";
 import { ReviewActions } from "../components/ReviewActions";
@@ -50,7 +54,7 @@ import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
 import { historyOf, lifecycleOf, type StageState } from "../lib/lifecycle";
 import { toMemberRows } from "../lib/members";
-import { canComment, reviewActions } from "../lib/review";
+import { canComment, hadReview, reviewActions } from "../lib/review";
 import { STATE_TONE, isEditableDraft, partyOf } from "../lib/states";
 import type { Contract, Milestone, Party, ReviewAction } from "../types";
 import styles from "./ContractReviewPage.module.css";
@@ -101,6 +105,8 @@ interface Names {
  * say so, with a link to execution's page when the contract is active.
  */
 function ContractReviewPage() {
+  // Names of the types the administrator added, registered before the page draws them.
+  useContractTypes();
   const { t } = useTranslation("contracts");
   const { message } = App.useApp();
   const errorText = useErrorText();
@@ -146,6 +152,13 @@ function ContractReviewPage() {
       queryClient.setQueryData(key, saved);
       void queryClient.invalidateQueries({ queryKey: ["contracts"] });
       void message.success(t(`review.done.${action}`));
+      // As CodeCash, a draft sent to signing goes on to its signature positions.
+      if (action === "SEND_TO_SIGN" && canSignSlots)
+        void navigate(
+          `/contracts/${encodeURIComponent(saved.id)}/sign-positions`,
+        );
+      if (action === "REOPEN" && canDraft)
+        void navigate(`/contracts/new?draft=${encodeURIComponent(saved.id)}`);
     },
     onError: (error) => {
       const found = problemOf(error);
@@ -336,7 +349,7 @@ function ContractReviewPage() {
                   showIcon
                   data-testid="review-error"
                   title={
-                    codes.length && step.variables?.action === "SUBMIT_REVIEW"
+                    codes.length && step.variables?.action === "SEND_TO_SIGN"
                       ? t("review.notReady")
                       : problem.code === "VERSION_CONFLICT"
                         ? t("review.conflict")
@@ -376,9 +389,11 @@ function ContractReviewPage() {
                       : t("review.cancelled")
                   }
                 />
-              ) : (
+              ) : hadReview(data) ? (
+                // Only a contract still in the old review round has confirmations to show; a
+                // draft now goes straight to signing (as CodeCash, which had no such strip).
                 <AgreementStrip contract={data} />
-              )}
+              ) : null}
             </div>
 
             <Tabs
@@ -419,7 +434,15 @@ function ContractReviewPage() {
                     <TermsPanel contract={data} names={names} />
                   </div>
                   {data.milestones.length ? (
-                    <MilestoneTimeline contract={data} names={names} />
+                    <div>
+                      {/* The reviewer sees how the milestones differ from the template. */}
+                      <MilestoneBuilder value={data.milestones} disabled>
+                        <MilestoneBuilder.Deviation
+                          removed={data.removedMilestones}
+                        />
+                      </MilestoneBuilder>
+                      <MilestoneTimeline contract={data} names={names} />
+                    </div>
                   ) : (
                     <Panel className={styles.tabPanel}>
                       <p className={styles.empty}>{t("detail.noMilestones")}</p>
@@ -468,19 +491,22 @@ function ContractReviewPage() {
                 </div>
               </Panel>
             ) : null}
-            {/* BTL: the parties' thread, a chat in the corner on every tab (CodeCash had none). */}
-            <CommentDock
-              key={data.id}
-              contractId={data.id}
-              initiallyOpen={requested === "comments"}
-              party={party}
-              open={canComment(data.state)}
-              userId={user.id}
-              between={{ buyer: names.buyer, supplier: names.supplier }}
-              onLocked={() =>
-                void queryClient.invalidateQueries({ queryKey: key })
-              }
-            />
+            {/* BTL: the parties' thread of a contract still in the old review round. CodeCash had
+                none, and a draft now goes straight to signing without one. */}
+            {hadReview(data) ? (
+              <CommentDock
+                key={data.id}
+                contractId={data.id}
+                initiallyOpen={requested === "comments"}
+                party={party}
+                open={canComment(data.state)}
+                userId={user.id}
+                between={{ buyer: names.buyer, supplier: names.supplier }}
+                onLocked={() =>
+                  void queryClient.invalidateQueries({ queryKey: key })
+                }
+              />
+            ) : null}
           </>
         )}
       </PageContainer>
@@ -718,6 +744,7 @@ function MilestoneTimeline({
             <MilestoneItem
               key={m.sequence}
               milestone={m}
+              contract={contract}
               running={RUNNING.has(contract.state)}
               executors={rows
                 .filter((row) => row.executes.includes(m.sequence))
@@ -740,6 +767,7 @@ function MilestoneTimeline({
 
 function MilestoneItem({
   milestone: m,
+  contract,
   running,
   executors,
   approvers,
@@ -748,6 +776,7 @@ function MilestoneItem({
   onToggle,
 }: {
   milestone: Milestone;
+  contract: Contract;
   running: boolean;
   executors: string[];
   approvers: string[];
@@ -757,6 +786,8 @@ function MilestoneItem({
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  // Registers the catalogue's document names (`domain:eventType.<code>`).
+  useEvidenceTypes();
   const due = m.dueDate
     ? t("detail.milestone.due", { date: formatDay(m.dueDate) })
     : t("detail.milestone.noDue");
@@ -802,8 +833,7 @@ function MilestoneItem({
               aria-hidden
             />
             <b className={styles.name}>
-              {td("milestoneNo", { no: m.sequence })} ·{" "}
-              {td(`milestoneType.${m.type}`, { defaultValue: m.name })}
+              {td("milestoneNo", { no: m.sequence })} · {milestoneLabel(m, td)}
             </b>
             <Tag
               color={running ? "processing" : "default"}
@@ -816,6 +846,11 @@ function MilestoneItem({
             {m.source === "EDITED" ? (
               <Tag color="processing" bordered={false} style={{ margin: 0 }}>
                 {t("draft.milestones.edited")}
+              </Tag>
+            ) : null}
+            {m.source === "ADDED" ? (
+              <Tag color="warning" bordered={false} style={{ margin: 0 }}>
+                {t("draft.milestones.added")}
               </Tag>
             ) : null}
           </div>
@@ -845,6 +880,17 @@ function MilestoneItem({
                   </Tag>
                 ))}
               </div>
+              {m.evidenceNote ? (
+                <div
+                  className={styles.fact}
+                  data-testid="milestone-evidence-note"
+                >
+                  <span className={styles.factLabel}>
+                    {t("draft.milestones.evidenceNote")}{" "}
+                  </span>
+                  <b>{m.evidenceNote}</b>
+                </div>
+              ) : null}
               <div className={styles.fact}>
                 <span className={styles.factLabel}>
                   {t("detail.milestone.terms")}{" "}
@@ -864,6 +910,7 @@ function MilestoneItem({
                 <b>{approvers.join(", ") || t("detail.milestone.nobody")}</b>
               </div>
             </div>
+            <MilestoneRules contract={contract} milestone={m} />
           </div>
         ) : null}
       </Panel>

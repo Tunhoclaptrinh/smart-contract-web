@@ -8,15 +8,20 @@ import type {
 import { REVIEW_ACTIONS } from "../types";
 
 /**
- * The review steps of the contract state machine (BR-A02), as the contract service has them
- * (`service/src/contracts/transitions.ts`): from which states, and whose step it is. The buttons
- * follow it; the service refuses the same moves with 409 INVALID_TRANSITION or 403.
+ * The steps of the contract state machine (BR-A02) the web offers, as the contract service has
+ * them (`service/src/contracts/transitions.ts`): from which states, and whose step it is. The
+ * buttons follow it; the service refuses the same moves with 409 INVALID_TRANSITION or 403.
+ *
+ * As CodeCash, a finished draft goes straight to signing (SEND_TO_SIGN) and the supplier signs or
+ * refuses at their turn; REOPEN takes it back to a draft. The review round (SUBMIT_REVIEW) is no
+ * longer offered; REQUEST_CHANGES and CONFIRM stay for contracts already in review.
  */
 export const REVIEW_TRANSITIONS: Record<
   ReviewAction,
   { from: readonly ContractState[]; by: Party | "MEMBER" }
 > = {
-  SUBMIT_REVIEW: { from: ["DRAFT", "CHANGES_REQUESTED"], by: "BUYER" },
+  SEND_TO_SIGN: { from: ["DRAFT", "CHANGES_REQUESTED"], by: "BUYER" },
+  REOPEN: { from: ["AGREED"], by: "BUYER" },
   REQUEST_CHANGES: { from: ["IN_REVIEW"], by: "SUPPLIER" },
   CONFIRM: { from: ["IN_REVIEW"], by: "MEMBER" },
   CANCEL: {
@@ -59,6 +64,18 @@ export function reviewActions(
   });
 }
 
-/** Comments are open while the terms are discussed, closed from AGREED on and once cancelled. */
+/**
+ * Comments belong to the review round: open on contracts still in it, closed from AGREED on and
+ * once cancelled. A draft sent straight to signing has no thread (as CodeCash).
+ */
 export const canComment = (state: ContractState) =>
-  state === "DRAFT" || state === "IN_REVIEW" || state === "CHANGES_REQUESTED";
+  state === "IN_REVIEW" || state === "CHANGES_REQUESTED";
+
+/**
+ * Whether the contract went through the old review round (in it now, or agreed by confirmations):
+ * only then are its thread and the parties' confirmations shown. A draft sent straight to signing
+ * has neither, as CodeCash.
+ */
+export const hadReview = (
+  contract: Pick<Contract, "state" | "confirmations">,
+) => canComment(contract.state) || contract.confirmations.length > 0;

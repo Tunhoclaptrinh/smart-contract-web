@@ -311,7 +311,7 @@
     "notEditable": "Hợp đồng {{code}} đang ở trạng thái “{{state}}”, không sửa điều khoản được nữa.",
     "conflict": "Bản nháp vừa được người khác sửa. Đã tải lại bản mới nhất, hãy kiểm tra rồi lưu lại.",
     "saved": "Đã lưu",
-    "savedToReview": "Đã lưu thành viên và người ký. Bước tiếp theo: gửi rà soát.",
+    "savedToReview": "Đã lưu thành viên và người ký. Bước tiếp theo: chuyển sang ký.",
     "created": "Đã tạo bản nháp {{code}}",
     "restored": "Đã khôi phục nội dung bạn nhập dở lần trước.",
     "discard": "Bỏ nội dung nhập dở",
@@ -358,7 +358,7 @@
       "tierHint": "Hợp đồng trên {{amount}} chỉ được chọn: {{policies}}."
     },
     "milestones": {
-      "intro": "Các mốc được cắt sẵn theo loại hợp đồng. Sửa tỷ lệ, hạn và chứng từ cần nộp; số mốc giữ nguyên.",
+      "intro": "Các mốc được cắt sẵn theo mẫu lịch thanh toán của loại hợp đồng. Sửa tỷ lệ, hạn và chứng từ cần nộp; có thể thêm mốc thuộc bộ luật của loại hợp đồng hoặc xoá mốc. Hợp đồng khác mẫu sẽ được đánh dấu cho người rà soát.",
       "sequence": "Mốc",
       "name": "Tên mốc",
       "paymentPercent": "Tỷ lệ (%)",
@@ -395,7 +395,7 @@
       "evidenceNoteShown": "Yêu cầu: {{note}}"
     },
     "members": {
-      "intro": "Thành viên xem và trao đổi về hợp đồng. Mỗi mốc cần ít nhất một người thực hiện; không ai vừa thực hiện vừa duyệt cùng một mốc.",
+      "intro": "Thành viên xem và trao đổi về hợp đồng. Mỗi mốc cần ít nhất một người thực hiện; không ai vừa thực hiện vừa duyệt cùng một mốc. Chọn vai trò thì mốc và chứng từ của người đó được tích sẵn theo vai trò; bạn vẫn sửa được.",
       "membersTitle": "Thành viên",
       "signersTitle": "Người ký (theo thứ tự)",
       "signersHint": "Từ 1 đến 4 người; có hơn một người thì phải có cả hai bên. Người ký phải là thành viên của bên mình.",
@@ -444,7 +444,7 @@
       "byRole": "Duyệt theo vai trò: {{roles}}",
       "roleNobody": "{{role}} (chưa ai giữ vai trò này)"
     },
-    "toReview": "Xem và gửi rà soát",
+    "toReview": "Xem hợp đồng",
     "sentToSign": "Đã lưu. Hợp đồng chuyển sang ký: đặt vị trí ký cho từng người.",
     "suggest": {
       "open": "Gợi ý mốc từ file hợp đồng",
@@ -630,7 +630,7 @@
       "notSent": "Chưa gửi rà soát",
       "agreed": "Hai bên đã thống nhất điều khoản bản {{version}}.",
       "hint": "Mỗi lần sửa điều khoản, các xác nhận cũ bị huỷ và hai bên xác nhận lại.",
-      "draftHint": "Bản nháp chưa gửi: gửi rà soát để bên bán xem, rồi hai bên lần lượt xác nhận điều khoản."
+      "draftHint": "Bản nháp chưa chuyển sang ký: kiểm tra xong thì chuyển sang ký, nhà cung cấp ký hoặc từ chối khi tới lượt."
     },
     "actions": {
       "REQUEST_CHANGES": "Yêu cầu sửa",
@@ -639,16 +639,14 @@
       "edit": "Sửa bản nháp",
       "signPositions": "Vị trí ký",
       "SEND_TO_SIGN": "Chuyển sang ký",
-      "REOPEN": "Mở lại để sửa",
-      "SUBMIT_REVIEW": "Gửi bên bán rà soát"
+      "REOPEN": "Mở lại để sửa"
     },
     "confirm": {
       "CONFIRM": "Xác nhận đồng ý với điều khoản bản {{version}}?",
       "ok": "Đồng ý",
       "cancel": "Thôi",
       "SEND_TO_SIGN": "Chuyển hợp đồng sang ký? Điều khoản khoá lại, nhà cung cấp thấy hợp đồng và ký hoặc từ chối khi tới lượt.",
-      "REOPEN": "Đưa hợp đồng về bản nháp để sửa? Nhà cung cấp tạm không thấy cho tới khi chuyển sang ký lần nữa.",
-      "SUBMIT_REVIEW": "Gửi hợp đồng cho bên bán rà soát? Trong lúc rà soát, điều khoản không sửa được."
+      "REOPEN": "Đưa hợp đồng về bản nháp để sửa? Nhà cung cấp tạm không thấy cho tới khi chuyển sang ký lần nữa."
     },
     "reason": {
       "REQUEST_CHANGES": "Cần sửa gì",
@@ -662,13 +660,12 @@
       "CONFIRM": "Đã xác nhận điều khoản.",
       "CANCEL": "Đã huỷ hợp đồng.",
       "SEND_TO_SIGN": "Đã chuyển hợp đồng sang ký.",
-      "REOPEN": "Hợp đồng đã về bản nháp.",
-      "SUBMIT_REVIEW": "Đã gửi bên bán rà soát."
+      "REOPEN": "Hợp đồng đã về bản nháp."
     },
     "changeRequest": "Bên bán yêu cầu sửa ({{date}}): {{reason}}",
     "cancelled": "Hợp đồng đã huỷ.",
     "cancelledBecause": "Hợp đồng đã huỷ: {{reason}}",
-    "notReady": "Chưa gửi rà soát được. Sửa các mục sau trong bản nháp:",
+    "notReady": "Chưa chuyển sang ký được. Sửa các mục sau trong bản nháp:",
     "conflict": "Hợp đồng vừa được người khác sửa. Màn đã tải bản mới nhất, hãy xem lại rồi làm tiếp.",
     "terms": {
       "penaltyValue": "Ân hạn {{grace}} ngày, {{rate}}%/ngày, trần {{cap}}%",
@@ -804,7 +801,7 @@
       "saved": "Đã lưu bản số hoá đã chỉnh.",
       "percent": "Tỷ lệ",
       "total": "Tổng tỷ lệ: {{total}}% (phải đúng 100%)",
-      "notice": "Sửa cho khớp văn bản hợp đồng: tỷ lệ thanh toán, hạn, chứng từ bắt buộc, áp phạt và phê duyệt của từng mốc. Số mốc và loại mốc theo quy trình đã chọn. Hạn phải theo thứ tự mốc, trong thời hạn hợp đồng; để trống hạn nếu văn bản chưa ghi ngày (mốc sẽ chờ phụ lục).",
+      "notice": "Sửa cho khớp văn bản hợp đồng: tỷ lệ thanh toán, hạn, chứng từ bắt buộc, áp phạt và phê duyệt của từng mốc. Số mốc và từng mốc theo mẫu lịch đã chọn. Hạn phải theo thứ tự mốc, trong thời hạn hợp đồng; để trống hạn nếu văn bản chưa ghi ngày (mốc sẽ chờ phụ lục).",
       "origin": "Mốc được dựng từ quy trình mẫu của loại hợp đồng, không đọc từ văn bản. Đối chiếu với văn bản và chỉnh sửa nếu khác.",
       "editedBy": "Bên mua đã chỉnh tay bản số hoá (cập nhật lúc {{at}}). Các dòng \"Đã chỉnh tay\" khác đề xuất của quy trình.",
       "approval": {

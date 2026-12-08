@@ -13,6 +13,17 @@ const READ = ["contracts:read"];
 const NOT_FOUND = /Không tìm thấy hợp đồng/;
 const DRAFTER = [...READ, "contracts:draft-write"];
 const buyer = testUser({ permissions: DRAFTER });
+const buyerWithSlots = testUser({
+  permissions: [...DRAFTER, "contracts:signature-slots"],
+});
+/** A party's confirmation of version 3, from the old review round (BR-A08). */
+const confirmation = (party: "BUYER" | "SUPPLIER") => ({
+  party,
+  organizationId: party === "BUYER" ? "B010" : "S015",
+  userId: party === "BUYER" ? "u-owner" : "u-supplier",
+  contractVersion: 3,
+  confirmedAt: "2026-11-30T08:00:00.000Z",
+});
 const supplier = testUser({
   id: "u-supplier",
   role: "SUPPLIER",
@@ -114,6 +125,14 @@ function renderReview(user = buyer, query = "") {
     <App>
       <Routes>
         <Route path="/contracts/:id" element={<ContractReviewPage />} />
+        <Route
+          path="/contracts/:id/sign-positions"
+          element={<div data-testid="positions-page" />}
+        />
+        <Route
+          path="/contracts/new"
+          element={<div data-testid="draft-page" />}
+        />
       </Routes>
     </App>,
     { path: `/contracts/B010-2026-0001${query}`, user },
@@ -121,28 +140,40 @@ function renderReview(user = buyer, query = "") {
 }
 
 describe("the steps of each party (BR-A02)", () => {
-  it("the buyer drafter sends a ready draft for review", async () => {
+  it("the buyer drafter sends a ready draft straight to signing", async () => {
     serve(contract({ state: "DRAFT", version: 2 }));
     const sent = serveTransitions(() =>
-      ok(contract({ state: "IN_REVIEW", version: 2 })),
+      ok(contract({ state: "AGREED", version: 2 })),
+    );
+    renderReview(buyerWithSlots);
+    const user = userEvent.setup();
+    expect(screen.queryByTestId("comment-dock")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("agreement")).not.toBeInTheDocument();
+    await user.click(await screen.findByTestId("review-SEND_TO_SIGN"));
+    await user.click(await screen.findByRole("button", { name: "Đồng ý" }));
+    await waitFor(() =>
+      expect(sent).toEqual([{ action: "SEND_TO_SIGN", version: 2 }]),
+    );
+    // As CodeCash, it goes on to the signature positions.
+    expect(await screen.findByTestId("positions-page")).toBeInTheDocument();
+  });
+
+  it("the buyer reopens an agreed contract to edit it", async () => {
+    serve(contract({ state: "AGREED", version: 2 }));
+    const sent = serveTransitions(() =>
+      ok(contract({ state: "DRAFT", version: 2 })),
     );
     renderReview();
     const user = userEvent.setup();
-    await user.click(await screen.findByTestId("review-SUBMIT_REVIEW"));
+    await user.click(await screen.findByTestId("review-REOPEN"));
     await user.click(await screen.findByRole("button", { name: "Đồng ý" }));
     await waitFor(() =>
-      expect(sent).toEqual([{ action: "SUBMIT_REVIEW", version: 2 }]),
+      expect(sent).toEqual([{ action: "REOPEN", version: 2 }]),
     );
-    expect(
-      await screen.findByText("Đã gửi bên bán rà soát."),
-    ).toBeInTheDocument();
-    expect(screen.getByTestId("review-CONFIRM")).toBeInTheDocument();
-    expect(
-      screen.queryByTestId("review-SUBMIT_REVIEW"),
-    ).not.toBeInTheDocument();
+    expect(await screen.findByTestId("draft-page")).toBeInTheDocument();
   });
 
-  it("lists what blocks sending, so the drafter knows what to fix", async () => {
+  it("lists what blocks signing, so the drafter knows what to fix", async () => {
     serve(contract({ state: "DRAFT" }));
     serveTransitions(() =>
       HttpResponse.json(
@@ -159,10 +190,10 @@ describe("the steps of each party (BR-A02)", () => {
     );
     renderReview();
     const user = userEvent.setup();
-    await user.click(await screen.findByTestId("review-SUBMIT_REVIEW"));
+    await user.click(await screen.findByTestId("review-SEND_TO_SIGN"));
     await user.click(await screen.findByRole("button", { name: "Đồng ý" }));
     const error = await screen.findByTestId("review-error");
-    expect(error).toHaveTextContent("Chưa gửi rà soát được");
+    expect(error).toHaveTextContent("Chưa chuyển sang ký được");
     expect(within(error).getAllByRole("listitem")).toHaveLength(2);
     expect(screen.getByTestId("review-edit")).toBeInTheDocument();
   });
@@ -346,7 +377,13 @@ describe("the review thread", () => {
     server.use(
       http.get("*/api/v1/contracts/:id", () => {
         reads += 1;
-        return ok(contract({ state: reads > 1 ? "AGREED" : "IN_REVIEW" }));
+        return ok(
+          contract(
+            reads > 1
+              ? { state: "AGREED", confirmations: [confirmation("BUYER")] }
+              : { state: "IN_REVIEW" },
+          ),
+        );
       }),
       http.get("*/api/v1/contracts/:id/comments", () => ok([])),
       http.post("*/api/v1/contracts/:id/comments", () =>
@@ -362,7 +399,13 @@ describe("the review thread", () => {
   });
 
   it("closes once the parties agreed", async () => {
-    serve(contract({ state: "AGREED" }), [comment("Đã chốt")]);
+    serve(
+      contract({
+        state: "AGREED",
+        confirmations: [confirmation("BUYER"), confirmation("SUPPLIER")],
+      }),
+      [comment("Đã chốt")],
+    );
     renderReview(buyer, "?tab=comments");
     expect(await screen.findByText("Đã chốt")).toBeInTheDocument();
     expect(screen.queryByTestId("comment-text")).not.toBeInTheDocument();

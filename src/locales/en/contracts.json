@@ -311,7 +311,7 @@
     "notEditable": "Contract {{code}} is “{{state}}”; its terms can no longer be changed.",
     "conflict": "Someone else just changed this draft. The latest version is loaded; check it and save again.",
     "saved": "Saved",
-    "savedToReview": "Members and signers saved. Next: send the draft for review.",
+    "savedToReview": "Members and signers saved. Next: send the contract to signing.",
     "created": "Draft {{code}} created",
     "restored": "Restored what you were typing last time.",
     "discard": "Discard unsaved input",
@@ -358,7 +358,7 @@
       "tierHint": "A contract above {{amount}} may only use: {{policies}}."
     },
     "milestones": {
-      "intro": "Milestones are prepared from the contract type. Change the share, due date and documents; the number of milestones stays.",
+      "intro": "Milestones are cut from the contract type's payment schedule template. Edit shares, due dates and documents; you may add a milestone of the type's rule set or remove one. A draft that differs from the template is flagged for the reviewer.",
       "sequence": "No.",
       "name": "Milestone",
       "paymentPercent": "Share (%)",
@@ -395,7 +395,7 @@
       "evidenceNoteShown": "Requirement: {{note}}"
     },
     "members": {
-      "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone.",
+      "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone. Picking a role ticks that person's milestones and documents for the role; you can still change them.",
       "membersTitle": "Members",
       "signersTitle": "Signers (in order)",
       "signersHint": "One to four people; with more than one, both parties sign. A signer must be a member of their party.",
@@ -444,7 +444,7 @@
       "byRole": "Approved by role: {{roles}}",
       "roleNobody": "{{role}} (nobody holds this role)"
     },
-    "toReview": "View and send for review",
+    "toReview": "View contract",
     "sentToSign": "Saved. The contract goes to signing: place each signer's signature.",
     "suggest": {
       "open": "Suggest milestones from the contract file",
@@ -630,7 +630,7 @@
       "notSent": "Not sent for review",
       "agreed": "Both parties agreed on the terms of version {{version}}.",
       "hint": "Any change to the terms voids the confirmations; both parties confirm again.",
-      "draftHint": "Not sent yet: send it for review so the supplier sees it, then both parties confirm the terms."
+      "draftHint": "Not sent to signing yet: once checked, send it to signing; the supplier signs or refuses at their turn."
     },
     "actions": {
       "REQUEST_CHANGES": "Request changes",
@@ -639,16 +639,14 @@
       "edit": "Edit the draft",
       "signPositions": "Signature positions",
       "SEND_TO_SIGN": "Send to signing",
-      "REOPEN": "Reopen to edit",
-      "SUBMIT_REVIEW": "Send to the supplier for review"
+      "REOPEN": "Reopen to edit"
     },
     "confirm": {
       "CONFIRM": "Confirm that you agree with the terms of version {{version}}?",
       "ok": "Yes",
       "cancel": "No",
       "SEND_TO_SIGN": "Send the contract to signing? The terms lock, and the supplier sees the contract and signs or refuses at their turn.",
-      "REOPEN": "Take the contract back to a draft to edit it? The supplier will not see it until it is sent to signing again.",
-      "SUBMIT_REVIEW": "Send the contract to the supplier for review? The terms are locked while it is reviewed."
+      "REOPEN": "Take the contract back to a draft to edit it? The supplier will not see it until it is sent to signing again."
     },
     "reason": {
       "REQUEST_CHANGES": "What needs to change",
@@ -662,13 +660,12 @@
       "CONFIRM": "Terms confirmed.",
       "CANCEL": "Contract cancelled.",
       "SEND_TO_SIGN": "The contract went to signing.",
-      "REOPEN": "The contract is a draft again.",
-      "SUBMIT_REVIEW": "Sent to the supplier for review."
+      "REOPEN": "The contract is a draft again."
     },
     "changeRequest": "The supplier requested changes ({{date}}): {{reason}}",
     "cancelled": "The contract is cancelled.",
     "cancelledBecause": "The contract is cancelled: {{reason}}",
-    "notReady": "Cannot send for review yet. Fix these in the draft:",
+    "notReady": "Cannot go to signing yet. Fix these in the draft:",
     "conflict": "Someone else just changed the contract. The latest version is loaded; check it and try again.",
     "terms": {
       "penaltyValue": "{{grace}} days grace, {{rate}}%/day, capped at {{cap}}%",

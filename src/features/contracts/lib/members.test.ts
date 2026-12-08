@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { listProblems } from "./draftForm";
 import {
+  coverageOf,
+  dutiesFor,
+  setApprover,
+  setExecutor,
   isMemberSigner,
   move,
   sodClash,
@@ -306,5 +310,229 @@ describe("canExecute", () => {
     expect(canExecute("BUYER", delivery)).toBe(false);
     expect(canExecute("BUYER", { eventTypes: ["ACCEPTANCE"] })).toBe(true);
     expect(canExecute("SUPPLIER", { eventTypes: [] })).toBe(true);
+  });
+});
+
+describe("dutiesFor", () => {
+  const milestones = [
+    { sequence: 1, eventTypes: ["CONTRACT_SIGNED" as const] },
+    { sequence: 2, eventTypes: ["DELIVERY" as const, "INVOICE" as const] },
+    { sequence: 3, eventTypes: [] },
+    { sequence: 4, eventTypes: ["ACCEPTANCE" as const], approval: "NONE" },
+  ];
+  const sideOf = (type: string) =>
+    (
+      ({
+        CONTRACT_SIGNED: "BUYER",
+        DELIVERY: "SUPPLIER",
+        INVOICE: "SUPPLIER",
+        ACCEPTANCE: "BUYER",
+      }) as const
+    )[type] as "BUYER" | "SUPPLIER";
+
+  it("the supplier carries out and documents the milestones with the supplier's documents", () => {
+    expect(
+      dutiesFor(
+        "SUPPLIER",
+        "SUPPLIER",
+        milestones,
+        "FINANCE_PLUS_OWNER",
+        sideOf,
+      ),
+    ).toEqual({
+      executes: [2],
+      approves: [],
+      eventTypes: ["DELIVERY", "INVOICE"],
+    });
+  });
+
+  it("the owner carries out the buyer's milestones and approves the rest, never their own", () => {
+    expect(
+      dutiesFor(
+        "CONTRACT_OWNER",
+        "BUYER",
+        milestones,
+        "SINGLE_BUYER_APPROVAL",
+        sideOf,
+      ),
+    ).toEqual({
+      executes: [1, 3, 4],
+      approves: [2],
+      eventTypes: ["CONTRACT_SIGNED", "ACCEPTANCE"],
+    });
+  });
+
+  it("an approver the policy names approves every milestone that needs approval", () => {
+    expect(
+      dutiesFor(
+        "FINANCE_APPROVER",
+        "BUYER",
+        milestones,
+        "FINANCE_PLUS_OWNER",
+        sideOf,
+      ),
+    ).toEqual({ executes: [], approves: [1, 2, 3], eventTypes: [] });
+    // A policy without that role, or approving by itself, gives them nothing to approve.
+    expect(
+      dutiesFor(
+        "FINANCE_APPROVER",
+        "BUYER",
+        milestones,
+        "DUAL_APPROVAL",
+        sideOf,
+      )?.approves,
+    ).toEqual([]);
+    expect(
+      dutiesFor(
+        "CONTRACT_OWNER",
+        "BUYER",
+        milestones,
+        "AUTO_IF_ALL_CONDITIONS",
+        sideOf,
+      )?.approves,
+    ).toEqual([]);
+  });
+
+  it("leaves the legal reviewer nothing, and an unknown or missing role alone", () => {
+    expect(
+      dutiesFor(
+        "LEGAL_REVIEWER",
+        "BUYER",
+        milestones,
+        "FINANCE_PLUS_OWNER",
+        sideOf,
+      ),
+    ).toEqual({ executes: [], approves: [], eventTypes: [] });
+    expect(
+      dutiesFor(undefined, "BUYER", milestones, "FINANCE_PLUS_OWNER"),
+    ).toBeUndefined();
+    expect(
+      dutiesFor("CFO", "BUYER", milestones, "FINANCE_PLUS_OWNER"),
+    ).toBeUndefined();
+  });
+});
+
+describe("step 3 by milestone", () => {
+  const sideOf = (type: string) =>
+    (type === "DELIVERY" || type === "INVOICE" ? "SUPPLIER" : "BUYER") as
+      "BUYER" | "SUPPLIER";
+  const delivery = { sequence: 2, eventTypes: ["DELIVERY", "INVOICE"] };
+  const acceptance = { sequence: 3, eventTypes: ["ACCEPTANCE"] };
+  const rows = [
+    {
+      userId: "u-owner",
+      party: "BUYER" as const,
+      role: "CONTRACT_OWNER",
+      executes: [3],
+      approves: [],
+      eventTypes: ["ACCEPTANCE"],
+    },
+    {
+      userId: "u-fin",
+      party: "BUYER" as const,
+      role: "FINANCE_APPROVER",
+      executes: [],
+      approves: [2],
+      eventTypes: [],
+    },
+    {
+      userId: "u-sup",
+      party: "SUPPLIER" as const,
+      role: "SUPPLIER",
+      executes: [],
+      approves: [],
+      eventTypes: [],
+    },
+  ];
+
+  it("says who is on a milestone, and that it is staffed once someone carries it out", () => {
+    expect(coverageOf(delivery, rows, "FINANCE_PLUS_OWNER")).toEqual({
+      executors: [],
+      approvers: [1],
+      needsApproval: true,
+      approvingRoles: [
+        { role: "CONTRACT_OWNER", holders: [0] },
+        { role: "FINANCE_APPROVER", holders: [1] },
+      ],
+      complete: false,
+    });
+    // Approving by itself, the milestone only needs someone to carry it out.
+    expect(
+      coverageOf(acceptance, rows, "AUTO_IF_ALL_CONDITIONS"),
+    ).toMatchObject({
+      executors: [0],
+      needsApproval: false,
+      complete: true,
+    });
+    expect(
+      coverageOf({ ...acceptance, approval: "NONE" }, rows, "DUAL_APPROVAL")
+        .complete,
+    ).toBe(true);
+  });
+
+  it("names the role approvers, and a custom milestone is approved by the owner even under AUTO", () => {
+    const owner = { ...rows[0], role: "CONTRACT_OWNER" };
+    const custom = { sequence: 3, type: "OTHER", eventTypes: [] };
+    expect(
+      coverageOf(custom, [owner, ...rows.slice(1)], "AUTO_IF_ALL_CONDITIONS"),
+    ).toMatchObject({
+      needsApproval: true,
+      approvingRoles: [{ role: "CONTRACT_OWNER", holders: [0] }],
+    });
+    // Switched off, a custom milestone still waits on approval, as the service asks.
+    expect(
+      coverageOf(
+        { ...custom, approval: "NONE" },
+        rows,
+        "DUAL_APPROVAL",
+      ).approvingRoles.map((r) => r.role),
+    ).toEqual(["CONTRACT_OWNER", "SECONDARY_APPROVER"]);
+  });
+
+  it("adds and removes a milestone's executor with the documents of their side", () => {
+    const added = setExecutor(
+      rows,
+      2,
+      delivery,
+      true,
+      [delivery, acceptance],
+      sideOf,
+    );
+    expect(added[2]).toMatchObject({
+      executes: [2],
+      eventTypes: ["DELIVERY", "INVOICE"],
+    });
+    const removed = setExecutor(
+      added,
+      2,
+      delivery,
+      false,
+      [delivery, acceptance],
+      sideOf,
+    );
+    expect(removed[2]).toMatchObject({ executes: [], eventTypes: [] });
+    // Documents another milestone of theirs still needs stay.
+    const owner = setExecutor(
+      rows,
+      0,
+      { sequence: 4, eventTypes: ["ACCEPTANCE"] },
+      true,
+      [acceptance],
+      sideOf,
+    );
+    const back = setExecutor(
+      owner,
+      0,
+      { sequence: 4, eventTypes: ["ACCEPTANCE"] },
+      false,
+      [acceptance],
+      sideOf,
+    );
+    expect(back[0].eventTypes).toEqual(["ACCEPTANCE"]);
+  });
+
+  it("adds and removes an approver", () => {
+    expect(setApprover(rows, 0, 2, true)[0].approves).toEqual([2]);
+    expect(setApprover(rows, 1, 2, false)[1].approves).toEqual([]);
   });
 });
