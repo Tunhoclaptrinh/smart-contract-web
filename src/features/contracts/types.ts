@@ -342,8 +342,12 @@ export interface ReadTerms {
     | "SUPPLIER_QUOTE_NOT_FOUND"
     | "PENALTY_QUOTE_NOT_FOUND"
     | "PAYMENT_QUOTE_NOT_FOUND"
-  )[];
+  )[]; /** The groups read that the model had to guess: shown unticked, to be checked first. */
+  unsure?: ReadTermGroup[];
 }
+
+export type ReadTermGroup =
+  "contractType" | "value" | "period" | "supplier" | "penalty" | "payment";
 
 export interface MilestoneSuggestions {
   terms: ReadTerms;

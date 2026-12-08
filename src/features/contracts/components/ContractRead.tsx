@@ -30,7 +30,7 @@ import {
   type StandardField,
 } from "../lib/standards";
 import styles from "./ReadReview.module.css";
-import type { MilestoneSuggestions, ReadTerms } from "../types";
+import type { MilestoneSuggestions, ReadTermGroup, ReadTerms } from "../types";
 
 const DAY = "YYYY-MM-DD";
 
@@ -54,6 +54,22 @@ interface Row {
   /** Why a row read cannot be taken as it is (a supplier the platform does not know). */
   note?: string;
 }
+
+/** The group of terms the reader rates for each row (the title is not rated). */
+const GROUP_OF: Partial<Record<Key, ReadTermGroup>> = {
+  contractType: "contractType",
+  valueVnd: "value",
+  period: "period",
+  supplier: "supplier",
+  penalty: "penalty",
+  payment: "payment",
+};
+
+/** The rows the reader had to guess: left unticked until the drafter has checked them. */
+const unsureKeys = (terms: ReadTerms): Key[] =>
+  (Object.keys(GROUP_OF) as Key[]).filter((key) =>
+    terms.unsure?.includes(GROUP_OF[key]!),
+  );
 
 const PROBLEM_PREFIX: Partial<Record<Key, string>> = {
   contractType: "TYPE",
@@ -106,7 +122,7 @@ export function ContractRead({
     }),
     onSuccess: (data) => {
       setSelected(data.result.terms.contractType ? "contractType" : "valueVnd");
-      setLeft([]);
+      setLeft(unsureKeys(data.result.terms));
       setRead(data);
     },
   });
@@ -165,6 +181,7 @@ export function ContractRead({
     ? rowsOf(terms, current, { t, typeName, suppliers, playbook })
     : [];
   const shown = rows.find((row) => row.key === selected);
+  const unsure = terms ? unsureKeys(terms) : [];
   const count = read?.result.milestones.length ?? 0;
   const taken = rows.filter((row) => row.fills && !left.includes(row.key));
   const close = () => setRead(null);
@@ -332,6 +349,14 @@ export function ContractRead({
                         <WarningOutlined /> {t("draft.read.notFound")}
                       </span>
                     )}
+                    {row.read && unsure.includes(row.key) ? (
+                      <span
+                        className={styles.warn}
+                        data-testid={`contract-read-unsure-${row.key}`}
+                      >
+                        <WarningOutlined /> {t("draft.read.unsure")}
+                      </span>
+                    ) : null}
                     {row.note ? (
                       <span className={styles.warn}>
                         <WarningOutlined /> {row.note}

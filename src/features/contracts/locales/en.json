@@ -220,6 +220,7 @@
       "apply": "Fill the form",
       "replaces": "The form has: {{typed}}",
       "notFound": "Not found, type it",
+      "unsure": "The reader is unsure: check the sentence before taking it",
       "typeMissing": {
         "title": "No contract type fits",
         "drafter": "Pick the closest type in the form, or ask your company administrator to add this type.",

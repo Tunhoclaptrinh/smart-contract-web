@@ -311,3 +311,49 @@ describe("ContractRead when no contract type fits", () => {
     expect(within(table).getByText(/thêm loại mới/)).toBeInTheDocument();
   });
 });
+
+describe("ContractRead with terms the reader had to guess", () => {
+  it("flags them and leaves them unticked until the drafter takes them", async () => {
+    server.use(
+      http.post("*/contracts/milestone-suggestions", () =>
+        ok({
+          ...RESULT,
+          terms: {
+            ...RESULT.terms,
+            paymentTermDays: null,
+            latePaymentRatePct: null,
+            unsure: ["value", "payment"],
+          },
+        }),
+      ),
+    );
+    const onApply = vi.fn();
+    const user = userEvent.setup();
+    renderWithApp(
+      <AntApp>
+        <ContractRead
+          current={{}}
+          typeName={(code) => code}
+          suppliers={SUPPLIERS}
+          onApply={onApply}
+        />
+      </AntApp>,
+    );
+    await user.upload(screen.getByTestId("contract-read-file"), pdf());
+    await screen.findByTestId("contract-read-table");
+
+    expect(
+      screen.getByTestId("contract-read-unsure-valueVnd"),
+    ).toHaveTextContent("Máy chưa chắc");
+    // The payment terms were not read: nothing to flag there.
+    expect(screen.queryByTestId("contract-read-unsure-payment")).toBeNull();
+    expect(screen.queryByTestId("contract-read-unsure-supplier")).toBeNull();
+    expect(screen.getByTestId("contract-read-take-valueVnd")).not.toBeChecked();
+    expect(screen.getByTestId("contract-read-take-supplier")).toBeChecked();
+
+    // Taken anyway once checked.
+    await user.click(screen.getByTestId("contract-read-take-valueVnd"));
+    await user.click(screen.getByTestId("contract-read-apply"));
+    expect(onApply.mock.calls[0][0]).toMatchObject({ valueVnd: "800000000" });
+  });
+});

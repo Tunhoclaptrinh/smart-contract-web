@@ -220,6 +220,7 @@
       "apply": "Điền vào biểu mẫu",
       "replaces": "Biểu mẫu đang ghi: {{typed}}",
       "notFound": "Không đọc được, nhập tay",
+      "unsure": "Máy chưa chắc: xem kỹ câu gốc rồi mới tick lấy",
       "typeMissing": {
         "title": "Chưa có loại hợp đồng phù hợp",
         "drafter": "Chọn loại gần nhất trong biểu mẫu, hoặc nhờ quản trị công ty thêm loại này.",
