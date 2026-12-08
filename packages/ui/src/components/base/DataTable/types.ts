@@ -1,9 +1,22 @@
+import type { MenuProps } from "antd";
 import React from "react";
-import type { ColumnType } from "antd/es/table";
+import type {
+  ColumnType,
+  TableProps,
+  TablePaginationConfig,
+} from "antd/es/table";
 import type { StatisticsItem } from "../types";
+export type FilterValue =
+  string | number | boolean | (string | number | boolean)[] | null | undefined;
+export interface ExportOptions {
+  scope: "page" | "all" | "custom";
+  format: "csv" | "json";
+  columns?: string[];
+  limit?: number;
+}
 export interface FilterOption {
   label: string;
-  value: any;
+  value: string | number | boolean;
 }
 export interface FilterConfig {
   key: string;
@@ -40,7 +53,9 @@ export interface FilterConfig {
   hidden?: boolean;
   disabled?: boolean;
 }
-export interface DataTableColumn<T = any> extends ColumnType<T> {
+export interface DataTableColumn<
+  T = Record<string, unknown>,
+> extends ColumnType<T> {
   sortable?: boolean;
   resizable?: boolean;
   searchable?: boolean;
@@ -50,7 +65,17 @@ export interface DataTableColumn<T = any> extends ColumnType<T> {
   hidden?: boolean;
   exportHidden?: boolean;
 }
-export interface DataTableProps<T = any> {
+export interface DataTableProps<T = Record<string, unknown>> extends Omit<
+  TableProps<T>,
+  | "title"
+  | "onChange"
+  | "onSelect"
+  | "onScroll"
+  | "pagination"
+  | "columns"
+  | "rowKey"
+  | "loading"
+> {
   /**
    * Lets the viewer hide and show columns from the toolbar; the choice is kept in this browser
    * under `storageKey`. The first column, `required` columns and actions always stay.
@@ -72,17 +97,14 @@ export interface DataTableProps<T = any> {
       };
   onView?: (record: T) => void;
   onEdit?: (record: T) => void;
-  onDelete?: (id: any) => void;
+  onDelete?: (id: string | number) => void;
   onRefresh?: () => void;
-  pagination?:
-    | {
-        current?: number;
-        pageSize?: number;
-        total?: number;
-        [key: string]: any;
-      }
-    | false;
-  onPaginationChange?: (pagination: any, filters: any, sorter: any) => void;
+  pagination?: TablePaginationConfig | false;
+  onPaginationChange?: (
+    pagination: TablePaginationConfig,
+    filters: Record<string, (string | number | boolean)[] | null>,
+    sorter: Parameters<NonNullable<TableProps<T>["onChange"]>>[2],
+  ) => void;
   searchable?: boolean;
   searchPlaceholder?: string;
   searchValue?: string;
@@ -93,18 +115,18 @@ export interface DataTableProps<T = any> {
   statisticsData?: StatisticsItem[];
   statisticsTitle?: React.ReactNode;
   filters?: FilterConfig[];
-  filterValues?: any;
-  onFilterChange?: (key: string, value: any) => void;
+  filterValues?: Record<string, unknown>;
+  onFilterChange?: (key: string, value: FilterValue) => void;
   onClearFilters?: () => void;
   onFilterReset?: () => void;
   fieldLabelMap?: Record<string, string>;
   customValueMap?: Record<string, string>;
   sortable?: boolean;
-  defaultSort?: any;
+  defaultSort?: { field?: string; order?: "ascend" | "descend" | null };
   showActions?: boolean;
   actionsWidth?: number;
   customActions?: (record: T) => React.ReactNode;
-  actionColumnProps?: any;
+  actionColumnProps?: ColumnType<T>;
   actionPosition?: "left" | "right";
   batchOperations?:
     | boolean
@@ -112,10 +134,10 @@ export interface DataTableProps<T = any> {
         accessible: boolean;
         behavior?: "hide" | "disable";
       };
-  onBatchDelete?: (keys: any[]) => void;
-  selectedRowKeys?: any[];
-  onSelectChange?: (keys: any[], rows?: any[]) => void;
-  batchActions?: any[];
+  onBatchDelete?: (keys: React.Key[]) => void;
+  selectedRowKeys?: React.Key[];
+  onSelectChange?: (keys: React.Key[], rows?: T[]) => void;
+  batchActions?: NonNullable<MenuProps["items"]>;
   importable?:
     | boolean
     | {
@@ -132,18 +154,21 @@ export interface DataTableProps<T = any> {
   exportLoading?: boolean;
   exportFilename?: string;
   onImport?: (file: File) => void;
-  onValidateImport?: (file: File) => Promise<any>;
-  onDownloadTemplate?: (options?: any) => void;
-  onExport?: (options?: any) => void;
+  onValidateImport?: (file: File) => Promise<unknown>;
+  onDownloadTemplate?: (
+    selectedCols?: string[],
+    withMockData?: boolean,
+  ) => void;
+  onExport?: (options: ExportOptions) => void;
   title?: React.ReactNode;
   subtitle?: string;
   extra?: React.ReactNode;
   rowKey?: string | ((record: T) => string);
   size?: "small" | "middle" | "large";
   bordered?: boolean;
-  scroll?: any;
+  scroll?: TableProps<T>["scroll"];
   emptyText?: string;
-  rowSelection?: any;
+  rowSelection?: TableProps<T>["rowSelection"];
   showAlert?: boolean;
   alertMessage?: string;
   alertType?: "success" | "info" | "warning" | "error";
@@ -158,5 +183,4 @@ export interface DataTableProps<T = any> {
   activeTab?: string;
   onTabChange?: (key: string) => void;
   searchFields?: (keyof T | string)[];
-  [key: string]: any;
 }

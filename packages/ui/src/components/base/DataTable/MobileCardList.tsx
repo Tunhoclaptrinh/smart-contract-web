@@ -4,15 +4,21 @@ import { uiText } from "../../../i18n";
 import { columnId } from "./columnPrefs";
 import type { DataTableColumn } from "./types";
 
-function valueAt(record: Record<string, any>, dataIndex: unknown): unknown {
+function valueAt(record: object, dataIndex: unknown): unknown {
   if (dataIndex === undefined || dataIndex === null) return undefined;
   const path = Array.isArray(dataIndex) ? dataIndex : [dataIndex];
-  return path.reduce<any>((node, part) => node?.[part as string], record);
+  return path.reduce<unknown>(
+    (node, part) =>
+      node !== null && typeof node === "object"
+        ? (node as Record<string, unknown>)[String(part)]
+        : undefined,
+    record,
+  );
 }
 
-function cell(
-  column: DataTableColumn<any>,
-  record: Record<string, any>,
+function cell<T extends object>(
+  column: DataTableColumn<T>,
+  record: T,
   index: number,
 ): ReactNode {
   const value = valueAt(record, column.dataIndex);
@@ -25,7 +31,7 @@ function cell(
  * others are label and value pairs, the actions column sits at the bottom right. Paging keeps the
  * table's own pagination (server or local).
  */
-export function MobileCardList<T extends Record<string, any>>({
+export function MobileCardList<T extends object>({
   columns,
   data,
   rowKey,
@@ -55,7 +61,9 @@ export function MobileCardList<T extends Record<string, any>>({
   const keyOf = (record: T, index: number) =>
     typeof rowKey === "function"
       ? rowKey(record)
-      : (record[rowKey] ?? record.id ?? index);
+      : ((record as Record<string, unknown>)[rowKey] ??
+        (record as Record<string, unknown>).id ??
+        index);
   const rows =
     pagination && !pagination.serverTotal
       ? data.slice(
@@ -72,7 +80,7 @@ export function MobileCardList<T extends Record<string, any>>({
         ) : (
           rows.map((record, index) => (
             <article
-              key={keyOf(record, index)}
+              key={String(keyOf(record, index))}
               className="cc-mcard"
               data-testid="mobile-card"
             >

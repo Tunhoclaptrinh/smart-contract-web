@@ -29,7 +29,7 @@ export interface BaseCardProps {
   bodyStyle?: React.CSSProperties;
   onClick?: () => void;
 }
-export interface CardGridProps<T = any> {
+export interface CardGridProps<T = Record<string, unknown>> {
   data?: T[];
   loading?: boolean;
   renderCard: (item: T, index: number) => React.ReactNode;
@@ -148,7 +148,7 @@ export interface FormFooterProps {
   extra?: React.ReactNode;
   style?: React.CSSProperties;
 }
-export interface FormModalProps<T = any> {
+export interface FormModalProps<T = Record<string, unknown>> {
   form?: FormInstance<T>;
   open: boolean;
   title?: React.ReactNode;
@@ -168,7 +168,7 @@ export interface FormModalProps<T = any> {
   onReset?: () => void;
   children: React.ReactNode | ((form: FormInstance<T>) => React.ReactNode);
 }
-export interface FormDrawerProps<T = any> {
+export interface FormDrawerProps<T = Record<string, unknown>> {
   open: boolean;
   title: React.ReactNode;
   icon?: React.ReactNode;
@@ -200,10 +200,9 @@ export interface ActionDrawerProps {
   footer?: React.ReactNode;
   children: React.ReactNode;
 }
-export interface DebounceSelectProps<ValueType = any> extends Omit<
-  SelectProps<ValueType | ValueType[]>,
-  "options" | "children"
-> {
+export interface DebounceSelectProps<
+  ValueType = { key?: string; label: React.ReactNode; value: string | number },
+> extends Omit<SelectProps<ValueType | ValueType[]>, "options" | "children"> {
   fetchOptions: (search: string) => Promise<ValueType[]>;
   debounceTimeout?: number;
 }

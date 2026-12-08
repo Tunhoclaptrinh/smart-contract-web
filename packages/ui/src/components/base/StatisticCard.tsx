@@ -199,12 +199,16 @@ export const StatisticsCard: React.FC<StatisticsCardProps> = ({
   const renderStatisticItem = (item: StatisticsItem) => {
     const iconElement =
       item.icon && isValidElement(item.icon)
-        ? React.cloneElement(item.icon as ReactElement<any>, {
-            style: {
-              color: item.valueColor || "var(--color-primary, #315bea)",
-              ...((item.icon as ReactElement<any>).props.style || {}),
+        ? React.cloneElement(
+            item.icon as ReactElement<{ style?: React.CSSProperties }>,
+            {
+              style: {
+                color: item.valueColor || "var(--color-primary, #315bea)",
+                ...((item.icon as ReactElement<{ style?: React.CSSProperties }>)
+                  .props.style || {}),
+              },
             },
-          })
+          )
         : item.icon;
     const accent = item.valueColor || "var(--color-primary, #315bea)";
     // A clickable tile is a toggle button: keyboard reachable, and its pressed state is visible.
