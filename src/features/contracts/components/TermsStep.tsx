@@ -71,6 +71,9 @@ interface Props {
   tiers?: ApprovalTier[] | null;
 }
 
+/** The supplier company of the demo data, proposed by the sample button. */
+const DEMO_SUPPLIER = "S015";
+
 /**
  * Step 1, laid out as CodeCash's `ContractUploadForm`: the details, the payment terms and the
  * contract document as one form, with the sample fill on top and continue or cancel below. The
@@ -168,7 +171,14 @@ export function TermsStep({
           </Typography.Text>
           <DemoFillButton
             disabled={busy}
-            onClick={() => fillAll(suppliers[0]?.id)}
+            // The demo supplier (Phú Minh, S015) when it is there, so the sample team of step 3
+            // has its representative; else the first company.
+            onClick={() =>
+              fillAll(
+                (suppliers.find((s) => s.id === DEMO_SUPPLIER) ?? suppliers[0])
+                  ?.id,
+              )
+            }
           >
             {tc("demoFill.all")}
           </DemoFillButton>
