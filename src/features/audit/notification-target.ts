@@ -1,4 +1,5 @@
 import type { NotificationRecord } from "@/shared/api/notifications.api";
+import i18n from "@/i18n";
 import { platform } from "@/shared/api/platform";
 import { routeAllowed } from "@/shared/layout/navConfig";
 
@@ -9,6 +10,16 @@ export function notificationContractCode(item: NotificationRecord) {
   // Business contract numbers are useful to readers. Event, session and resource IDs are internal.
   return /^([A-Z0-9]+-\d{4}-\d+)(?::\d+)?$/.exec(item.subject.id)?.[1];
 }
+
+export const notificationPresentation = {
+  describe: (item: NotificationRecord) => ({
+    title: i18n.t(`audit:${notificationTitleKey(item.type)}`, {
+      defaultValue: i18n.t("audit:tv6.notificationUpdate"),
+    }),
+    subject: notificationContractCode(item),
+  }),
+  target: notificationTarget,
+};
 
 export async function notificationTarget(
   item: NotificationRecord,

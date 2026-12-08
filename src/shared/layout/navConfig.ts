@@ -299,6 +299,7 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/signing/new", "signing:sign"],
   ["/signing", "signing:verify"],
   ["/device", "signing:sign"],
+  ["/device/confirm/:sessionId/:stepNo/:transactionId", "signing:sign"],
   ["/contracts/new", "contracts:draft-write"],
   ["/contracts/:contractId/sign-positions", "contracts:signature-slots"],
   ["/contracts/:contractId/signing/:stepNo", "signing:sign"],
