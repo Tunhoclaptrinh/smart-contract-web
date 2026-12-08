@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { quoteRuns } from "./pdf-text";
+import { quoteRuns, textRuns } from "./pdf-text";
 
 const RUNS = [
   { str: "Điều 4. Phương thức thanh toán", hasEOL: true },
@@ -37,5 +37,24 @@ describe("quoteRuns", () => {
   it("finds nothing for a sentence the page does not hold", () => {
     expect(quoteRuns(RUNS, "Lần thứ tư")).toEqual([]);
     expect(quoteRuns(RUNS, "   ")).toEqual([]);
+  });
+});
+
+describe("textRuns", () => {
+  it("keeps the runs of text and drops pdf.js' marked-content items", () => {
+    const items = [
+      { str: "Điều 1.", hasEOL: true, transform: [1, 0, 0, 1, 0, 0] },
+      { type: "beginMarkedContent", id: "mc0" },
+      { str: "Nội dung công việc" },
+      { type: "endMarkedContent" },
+    ];
+    expect(textRuns(items).map((run) => run.str)).toEqual([
+      "Điều 1.",
+      "Nội dung công việc",
+    ]);
+  });
+
+  it("returns nothing for a page without text (a scan)", () => {
+    expect(textRuns([{ type: "beginMarkedContent" }])).toEqual([]);
   });
 });
