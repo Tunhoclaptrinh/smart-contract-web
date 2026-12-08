@@ -129,7 +129,7 @@ export function DetailedPendingCard({
   const rule = item.rule
     ? rules?.find((r) => r.id === item.rule?.id)
     : undefined;
-  const rows: Array<{ key: string; label: string; value: ReactNode }> = [
+  const rows: PendingDetailRow[] = [
     {
       key: "party",
       label: t("pending.field.party"),
@@ -205,22 +205,49 @@ export function DetailedPendingCard({
       }),
     });
   return (
+    <PendingDetailCard
+      state={item.state}
+      title={pendingTitle(td, item)}
+      hint={t(`pending.hint.${item.state}`)}
+      rows={rows}
+    />
+  );
+}
+
+export interface PendingDetailRow {
+  key: string;
+  label: string;
+  value: ReactNode;
+}
+
+export function PendingDetailCard({
+  state,
+  title,
+  hint,
+  rows,
+}: {
+  state?: PendingItem["state"];
+  title: string;
+  hint: string;
+  rows: PendingDetailRow[];
+}) {
+  return (
     <div className={styles.pendingCard} data-testid="pending-card">
       <div className={styles.pendingCardHead}>
-        <StateIcon item={item} />
-        <b>{pendingTitle(td, item)}</b>
+        {state && <StateIcon item={{ state }} />}
+        <b>{title}</b>
       </div>
-      <p className={styles.pendingCardHint}>
-        {t(`pending.hint.${item.state}`)}
-      </p>
-      <dl className={styles.pendingCardRows}>
-        {rows.map((row) => (
-          <div key={row.key}>
-            <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <p className={styles.pendingCardHint}>{hint}</p>
+      {rows.length > 0 && (
+        <dl className={styles.pendingCardRows}>
+          {rows.map((row) => (
+            <div key={row.key}>
+              <dt>{row.label}</dt>
+              <dd>{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }

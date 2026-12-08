@@ -1,4 +1,6 @@
+import "../i18n";
 import { Popover } from "antd";
+import { useState } from "react";
 import {
   CheckCircleFilled,
   ClockCircleOutlined,
@@ -13,10 +15,12 @@ import {
   milestoneActionPath,
   milestoneApprovalPath,
   milestoneDecisionPath,
+  type Execution,
   type Milestone,
   type PendingItem,
 } from "../api";
-import { PendingCard } from "./PendingItems";
+import { MilestoneStageDetails } from "./MilestoneStageDetails";
+import type { PaymentOrder } from "../paymentOrders";
 import type { Evaluation } from "../types";
 import { tv4WorkflowDemo } from "../lib/dependencyFixtures";
 import { capabilities } from "../legacyApi";
@@ -55,11 +59,15 @@ export function MilestoneJourney({
   current,
   links: overrides,
   evaluation,
+  contract,
+  order,
   demo,
 }: {
   milestone: Milestone;
   current?: JourneyStage;
   evaluation?: Evaluation;
+  contract?: Execution;
+  order?: PaymentOrder;
   demo?: { decision: boolean; payment: boolean; closed: boolean };
   /**
    * Where a stage leads, when its screen is not the default one: a screen that owns a stage (for
@@ -68,6 +76,7 @@ export function MilestoneJourney({
   links?: Partial<Record<JourneyStage, string>>;
 }) {
   const { t } = useTranslation("execution");
+  const [preview, setPreview] = useState<JourneyStage>();
   const demoPayment =
     demo?.payment ?? (tv4WorkflowDemo && !capabilities.paymentInstruction);
   const payment = useDemoPayment(
@@ -129,6 +138,12 @@ export function MilestoneJourney({
               label = t(`status.${milestone.status}`);
             }
           }
+          if (stage === "payment" && milestone.payment) {
+            state = "done";
+            label = t("milestones:journey.paymentDone");
+          } else if (stage === "payment" && state === "blocking") {
+            label = t("milestones:journey.paymentWaiting");
+          }
           if (stage === "payment" && demoPayment && !overrides?.payment) {
             label = t("milestones:workflowDemo.label");
             if (demo?.payment) {
@@ -163,29 +178,42 @@ export function MilestoneJourney({
                 className={styles.stage}
                 data-state={state}
                 aria-current={here ? "page" : undefined}
+                tabIndex={0}
               >
                 {content}
               </span>
             );
           return (
-            <li key={stage}>
-              {items.length ? (
-                <Popover
-                  trigger={["hover", "focus"]}
-                  placement="bottom"
-                  content={
-                    <div className={styles.cards}>
-                      {items.map((item) => (
-                        <PendingCard key={item.key} item={item} />
-                      ))}
-                    </div>
-                  }
-                >
-                  {entry}
-                </Popover>
-              ) : (
-                entry
-              )}
+            <li
+              key={stage}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setPreview(undefined);
+              }}
+            >
+              <Popover
+                trigger={["hover", "focus"]}
+                placement="bottom"
+                open={preview === stage}
+                onOpenChange={(open) =>
+                  setPreview((active) =>
+                    open ? stage : active === stage ? undefined : active,
+                  )
+                }
+                destroyOnHidden
+                content={
+                  <MilestoneStageDetails
+                    stage={stage}
+                    label={label}
+                    items={items}
+                    milestone={milestone}
+                    contract={contract}
+                    evaluation={evaluation}
+                    order={order}
+                  />
+                }
+              >
+                {entry}
+              </Popover>
             </li>
           );
         })}
