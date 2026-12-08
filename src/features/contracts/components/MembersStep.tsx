@@ -1,5 +1,5 @@
 import "../registerLocales";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -95,6 +95,10 @@ interface Props {
   onSubmit: (rows: MemberRow[], signers: Signer[], send: boolean) => void;
   /** Opens the contract without saving: nothing on this step was changed. */
   onReview?: () => void;
+  /** The last look before sending (`SendReview`), shown above the buttons. */
+  review?: ReactNode;
+  /** Whether the drafter confirmed that look; sending waits for it. */
+  sendReady?: boolean;
 }
 
 const PARTIES: Party[] = ["BUYER", "SUPPLIER"];
@@ -146,6 +150,8 @@ export function MembersStep({
   busy,
   onSubmit,
   onReview,
+  review,
+  sendReady = true,
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
@@ -182,6 +188,7 @@ export function MembersStep({
       ? dutiesFor(role, row.party, milestones, approvalPolicy, evidence.sideOf)
       : undefined),
   });
+  const addMember = () => setRows((current) => [...current, emptyMember()]);
   /** Every member with a role gets that role's milestones and documents again. */
   const fillDuties = () =>
     setRows((current) =>
@@ -517,7 +524,25 @@ export function MembersStep({
             ]}
             data-testid="members-view"
           />
-          <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
+          {/* What changes the members sits next to them, in both views. */}
+          <Flex gap={8} wrap align="center">
+            <Button
+              icon={<PlusOutlined />}
+              onClick={addMember}
+              data-testid="member-add"
+            >
+              {t("draft.members.add")}
+            </Button>
+            <Button
+              icon={<CheckSquareOutlined />}
+              disabled={!rows.some((row) => row.role)}
+              onClick={fillDuties}
+              data-testid="member-fill-duties"
+            >
+              {t("draft.members.fillDuties")}
+            </Button>
+            <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
+          </Flex>
         </Flex>
         {roleGap}
         {deviationGap}
@@ -562,6 +587,15 @@ export function MembersStep({
                   </div>
                 );
               })}
+              {/* The next member's place in the grid, so the team never looks half empty. */}
+              <button
+                type="button"
+                className={styles.addTile}
+                onClick={addMember}
+                data-testid="member-add-tile"
+              >
+                <PlusOutlined /> {t("draft.members.add")}
+              </button>
             </div>
             <MilestoneTeam
               milestones={milestones}
@@ -676,23 +710,6 @@ export function MembersStep({
             ]}
           />
         )}
-        <Flex gap={8} wrap style={{ marginTop: 12 }}>
-          <Button
-            icon={<PlusOutlined />}
-            onClick={() => setRows((current) => [...current, emptyMember()])}
-            data-testid="member-add"
-          >
-            {t("draft.members.add")}
-          </Button>
-          <Button
-            icon={<CheckSquareOutlined />}
-            disabled={!rows.some((row) => row.role)}
-            onClick={fillDuties}
-            data-testid="member-fill-duties"
-          >
-            {t("draft.members.fillDuties")}
-          </Button>
-        </Flex>
       </StepSection>
 
       <UploadSigningSection
@@ -709,6 +726,8 @@ export function MembersStep({
         listProblem={listAlert(problems.signers)}
       />
 
+      {review}
+
       <Flex justify="flex-end" gap={8} wrap>
         {onReview ? (
           <Button
@@ -724,6 +743,8 @@ export function MembersStep({
         <Button
           type="primary"
           loading={busy}
+          disabled={!sendReady}
+          title={sendReady ? undefined : t("draft.sendReview.confirmFirst")}
           onClick={() => onSubmit(rows, order, true)}
           data-testid="members-submit"
         >

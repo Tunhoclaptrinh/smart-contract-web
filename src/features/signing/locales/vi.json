@@ -6,9 +6,10 @@
   },
   "wizard": {
     "steps": {
-      "UPLOAD": "Tải lên",
+      "TERMS": "Thông tin & điều khoản",
+      "MILESTONES": "Mốc thanh toán",
+      "MEMBERS": "Thành viên & người ký",
       "SIGN_POSITIONS": "Vị trí ký",
-      "REVIEW": "Rà soát điều khoản",
       "SIGN": "Ký số",
       "EFFECTIVE": "Có hiệu lực"
     },

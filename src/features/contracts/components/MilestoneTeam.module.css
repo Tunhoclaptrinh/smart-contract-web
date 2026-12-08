@@ -34,6 +34,32 @@
   font-weight: 600;
 }
 
+/* The next member's place at the end of the team grid. */
+.addTile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 96px;
+  padding: 12px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.addTile:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.addTile:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .supplier .avatar {
   background: var(--color-warning-soft);
   color: var(--color-warning);
@@ -66,9 +92,8 @@
   background: var(--color-surface);
 }
 
-/* Someone missing: the card says what, and its edge carries the warning. */
+/* Someone missing: only the card's left edge carries the warning, so a list of them stays calm. */
 .gap {
-  border-color: var(--color-warning-icon);
   box-shadow: inset 3px 0 0 var(--color-warning-icon);
 }
 
@@ -113,14 +138,19 @@
   color: var(--color-warning);
 }
 
-/* Carried out → approved: the order the milestone goes through. */
+/* Carried out, then approved: two even columns, the second set off by a line. */
 .flow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 12px;
-  margin-top: 10px;
+  gap: 16px;
+  margin-top: 12px;
   margin-left: 34px;
+}
+
+.flow > .lane + .lane {
+  padding-left: 16px;
+  border-left: 1px solid var(--color-border);
 }
 
 .lane {
@@ -132,7 +162,8 @@
 
 .laneLabel {
   font-size: 12px;
-  color: var(--color-text-faint);
+  font-weight: 500;
+  color: var(--color-text-muted);
 }
 
 .chips {
@@ -140,12 +171,6 @@
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-}
-
-.arrow {
-  align-self: center;
-  color: var(--color-text-faint);
-  padding-top: 18px;
 }
 
 .missing {
@@ -170,8 +195,11 @@
     margin-left: 0;
   }
 
-  .arrow {
-    display: none;
+  .flow > .lane + .lane {
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
   }
 
   .docs {
@@ -180,5 +208,10 @@
 
   .memberFields {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One column: the button above the cards already adds a member. */
+  .addTile {
+    display: none;
   }
 }

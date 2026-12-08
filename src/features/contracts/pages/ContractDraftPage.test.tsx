@@ -146,6 +146,13 @@ function serveContract(data: Contract) {
   server.use(http.get("*/api/v1/contracts/:id", () => ok(data)));
 }
 
+/** Step 3's last look: ticks that the terms were checked (once), then sends to sign. */
+async function sendToSign(user: ReturnType<typeof userEvent.setup>) {
+  const box = await screen.findByRole("checkbox", { name: /đối chiếu/ });
+  if (!(box as HTMLInputElement).checked) await user.click(box);
+  await user.click(screen.getByTestId("members-submit"));
+}
+
 function renderDraft(path = "/contracts/new", permissions = DRAFTER) {
   // The app's antd <App> gives the page its message API.
   return renderWithApp(
@@ -688,6 +695,22 @@ describe("editing a saved draft", () => {
     ).toBeGreaterThan(0);
   });
 
+  it("shows the saved terms before sending, and sends only once the drafter ticks them", async () => {
+    serveTemplates();
+    serveContract(contract());
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
+    const review = await screen.findByTestId("send-review");
+    expect(screen.getByText("Xem lại trước khi gửi ký")).toBeInTheDocument();
+    expect(review).toHaveTextContent("1.000.000.000");
+    expect(screen.getByTestId("members-submit")).toBeDisabled();
+    await userEvent
+      .setup()
+      .click(screen.getByRole("checkbox", { name: /đối chiếu/ }));
+    expect(screen.getByTestId("members-submit")).toBeEnabled();
+    // One bar for the whole way into force: the three drafting steps, then signing's three.
+    expect(screen.getByTestId("journey-steps")).toHaveTextContent("Vị trí ký");
+  });
+
   it("saves the members, then the signers, then goes straight to signing", async () => {
     serveTemplates();
     serveContract(contract());
@@ -713,7 +736,7 @@ describe("editing a saved draft", () => {
       }),
     );
     renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
-    await userEvent.setup().click(await screen.findByTestId("members-submit"));
+    await sendToSign(userEvent.setup());
     await waitFor(() => expect(calls).toHaveLength(3));
     expect(calls).toEqual([
       { method: "PUT", version: 2 },
@@ -737,7 +760,7 @@ describe("editing a saved draft", () => {
       ),
     );
     renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
-    await userEvent.setup().click(await screen.findByTestId("members-submit"));
+    await sendToSign(userEvent.setup());
     expect(await screen.findByTestId("draft-error")).toBeInTheDocument();
     expect(screen.queryByTestId("positions-page")).not.toBeInTheDocument();
   });
@@ -751,7 +774,7 @@ describe("editing a saved draft", () => {
       ),
     );
     renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
-    await userEvent.setup().click(await screen.findByTestId("members-submit"));
+    await sendToSign(userEvent.setup());
     expect(await screen.findByTestId("draft-error")).toBeInTheDocument();
     expect(screen.queryByTestId("review-page")).not.toBeInTheDocument();
   });
@@ -793,9 +816,9 @@ describe("editing a saved draft", () => {
     );
     renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
     const user = userEvent.setup();
-    await user.click(await screen.findByTestId("members-submit"));
+    await sendToSign(user);
     expect(await screen.findByTestId("draft-error")).toBeInTheDocument();
-    await user.click(screen.getByTestId("members-submit"));
+    await sendToSign(user);
     await waitFor(() =>
       expect(screen.queryByTestId("draft-error")).not.toBeInTheDocument(),
     );

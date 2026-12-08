@@ -16,7 +16,6 @@ import { MilestoneEditor } from "../components/MilestoneEditor";
 import { ContractRulesPanel } from "../components/ContractRulesPanel";
 import { RuleSetPanel } from "../components/RuleSetPanel";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
-import { WizardStepper } from "../components/WizardStepper";
 import { getContract } from "../api";
 import { PageState } from "@/shared/ui/PageState";
 import {
@@ -133,8 +132,6 @@ function Review({
 
   return (
     <>
-      {/* CodeCash's bar of the contract's way into force, at the clause review step. */}
-      <WizardStepper current="REVIEW" />
       <div className={styles.layout} data-testid="digitization-milestones">
         <section className={cx(shared.card, styles.panel)}>
           <div className={styles.panelHeader}>

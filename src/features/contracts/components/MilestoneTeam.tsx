@@ -1,11 +1,7 @@
 import "../registerLocales";
 import { useTranslation } from "react-i18next";
 import { Select, Tag, Typography } from "antd";
-import {
-  ArrowRightOutlined,
-  CheckCircleOutlined,
-  WarningOutlined,
-} from "@ant-design/icons";
+import { CheckCircleOutlined, WarningOutlined } from "@ant-design/icons";
 import { formatDecimalString } from "@/shared/lib/format";
 import { formatDay } from "../lib/dates";
 import {
@@ -175,7 +171,6 @@ export function MilestoneTeam({
                   />
                 </div>
               </div>
-              <ArrowRightOutlined className={styles.arrow} />
               <div className={styles.lane}>
                 <span className={styles.laneLabel}>
                   {t("draft.members.approves")}

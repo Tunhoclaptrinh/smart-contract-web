@@ -286,6 +286,30 @@
         "untitled": "our contract",
         "body": "Dear {{name}},\n\nTo review and sign \"{{title}}\", please sign your company up at:\n{{link}}\n\nWhen signing up, choose the company type \"Supplier\" and enter the tax code {{taxCode}} so the contract is linked automatically.\n\nBest regards."
       }
+    },
+    "sendReview": {
+      "title": "Review before sending to sign",
+      "supplier": "Supplier",
+      "type": "Contract type",
+      "value": "Value",
+      "period": "Period",
+      "policy": "Payment approval",
+      "late": "Late penalty",
+      "payment": "Payment",
+      "document": "Contract file",
+      "noDocument": "No file attached",
+      "milestones_one": "{{count}} payment milestone",
+      "milestones_other": "{{count}} payment milestones",
+      "grace_one": "{{count}} day grace",
+      "grace_other": "{{count}} days grace",
+      "rate": "{{rate}} a day",
+      "cap": "at most {{cap}}",
+      "days_one": "within {{count}} day",
+      "days_other": "within {{count}} days",
+      "interest": "late interest {{rate}} a year",
+      "noPaymentTerms": "No payment terms",
+      "confirm": "I have checked these terms and milestones against the contract text.",
+      "confirmFirst": "Tick that you checked the terms before sending to sign"
     }
   },
   "review": {
@@ -873,5 +897,16 @@
     "reasonRequired": "Enter the reason",
     "rejected": "Deviation rejected",
     "rejectedBy": "{{name}} rejected it at {{at}}: “{{note}}”. Change the terms and ask again."
+  },
+  "journey": {
+    "label": "Steps to put the contract into force",
+    "steps": {
+      "terms": "Details & terms",
+      "milestones": "Payment milestones",
+      "members": "Members & signers",
+      "signPositions": "Signature positions",
+      "sign": "Digital signing",
+      "effective": "In force"
+    }
   }
 }

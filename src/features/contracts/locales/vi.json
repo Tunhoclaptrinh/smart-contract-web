@@ -286,6 +286,30 @@
         "untitled": "hợp đồng giữa hai bên",
         "body": "Kính gửi {{name}},\n\nĐể xem và ký \"{{title}}\", quý công ty vui lòng đăng ký tài khoản tại:\n{{link}}\n\nKhi đăng ký, chọn loại công ty \"Nhà cung cấp\" và ghi mã số thuế {{taxCode}} để hệ thống tự liên kết hợp đồng.\n\nTrân trọng."
       }
+    },
+    "sendReview": {
+      "title": "Xem lại trước khi gửi ký",
+      "supplier": "Nhà cung cấp",
+      "type": "Loại hợp đồng",
+      "value": "Giá trị",
+      "period": "Thời hạn",
+      "policy": "Duyệt chi",
+      "late": "Phạt chậm",
+      "payment": "Thanh toán",
+      "document": "Văn bản hợp đồng",
+      "noDocument": "Chưa đính kèm tệp",
+      "milestones_one": "{{count}} mốc thanh toán",
+      "milestones_other": "{{count}} mốc thanh toán",
+      "grace_one": "ân hạn {{count}} ngày",
+      "grace_other": "ân hạn {{count}} ngày",
+      "rate": "{{rate}}/ngày",
+      "cap": "tối đa {{cap}}",
+      "days_one": "trong {{count}} ngày",
+      "days_other": "trong {{count}} ngày",
+      "interest": "lãi chậm trả {{rate}}/năm",
+      "noPaymentTerms": "Không đặt điều khoản thanh toán",
+      "confirm": "Tôi đã đối chiếu các điều khoản và mốc trên với văn bản hợp đồng.",
+      "confirmFirst": "Tick xác nhận đã đối chiếu điều khoản trước khi gửi ký"
     }
   },
   "review": {
@@ -873,5 +897,16 @@
     "reasonRequired": "Nhập lý do từ chối",
     "rejected": "Đã từ chối ngoại lệ",
     "rejectedBy": "{{name}} đã từ chối lúc {{at}}: “{{note}}”. Sửa điều khoản rồi xin duyệt lại."
+  },
+  "journey": {
+    "label": "Các bước đưa hợp đồng vào hiệu lực",
+    "steps": {
+      "terms": "Thông tin & điều khoản",
+      "milestones": "Mốc thanh toán",
+      "members": "Thành viên & người ký",
+      "signPositions": "Vị trí ký",
+      "sign": "Ký số",
+      "effective": "Có hiệu lực"
+    }
   }
 }

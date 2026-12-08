@@ -259,10 +259,13 @@ describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
     ).toBeNull();
   });
 
-  it("keeps CodeCash's guide button and the contract's steps at the clause review", async () => {
+  it("keeps CodeCash's guide button; the terms review is no longer a step of the bar", async () => {
     serve(contract());
     renderPage();
-    expect(await screen.findByTestId("wizard-steps")).toBeInTheDocument();
+    expect(
+      await screen.findByTestId("digitization-milestones"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("wizard-steps")).toBeNull();
     expect(
       screen.getByRole("button", { name: /Hướng dẫn/ }),
     ).toBeInTheDocument();

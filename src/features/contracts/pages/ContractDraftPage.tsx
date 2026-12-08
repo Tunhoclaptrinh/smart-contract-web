@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Alert, App, Button, Flex, Space, Steps } from "antd";
+import { Alert, App, Button, Flex, Space } from "antd";
 import { PageContainer } from "@scw/ui";
 import { ApiError } from "@scw/api-client";
 import { withPermission } from "@/shared/auth/Can";
@@ -24,7 +24,9 @@ import {
   listPeople,
   transitionContract,
 } from "../api";
+import { ContractJourney } from "../components/ContractJourney";
 import { MembersStep } from "../components/MembersStep";
+import { SendReview } from "../components/SendReview";
 import { SupplierInvite } from "../components/SupplierInvite";
 import { ContractPreview } from "../components/ContractPreview";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
@@ -106,6 +108,8 @@ function ContractDraftPage() {
   const [formRound, setFormRound] = useState(0);
   // Milestones read from the contract file on step 1, confirmed on step 2 without reading it again.
   const [preread, setPreread] = useState<ContractReading | null>(null);
+  // The drafter checked the saved terms against the contract text (step 3, before sending).
+  const [reviewed, setReviewed] = useState(false);
   const discard = () => {
     unsaved.clear();
     setRestored(false);
@@ -314,13 +318,10 @@ function ContractDraftPage() {
     >
       <PageContainer>
         <Space orientation="vertical" size={20} style={{ width: "100%" }}>
-          <Steps
+          {/* One bar for the whole way into force: drafting here, then signing's pages. */}
+          <ContractJourney
             current={step}
             onChange={draftId ? goTo : undefined}
-            items={STEPS.map((key) => ({
-              title: t(`draft.steps.${key}`),
-              disabled: !draftId && key !== "terms",
-            }))}
           />
           {failure ? (
             <PageState
@@ -465,6 +466,14 @@ function ContractDraftPage() {
                 saveMembers.mutate({ rows, signers, send })
               }
               onReview={() => openReview(contract.data!.id)}
+              review={
+                <SendReview
+                  contract={contract.data}
+                  confirmed={reviewed}
+                  onConfirm={setReviewed}
+                />
+              }
+              sendReady={reviewed}
             />
           ) : null}
         </Space>

@@ -6,9 +6,10 @@
   },
   "wizard": {
     "steps": {
-      "UPLOAD": "Upload",
+      "TERMS": "Details & terms",
+      "MILESTONES": "Payment milestones",
+      "MEMBERS": "Members & signers",
       "SIGN_POSITIONS": "Signature positions",
-      "REVIEW": "Clause review",
       "SIGN": "Sign",
       "EFFECTIVE": "In force"
     },

@@ -1,0 +1,28 @@
+/* Step 3's last look before sending to sign: the saved terms, then the drafter's tick. */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.milestones {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.milestoneName {
+  font-weight: 600;
+  margin-inline-end: 8px;
+}
+
+.milestoneMeta {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.confirm {
+  font-weight: 500;
+}
