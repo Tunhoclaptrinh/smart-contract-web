@@ -17,7 +17,7 @@ const HIGHLIGHTS = [
   { key: "audit", icon: <AuditOutlined /> },
 ] as const;
 
-/** The brand side of every signed-out page (CodeCash's sign-in panel); hidden on narrow screens. */
+/** Shared brand panel for signed-out pages; hidden on narrow screens. UI lineage: docs/NGUON_GOC.md. */
 export function AuthBrandPanel() {
   const { t } = useTranslation("common");
   return (

@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 export interface UseFiltersResult<T> {
   filters: T;
-  updateFilter: (key: keyof T, value: any) => void;
+  updateFilter: <K extends keyof T>(key: K, value: T[K]) => void;
   updateFilters: (newFilters: Partial<T>) => void;
   setAllFilters: (newFilters: T) => void;
   clearFilters: () => void;
@@ -10,11 +10,11 @@ export interface UseFiltersResult<T> {
   getActiveFilters: () => Partial<T>;
   activeFilterCount: () => number;
 }
-export const useFilters = <T extends Record<string, any>>(
+export const useFilters = <T extends object>(
   initialFilters: T = {} as T,
 ): UseFiltersResult<T> => {
   const [filters, setFilters] = useState<T>(initialFilters);
-  const updateFilter = useCallback((key: keyof T, value: any) => {
+  const updateFilter = useCallback(<K extends keyof T>(key: K, value: T[K]) => {
     setFilters((prev) => ({
       ...prev,
       [key]: value,
@@ -43,7 +43,8 @@ export const useFilters = <T extends Record<string, any>>(
     return JSON.stringify(filters) !== JSON.stringify(initialFilters);
   }, [filters, initialFilters]);
   const getActiveFilters = useCallback((): Partial<T> => {
-    return Object.entries(filters).reduce((acc, [key, value]) => {
+    return (Object.keys(filters) as (keyof T)[]).reduce((acc, key) => {
+      const value = filters[key];
       if (value !== undefined && value !== null && value !== "") {
         acc[key as keyof T] = value;
       }

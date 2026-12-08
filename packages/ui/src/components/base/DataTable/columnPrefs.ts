@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import type { DataTableColumn } from "./types";
 
 /** Stable identity of a column: its key, else its data index. */
-export function columnId(column: DataTableColumn<any>): string {
+export function columnId<T>(column: DataTableColumn<T>): string {
   if (column.key !== undefined && column.key !== null)
     return String(column.key);
   const index = column.dataIndex as unknown;

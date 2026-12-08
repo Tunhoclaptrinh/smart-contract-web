@@ -1,6 +1,6 @@
 import type { ThemeConfig } from "antd";
 
-/** App actions follow the 32px UniFlow toolbar; form fields keep their existing density. */
+/** App actions use a shared 32px toolbar height; form fields keep their existing density. */
 export const actionTheme: ThemeConfig = {
   components: {
     Button: {

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { Modal, Form, Space, Spin } from "antd";
 import { FormFooter } from "./FormFooter";
 import { FormModalProps } from "./types";
-export function FormModal<T = any>({
+export function FormModal<T = Record<string, unknown>>({
   open,
   title,
   entityName,
@@ -27,7 +27,9 @@ export function FormModal<T = any>({
     if (open) {
       form.resetFields();
       if (initialValues) {
-        form.setFieldsValue(initialValues as any);
+        form.setFieldsValue(
+          initialValues as Parameters<typeof form.setFieldsValue>[0],
+        );
       }
     }
   }, [open, initialValues, form]);

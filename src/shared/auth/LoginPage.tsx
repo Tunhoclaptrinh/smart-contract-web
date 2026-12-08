@@ -40,7 +40,9 @@ import { useSession } from "./session";
 import { AuthBrandPanel, authErrorText, errorCode } from "./AuthShell";
 import styles from "./LoginPage.module.css";
 
-export default function LoginPage() {
+export default function LoginPage({
+  preferReturnTo,
+}: { preferReturnTo?: (path: string) => boolean } = {}) {
   const { t } = useTranslation("common");
   const { phase } = useOnboarding();
   const { user, signIn, signInDemo } = useSession();
@@ -65,7 +67,9 @@ export default function LoginPage() {
     refetchInterval: (query) =>
       query.state.status === "error" ? 5_000 : false,
   });
-  if (user) return <Navigate to={homeByRole[user.role]} replace />;
+  const destination = preferReturnTo?.(returnTo) ? returnTo : null;
+  if (user)
+    return <Navigate to={destination ?? homeByRole[user.role]} replace />;
 
   /** Fills the form so the choice is visible, then signs in without a password. */
   const signInWithDemo = async (account: DemoAccount) => {
@@ -74,7 +78,7 @@ export default function LoginPage() {
     setError(null);
     try {
       const actor = await signInDemo(account.email);
-      navigate(homeByRole[actor.role], { replace: true });
+      navigate(destination ?? homeByRole[actor.role], { replace: true });
     } catch (failure) {
       setError(errorCode(failure));
       setBusy(false);
@@ -266,7 +270,9 @@ export default function LoginPage() {
               setError(null);
               try {
                 const actor = await signIn(email, password);
-                navigate(homeByRole[actor.role], { replace: true });
+                navigate(destination ?? homeByRole[actor.role], {
+                  replace: true,
+                });
               } catch (failure) {
                 setError(errorCode(failure));
               } finally {
