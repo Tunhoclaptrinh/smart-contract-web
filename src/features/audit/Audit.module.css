@@ -36,6 +36,36 @@
   vertical-align: middle;
 }
 
+.hashValue {
+  display: grid;
+  justify-items: start;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hashAction {
+  padding-inline: 0;
+  min-height: 36px;
+}
+
+.hashDialog {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hashDialog p {
+  margin: 0;
+}
+
+.hashDialog a,
+.hashLink {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .overviewMetrics {
   padding: 14px;
   border: 1px solid var(--color-border);

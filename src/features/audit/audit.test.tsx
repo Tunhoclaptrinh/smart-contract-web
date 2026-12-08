@@ -251,6 +251,33 @@ it("opens audit metadata and keeps the full request ID and hashes available", as
   expect(screen.getByText(row.prevHash)).toBeInTheDocument();
 });
 
+it("copies the full journal hash and distinguishes an invalid, different and matching reference", async () => {
+  const user = userEvent.setup();
+  server.use(http.get("/api/v1/audit-entries", () => ok(page([row]))));
+  renderWithApp(<ActivityLogPage />, { user: testUser({ role: "AUDITOR" }) });
+  await user.click(await screen.findByRole("button", { name: "View details" }));
+  await user.click(
+    await screen.findByRole("button", { name: "Copy record hash" }),
+  );
+  await expect.poll(() => navigator.clipboard.readText()).toBe(row.hash);
+  await user.click(screen.getByRole("button", { name: "Compare record hash" }));
+  const input = await screen.findByRole("textbox", { name: /reference hash/i });
+  const check = screen.getByRole("button", { name: "Compare hashes" });
+  await user.type(input, "abc");
+  await user.click(check);
+  expect(
+    await screen.findByText(/exactly 64 hexadecimal/i),
+  ).toBeInTheDocument();
+  await user.clear(input);
+  await user.paste("b".repeat(64));
+  await user.click(check);
+  expect(await screen.findByText("The hashes differ")).toBeInTheDocument();
+  await user.clear(input);
+  await user.paste(` ${row.hash.toUpperCase()} `);
+  await user.click(check);
+  expect(await screen.findByText("The hashes match")).toBeInTheDocument();
+});
+
 it("requests the next journal page from the server", async () => {
   server.use(
     http.get("/api/v1/audit-entries", ({ request }) => {
