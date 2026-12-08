@@ -85,8 +85,13 @@ export function executionDown() {
   );
 }
 
-export const open = (path: string, user = finance) =>
-  renderWithApp(
+export const open = (path: string, user = finance) => {
+  server.use(
+    http.get("*/api/v1/payment-orders/:id/bank-transfers", () =>
+      fail(404, "TRANSFER_NOT_FOUND"),
+    ),
+  );
+  return renderWithApp(
     <AntApp>
       <Routes>
         <Route
@@ -97,6 +102,7 @@ export const open = (path: string, user = finance) =>
     </AntApp>,
     { path, user },
   );
+};
 export const openMilestone = (user = finance) =>
   open("/approvals/CT0103/2", user);
 export const openList = (user = finance) => open("/approvals", user);
