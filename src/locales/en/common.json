@@ -20,6 +20,9 @@
       "help": "Help"
     },
     "home": "Home",
+    "decisions": "Decisions & rules",
+    "decisionEvaluations": "Evaluation lookup",
+    "decisionRuleSets": "Rule sets",
     "exceptions": "Evidence exceptions",
     "integrity": "Integrity check",
     "guide": "User guide"
