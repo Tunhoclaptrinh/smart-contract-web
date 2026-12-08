@@ -6,9 +6,13 @@ import { DownloadOutlined, EditOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { downloadBlob } from "@scw/ui";
 import type { SignMethod, SignStepStatus, SignParty } from "../types";
-import { downloadDocumentContent } from "../api";
-import { getSigningConfig } from "../api";
+import {
+  downloadDocumentContent,
+  downloadSignedDocumentContent,
+  getSigningConfig,
+} from "../api";
 import { useCurrentUser } from "@/shared/auth/session";
+import { usePermission } from "@/shared/auth/Can";
 import { formatDateTime } from "@/shared/lib/format";
 import { PendingSignatureSlot, SignedMark } from "./DemoSignatureMarks";
 import { PdfPageImage } from "./PdfPageImage";
@@ -17,6 +21,7 @@ import { signerDisplayName } from "../lib/signer-display-name";
 /** Response of GET /contract-files/:code/view. */
 interface ContractView {
   document: { id: string; name: string; simulated: boolean };
+  signedPdf: boolean;
   pages: Array<{ pageNo: number; width: number; height: number }>;
   marks: Array<{
     stepNo: number;
@@ -47,6 +52,7 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
   const { t } = useTranslation("common");
   const { t: ts } = useTranslation("signing");
   const user = useCurrentUser();
+  const canReadDirectory = usePermission("contracts:draft-write");
   const client = useQueryClient();
   const viewKey = ["signing", "contract-view", user.id, contractId];
   const pagesRef = useRef<HTMLDivElement>(null);
@@ -57,6 +63,8 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
       const config = await getSigningConfig(
         contractId,
         client.getQueryData<ContractView>(viewKey)?.document.id,
+        true,
+        canReadDirectory,
       );
       return {
         document: {
@@ -64,6 +72,9 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
           name: config.fileName,
           simulated: true,
         },
+        signedPdf:
+          config.sessionStatus === "COMPLETED" &&
+          (/\.pdf$/i.test(config.fileName) || config.previewPages.length > 0),
         pages: config.previewPages.map((p) => ({
           pageNo: p.pageNo,
           width: 520,
@@ -98,6 +109,13 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
     mutationFn: async (document: ContractView["document"]) =>
       downloadBlob(await downloadDocumentContent(document.id), document.name),
   });
+  const downloadSigned = useMutation({
+    mutationFn: async (document: ContractView["document"]) =>
+      downloadBlob(
+        await downloadSignedDocumentContent(document.id),
+        `${document.name.replace(/\.pdf$/i, "")}-signed.pdf`,
+      ),
+  });
   const data = view.data;
   const signingPage = data?.marks[0]?.page;
   const caption = (mark: ContractView["marks"][number]) =>
@@ -125,7 +143,16 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
         </Space>
         {data ? (
           <Space size={4} wrap className={styles.actions}>
-            {signingPage ? (
+            {data.signedPdf ? (
+              <Button
+                size="small"
+                icon={<DownloadOutlined />}
+                loading={downloadSigned.isPending}
+                onClick={() => downloadSigned.mutate(data.document)}
+              >
+                {ts("flow.actions.downloadSignedPdf")}
+              </Button>
+            ) : signingPage ? (
               <Button
                 size="small"
                 icon={<EditOutlined />}
@@ -154,7 +181,7 @@ export function ContractPreviewPane({ contractId }: { contractId: string }) {
           <div style={{ height: 240 }} />
         </Spin>
       ) : null}
-      {view.isError || download.isError ? (
+      {view.isError || download.isError || downloadSigned.isError ? (
         <Alert
           type="warning"
           showIcon

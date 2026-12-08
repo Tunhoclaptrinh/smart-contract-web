@@ -7,6 +7,7 @@ import {
 } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
+import { usePermission } from "@/shared/auth/Can";
 import {
   createSigningSession,
   getDefaultSignatureSlots,
@@ -31,6 +32,7 @@ import type { SigningScreenConfig } from "../types";
 export function useSlotEditor(contractId: string, config: SigningScreenConfig) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const canReadDirectory = usePermission("contracts:draft-write");
   const { steps, previewPages } = config;
   const lastPage =
     previewPages[previewPages.length - 1]?.pageNo ?? config.pageCount;
@@ -52,6 +54,7 @@ export function useSlotEditor(contractId: string, config: SigningScreenConfig) {
         contractId,
         mergeSlots(steps, boxes, looks),
         config.documentId,
+        canReadDirectory,
       );
       if (!config.sessionId)
         await createSigningSession({ contractId, documentId: document.id });

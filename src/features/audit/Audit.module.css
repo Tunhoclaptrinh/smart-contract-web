@@ -247,10 +247,12 @@
   overflow-wrap: anywhere;
 }
 
-.noticeSubject {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.noticeLink {
+  padding: 0;
+  height: auto;
+  white-space: normal;
+  text-align: start;
+  font-weight: 600;
 }
 
 .noticeTitle {

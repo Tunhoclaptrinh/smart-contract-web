@@ -5,9 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { publicVerifyHash } from "../api";
 import { SigningError } from "../components/SigningError";
-import { SideCard } from "@/shared/ui/SidePanel";
 import type { PublicVerifyResponse } from "../types";
-import { FileCheckSection } from "./SignatureVerificationPage";
 import "../signingTokens.css";
 
 /**
@@ -95,10 +93,6 @@ export default function PublicVerifyPage() {
           <SigningError error={verify.error} />
         ) : null}
       </Card>
-
-      <SideCard>
-        <FileCheckSection />
-      </SideCard>
     </main>
   );
 }

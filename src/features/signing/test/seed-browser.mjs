@@ -16,12 +16,27 @@ const collection = JSON.parse(
   await readFile(
     resolve(
       frontendRoot,
-      "../btl-backend/postman/signing-newman.postman_collection.json",
+      "../btl-backend/postman/contract.postman_collection.json",
     ),
     "utf8",
   ),
 );
-collection.item = collection.item.slice(0, 9);
+collection.item = collection.item.slice(0, 8);
+const createDraft = collection.item.find(({ name }) => name.startsWith("04 "));
+createDraft.request.body.raw = createDraft.request.body.raw.replace(
+  "Postman Contract Review Flow",
+  "Kiểm thử tab thiết bị ký",
+);
+createDraft.event[0].script.exec.push(
+  "const rows = c.milestones.map(({ sequence }) => sequence);",
+  'pm.collectionVariables.set("membersBody", JSON.stringify({ version: c.version, members: [' +
+    '{ userId: "u-owner", party: "BUYER", role: "CONTRACT_OWNER", duties: rows.map(sequence => ({ sequence, duty: "APPROVER" })) },' +
+    '{ userId: "u-novaan-controller", party: "BUYER", role: "ADMIN_AUDITOR", duties: rows.map(sequence => ({ sequence, duty: "EXECUTOR" })) },' +
+    '{ userId: "u-supplier", party: "SUPPLIER", role: "SUPPLIER", duties: rows.map(sequence => ({ sequence, duty: "EXECUTOR" })) }' +
+    "] }));",
+);
+collection.item.find(({ name }) => name.startsWith("05 ")).request.body.raw =
+  "{{membersBody}}";
 const result = await new Promise((resolve, reject) =>
   newman.run(
     {
@@ -42,8 +57,20 @@ const result = await new Promise((resolve, reject) =>
     (err, result) => (err ? reject(err) : resolve(result)),
   ),
 );
-if (result.run.failures.length)
-  throw new Error(result.run.failures.map((f) => f.error.message).join("; "));
+if (result.run.failures.length) {
+  const failed = result.run.executions.find(
+    ({ response }) => response?.code >= 400,
+  );
+  const problem = failed?.response?.json();
+  throw new Error(
+    JSON.stringify({
+      step: failed?.item?.name,
+      code: problem?.code,
+      errors: problem?.errors,
+      assertions: result.run.failures.map((f) => f.error.message),
+    }),
+  );
+}
 const contractId = result.run.executions.at(-1).response.json().data.id;
 await writeFile(
   join(output, "fixture.json"),

@@ -200,7 +200,7 @@ function ContractReviewPage() {
           ? [
               {
                 key: "signing",
-                label: t("contractList.actions.signNow"),
+                label: t("contractList.actions.viewSigning"),
                 icon: <HighlightOutlined />,
                 pinned: true,
                 button: { type: "primary" } as const,
@@ -1085,7 +1085,7 @@ function SigningPanel({
                   icon={<HighlightOutlined />}
                   onClick={onSign}
                 >
-                  {t("contractList.actions.signNow")}
+                  {t("contractList.actions.viewSigning")}
                 </Button>
               ) : null}
             </Space>

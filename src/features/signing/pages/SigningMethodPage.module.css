@@ -113,6 +113,18 @@
   font-size: 14px;
 }
 
+.reviewTools {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reviewTools:empty {
+  display: none;
+}
+
 .footer {
   margin-top: auto;
   display: flex;

@@ -433,6 +433,7 @@
       "MISMATCH": "Mismatch",
       "NOT_FOUND": "Missing entry"
     },
+    "notificationUpdate": "New update",
     "eventNames": {
       "signing_step_ready": "Ready for your signature",
       "contract_review_requested": "Contract ready for review",

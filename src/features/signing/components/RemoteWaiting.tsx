@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
-import { Button, Spin, Tooltip } from "antd";
+import { Spin, Tooltip } from "antd";
 import { MobileOutlined, UsbOutlined } from "@ant-design/icons";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import type { SigningRequest } from "../types";
 import shared from "./shared.module.css";
+import { formatCountdown } from "../lib/helpers";
 import styles from "./RemoteWaiting.module.css";
 
 /**
@@ -11,10 +13,14 @@ import styles from "./RemoteWaiting.module.css";
  */
 export function RemoteWaiting({
   request,
-  onOpenDevice,
+  devicePath,
+  deviceTab,
+  nextSigner,
 }: {
   request: SigningRequest;
-  onOpenDevice: () => void;
+  devicePath?: string;
+  deviceTab?: Window | null;
+  nextSigner?: string;
 }) {
   const { t } = useTranslation("signing");
   const [now, setNow] = useState(() => Date.now());
@@ -22,14 +28,14 @@ export function RemoteWaiting({
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-  const left = Math.max(0, Date.parse(request.expiresAt) - now);
+  const expires = Date.parse(request.expiresAt);
   const token = request.channel === "USB_TOKEN";
-  const legacyCode = request.code && request.code !== "····";
+  const approved =
+    request.deviceStatus === "APPROVED" || request.deviceStatus === "SIGNED";
 
   return (
     <section
       className={`${shared.card} ${styles.waiting}`}
-      aria-live="polite"
       data-testid="remote-waiting"
     >
       <div className={styles.head}>
@@ -42,73 +48,75 @@ export function RemoteWaiting({
               method: t(`method.${request.method}.name`),
             })}
           </h2>
-          <p>{t("remote.waiting.lead")}</p>
+          <p role="status">
+            {t(
+              approved
+                ? "btl.approvedWaiting"
+                : devicePath
+                  ? "mobileDevice.waiting"
+                  : "mobileDevice.sending",
+            )}
+          </p>
         </div>
         <Spin size="small" />
       </div>
-      {legacyCode ? (
-        <div className={styles.code}>
-          <span>{t("remote.code")}</span>
-          <b data-testid="remote-code">{request.code}</b>
-          <small>{t("remote.codeHint")}</small>
-        </div>
-      ) : null}
       <dl className={styles.facts}>
         <div>
           <dt>{t("remote.hash")}</dt>
           <dd>
-            <code>
-              {request.hash
-                ? `${request.hash.slice(0, 8)}…${request.hash.slice(-8)}`
-                : "—"}
-            </code>
+            {request.hash ? (
+              <Tooltip title={request.hash} trigger={["hover", "focus"]}>
+                <code
+                  tabIndex={0}
+                >{`${request.hash.slice(0, 8)}…${request.hash.slice(-8)}`}</code>
+              </Tooltip>
+            ) : (
+              "—"
+            )}
           </dd>
         </div>
         <div>
           <dt>{t("remote.left")}</dt>
           <dd>
-            {String(Math.floor(left / 60000)).padStart(2, "0")}:
-            {String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}
+            {Number.isFinite(expires)
+              ? formatCountdown(Math.max(0, expires - now))
+              : "—"}
           </dd>
         </div>
         <div>
-          <dt>{t("remote.transaction")}</dt>
-          <dd>
-            <code>{request.transactionId ?? "—"}</code>
-          </dd>
+          <dt>{t("mobileDevice.afterThisStep")}</dt>
+          <dd>{nextSigner ?? t("mobileDevice.finishAfterStep")}</dd>
         </div>
       </dl>
-      <ol className={styles.steps}>
-        <li>
-          <Trans t={t} i18nKey="remote.steps.open" components={{ b: <b /> }} />
-        </li>
-        <li>{t(legacyCode ? "remote.steps.match" : "remote.steps.review")}</li>
-        <li>
-          {t(
-            token
-              ? "remote.steps.token"
-              : legacyCode
-                ? "remote.steps.pin"
+      {devicePath && !approved && (
+        <div className={styles.actions}>
+          <p className={styles.instructions}>
+            {t(
+              token
+                ? "remote.steps.token"
                 : request.method === "VIETTEL_MYSIGN"
                   ? "remote.steps.otp"
                   : "remote.steps.approve",
+            )}
+          </p>
+          {(!deviceTab || deviceTab.closed) && (
+            <Tooltip
+              title={t("mobileDevice.openHint")}
+              trigger={["hover", "focus"]}
+            >
+              <Link
+                to={devicePath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={shared.btnPrimary}
+                data-testid="remote-open-device"
+              >
+                <MobileOutlined aria-hidden="true" /> {t("mobileDevice.open")}
+              </Link>
+            </Tooltip>
           )}
-        </li>
-      </ol>
-      <div className={styles.actions}>
-        <Tooltip title={t("unavailable.cancelRequest")}>
-          <Button disabled data-testid="remote-cancel">
-            {t("remote.cancel")}
-          </Button>
-        </Tooltip>
-        <Button
-          type="primary"
-          onClick={onOpenDevice}
-          data-testid="remote-open-device"
-        >
-          {t("btl.openDevice")}
-        </Button>
-      </div>
+        </div>
+      )}
     </section>
   );
 }

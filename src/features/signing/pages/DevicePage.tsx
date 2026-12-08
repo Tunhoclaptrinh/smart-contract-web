@@ -8,9 +8,8 @@ import styles from "./DevicePage.module.css";
 import { ContractDevicePage } from "./ContractDevicePage";
 
 /**
- * The phone side of signing: sign in on a phone with the same account, open /device, and the
- * signing requests sent from the computer appear here as on a signing app. Full screen, outside
- * the app layout, so it feels like the separate app it stands for.
+ * The separate device simulator, outside the contract workspace. Each request still requires
+ * authentication as its assigned signer.
  */
 function DevicePage() {
   const user = useCurrentUser();

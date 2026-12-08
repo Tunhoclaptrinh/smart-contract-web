@@ -45,37 +45,43 @@ try {
     if (!port) await delay(150);
   }
   if (!port) throw new Error("Chrome did not start");
-  const tabs = await fetch(`http://127.0.0.1:${port}/json/list`).then((r) =>
-    r.json(),
-  );
-  ws = new WebSocket(tabs.find((t) => t.type === "page").webSocketDebuggerUrl);
-  await new Promise((ok, fail) => {
-    ws.addEventListener("open", ok, { once: true });
-    ws.addEventListener("error", fail, { once: true });
-  });
-  ws.addEventListener("message", (message) => {
-    const event = JSON.parse(message.data);
-    if (event.method === "Runtime.exceptionThrown")
-      errors.push(
-        event.params.exceptionDetails.exception?.description ?? "Exception",
-      );
-  });
+  const listTabs = () =>
+    fetch(`http://127.0.0.1:${port}/json/list`).then((r) => r.json());
+  const connect = async (tab) => {
+    const socket = new WebSocket(tab.webSocketDebuggerUrl);
+    await new Promise((ok, fail) => {
+      socket.addEventListener("open", ok, { once: true });
+      socket.addEventListener("error", fail, { once: true });
+    });
+    socket.addEventListener("message", (message) => {
+      const event = JSON.parse(message.data);
+      if (event.method === "Runtime.exceptionThrown")
+        errors.push(
+          event.params.exceptionDetails.exception?.description ?? "Exception",
+        );
+    });
+    return socket;
+  };
+  const contractTab = (await listTabs()).find((tab) => tab.type === "page");
+  const contractSocket = await connect(contractTab);
+  ws = contractSocket;
   const cdp = (method, params = {}) =>
     new Promise((ok, fail) => {
+      const socket = ws;
       const id = ++next;
       const timer = setTimeout(() => {
-        ws.removeEventListener("message", handle);
+        socket.removeEventListener("message", handle);
         fail(new Error(`CDP timeout ${method}`));
       }, 20000);
       function handle(message) {
         const reply = JSON.parse(message.data);
         if (reply.id !== id) return;
         clearTimeout(timer);
-        ws.removeEventListener("message", handle);
+        socket.removeEventListener("message", handle);
         reply.error ? fail(new Error(reply.error.message)) : ok(reply.result);
       }
-      ws.addEventListener("message", handle);
-      ws.send(JSON.stringify({ id, method, params }));
+      socket.addEventListener("message", handle);
+      socket.send(JSON.stringify({ id, method, params }));
     });
   const evaluate = async (expression) => {
     const result = await cdp("Runtime.evaluate", {
@@ -181,22 +187,6 @@ try {
     '!!document.querySelector("canvas[data-testid=real-pdf-page]") && document.querySelector("canvas[data-testid=real-pdf-page]").width>0 && !document.querySelector("[data-pagearea] .ant-spin")',
   );
   await click("[data-testid=signature-fit-page]");
-  for (const step of [1, 2]) {
-    await click(`[data-testid="slot-select-${step}"]`);
-    const point = await evaluate(
-      `(()=>{const el=document.querySelector('[data-pagearea]');el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {x:r.left+r.width*${step === 1 ? 0.24 : 0.74},y:r.top+r.height*0.85};})()`,
-    );
-    for (const type of ["mouseMoved", "mousePressed", "mouseReleased"])
-      await cdp("Input.dispatchMouseEvent", {
-        type,
-        ...point,
-        button: "left",
-        clickCount: 1,
-      });
-  }
-  await until(
-    '!!document.querySelector("[data-testid=positions-save]:not(:disabled)")',
-  );
   await capture("positions");
   await click("[data-testid=positions-suggest]");
   await until(
@@ -213,6 +203,7 @@ try {
     '!!document.querySelector("[data-testid=sign-now]:not(:disabled)")',
   );
   await capture("method");
+  const deviceLink = "[data-testid=remote-open-device]";
   // Optional visual fixtures cover device UI without changing provider configuration.
   // All device responses below are mocked in this browser only, then disabled before real signing.
   if (process.env.TV3_VISUAL_DEVICE_MOCK === "1") {
@@ -229,7 +220,12 @@ try {
           ? { status: "APPROVED" }
           : {
               status: mockApproved ? "APPROVED" : "PENDING",
-              code: "1234",
+              method: "VIETTEL_MYSIGN",
+              confirmationMode: "MESSAGE_OTP",
+              transactionId: "visual-device",
+              code: new URL(request.request.url).searchParams.has("view")
+                ? undefined
+                : "1234",
               expiresAt: new Date(Date.now() + 120000).toISOString(),
             };
       void cdp("Fetch.fulfillRequest", {
@@ -249,30 +245,27 @@ try {
           requestStage: "Request",
         },
         {
-          urlPattern: "*/api/v1/signing-sessions/*/steps/*/challenge",
+          urlPattern: "*/api/v1/signing-sessions/*/steps/*/challenge*",
           requestStage: "Request",
         },
       ],
     });
+    // Keep the mocked requests on this CDP target and exercise the blocked-popup link.
+    await evaluate("window.open = () => null");
     await click("[data-testid=sign-now]");
-    await until(
-      'document.querySelector("[data-testid=remote-code]")?.textContent === "1234"',
-    );
+    await until('!!document.querySelector("[data-testid=remote-open-device]")');
     await capture("mock-device-waiting");
-    await click("[data-testid=signing-dock-toggle]");
-    await until('!!document.querySelector("[data-testid=device-panel]")');
-    await capture("mock-device-dock");
-    await click("[data-testid=signing-dock-qr]");
-    await capture("mock-device-qr");
-    const sessionId = await evaluate(
-      `(async()=>{const response=await fetch('/api/v1/signing-sessions/${encodeURIComponent(contractId)}',{headers:{Authorization:'Bearer '+localStorage.getItem('scw.accessToken')}});return (await response.json()).data.id;})()`,
+    await open(
+      await evaluate(
+        `document.querySelector('${deviceLink}').getAttribute('href')`,
+      ),
     );
-    await open(`/device?session=${encodeURIComponent(sessionId)}&step=1`);
     await until(
       'document.querySelector("[data-testid=device-code]")?.textContent === "1234"',
     );
+    await click("[data-testid=device-panel] details summary");
     await capture("mock-device-request");
-    await click("#signing-device-code:not(:disabled)");
+    await click("#signing-device-code input:not(:disabled)");
     await cdp("Input.insertText", { text: "1234" });
     await click("[data-testid=device-confirm-code]:not(:disabled)");
     await until(
@@ -286,46 +279,71 @@ try {
       '!!document.querySelector("[data-testid=sign-now]:not(:disabled)")',
     );
   }
-  const confirmOnDevice = async () => {
+  const confirmOnDevice = async (stepNo) => {
     await click("[data-testid=sign-now]");
-    await click("[data-testid=remote-open-device]");
+    let deviceTab;
+    for (let i = 0; i < 60 && !deviceTab; i++) {
+      deviceTab = (await listTabs()).find(
+        (tab) =>
+          tab.type === "page" &&
+          tab.id !== contractTab.id &&
+          tab.url.startsWith(web + "/device/confirm/"),
+      );
+      if (!deviceTab) await delay(150);
+    }
+    if (!deviceTab)
+      throw new Error(
+        "Sending the signing request did not open its device tab",
+      );
+    ws = await connect(deviceTab);
+    await cdp("Page.enable");
+    await cdp("Runtime.enable");
     await until('!!document.querySelector("[data-confirmation-mode]")');
+    await capture(`device-confirm-step-${stepNo}`);
     const mode = await evaluate(
       'document.querySelector("[data-confirmation-mode]").dataset.confirmationMode',
     );
     if (mode === "APP_APPROVAL") {
       await click("[data-testid=device-confirm-code]:not(:disabled)");
-      return;
-    }
-    let pin = "1234";
-    if (mode === "TOKEN_PIN") {
-      await click("[data-testid=device-insert-token]");
     } else {
-      await click("[data-testid=device-panel] details summary");
-      pin = await evaluate(
-        'document.querySelector("[data-testid=device-code]").textContent',
-      );
+      let pin = "1234";
+      if (mode === "TOKEN_PIN") {
+        await click("[data-testid=device-insert-token]");
+      } else {
+        await click("[data-testid=device-panel] details summary");
+        pin = await evaluate(
+          'document.querySelector("[data-testid=device-code]").textContent',
+        );
+      }
+      await click("#signing-device-code input:not(:disabled)");
+      await cdp("Input.insertText", { text: pin });
+      await click("[data-testid=device-confirm-code]:not(:disabled)");
     }
-    await click("#signing-device-code:not(:disabled)");
-    await cdp("Input.insertText", { text: pin });
-    await click("[data-testid=device-confirm-code]:not(:disabled)");
+    await until('!!document.querySelector("[data-testid=device-result]")');
+    await capture(`device-signed-step-${stepNo}`);
+    ws.close();
+    ws = contractSocket;
+    await cdp("Target.closeTarget", { targetId: deviceTab.id });
+    await cdp("Page.bringToFront");
   };
-  await confirmOnDevice();
+  await confirmOnDevice(1);
   await until('location.pathname.endsWith("/signing")');
   await login("supplier@phuminh.vn");
   await open(`/contracts/${contractId}/signing/2`);
   await until(
     '!!document.querySelector("[data-testid=sign-now]:not(:disabled)")',
   );
-  await confirmOnDevice();
+  await confirmOnDevice(2);
+  await until('location.pathname.endsWith("/signing")');
   await until(
-    'location.pathname.endsWith("/signing") || location.pathname.startsWith("/verify/")',
+    'document.querySelector("[data-testid=wizard-steps]")?.dataset.currentStep === "EFFECTIVE"',
   );
+  await until(
+    '[...document.querySelectorAll("[class*=cardStatus]")].filter(el=>el.textContent.includes("Hợp lệ")).length >= 2',
+  );
+  await capture("effective");
   await open(`/verify/${contractId}`);
   await until('!!document.querySelector("[data-testid=verification-layout]")');
-  await evaluate(
-    `(()=>{const button=[...document.querySelectorAll('button')].find(el=>el.innerText.trim()==='Xác minh chữ ký');button.click();})()`,
-  );
   await until(
     '[...document.querySelectorAll("[class*=cardStatus]")].filter(el=>el.textContent.includes("Hợp lệ")).length >= 2',
   );

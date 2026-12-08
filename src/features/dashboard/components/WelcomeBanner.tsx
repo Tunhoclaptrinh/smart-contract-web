@@ -17,6 +17,11 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import type { Actor, TaskRow } from "@scw/contracts";
 import { formatDate, formatTime } from "@/shared/lib/format";
+import {
+  notificationContractCode,
+  notificationTarget,
+  notificationTitleKey,
+} from "@/features/audit/notification-target";
 import type { Dashboard } from "../api";
 import styles from "./WelcomeBanner.module.css";
 
@@ -28,6 +33,7 @@ interface FeedItem {
   subject: string;
   meta: string;
   href: string;
+  resolveHref?: () => Promise<string>;
   action: string;
 }
 
@@ -63,6 +69,7 @@ export function WelcomeBanner({
   const { t } = useTranslation("dashboard");
   const { t: tc } = useTranslation("common");
   const { t: td } = useTranslation("domain");
+  const { t: ta } = useTranslation("audit");
   const navigate = useNavigate();
   const hour = new Date().getHours();
   const part = hour < 11 ? "morning" : hour < 18 ? "afternoon" : "evening";
@@ -97,12 +104,13 @@ export function WelcomeBanner({
       key: notice.id,
       source: "notice",
       urgent: !notice.readAt,
-      title: t("audit:tv6.eventNames." + notice.type.replaceAll(".", "_"), {
-        defaultValue: notice.type,
+      title: ta(notificationTitleKey(notice.type), {
+        defaultValue: ta("tv6.notificationUpdate"),
       }),
-      subject: notice.subject.id,
+      subject: notificationContractCode(notice) ?? "",
       meta: formatDate(notice.createdAt),
       href: "/audit/notifications",
+      resolveHref: () => notificationTarget(notice, user.permissions),
       action: t("banner.view"),
     }));
     return [...own.slice(0, MAX_SLIDES), ...notices.slice(0, MAX_SLIDES)];
@@ -315,7 +323,11 @@ function FeedCard({
                   </span>
                   <span className={styles.slideText}>
                     <b className={styles.cardTitle}>{slide.title}</b>
-                    <span className={styles.cardSubject}>{slide.subject}</span>
+                    {slide.subject && (
+                      <span className={styles.cardSubject}>
+                        {slide.subject}
+                      </span>
+                    )}
                   </span>
                 </div>
                 <div className={styles.cardBottom}>
@@ -326,7 +338,13 @@ function FeedCard({
                     danger={slide.urgent && slide.source === "notice"}
                     iconPlacement="end"
                     icon={<ArrowRightOutlined />}
-                    onClick={() => navigate(slide.href)}
+                    onClick={async () =>
+                      navigate(
+                        slide.resolveHref
+                          ? await slide.resolveHref()
+                          : slide.href,
+                      )
+                    }
                   >
                     {slide.action}
                   </Button>

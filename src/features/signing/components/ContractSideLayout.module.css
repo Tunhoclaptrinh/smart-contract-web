@@ -6,6 +6,11 @@
   height: 100%;
 }
 
+.previewInline {
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
 /* The document stays in view on the left while the information and actions column scrolls. */
 .aside {
   --panel-border: var(--color-border-strong);

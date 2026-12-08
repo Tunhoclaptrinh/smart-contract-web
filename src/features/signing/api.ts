@@ -10,6 +10,7 @@ import { demoContractTitle } from "@/features/contracts/lib/demo-contract-title"
 import type { Contract } from "@/features/contracts/types";
 import { PAGE_WIDTH } from "./lib/signature-layout";
 import { pageGeometry, type PdfTextItem } from "./lib/pdf-geometry";
+import { signerDisplayName } from "./lib/signer-display-name";
 import type {
   DeviceChallengeResponse,
   DocumentRecord,
@@ -113,12 +114,17 @@ export function writeLastMethod(method: SignMethod): void {
   }
 }
 
+export function signingOperationKey() {
+  return typeof crypto !== "undefined" &&
+    typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+        byte.toString(16).padStart(2, "0"),
+      ).join("");
+}
+
 function idempotencyHeaders(): HeadersInit {
-  const key =
-    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  return { "Idempotency-Key": key };
+  return { "Idempotency-Key": signingOperationKey() };
 }
 
 function toMillionLabel(valueVnd: string): string {
@@ -231,9 +237,9 @@ export async function getSigningSession(
   idOrContractId: string,
   signal?: AbortSignal,
 ): Promise<SigningSessionRecord> {
-  return platform.get<SigningSessionRecord>(
+  return platform.request<SigningSessionRecord>(
     `/signing-sessions/${encodeURIComponent(idOrContractId)}`,
-    signal,
+    { signal, cache: "no-store" },
   );
 }
 
@@ -256,6 +262,12 @@ export async function downloadDocumentContent(
   return platform.download(`/documents/${encodeURIComponent(id)}/content`, {
     signal,
   });
+}
+
+export function downloadSignedDocumentContent(id: string): Promise<Blob> {
+  return platform.download(
+    `/documents/${encodeURIComponent(id)}/signed-content`,
+  );
 }
 
 export async function generateContractDocument(
@@ -311,8 +323,8 @@ async function tryGetDocument(id?: string): Promise<DocumentRecord | null> {
 }
 
 /**
- * The names of both parties' people (identity `GET /directory/people`), so a turn shows and the
- * contract prints "Vũ Thanh Hà" rather than "u-supplier". A list that cannot be read leaves ids.
+ * The directory enriches names for users who may draft contracts. Other users use the names
+ * provided by Signing in the session or setup.
  */
 async function peopleNames(
   contract: Contract | null,
@@ -355,6 +367,7 @@ export async function getSigningConfig(
   contractId: string,
   existingDocumentId?: string,
   loadPreview = true,
+  canReadDirectory = false,
 ): Promise<SigningScreenConfig> {
   let session: SigningSessionRecord | null = null;
   try {
@@ -367,11 +380,11 @@ export async function getSigningConfig(
 
   const contract = await tryGetContract(session?.contractId ?? contractId);
   const setup = session ? null : await getSigningSetup(contractId);
-  // Existing sessions already hold the reviewed signer names. Signers need no directory access.
-  const nameOf = session
-    ? (id: string) =>
-        session.steps.find((step) => step.signerUserId === id)?.signerName
-    : await peopleNames(contract);
+  // Existing sessions already hold the reviewed signer names.
+  const nameOf =
+    !session && canReadDirectory
+      ? await peopleNames(contract)
+      : () => undefined;
   let documentId =
     session?.documentId ?? existingDocumentId ?? setup?.documentId;
   if (!session && setup?.status !== "AGREED")
@@ -387,10 +400,7 @@ export async function getSigningConfig(
   const looks = readStoredLooks(contractId);
 
   if (session) {
-    const steps = mapSessionSteps(session, contract).map((step) => ({
-      ...step,
-      signerName: nameOf(step.signerUserId) ?? step.signerName,
-    }));
+    const steps = mapSessionSteps(session, contract);
     const positions =
       document?.signaturePositions ?? session.signaturePositions;
     const mappedSlots = positionsToSlots(positions, steps, previewPages, looks);
@@ -486,8 +496,14 @@ export async function getSigningOverview(
   contractId: string,
   userId: string,
   loadPreview = true,
+  canReadDirectory = false,
 ): Promise<SigningScreenOverview> {
-  const config = await getSigningConfig(contractId, undefined, loadPreview);
+  const config = await getSigningConfig(
+    contractId,
+    undefined,
+    loadPreview,
+    canReadDirectory,
+  );
   const currentStep = config.steps.find((s) => s.status === "CURRENT") ?? null;
   const myStep =
     config.steps.find(
@@ -514,8 +530,14 @@ export async function saveSignatureSlots(
   contractId: string,
   slots: SlotMap,
   existingDocumentId?: string,
+  canReadDirectory = false,
 ): Promise<DocumentRecord> {
-  const config = await getSigningConfig(contractId, existingDocumentId);
+  const config = await getSigningConfig(
+    contractId,
+    existingDocumentId,
+    true,
+    canReadDirectory,
+  );
   const documentId =
     existingDocumentId ??
     config.documentId ??
@@ -591,9 +613,11 @@ export async function signSigningStep(input: {
 export async function getStepChallenge(
   sessionId: string,
   stepNo: number,
+  signal?: AbortSignal,
 ): Promise<DeviceChallengeResponse> {
-  return platform.get<DeviceChallengeResponse>(
-    `/signing-sessions/${encodeURIComponent(sessionId)}/steps/${stepNo}/challenge`,
+  return platform.request<DeviceChallengeResponse>(
+    `/signing-sessions/${encodeURIComponent(sessionId)}/steps/${stepNo}/challenge?view=status`,
+    { signal, cache: "no-store" },
   );
 }
 
@@ -617,9 +641,9 @@ export const getDeviceChallenge = (
   step: number,
   signal?: AbortSignal,
 ) =>
-  platform.get<DeviceChallengeResponse>(
+  platform.request<DeviceChallengeResponse>(
     `/signing-sessions/${encodeURIComponent(id)}/steps/${step}/challenge`,
-    signal,
+    { signal, cache: "no-store" },
   );
 export const approveSigningDevice = approveStepChallenge;
 
@@ -656,18 +680,19 @@ export async function correctSigningSession(
 export async function getSigningRequest(
   sessionId: string,
   stepNo: number,
+  signal?: AbortSignal,
 ): Promise<SigningRequest | null> {
   try {
-    const session = await getSigningSession(sessionId);
+    const session = await getSigningSession(sessionId, signal);
     let step = session.steps.find((s) => s.stepNo === stepNo);
     let challenge: DeviceChallengeResponse = { status: "SIGNED" };
     if (step?.status !== "SIGNED") {
       try {
-        challenge = await getStepChallenge(session.id, stepNo);
+        challenge = await getStepChallenge(session.id, stepNo, signal);
       } catch (error) {
         if (!(error instanceof ApiError && error.status === 404)) throw error;
         // Approval may have been reconciled between the session and challenge reads.
-        const updated = await getSigningSession(session.id);
+        const updated = await getSigningSession(session.id, signal);
         step = updated.steps.find((s) => s.stepNo === stepNo);
         if (step?.status !== "SIGNED") return null;
       }
@@ -675,7 +700,8 @@ export async function getSigningRequest(
     const method = challenge.method ?? step?.method ?? readLastMethod();
     return {
       id: `${session.id}:${stepNo}`,
-      contractCode: session.contractId,
+      contractCode:
+        session.contractSnapshot?.contract?.code ?? session.contractId,
       stepNo,
       method,
       status:
@@ -686,10 +712,10 @@ export async function getSigningRequest(
             : challenge.status === "EXPIRED"
               ? "EXPIRED"
               : "PENDING",
-      code: challenge.confirmationMode ? "" : (challenge.code ?? ""),
+      code: "",
+      deviceStatus: challenge.status,
       sentAt: new Date().toISOString(),
-      expiresAt:
-        challenge.expiresAt ?? new Date(Date.now() + 5 * 60_000).toISOString(),
+      expiresAt: challenge.expiresAt ?? "",
       autoConfirmAt: null,
       remote: true,
       channel: method === "USB_TOKEN" ? "USB_TOKEN" : "MOBILE_APP",
@@ -723,13 +749,17 @@ export async function getVerification(
   idOrContractId: string,
   verificationId?: string,
   verifiedDocumentHash?: string,
+  options: { inspectOnly?: boolean } = {},
 ): Promise<import("./types").SigningVerificationResult> {
   const session = await getSigningSession(idOrContractId);
   const contract = await tryGetContract(session.contractId);
 
   let job: VerificationJobRecord | null = null;
   let verificationError: unknown;
-  if (session.steps.some((step) => step.status === "SIGNED")) {
+  if (
+    !options.inspectOnly &&
+    session.steps.some((step) => step.status === "SIGNED")
+  ) {
     try {
       const created =
         verificationId &&
@@ -775,7 +805,11 @@ export async function getVerification(
     return {
       stepNo: step.stepNo,
       party: step.party,
-      signerName: step.signerName,
+      signerName: signerDisplayName(
+        step,
+        null,
+        i18n.t("signing:btl.signerNameUnavailable"),
+      ),
       signedAt: step.signedAt ?? "",
       method: step.method ?? "USB_TOKEN",
       certExpiryMonth: 0,
@@ -791,6 +825,7 @@ export async function getVerification(
 
   return {
     verificationError,
+    sessionStatus: session.status,
     documentSha256: session.documentSha256,
     verificationId: job?.id,
     verificationStatus: job?.status,
@@ -832,6 +867,7 @@ export async function checkFile(file: File): Promise<FileCheckResult> {
     outcome: verified.status,
     signatureCount: verified.status === "VALID" ? undefined : 0,
     sha256,
+    documentSha256: verified.documentSha256,
     contractId: verified.contractId,
     documentId: verified.documentId,
     sealedAt: verified.sealedAt,

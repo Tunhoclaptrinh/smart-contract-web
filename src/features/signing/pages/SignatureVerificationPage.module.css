@@ -1,208 +1,49 @@
-.picker {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+.methods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  width: min(100%, 720px);
+  margin-inline: auto;
+}
+
+.search {
+  display: grid;
   gap: 8px;
   min-width: 0;
 }
 
 .contractSelect {
-  width: min(480px, 100%);
+  width: 100%;
   min-width: 0;
 }
 
-.proofTag {
-  margin: 0 auto 0 0;
-  cursor: help;
-}
-
-/* Actions on the right edge, the main one last. */
-.actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--signing-success-banner-bg);
-  border: 1px solid var(--signing-line-success);
-  border-radius: var(--radius-md);
-  padding: 10px 14px;
-}
-
-.bannerOpen {
-  background: var(--signing-notice-bg);
-  border-color: var(--signing-notice-border);
-}
-
-.bannerIcon {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--color-success-strong);
-  color: #fff;
-  font-weight: 800;
-  font-size: 15px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bannerOpen .bannerIcon {
-  background: var(--color-warning);
-}
-
-.bannerTitle {
-  font-size: 15px;
-  line-height: 1.4;
-  color: var(--color-success);
-}
-
-.bannerOpen .bannerTitle {
-  color: var(--color-warning);
-}
-
-.bannerBody {
-  color: var(--signing-success-banner-text);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.bannerOpen .bannerBody {
-  color: var(--signing-notice-text);
-}
-
-.signatures {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.card {
-  background: var(--color-surface-muted);
-  border-radius: var(--radius-md);
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.cardHead {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.cardHead b {
-  font-size: 14px;
-}
-
-.cardNumber {
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  font-size: 12px;
-  background: var(--tone);
-  color: #fff;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cardStatus {
-  margin-left: auto;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 1px 8px;
-}
-
-.statusValid {
-  background: var(--color-success-soft);
-  color: var(--color-success);
-}
-
-.statusInvalid {
-  background: var(--color-danger-soft);
-  color: var(--signing-danger-ink);
-}
-
-.cardMeta {
-  color: var(--color-text-muted);
-  font-size: 13px;
-}
-
-.problem {
-  color: var(--signing-danger-flag);
-  font-size: 14px;
-}
-
-.statusExternal {
-  background: var(--bg-surface-alt);
-  color: var(--color-text-secondary);
-}
-
-.note {
-  color: var(--color-text-secondary);
-  font-size: 14px;
-}
-
-.good {
-  color: var(--color-success);
-}
-
-.bad {
-  color: var(--signing-danger-flag);
-}
-
-.checkDescription {
-  color: var(--color-text-muted);
-  font-size: 14px;
-}
-
-.dropzone {
-  position: relative;
-  display: block;
-  border: 1.5px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  padding: 14px;
-  text-align: center;
-  color: var(--color-text-muted);
-  background: var(--color-surface-muted);
-  cursor: pointer;
-}
-
-.dropzoneOn,
-.dropzone:focus-within {
+.dropzone.dropzoneOn {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
 }
 
-.fileInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
+.pdfFrame {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 66vh, 760px);
+  margin-top: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
-.checkResult {
-  font-weight: 700;
-  font-size: 14px;
+.verifyActions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
 }
 
 @media (max-width: 760px) {
-  .banner > div {
-    flex: 1;
-    min-width: 0;
+  .methods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dropzone {
+    justify-self: start;
   }
 }
