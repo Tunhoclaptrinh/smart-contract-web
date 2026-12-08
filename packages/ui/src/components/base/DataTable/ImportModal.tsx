@@ -13,7 +13,7 @@ const { Paragraph, Text } = Typography;
 export interface ImportModalProps {
   visible: boolean;
   onCancel: () => void;
-  columns?: DataTableColumn[];
+  columns?: Pick<DataTableColumn, "key" | "dataIndex" | "exportHidden">[];
   onImport?: (file: File) => void;
   onDownloadTemplate?: (
     selectedCols?: string[],
@@ -30,13 +30,13 @@ export const ImportModal: React.FC<ImportModalProps> = ({
   loading = false,
   entityName = uiText("import.defaultEntity"),
 }) => {
-  const [fileList, setFileList] = useState<any[]>([]);
+  const [fileList, setFileList] = useState<File[]>([]);
   const handleUpload = () => {
     if (fileList.length === 0) {
       message.warning(uiText("import.chooseFile"));
       return;
     }
-    const file = fileList[0].originFileObj || fileList[0];
+    const file = fileList[0];
     if (onImport) {
       onImport(file);
     }
@@ -105,7 +105,11 @@ export const ImportModal: React.FC<ImportModalProps> = ({
 
         <Dragger
           multiple={false}
-          fileList={fileList}
+          fileList={fileList.map((file) => ({
+            uid: file.name,
+            name: file.name,
+            originFileObj: file as import("antd/es/upload/interface").RcFile,
+          }))}
           beforeUpload={(file) => {
             setFileList([file]);
             return false;

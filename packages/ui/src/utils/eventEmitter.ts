@@ -1,7 +1,10 @@
-type EventHandler<T = any> = (data: T) => void;
+type EventHandler<T = unknown> = (data: T) => void;
 class EventEmitter {
-  private events: Map<string, Set<EventHandler>> = new Map();
-  on<T = any>(event: string, handler: EventHandler<T>): () => void {
+  // Event names are dynamic and carry heterogeneous payloads. The internal registry erases
+  // payload types; on/off/emit retain the caller's generic contract at the public boundary.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Internal heterogeneous callback registry; public methods retain typed payloads.
+  private events: Map<string, Set<EventHandler<any>>> = new Map();
+  on<T = unknown>(event: string, handler: EventHandler<T>): () => void {
     if (!this.events.has(event)) {
       this.events.set(event, new Set());
     }
@@ -10,7 +13,7 @@ class EventEmitter {
       this.off(event, handler);
     };
   }
-  off<T = any>(event: string, handler: EventHandler<T>): void {
+  off<T = unknown>(event: string, handler: EventHandler<T>): void {
     const handlers = this.events.get(event);
     if (handlers) {
       handlers.delete(handler);
@@ -19,7 +22,7 @@ class EventEmitter {
       }
     }
   }
-  emit<T = any>(event: string, data?: T): void {
+  emit<T = unknown>(event: string, data?: T): void {
     const handlers = this.events.get(event);
     if (handlers) {
       handlers.forEach((handler) => {

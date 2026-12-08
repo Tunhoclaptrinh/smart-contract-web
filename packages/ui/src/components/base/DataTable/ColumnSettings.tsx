@@ -9,17 +9,17 @@ import type { DataTableColumn } from "./types";
  * Toolbar control to show or hide columns. The first column (what the row is) and columns marked
  * `required` always stay; the actions column is not listed.
  */
-export function ColumnSettings({
+export function ColumnSettings<T>({
   columns,
   hidden,
   onChange,
 }: {
-  columns: DataTableColumn<any>[];
+  columns: DataTableColumn<T>[];
   hidden: string[];
   onChange: (hidden: string[]) => void;
 }) {
   const listed = columns.filter((c) => columnId(c) !== "actions" && !c.hidden);
-  const locked = (c: DataTableColumn<any>, index: number) =>
+  const locked = (c: DataTableColumn<T>, index: number) =>
     index === 0 || !!c.required;
   const shownCount = listed.filter((c) => !hidden.includes(columnId(c))).length;
   const content = (

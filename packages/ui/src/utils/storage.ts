@@ -1,6 +1,6 @@
 import { uiText } from "../i18n";
 export const storage = {
-  get<T = any>(key: string, defaultValue?: T): T | null {
+  get<T = unknown>(key: string, defaultValue?: T): T | null {
     try {
       const item = window.localStorage.getItem(key);
       return item ? JSON.parse(item) : (defaultValue ?? null);
@@ -9,7 +9,7 @@ export const storage = {
       return defaultValue ?? null;
     }
   },
-  set<T = any>(key: string, value: T): boolean {
+  set<T = unknown>(key: string, value: T): boolean {
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
       return true;
@@ -33,7 +33,7 @@ export const storage = {
     }
   },
   session: {
-    get<T = any>(key: string, defaultValue?: T): T | null {
+    get<T = unknown>(key: string, defaultValue?: T): T | null {
       try {
         const item = window.sessionStorage.getItem(key);
         return item ? JSON.parse(item) : (defaultValue ?? null);
@@ -42,7 +42,7 @@ export const storage = {
         return defaultValue ?? null;
       }
     },
-    set<T = any>(key: string, value: T): boolean {
+    set<T = unknown>(key: string, value: T): boolean {
       try {
         window.sessionStorage.setItem(key, JSON.stringify(value));
         return true;

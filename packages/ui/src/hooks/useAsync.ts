@@ -17,8 +17,12 @@ export function useAsync<T>() {
         const result = await asyncFunction();
         setState({ data: result, loading: false, error: null });
         return result;
-      } catch (err: any) {
-        setState({ data: null, loading: false, error: err });
+      } catch (err: unknown) {
+        setState({
+          data: null,
+          loading: false,
+          error: err instanceof Error ? err : new Error(String(err)),
+        });
         return null;
       }
     },

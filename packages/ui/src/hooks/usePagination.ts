@@ -33,7 +33,10 @@ export interface UsePaginationResult {
   lastPage: () => void;
   reset: () => void;
   antdPagination: AntdPagination;
-  handleTableChange: (pagination: any) => void;
+  handleTableChange: (pagination: {
+    current?: number;
+    pageSize?: number;
+  }) => void;
 }
 export const usePagination = (
   initialPage = 1,
@@ -93,7 +96,7 @@ export const usePagination = (
     };
   }, [page, pageSize, total]);
   const handleTableChange = useCallback(
-    (pagination: any) => {
+    (pagination: { current?: number; pageSize?: number }) => {
       if (pagination.pageSize && pagination.pageSize !== pageSize) {
         setPageSize(pagination.pageSize);
         setPage(1);
