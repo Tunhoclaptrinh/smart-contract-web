@@ -555,4 +555,86 @@ describe("a company's own templates (ORG_ADMIN)", () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId("template-code")).toHaveValue("");
   });
+
+  it("hides a shared template for its own drafters, and shows a hidden one again", async () => {
+    serve([
+      template({ organizationId: "OPS" }),
+      template({
+        id: "THREE_PARTY",
+        name: "Ba người ký",
+        organizationId: "OPS",
+        hidden: true,
+      }),
+    ]);
+    const sent: { id: string; body: unknown }[] = [];
+    server.use(
+      http.put("*/api/v1/templates/:id/hidden", async ({ request, params }) => {
+        const body = (await request.json()) as { hidden: boolean };
+        sent.push({ id: String(params.id), body });
+        return ok(template({ organizationId: "OPS", hidden: body.hidden }));
+      }),
+    );
+    renderCompany();
+    const user = userEvent.setup();
+    await screen.findAllByText("THREE_PARTY");
+    expect(screen.getByTestId("hidden-tag-THREE_PARTY")).toHaveTextContent(
+      "Đã ẩn",
+    );
+    expect(screen.queryByTestId("hidden-tag-BUYER_FIRST")).toBeNull();
+
+    const more = screen.getAllByRole("button", { name: "Thao tác khác" });
+    await user.click(more[0]);
+    await user.click(await screen.findByText("Ẩn với công ty"));
+    await waitFor(() =>
+      expect(sent[0]).toEqual({ id: "BUYER_FIRST", body: { hidden: true } }),
+    );
+    await user.click(more[1]);
+    await user.click(await screen.findByText("Hiện lại cho công ty"));
+    await waitFor(() =>
+      expect(sent[1]).toEqual({ id: "THREE_PARTY", body: { hidden: false } }),
+    );
+  });
+
+  it("its own template is retired, not hidden, and can be deleted", async () => {
+    serve([
+      template({
+        id: "NOVA_OWN",
+        name: "Mẫu riêng Nova",
+        organizationId: "B010",
+        origin: "APP",
+      }),
+    ]);
+    renderWithApp(
+      <App>
+        <ContractTemplatesPage />
+      </App>,
+      {
+        path: "/platform/contract-templates",
+        user: testUser({
+          role: "ORG_ADMIN",
+          permissions: [...ADMIN, "contract-templates:delete"],
+          organizationId: "B010",
+        }),
+      },
+    );
+    const user = userEvent.setup();
+    await screen.findAllByText("NOVA_OWN");
+    await user.click(screen.getByRole("button", { name: "Thao tác khác" }));
+    expect(
+      await screen.findByRole("menuitem", { name: /Xoá/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Ẩn với công ty")).toBeNull();
+  });
+});
+
+describe("the platform's staff (OPS)", () => {
+  it("never hide a shared template: they retire it", async () => {
+    serve([template({ organizationId: "OPS" })]);
+    renderPage();
+    const user = userEvent.setup();
+    await screen.findAllByText("BUYER_FIRST");
+    await user.click(screen.getByRole("button", { name: "Thao tác khác" }));
+    expect(await screen.findByText("Ngừng dùng")).toBeInTheDocument();
+    expect(screen.queryByText("Ẩn với công ty")).toBeNull();
+  });
 });
