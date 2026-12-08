@@ -71,10 +71,11 @@ export function UploadDetailsSection({
         })
       : schedule;
   const [start, end] = value.period ?? [];
+  // One date may be cleared while the other stays: the draft holds a half period until both are
+  // there (`isCompleteTerms`).
   const setDate = (index: 0 | 1, text: string) => {
-    const next = [start, end] as [dayjs.Dayjs, dayjs.Dayjs];
-    next[index] = text ? dayjs(text) : (undefined as unknown as dayjs.Dayjs);
-    set("period", next);
+    const day = text ? dayjs(text) : undefined;
+    set("period", index === 0 ? [day, end] : [start, day]);
   };
   return (
     <>

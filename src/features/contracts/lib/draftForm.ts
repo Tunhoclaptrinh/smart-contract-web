@@ -24,11 +24,65 @@ export interface TermsForm {
   graceDays: number;
   penaltyRatePct: string;
   maxPenaltyPct: string;
-  paymentTerms: boolean;
+  /** Late payment terms switched on; left out, none. */
+  paymentTerms?: boolean;
   paymentTermDays?: number;
   latePaymentRatePct?: string;
   /** Who reviews the digitised terms on the buyer's side (CodeCash "Người rà soát bản số hóa"). */
   reviewerId?: string;
+}
+
+/**
+ * The form while the drafter types: any field may still be empty, and the period may have only one
+ * of its dates. `isCompleteTerms` tells when it has become a whole `TermsForm`.
+ */
+export type TermsDraft = Omit<Partial<TermsForm>, "period"> & {
+  period?: [Dayjs | undefined, Dayjs | undefined];
+};
+
+/** The fields a drafter must fill before the terms are checked (CodeCash `required`). */
+export const REQUIRED_TERMS = [
+  "templateId",
+  "type",
+  "title",
+  "supplierId",
+  "valueVnd",
+  "period",
+  "approvalPolicy",
+  "graceDays",
+  "penaltyRatePct",
+  "maxPenaltyPct",
+] as const satisfies readonly (keyof TermsForm)[];
+
+const filled = (value: unknown) =>
+  value !== undefined && value !== null && String(value).trim() !== "";
+
+/** The required fields still empty, in the form's order (a period needs both of its dates). */
+export function missingTerms(draft: TermsDraft): (keyof TermsForm)[] {
+  return REQUIRED_TERMS.filter((key) =>
+    key === "period"
+      ? !draft.period?.[0] || !draft.period?.[1]
+      : !filled(draft[key]),
+  );
+}
+
+/**
+ * A copy of `target` with its empty fields taken from `filler`; filled ones are kept. TypeScript
+ * types `Object.keys` as `string[]` on purpose (an object may carry more keys than its type), so
+ * the keys are narrowed to the filler's own keys here, the one place that needs it.
+ */
+export function fillEmpty<T extends object>(target: T, filler: Partial<T>): T {
+  const next = { ...target };
+  for (const key of Object.keys(filler) as (keyof T)[]) {
+    const value = filler[key];
+    if (!filled(next[key]) && value !== undefined) next[key] = value;
+  }
+  return next;
+}
+
+/** Whether the drafter filled every required field, so the terms can be checked and sent. */
+export function isCompleteTerms(draft: TermsDraft): draft is TermsForm {
+  return missingTerms(draft).length === 0;
 }
 
 /**

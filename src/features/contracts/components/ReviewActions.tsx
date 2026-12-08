@@ -76,6 +76,12 @@ export function ReviewActions({
   };
   const action = asking?.action;
 
+  // A variable, not an inline literal: Ant Design's ButtonProps has no data-* keys, and TypeScript
+  // only checks extra keys on literals, so the test id rides along without a cast.
+  const reasonSubmit: ButtonProps & { "data-testid": string } = {
+    danger: action === "CANCEL",
+    "data-testid": "reason-submit",
+  };
   return (
     <>
       <Space wrap>
@@ -98,12 +104,7 @@ export function ReviewActions({
         okText={action ? t(`review.actions.${action}`) : undefined}
         confirmLoading={sending}
         cancelText={t("review.confirm.cancel")}
-        okButtonProps={
-          {
-            danger: action === "CANCEL",
-            "data-testid": "reason-submit",
-          } as ButtonProps
-        }
+        okButtonProps={reasonSubmit}
         onOk={() => form.submit()}
         onCancel={() => setAsking(undefined)}
         destroyOnHidden

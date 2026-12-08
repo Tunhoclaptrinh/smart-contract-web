@@ -42,6 +42,7 @@ import {
   listProblems,
   problemOf,
   toTerms,
+  type TermsDraft,
   type TermsForm,
 } from "../lib/draftForm";
 import { toMembers, toSigners, type MemberRow } from "../lib/members";
@@ -57,17 +58,19 @@ type Problem = ReturnType<typeof problemOf>;
 
 /** The terms form as stored in the browser: the period as two calendar dates. */
 const termsCodec = {
-  write: (form: Partial<TermsForm>) => ({
+  write: (form: TermsDraft) => ({
     ...form,
-    period: form.period?.map((day) => day.format("YYYY-MM-DD")),
+    period: form.period?.map((day) => day?.format("YYYY-MM-DD") ?? null),
   }),
-  read: (stored: unknown): Partial<TermsForm> | undefined => {
+  read: (stored: unknown): TermsDraft | undefined => {
     if (!stored || typeof stored !== "object") return undefined;
-    const { period, ...rest } = stored as Partial<TermsForm> & {
-      period?: string[] | null;
+    // What this page wrote itself (`write` above), read back from the browser: an object with
+    // the form's fields and the period as two date strings.
+    const { period, ...rest } = stored as TermsDraft & {
+      period?: (string | null)[] | null;
     };
     // Without a valid period the template's default dates stay.
-    return period?.length === 2
+    return period?.length === 2 && period[0] && period[1]
       ? { ...rest, period: [dayjs(period[0]), dayjs(period[1])] }
       : rest;
   },

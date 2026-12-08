@@ -11,7 +11,7 @@ import { SplitView } from "@/shared/ui/SplitView";
 import { useOrganizations } from "../hooks/useOrganizationNames";
 import type { ContractDocumentsState } from "../hooks/useContractDocuments";
 import { useTermsForm } from "../hooks/useTermsForm";
-import type { ApprovalTier, TermsForm } from "../lib/draftForm";
+import type { ApprovalTier, TermsDraft, TermsForm } from "../lib/draftForm";
 import { useContractTypes } from "../hooks/useCatalog";
 import { sampleInput, sampleMilestones } from "../lib/sample";
 import type {
@@ -48,13 +48,13 @@ interface Props {
   templates: ContractTemplate[];
   /** Active milestone templates; the drafter picks one of the type's. */
   workflows?: Workflow[];
-  initial: Partial<TermsForm>;
+  initial: TermsDraft;
   /** The draft exists: its template is fixed. */
   saved: boolean;
   /** Fields the service refused, by form field (`fieldProblems`). */
   problems: Record<string, string>;
   busy: boolean;
-  onChange?: (values: TermsForm) => void;
+  onChange?: (values: TermsDraft) => void;
   onSubmit: (values: TermsForm) => void;
   /** CodeCash's document section: the contract's own text, its file and appendices. */
   documents?: ContractDocumentsState;

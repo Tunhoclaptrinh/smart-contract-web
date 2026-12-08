@@ -4,12 +4,16 @@ import { ApiError } from "@scw/api-client";
 import type { Contract, ContractTemplate } from "../types";
 import {
   fieldProblems,
+  fillEmpty,
+  isCompleteTerms,
+  missingTerms,
   fromContract,
   fromTemplate,
   problemOf,
   termProblems,
   tierOf,
   toTerms,
+  type TermsDraft,
   type TermsForm,
 } from "./draftForm";
 
@@ -222,5 +226,48 @@ describe("problemOf", () => {
       fields: {},
       issues: [],
     });
+  });
+});
+
+describe("a draft becomes whole terms (isCompleteTerms)", () => {
+  const whole = { ...form(), templateId: "BUYER_FIRST" };
+
+  it("lists the empty required fields in the form's order; half a period is missing", () => {
+    expect(
+      missingTerms({
+        ...whole,
+        title: "  ",
+        supplierId: undefined,
+        period: [dayjs("2027-01-01"), undefined],
+      }),
+    ).toEqual(["title", "supplierId", "period"]);
+  });
+
+  it("narrows a draft to TermsForm only when nothing required is missing", () => {
+    const draft: TermsDraft = { ...whole };
+    expect(isCompleteTerms(draft)).toBe(true);
+    if (isCompleteTerms(draft)) {
+      // The guard lets the whole terms go to the shared rules without a cast.
+      expect(toTerms(draft).startDate).toBe("2026-12-01");
+    }
+    expect(isCompleteTerms({ ...whole, period: undefined })).toBe(false);
+  });
+});
+
+describe("fillEmpty", () => {
+  it("fills only the empty fields and keeps what the drafter typed", () => {
+    const typed: { title: string; valueVnd: string; graceDays?: number } = {
+      title: "Hợp đồng của tôi",
+      valueVnd: "",
+    };
+    expect(
+      fillEmpty(typed, { title: "Mẫu", valueVnd: "1000000", graceDays: 5 }),
+    ).toEqual({ title: "Hợp đồng của tôi", valueVnd: "1000000", graceDays: 5 });
+  });
+
+  it("leaves the original object untouched", () => {
+    const typed = { title: "" };
+    fillEmpty(typed, { title: "Mẫu" });
+    expect(typed.title).toBe("");
   });
 });

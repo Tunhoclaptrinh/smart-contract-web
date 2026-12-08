@@ -6,9 +6,13 @@ import { useTranslation } from "react-i18next";
 import {
   DEFAULT_APPROVAL_TIERS,
   DEMO_TERMS,
+  fillEmpty,
+  isCompleteTerms,
+  missingTerms,
   termProblems,
   tierOf,
   type ApprovalTier,
+  type TermsDraft,
   type TermsForm,
 } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
@@ -21,20 +25,6 @@ import {
 } from "../lib/standards";
 import { Button } from "antd";
 import type { ContractTemplate } from "../types";
-
-/** The fields a drafter must fill before the terms are checked (CodeCash `required`). */
-const REQUIRED: (keyof TermsForm)[] = [
-  "templateId",
-  "type",
-  "title",
-  "supplierId",
-  "valueVnd",
-  "period",
-  "approvalPolicy",
-  "graceDays",
-  "penaltyRatePct",
-  "maxPenaltyPct",
-];
 
 /**
  * The terms part of CodeCash's `useContractUploadForm`: the form state as a value with `set`,
@@ -50,18 +40,19 @@ export function useTermsForm({
   onChange,
   onSubmit,
 }: {
-  initial: Partial<TermsForm>;
+  initial: TermsDraft;
   templates: ContractTemplate[];
   /** Fields the service refused, by form field (`fieldProblems`). */
   problems: Record<string, string>;
   /** The tiers a saved draft started with (the service checks it against them). */
   tiers?: ApprovalTier[] | null;
-  onChange?: (values: TermsForm) => void;
+  onChange?: (values: TermsDraft) => void;
   onSubmit: (values: TermsForm) => void;
 }) {
   const { t, i18n } = useTranslation("contracts");
   const errorText = useErrorText();
-  const [value, setValue] = useState<TermsForm>(initial as TermsForm);
+  // What is typed so far; it becomes a whole TermsForm once every required field is filled.
+  const [value, setValue] = useState<TermsDraft>(initial);
   const [touched, setTouched] = useState(false);
   const [dirty, setDirty] = useState<Record<string, boolean>>({});
   const [titleError, setTitleError] = useState(false);
@@ -83,11 +74,11 @@ export function useTermsForm({
       staleTime: 60_000,
     }).data?.standards ?? DEFAULT_TERM_STANDARDS;
 
-  const update = (next: TermsForm) => {
+  const update = (next: TermsDraft) => {
     setValue(next);
     onChange?.(next);
   };
-  const set = <K extends keyof TermsForm>(key: K, next: TermsForm[K]) => {
+  const set = <K extends keyof TermsDraft>(key: K, next: TermsDraft[K]) => {
     setDirty((current) => ({ ...current, [key]: true }));
     update({
       ...value,
@@ -101,15 +92,10 @@ export function useTermsForm({
     });
   };
 
-  const missing = REQUIRED.filter((key) => {
-    const field = value[key];
-    return key === "period"
-      ? !value.period?.[0] || !value.period?.[1]
-      : field === undefined || field === null || String(field).trim() === "";
-  });
-  const local: Record<string, string> = missing.length
-    ? Object.fromEntries(missing.map((key) => [key, "REQUIRED"]))
-    : termProblems(value, tiers);
+  // The shared rules run on whole terms only; until then each empty field is REQUIRED.
+  const local: Record<string, string> = isCompleteTerms(value)
+    ? termProblems(value, tiers)
+    : Object.fromEntries(missingTerms(value).map((key) => [key, "REQUIRED"]));
   const warnings = termWarnings(
     {
       graceDays: value.graceDays,
@@ -214,23 +200,14 @@ export function useTermsForm({
   };
   /** Demo data fills only what is still empty and never saves (DemoFillButton). */
   const fillAll = (supplierId?: string) => {
-    const demo: Partial<TermsForm> = {
+    const demo: TermsDraft = {
       ...DEMO_TERMS(t("draft.terms.demoTitle")),
       ...(supplierId && { supplierId }),
     };
-    const next = { ...value };
-    for (const [key, filler] of Object.entries(demo) as [
-      keyof TermsForm,
-      TermsForm[keyof TermsForm],
-    ][]) {
-      const current = next[key];
-      if (current === undefined || current === null || current === "")
-        (next as Record<string, unknown>)[key] = filler;
-    }
-    update(next);
+    update(fillEmpty(value, demo));
   };
   /** Terms read from the contract file, as the drafter confirmed them: they replace what is typed. */
-  const fillFrom = (read: Partial<TermsForm>) => {
+  const fillFrom = (read: TermsDraft) => {
     setDirty((current) => ({
       ...current,
       ...Object.fromEntries(Object.keys(read).map((key) => [key, true])),
@@ -240,7 +217,8 @@ export function useTermsForm({
   const onContinue = () => {
     setTouched(true);
     if (!value.title?.trim()) setTitleError(true);
-    if (Object.keys(local).length === 0) onSubmit(value);
+    if (isCompleteTerms(value) && Object.keys(local).length === 0)
+      onSubmit(value);
   };
 
   return {
