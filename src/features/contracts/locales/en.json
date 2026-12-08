@@ -141,7 +141,9 @@
       "byRole": "Approved by role: {{roles}}",
       "roleNobody": "{{role}} (nobody holds this role)",
       "deviationReviewerMissing": "Some terms are \"Unacceptable\" against the company's standard: {{roles}} must approve the deviation before signing. Add such a person as a member so they can see and approve the contract.",
-      "or": " or "
+      "or": " or ",
+      "noSupplierRep": "The supplier has no representative to sign yet. Its administrator invites one with the role \"Supplier representative\" (Administration → Users), then try again.",
+      "noSupplierAccount": "The supplier has no account yet: wait for it to sign up before filling the signers."
     },
     "toReview": "View contract",
     "sentToSign": "Saved. The contract goes to signing: place each signer's signature.",

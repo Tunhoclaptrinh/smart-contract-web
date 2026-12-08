@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
+  App,
   Button,
   Flex,
   Input,
@@ -120,7 +121,7 @@ export const matchesPerson = (text: string, input: string) => {
     .filter(Boolean)
     .every((word) => haystack.includes(word));
 };
-/** The supplier account of the demo data, proposed by the sample button. */
+/** The supplier account of the demo data, when the supplier's people cannot be read. */
 const DEMO_SUPPLIER_ID = "u-supplier";
 const emptyMember = (): MemberRow => ({
   userId: "",
@@ -159,6 +160,7 @@ export function MembersStep({
   const { t: tc } = useTranslation("common");
   const errorText = useErrorText();
   const user = useCurrentUser();
+  const { message } = App.useApp();
   const people = usePeople(supplierId);
   const [rows, setRows] = useState(() => toMemberRows(members));
   // By milestone (who carries out and approves each one) or by person (CodeCash's table): the same rows.
@@ -233,11 +235,33 @@ export function MembersStep({
           !chosen.includes(m.sequence)),
     }));
   /** Fills a team that passes BR-A06 and BR-A07; the people already listed stay. */
+  /**
+   * The supplier's person the sample proposes: a representative of this contract's supplier (the
+   * role that signs and submits its documents), the demo account only when the list cannot be
+   * read. None yet (a company that just signed up has only its administrator): say how to get one.
+   */
+  const sampleSupplier = () => {
+    if (!supplierId) return undefined;
+    const list = people.listFor("SUPPLIER");
+    if (list === null) return DEMO_SUPPLIER_ID;
+    return list.find((person) => person.role === "SUPPLIER")?.userId;
+  };
   const fillSample = () => {
+    const supplierPerson = sampleSupplier();
+    if (!supplierPerson) {
+      void message.warning(
+        t(
+          supplierId
+            ? "draft.members.noSupplierRep"
+            : "draft.members.noSupplierAccount",
+        ),
+      );
+      return;
+    }
     const sample = suggestTeam(
       milestones,
       user.id,
-      DEMO_SUPPLIER_ID,
+      supplierPerson,
       fixed ? roles : undefined,
       evidence.sideOf,
     );

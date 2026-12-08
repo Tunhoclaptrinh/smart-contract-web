@@ -141,7 +141,9 @@
       "byRole": "Duyệt theo vai trò: {{roles}}",
       "roleNobody": "{{role}} (chưa ai giữ vai trò này)",
       "deviationReviewerMissing": "Hợp đồng có điều khoản \"Không chấp nhận\" so với chuẩn của công ty: cần {{roles}} duyệt ngoại lệ trước khi ký. Thêm một người như vậy vào thành viên để họ thấy và duyệt được hợp đồng.",
-      "or": " hoặc "
+      "or": " hoặc ",
+      "noSupplierRep": "Nhà cung cấp chưa có người đại diện để ký. Quản trị của nhà cung cấp vào Quản trị hệ thống → Người dùng, mời một người với vai trò \"Đại diện nhà cung cấp\", rồi bấm lại.",
+      "noSupplierAccount": "Nhà cung cấp chưa có tài khoản: chờ họ đăng ký rồi mới điền được người ký."
     },
     "toReview": "Xem hợp đồng",
     "sentToSign": "Đã lưu. Hợp đồng chuyển sang ký: đặt vị trí ký cho từng người.",
