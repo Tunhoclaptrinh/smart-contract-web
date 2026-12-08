@@ -2,6 +2,7 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **fix(auth): preserve password-change success across session renewal** — khi nhận lại cùng người dùng, làm mới truy vấn thay vì xoá cache quyền khiến RequireAuth tháo trang; đổi người dùng vẫn xoá cache như cũ. Thêm test qua route được bảo vệ, đã xác nhận thất bại trước bản sửa.
 - **docs(core): document current implementation, repository boundaries and source lineage** — README trình bày hệ thống hiện tại, bảng minh chứng Web nâng cao dẫn tới mã/kiểm thử, tách nguồn kế thừa khỏi hiện thực và ghi rõ phạm vi số liệu; chú thích UI mô tả trách nhiệm và quyết định kỹ thuật.
 
 - **ci: raise the app entry JS budget to 95 kB gzip** — sau khi màn thực hiện (web#68) thêm chữ dịch, `index-*.js` lên 86,25 kB gzip, vượt trần 85 kB làm đỏ CI của `main`. Đo trên bản build, chữ dịch `vi` và `en` nạp sẵn chiếm khoảng 78 kB gzip của gói này; trần mới chừa chỗ cho các màn còn lại. Cách giảm thật là chỉ nạp chữ dịch của ngôn ngữ đang dùng, để sau hạn nộp.
