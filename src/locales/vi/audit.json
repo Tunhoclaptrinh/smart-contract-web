@@ -1,4 +1,36 @@
 {
+  "hashCheck": {
+    "copy": "Sao chép {{label}}",
+    "copied": "Đã sao chép đủ mã băm",
+    "open": "Đối chiếu {{label}}",
+    "compare": "Đối chiếu",
+    "reference": "Mã băm tham chiếu (64 ký tự hex)",
+    "check": "So sánh mã băm",
+    "match": "Hai mã băm khớp nhau",
+    "mismatch": "Hai mã băm khác nhau",
+    "invalid": "Nhập đúng 64 ký tự hex từ 0–9 hoặc A–F.",
+    "scope": "Đối chiếu chỉ so sánh hai giá trị. Để kiểm lịch sử và chữ ký neo, kiểm toán viên mở Toàn vẹn và chọn Kiểm tra lại.",
+    "guide": "Hướng dẫn sử dụng mã băm",
+    "openIntegrity": "Mở kiểm tra chuỗi và chữ ký neo",
+    "kinds": {
+      "entry": {
+        "label": "mã băm bản ghi",
+        "hint": "Đối chiếu với mã đã lưu của nguồn {{source}}, mục #{{sequence}}. Khi chuyển cho đồng nghiệp, gửi kèm nguồn và số thứ tự."
+      },
+      "previous": {
+        "label": "mã băm trước",
+        "hint": "Đây là liên kết mà mục #{{sequence}} của nguồn {{source}} lưu tới mục liền trước. Đối chiếu với mã băm của mục đó. Với đầu chuỗi, tham chiếu có thể là dãy số 0 hoặc đầu chuỗi trước khi đặt lại."
+      },
+      "head": {
+        "label": "mã băm đầu chuỗi",
+        "hint": "Đối chiếu đầu chuỗi {{source}} ở mục #{{sequence}} với mốc neo có cùng nguồn và số thứ tự. Chuỗi có thể tiếp tục tăng sau lúc tạo neo."
+      },
+      "anchor": {
+        "label": "mã băm đầu chuỗi đã neo",
+        "hint": "Mốc neo lưu đầu chuỗi {{source}} tại mục #{{sequence}}. Sao chép giá trị để đối chiếu với bản ghi lịch sử ở đúng vị trí này."
+      }
+    }
+  },
   "breadcrumb": {
     "activityLog": "Nhật ký hoạt động"
   },
@@ -308,7 +340,7 @@
     "transactionId": "Mã giao dịch",
     "requestId": "Mã yêu cầu",
     "seq": "Thứ tự niêm phong",
-    "hash": "Hash bản ghi",
+    "hash": "Mã băm bản ghi",
     "outcome": "Kết quả",
     "errorCode": "Lý do lỗi",
     "record": "Bản ghi",

@@ -16,8 +16,8 @@ import { withPermission, usePermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { PageState } from "@/shared/ui/PageState";
 import { AnchorPanel } from "../components/AnchorPanel";
+import { AuditHash } from "../components/AuditHash";
 import { auditApi, type Chain } from "../api";
-import { CodeValue } from "../audit-ui";
 import styles from "../Audit.module.css";
 
 function signaturePending(chain: Chain) {
@@ -188,8 +188,15 @@ function IntegrityPage() {
                                 {
                                   key: "head",
                                   label: t("integrity.chain.head"),
-                                  children: (
-                                    <CodeValue value={chain.head?.hash} />
+                                  children: chain.head ? (
+                                    <AuditHash
+                                      value={chain.head.hash}
+                                      kind="head"
+                                      source={chain.source}
+                                      sequence={chain.head.seq}
+                                    />
+                                  ) : (
+                                    "—"
                                   ),
                                 },
                               ]}
