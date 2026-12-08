@@ -367,7 +367,11 @@ export async function getSigningConfig(
 
   const contract = await tryGetContract(session?.contractId ?? contractId);
   const setup = session ? null : await getSigningSetup(contractId);
-  const nameOf = await peopleNames(contract);
+  // Existing sessions already hold the reviewed signer names. Signers need no directory access.
+  const nameOf = session
+    ? (id: string) =>
+        session.steps.find((step) => step.signerUserId === id)?.signerName
+    : await peopleNames(contract);
   let documentId =
     session?.documentId ?? existingDocumentId ?? setup?.documentId;
   if (!session && setup?.status !== "AGREED")
