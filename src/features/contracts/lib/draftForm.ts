@@ -135,13 +135,11 @@ export function toTerms(
 /** A Vietnamese tax code (mã số thuế), as the contract service takes it. */
 export const TAX_CODE = /^\d{10}(-\d{3})?$/;
 
-/** The pending supplier as sent: trimmed, an empty email left out. */
+/** The pending supplier as sent: trimmed, the tax code without spaces. */
 export function pendingSupplierBody(pending: PendingSupplier): PendingSupplier {
-  const email = pending.email?.trim();
   return {
     name: pending.name.trim(),
     taxCode: pending.taxCode.replace(/\s/g, ""),
-    ...(email && { email }),
   };
 }
 
@@ -152,7 +150,6 @@ export const taxKey = (code?: string | null) => (code ?? "").replace(/\D/g, "");
 const PENDING_FIELDS: Record<string, string> = {
   "pendingSupplier.name": "pendingName",
   "pendingSupplier.taxCode": "pendingTaxCode",
-  "pendingSupplier.email": "pendingEmail",
 };
 
 /** The pending supplier's problems by form field; none when there is no pending supplier. */
@@ -164,9 +161,6 @@ function pendingProblems(pending?: PendingSupplier): Record<string, string> {
   if (!taxCode) problems.pendingTaxCode = "REQUIRED";
   else if (!TAX_CODE.test(taxCode))
     problems.pendingTaxCode = "INVALID_TAX_CODE";
-  const email = pending.email?.trim();
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    problems.pendingEmail = "INVALID_EMAIL";
   return problems;
 }
 

@@ -119,7 +119,6 @@ export interface PendingSupplier {
   name: string;
   /** Mã số thuế: 10 digits, or 10 and a 3-digit branch. */
   taxCode: string;
-  email?: string | null;
 }
 
 /** One row of `GET /contracts`. */

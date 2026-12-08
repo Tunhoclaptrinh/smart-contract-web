@@ -394,7 +394,6 @@ function rowsOf(
           pendingSupplier: {
             name: terms.supplierName,
             taxCode: terms.supplierTaxCode ?? "",
-            email: current.pendingSupplier?.email ?? "",
           },
         }
       : null;

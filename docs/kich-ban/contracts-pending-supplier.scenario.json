@@ -24,15 +24,6 @@
       }
     },
     {
-      "click": "css=[data-testid=terms-pending-email]"
-    },
-    {
-      "type": {
-        "into": "css=[data-testid=terms-pending-email]",
-        "text": "ketoan@minhkhang.vn"
-      }
-    },
-    {
       "expectText": "Sao chép lời mời"
     },
     {

@@ -211,7 +211,7 @@ export function useTermsForm({
       ...value,
       supplierId: "",
       pendingSupplier: {
-        ...(value.pendingSupplier ?? { name: "", taxCode: "", email: "" }),
+        ...(value.pendingSupplier ?? { name: "", taxCode: "" }),
         ...patch,
       },
     });

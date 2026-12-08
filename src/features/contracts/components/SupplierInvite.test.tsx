@@ -8,7 +8,6 @@ import { SupplierInvite } from "./SupplierInvite";
 const supplier = {
   name: "Công ty TNHH Nội thất Minh Khang",
   taxCode: "0312345678",
-  email: "ketoan@minhkhang.vn",
 };
 
 describe("inviting a supplier with no account", () => {
@@ -33,23 +32,12 @@ describe("inviting a supplier with no account", () => {
     expect(await screen.findByText(/Đã sao chép lời mời/)).toBeInTheDocument();
   });
 
-  it("writes the email to the contact given, and offers none without one", () => {
-    const { unmount } = renderWithApp(
-      <AntApp>
-        <SupplierInvite supplier={supplier} />
-      </AntApp>,
-    );
-    const href = screen
-      .getByTestId("supplier-invite-mail")
-      .getAttribute("href")!;
-    expect(href.startsWith("mailto:ketoan%40minhkhang.vn?subject=")).toBe(true);
-    expect(decodeURIComponent(href)).toContain("0312345678");
-    unmount();
+  it("cannot copy an invitation without a tax code to register with", () => {
     renderWithApp(
       <AntApp>
-        <SupplierInvite supplier={{ ...supplier, email: "" }} />
+        <SupplierInvite supplier={{ ...supplier, taxCode: "" }} />
       </AntApp>,
     );
-    expect(screen.queryByTestId("supplier-invite-mail")).toBeNull();
+    expect(screen.getByTestId("supplier-invite-copy")).toBeDisabled();
   });
 });

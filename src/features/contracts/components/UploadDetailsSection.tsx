@@ -307,24 +307,6 @@ export function UploadDetailsSection({
                 />
               </Form.Item>
             </Col>
-            <Col xs={24} md={12}>
-              <Form.Item
-                label={t("draft.pendingSupplier.email")}
-                tooltip={t("draft.pendingSupplier.emailHint")}
-                {...feedback("pendingEmail")}
-              >
-                <Input
-                  type="email"
-                  value={pending.email ?? ""}
-                  maxLength={254}
-                  placeholder="ketoan@congty.vn"
-                  onChange={(event) =>
-                    changePending({ email: event.target.value })
-                  }
-                  data-testid="terms-pending-email"
-                />
-              </Form.Item>
-            </Col>
           </Row>
           {registered ? (
             <Alert

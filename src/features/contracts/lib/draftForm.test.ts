@@ -44,13 +44,13 @@ const form = (overrides: Partial<TermsForm> = {}): TermsForm => ({
 });
 
 describe("a supplier with no account yet", () => {
-  const pendingForm = (taxCode: string, email = "") =>
+  const pendingForm = (taxCode: string) =>
     form({
       supplierId: "",
-      pendingSupplier: { name: " An Phát ", taxCode, email },
+      pendingSupplier: { name: " An Phát ", taxCode },
     });
 
-  it("is sent instead of the company: trimmed, an empty email left out", () => {
+  it("is sent instead of the company: trimmed, the tax code without spaces", () => {
     const terms = toTerms(pendingForm(" 0312345678 "));
     expect(terms).not.toHaveProperty("supplierId");
     expect(terms.pendingSupplier).toEqual({
@@ -59,16 +59,13 @@ describe("a supplier with no account yet", () => {
     });
   });
 
-  it("needs a 10-digit tax code (a branch adds 3) and a valid email when given", () => {
+  it("needs a name and a 10-digit tax code (a branch adds 3)", () => {
     expect(termProblems(pendingForm("12345"))).toMatchObject({
       pendingTaxCode: "INVALID_TAX_CODE",
     });
     expect(termProblems(pendingForm("0312345678-001"))).not.toHaveProperty(
       "pendingTaxCode",
     );
-    expect(termProblems(pendingForm("0312345678", "abc"))).toMatchObject({
-      pendingEmail: "INVALID_EMAIL",
-    });
   });
 
   it("the service's refusal marks the field it names", () => {
