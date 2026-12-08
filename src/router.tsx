@@ -170,6 +170,12 @@ function pages() {
           asRoute,
         ),
     },
+    // Contract types with their milestone templates (TV2, contract service): managed as data.
+    {
+      path: "/platform/contract-types",
+      lazy: () =>
+        import("@/features/contracts/pages/ContractTypesPage").then(asRoute),
+    },
     {
       path: "/platform/:resource?",
       lazy: () => import("@/features/platform/ResourcePage").then(asRoute),

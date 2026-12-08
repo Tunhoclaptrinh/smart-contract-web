@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { App } from "antd";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
-import type { ContractTemplate } from "../types";
+import type { ContractTemplate, Workflow } from "../types";
 import { ruleSetChoices } from "../lib/templates";
 import ContractTemplatesPage from "./ContractTemplatesPage";
 
@@ -35,12 +35,12 @@ const template = (more: Partial<ContractTemplate> = {}): ContractTemplate => ({
 });
 
 /** Answers GET /templates and records whether retired ones were asked for. */
-function serve(rows: ContractTemplate[]) {
+function serve(rows: ContractTemplate[], workflows: Workflow[] = []) {
   const asked: string[] = [];
   server.use(
     http.get("*/api/v1/templates", ({ request }) => {
       asked.push(new URL(request.url).search);
-      return ok({ contractTemplates: rows, workflows: [] });
+      return ok({ contractTemplates: rows, workflows });
     }),
   );
   return asked;
@@ -163,6 +163,75 @@ describe("contract templates", () => {
     expect(body).not.toHaveProperty("code");
   });
 
+  it("a template names its milestone schedule, one of its type's", async () => {
+    const workflow = (
+      id: string,
+      contractType: string,
+      name: string,
+    ): Workflow => ({
+      id,
+      version: 1,
+      name,
+      description: "",
+      contractType,
+      ruleSetId: "R",
+      ruleSetVersion: "1.0.0",
+      active: true,
+      origin: "SEED",
+      stages: [
+        {
+          sequence: 1,
+          type: "SIGNING",
+          name: "Ký",
+          paymentPercent: "30.00",
+          eventTypes: [],
+          latePenalty: false,
+          offsetDays: 0,
+        },
+        {
+          sequence: 2,
+          type: "DELIVERY",
+          name: "Giao",
+          paymentPercent: "70.00",
+          eventTypes: [],
+          latePenalty: true,
+          offsetDays: 30,
+        },
+      ],
+    });
+    serve(
+      [template()],
+      [
+        workflow("WF_GOODS_2STAGE", "GOODS_SUPPLY", "Hàng hoá: 2 đợt"),
+        workflow("WF_SERVICE_3STAGE", "SERVICES", "Dịch vụ: 3 đợt"),
+      ],
+    );
+    let body: Record<string, unknown> = {};
+    server.use(
+      http.patch("*/api/v1/templates/:id", async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return ok(template({ version: 2, workflowId: "WF_GOODS_2STAGE" }));
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await screen.findAllByText("BUYER_FIRST");
+    await user.click(
+      screen.getAllByRole("button", { name: /Chỉnh sửa|Sửa/ })[0],
+    );
+    await user.click(
+      await screen.findByRole("combobox", { name: "Mẫu lịch thanh toán" }),
+    );
+    // Only the goods schedules, each with its instalments.
+    expect(
+      await screen.findByText("Ký hợp đồng 30% → Giao hàng 70%"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Dịch vụ: 3 đợt")).toBeNull();
+    await user.click(screen.getByText("Hàng hoá: 2 đợt"));
+    await user.click(screen.getByRole("button", { name: /Lưu/ }));
+    await waitFor(() => expect(body.workflowId).toBe("WF_GOODS_2STAGE"));
+  });
+
   it("a drafter only reads: no add, no edit, no retired templates", async () => {
     const asked = serve([template()]);
     renderPage(["contract-templates:read"]);
@@ -178,11 +247,15 @@ describe("contract templates", () => {
 
   it("offers the type's standard rule set first, then those in use for that type", () => {
     expect(
-      ruleSetChoices("GOODS_SUPPLY", [
-        { contractType: "GOODS_SUPPLY", ruleSetId: "R_GOODS_FAST" },
-        { contractType: "SERVICES", ruleSetId: "R_SERVICE_STD" },
-        { contractType: "GOODS_SUPPLY", ruleSetId: "R_GOODS_STD" },
-      ]),
+      ruleSetChoices(
+        "GOODS_SUPPLY",
+        [
+          { contractType: "GOODS_SUPPLY", ruleSetId: "R_GOODS_FAST" },
+          { contractType: "SERVICES", ruleSetId: "R_SERVICE_STD" },
+          { contractType: "GOODS_SUPPLY", ruleSetId: "R_GOODS_STD" },
+        ],
+        "R_GOODS_STD",
+      ),
     ).toEqual(["R_GOODS_STD", "R_GOODS_FAST"]);
   });
 });
@@ -205,6 +278,131 @@ describe("CodeCash's list tools on the templates", () => {
     await user.click(await screen.findByText("Ngừng dùng"));
     await waitFor(() => expect(body).toEqual({ active: false, version: 1 }));
     expect(await screen.findByText("Đã ngừng dùng mẫu.")).toBeInTheDocument();
+  });
+
+  it("opens a template's change history from the row menu: who, when, which fields", async () => {
+    serve([template()]);
+    let asked = "";
+    server.use(
+      http.get("*/api/v1/templates/:id/history", ({ params }) => {
+        asked = String(params.id);
+        return ok({
+          entries: [
+            {
+              at: "2026-12-05T03:00:00.000Z",
+              action: "UPDATE",
+              actorId: "u-admin",
+              actorName: "Trịnh Hoài Phương",
+              actorRole: "SYSTEM_ADMIN",
+              changes: [
+                { field: "penaltyRatePct", before: "0.10", after: "0.20" },
+                { field: "active", before: true, after: false },
+              ],
+            },
+            {
+              at: "2026-12-01T03:00:00.000Z",
+              action: "SYSTEM_WRITE",
+              actorId: "system",
+              actorName: "system",
+              actorRole: "SYSTEM",
+              changes: null,
+            },
+          ],
+        });
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await screen.findAllByText("BUYER_FIRST");
+    await user.click(
+      screen.getAllByRole("button", { name: "Thao tác khác" })[0],
+    );
+    await user.click(await screen.findByText("Lịch sử"));
+    const drawer = await screen.findByTestId("history-drawer");
+    expect(
+      await within(drawer).findByText("Trịnh Hoài Phương"),
+    ).toBeInTheDocument();
+    expect(asked).toBe("BUYER_FIRST");
+    expect(within(drawer).getByText("Phạt / ngày (%)")).toBeInTheDocument();
+    expect(within(drawer).getByText("0.20")).toBeInTheDocument();
+    expect(within(drawer).getByText("Có")).toBeInTheDocument();
+    expect(within(drawer).getByText("Không")).toBeInTheDocument();
+    // A write logged before fields were kept says so instead of showing nothing.
+    expect(within(drawer).getByText(/không kèm chi tiết/)).toBeInTheDocument();
+  });
+
+  it("deletes a template made by mistake after asking; a seed template has no delete", async () => {
+    serve([
+      template(),
+      template({ id: "MISTAKE", name: "Mẫu tạo nhầm", origin: "APP" }),
+    ]);
+    const deleted: string[] = [];
+    server.use(
+      http.delete("*/api/v1/templates/:id", ({ params }) => {
+        deleted.push(String(params.id));
+        return new Response(null, { status: 204 });
+      }),
+    );
+    renderPage([...ADMIN, "contract-templates:delete"]);
+    const user = userEvent.setup();
+    await screen.findAllByText("MISTAKE");
+    const more = screen.getAllByRole("button", { name: "Thao tác khác" });
+    // The seed template (first row) offers retiring only.
+    await user.click(more[0]);
+    expect(await screen.findByText("Ngừng dùng")).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: /Xoá/ })).toBeNull();
+    await user.keyboard("{Escape}");
+    await user.click(more[1]);
+    await user.click(await screen.findByRole("menuitem", { name: /Xoá/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getAllByText(/Xoá hẳn "Mẫu tạo nhầm"/).length,
+    ).toBeGreaterThan(0);
+    await user.click(within(dialog).getByRole("button", { name: "Xoá" }));
+    await waitFor(() => expect(deleted).toEqual(["MISTAKE"]));
+    expect(
+      await screen.findByText('Đã xoá "Mẫu tạo nhầm".'),
+    ).toBeInTheDocument();
+  });
+
+  it("says why a template in use is not deleted", async () => {
+    serve([template({ id: "USED", name: "Mẫu đã dùng", origin: "APP" })]);
+    server.use(
+      http.delete("*/api/v1/templates/:id", () => fail(409, "STILL_IN_USE")),
+    );
+    renderPage([...ADMIN, "contract-templates:delete"]);
+    const user = userEvent.setup();
+    await screen.findAllByText("USED");
+    await user.click(
+      screen.getAllByRole("button", { name: "Thao tác khác" })[0],
+    );
+    await user.click(await screen.findByRole("menuitem", { name: /Xoá/ }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: "Xoá" }));
+    expect(
+      await screen.findByText(/Đang được dùng .* hãy Ngừng dùng/),
+    ).toBeInTheDocument();
+  });
+
+  it("says so when the history cannot be read", async () => {
+    serve([template()]);
+    server.use(
+      http.get("*/api/v1/templates/:id/history", () => fail(403, "FORBIDDEN")),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await screen.findAllByText("BUYER_FIRST");
+    await user.click(
+      screen.getAllByRole("button", { name: "Thao tác khác" })[0],
+    );
+    await user.click(await screen.findByText("Lịch sử"));
+    const drawer = await screen.findByTestId("history-drawer");
+    await waitFor(() =>
+      expect(within(drawer).queryByTestId("history-entry")).toBeNull(),
+    );
+    expect(
+      await within(drawer).findByRole("button", { name: /Thử lại/ }),
+    ).toBeInTheDocument();
   });
 
   it("offers export, import and filters as CodeCash did", async () => {
@@ -237,5 +435,60 @@ describe("what a reader of the templates sees", () => {
     expect(
       within(dialog).queryByRole("button", { name: /Chỉnh sửa/ }),
     ).toBeNull();
+  });
+
+  it("shows the whole bundle of a template: its payment schedule in full", async () => {
+    serve(
+      [{ ...template(), workflowId: "WF_GOODS_2STAGE" }],
+      [
+        {
+          id: "WF_GOODS_2STAGE",
+          version: 1,
+          name: "Giao một lần",
+          description: "",
+          contractType: "GOODS_SUPPLY",
+          ruleSetId: "R",
+          ruleSetVersion: "1.0.0",
+          active: true,
+          origin: "SEED",
+          stages: [
+            {
+              sequence: 1,
+              type: "SIGNING",
+              name: "Ký",
+              paymentPercent: "30.00",
+              eventTypes: ["SIGNED_CONTRACT"],
+              latePenalty: false,
+              offsetDays: 0,
+            },
+            {
+              sequence: 2,
+              type: "DELIVERY",
+              name: "Giao",
+              paymentPercent: "70.00",
+              eventTypes: ["DELIVERY_NOTE"],
+              latePenalty: true,
+              offsetDays: 30,
+            },
+          ],
+        },
+      ],
+    );
+    renderPage();
+    // What a template holds, said once above the list.
+    expect(await screen.findByTestId("templates-bundle")).toHaveTextContent(
+      "Mỗi mẫu hợp đồng là một gói",
+    );
+    await screen.findAllByText("BUYER_FIRST");
+    const user = userEvent.setup();
+    const menus = screen.getAllByRole("button", { name: /Thao tác khác|More/ });
+    await user.click(menus[0]);
+    await user.click(await screen.findByText("Xem chi tiết"));
+    const schedule = await screen.findByTestId("template-schedule");
+    expect(schedule).toHaveTextContent("Giao một lần");
+    expect(schedule).toHaveTextContent("Tổng 100%");
+    expect(schedule).toHaveTextContent("Ký hợp đồng30%");
+    expect(schedule).toHaveTextContent("30 ngày sau ngày bắt đầu");
+    expect(schedule).toHaveTextContent("Tính phạt chậm");
   });
 });

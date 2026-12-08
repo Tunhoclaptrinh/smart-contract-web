@@ -266,7 +266,9 @@
       "notice": "Mẫu do quản trị cấu hình. Bạn có thể thêm/bớt người ký và chỉnh điều khoản riêng; thay đổi ở đây không sửa mẫu gốc.",
       "body": "Nội dung riêng của hợp đồng",
       "bodyHint": "Tên biến: title, buyer, supplier, valueVnd, startDate, endDate; đặt trong hai cặp ngoặc nhọn. Để trống dùng nội dung mặc định.",
-      "fixedOnDraft": "Mẫu đổi ở bước 1 (Thông tin & điều khoản). Đổi sang mẫu có thứ tự ký khác thì chọn lại người ký ở đây."
+      "fixedOnDraft": "Mẫu đổi ở bước 1 (Thông tin & điều khoản). Đổi sang mẫu có thứ tự ký khác thì chọn lại người ký ở đây.",
+      "signingByTemplate": "Ký theo mẫu \"{{name}}\": {{count}} lượt, đúng thứ tự dưới đây. Muốn đổi mẫu thì quay lại bước 1.",
+      "byTemplate": "Hợp đồng theo mẫu \"{{name}}\". Muốn đổi mẫu thì quay lại bước 1."
     },
     "demo": {
       "title": "Hợp đồng cung cấp thiết bị — dùng thử",
@@ -346,7 +348,14 @@
       "unitDays": "ngày",
       "unitYear": "%/năm",
       "demoTitle": "Cung cấp máy chủ và thiết bị mạng",
-      "signersCleared": "Mẫu mới có thứ tự ký khác: hãy chọn lại người ký ở bước 3."
+      "signersCleared": "Mẫu mới có thứ tự ký khác: hãy chọn lại người ký ở bước 3.",
+      "workflow": "Mẫu lịch thanh toán",
+      "workflowHint": "Mỗi loại hợp đồng có thể có nhiều mẫu lịch thanh toán do quản trị tạo. Bỏ trống thì dùng mẫu mặc định của loại. Đổi mẫu thì các mốc được chia lại.",
+      "workflowDefault": "Mẫu mặc định của loại",
+      "workflowOption": "{{name}} ({{count}} mốc)",
+      "workflowFromTemplate": "Theo mẫu \"{{template}}\" · {{schedule}}",
+      "workflowFromFile": "Bước 2 sẽ lấy {{count}} đợt thanh toán đọc từ file hợp đồng; lịch này chỉ dùng nếu bạn không lấy.",
+      "tierHint": "Hợp đồng trên {{amount}} chỉ được chọn: {{policies}}."
     },
     "milestones": {
       "intro": "Các mốc được cắt sẵn theo loại hợp đồng. Sửa tỷ lệ, hạn và chứng từ cần nộp; số mốc giữ nguyên.",
@@ -367,7 +376,23 @@
       "approverTitle": "Người phê duyệt theo hợp đồng",
       "sumTitle": "Tổng các mốc",
       "matches": "Khớp giá trị hợp đồng",
-      "recomputed": "Số tiền tính lại khi lưu"
+      "recomputed": "Số tiền tính lại khi lưu",
+      "document": "Tài liệu hợp đồng",
+      "add": "Thêm mốc",
+      "addPlaceholder": "Chọn mốc trong danh mục",
+      "full": "Đã đủ 8 mốc",
+      "remove": "Xoá mốc {{no}}",
+      "added": "Thêm ngoài mẫu",
+      "deviation": "Các mốc khác mẫu lịch thanh toán của loại hợp đồng",
+      "deviationAdded": "Thêm: {{names}}",
+      "deviationRemoved": "Bỏ: {{names}}",
+      "customPlaceholder": "Tên mốc, ví dụ Lắp đặt tại công trường",
+      "customHint": "Mốc khác: luôn do người bên mua duyệt trước khi chi",
+      "customUnnamed": "Mốc khác (chưa đặt tên)",
+      "evidenceNote": "Yêu cầu chứng từ",
+      "evidenceNotePlaceholder": "Yêu cầu thêm (không bắt buộc)",
+      "evidenceNoteCustom": "Nên ghi rõ: chứng từ phải có gì, ai ký, kèm ảnh hay không",
+      "evidenceNoteShown": "Yêu cầu: {{note}}"
     },
     "members": {
       "intro": "Thành viên xem và trao đổi về hợp đồng. Mỗi mốc cần ít nhất một người thực hiện; không ai vừa thực hiện vừa duyệt cùng một mốc.",
@@ -398,9 +423,144 @@
       "pickRole": "Chọn vai trò",
       "approvalRolesMissing": "Chính sách phê duyệt \"{{policy}}\" cần người bên mua giữ vai trò: {{roles}}. Gán vai trò ở cột \"Vai trò\" (thêm người nếu cần), nếu không mốc sẽ không có ai duyệt.",
       "person": "Người",
-      "pickPerson": "Tìm theo tên hoặc email"
+      "pickPerson": "Tìm theo tên hoặc email",
+      "sendToSign": "Lưu và chuyển sang ký",
+      "fillDuties": "Tích mốc theo vai trò",
+      "roleIdle": "Chính sách \"{{policy}}\" không cần vai trò này duyệt mốc.",
+      "viewMilestones": "Theo mốc",
+      "viewPeople": "Theo người",
+      "byMilestone": "Ai làm, ai duyệt từng mốc",
+      "staffed": "{{done}}/{{count}} mốc đủ người",
+      "complete": "Đủ người",
+      "incomplete": "Còn thiếu",
+      "noExecutor": "Chưa có người làm",
+      "addPerson": "+ Chọn người",
+      "addExecutor": "Thêm người làm mốc {{no}}",
+      "addApprover": "Thêm người duyệt mốc {{no}}",
+      "noApproval": "Mốc này không cần duyệt",
+      "autoApproval": "Tự duyệt khi đủ chứng từ",
+      "documents": "Nộp:",
+      "noSubmitter": "Chưa ai nộp chứng từ này",
+      "byRole": "Duyệt theo vai trò: {{roles}}",
+      "roleNobody": "{{role}} (chưa ai giữ vai trò này)"
     },
-    "toReview": "Xem và gửi rà soát"
+    "toReview": "Xem và gửi rà soát",
+    "sentToSign": "Đã lưu. Hợp đồng chuyển sang ký: đặt vị trí ký cho từng người.",
+    "suggest": {
+      "open": "Gợi ý mốc từ file hợp đồng",
+      "hint": "Hợp đồng công ty tự soạn: chọn file PDF, máy đọc các đợt thanh toán và gợi ý mốc để bạn kiểm.",
+      "reading": "Đang đọc hợp đồng…",
+      "file": "File PDF hợp đồng",
+      "title": "Mốc đọc được từ hợp đồng",
+      "intro": "Đọc được {{count}} mốc, tổng {{total}}%. Bấm từng mốc để xem câu được tô trong file; đúng thì tích \"Đúng với file\", máy tự chuyển sang mốc sau.",
+      "progress": "Đã xác nhận {{done}}/{{count}} mốc",
+      "cancel": "Huỷ",
+      "apply": "Dùng {{count}} mốc này",
+      "applied": "Đã thay bảng mốc bằng các mốc trong hợp đồng. Kiểm lại hạn, chứng từ rồi bấm Lưu các mốc.",
+      "custom": "Mốc khác",
+      "evidence": "Chứng từ: {{note}}",
+      "noDate": "Hợp đồng chưa ghi ngày",
+      "page": "Trang {{page}}",
+      "lowConfidence": "Máy không chắc",
+      "confirmRow": "Xác nhận mốc {{no}}",
+      "columns": {
+        "milestone": "Mốc",
+        "quote": "Câu gốc trong hợp đồng",
+        "care": "Cần chú ý",
+        "confirm": "Xác nhận"
+      },
+      "problems": {
+        "QUOTE_NOT_FOUND": "Không thấy câu gốc trong file",
+        "TYPE_REPLACED": "Loại lạ, đã đổi thành Mốc khác",
+        "PERCENT_INVALID": "Không đọc được tỷ lệ",
+        "DUE_DATE_MISSING": "Cần nhập hạn",
+        "DUE_OUTSIDE_PERIOD": "Hạn ngoài thời hạn hợp đồng"
+      },
+      "readProblems": {
+        "NONE_FOUND": "Không tìm thấy đợt thanh toán nào. Vui lòng nhập mốc tay.",
+        "TOTAL_NOT_100": "Tổng tỷ lệ là {{total}}%, chưa đủ 100%. Sửa trong bảng mốc sau khi dùng.",
+        "TOO_MANY": "Hợp đồng có hơn 8 đợt; chỉ lấy 8 đợt đầu."
+      },
+      "errors": {
+        "NO_TEXT": "File không có chữ để đọc (có thể là bản scan). Vui lòng nhập mốc tay.",
+        "MILESTONE_READER_UNAVAILABLE": "Gợi ý mốc chưa được bật trên máy chủ. Vui lòng nhập mốc tay.",
+        "MILESTONE_READER_FAILED": "Không đọc được mốc từ hợp đồng này. Vui lòng nhập mốc tay.",
+        "UNKNOWN": "Không gợi ý được mốc. Vui lòng thử lại hoặc nhập tay."
+      },
+      "inFile": "Trong file · Trang {{page}}",
+      "inFileLoading": "Đang mở file…",
+      "notMarked": "Không tìm thấy đúng câu này trên trang: đọc lại cả trang để kiểm.",
+      "pdfError": "Không hiện được file PDF.",
+      "pageImage": "Trang {{page}} của file hợp đồng",
+      "itemLabel": "Mốc {{no}}",
+      "customHint": "Không khớp mốc nào trong danh mục. Mốc khác luôn do người bên mua duyệt.",
+      "due": "Hạn {{date}}",
+      "dueText": "Hạn: {{text}}",
+      "why": "Vì sao chọn loại này: {{reason}}",
+      "matches": "Đúng với file",
+      "schedule": "Lịch thanh toán trong hợp đồng",
+      "scheduleTotal": "Tổng {{total}}%",
+      "missing": "Thiếu {{percent}}%",
+      "ifSigned": "Nếu ký ngày bắt đầu hợp đồng ({{start}}) thì hạn là {{date}}.",
+      "take": "Dùng ngày này",
+      "suggestedTag": "Ngày gợi ý",
+      "takenNote": "Theo hợp đồng: {{text}}. Sau khi ký, kiểm lại hạn này (chưa trừ ngày lễ).",
+      "untake": "Bỏ",
+      "otherType": "File được đọc theo loại \"{{read}}\", còn bản nháp là \"{{draft}}\". Mốc nào không có trong danh mục của loại \"{{draft}}\" sẽ thành Mốc khác.",
+      "unknownType": "Không nhận ra loại hợp đồng của file, nên các mốc có thể không khớp danh mục của loại \"{{draft}}\" của bản nháp.",
+      "reread": "Đọc lại theo loại \"{{draft}}\"",
+      "notOffered": "Mốc này không có trong danh mục của loại hợp đồng đang chọn, sẽ thành Mốc khác",
+      "customNote": "Không mốc nào trong danh mục của loại này khớp, nên giữ tên trong hợp đồng; người bên mua duyệt trước khi chi. Nếu hay gặp, nhờ quản trị thêm vào danh mục mốc."
+    },
+    "read": {
+      "hint": "Có sẵn file hợp đồng công ty tự soạn? Chọn file PDF: máy đọc loại hợp đồng, nhà cung cấp, giá trị, thời hạn, phạt, hạn thanh toán và các đợt thanh toán để bạn kiểm, rồi điền vào biểu mẫu.",
+      "open": "Đọc từ file hợp đồng",
+      "reading": "Đang đọc hợp đồng…",
+      "title": "Thông tin đọc được từ {{name}}",
+      "intro": "Bấm từng mục để xem câu được tô trong file. Bỏ tick mục nào không muốn lấy. Mẫu hợp đồng, người rà soát và chính sách phê duyệt chi là quyết định của công ty, bạn chọn trong biểu mẫu.",
+      "apply": "Điền vào biểu mẫu",
+      "replaces": "Biểu mẫu đang ghi: {{typed}}",
+      "notFound": "Không đọc được, nhập tay",
+      "milestones": "Đọc được {{count}} đợt thanh toán. Lưu bước này, sang bước 2 bạn xác nhận từng mốc.",
+      "noMilestones": "Không thấy đợt thanh toán nào trong file. Nhập mốc ở bước 2.",
+      "fields": {
+        "contractType": "Loại hợp đồng",
+        "title": "Tên hợp đồng",
+        "supplier": "Nhà cung cấp",
+        "valueVnd": "Giá trị",
+        "period": "Thời hạn",
+        "penalty": "Phạt chậm giao",
+        "payment": "Thanh toán"
+      },
+      "problems": {
+        "VALUE_MISSING": "Không thấy giá trị",
+        "PERIOD_MISSING": "Không thấy đủ ngày bắt đầu, kết thúc",
+        "VALUE_QUOTE_NOT_FOUND": "Không thấy câu gốc trong file",
+        "PERIOD_QUOTE_NOT_FOUND": "Không thấy câu gốc trong file",
+        "TYPE_QUOTE_NOT_FOUND": "Không thấy câu gốc trong file",
+        "SUPPLIER_QUOTE_NOT_FOUND": "Không thấy câu gốc trong file",
+        "PENALTY_QUOTE_NOT_FOUND": "Không thấy câu gốc trong file",
+        "PAYMENT_QUOTE_NOT_FOUND": "Không thấy câu gốc trong file"
+      },
+      "errors": {
+        "NO_TEXT": "File không có chữ để đọc (có thể là bản scan). Vui lòng nhập tay.",
+        "MILESTONE_READER_UNAVAILABLE": "Đọc từ file chưa được bật trên máy chủ. Vui lòng nhập tay.",
+        "MILESTONE_READER_FAILED": "Không đọc được hợp đồng này. Vui lòng nhập tay.",
+        "UNKNOWN": "Không đọc được file. Vui lòng thử lại hoặc nhập tay."
+      },
+      "applyCount": "Điền {{count}} mục vào biểu mẫu",
+      "take": "Lấy {{field}}",
+      "takeShort": "Lấy",
+      "supplierUnknown": "Chưa có nhà cung cấp này trong hệ thống, chọn tay trong biểu mẫu.",
+      "values": {
+        "grace": "ân hạn {{count}} ngày",
+        "rate": "{{rate}}/ngày",
+        "cap": "trần {{cap}}",
+        "days": "trong {{count}} ngày",
+        "interest": "lãi chậm trả {{rate}}/năm",
+        "taxCode": "MST {{code}}"
+      }
+    }
   },
   "errors": {
     "REQUIRED": "Bắt buộc nhập.",
@@ -441,7 +601,24 @@
     "SIGNER_ORDER_MISMATCH": "Người ký chưa đúng thứ tự vai trò ký của mẫu hợp đồng.",
     "ROLE_WRONG_SIDE": "Vai trò này thuộc bên kia: nhà cung cấp chỉ giữ vai trò Nhà cung cấp, các vai trò ký, duyệt khác là của bên mua.",
     "APPROVAL_ROLE_MISSING": "Chính sách phê duyệt cần vai trò duyệt mốc mà chưa thành viên bên mua nào giữ.",
-    "EXECUTOR_WRONG_SIDE": "Có mốc cần chứng từ của một bên mà chưa ai bên đó thực hiện mốc (mốc giao hàng cần người bên nhà cung cấp; mốc kèm hoá đơn cần cả người bên nhà cung cấp)."
+    "EXECUTOR_WRONG_SIDE": "Có mốc cần chứng từ của một bên mà chưa ai bên đó thực hiện mốc (mốc giao hàng cần người bên nhà cung cấp; mốc kèm hoá đơn cần cả người bên nhà cung cấp).",
+    "PAYMENT_PERCENT_TOTAL": "Tổng tỷ lệ các giai đoạn phải đúng 100%.",
+    "MILESTONE_TYPE_NOT_IN_RULE_SET": "Mốc này không có trong bộ luật của loại hợp đồng, bên xét chi không chấm được.",
+    "DUE_DATE_ORDER": "Số ngày đến hạn của giai đoạn sau không được nhỏ hơn giai đoạn trước.",
+    "SEQUENCE_GAP": "Các giai đoạn phải đánh số liên tục từ 1.",
+    "RULE_SET_IN_USE": "Loại hợp đồng đã có mẫu lịch thanh toán nên không đổi bộ luật được.",
+    "WORKFLOW_IS_DEFAULT": "Đây là mẫu mặc định của loại hợp đồng: chọn mẫu mặc định khác trước khi ngừng dùng.",
+    "TEMPLATE_CODE_TAKEN": "Mã này đã được dùng.",
+    "INVALID_OPTION": "Lựa chọn không hợp lệ hoặc đã ngừng dùng.",
+    "MILESTONE_TYPE_IN_USE": "Mốc này đang được một mẫu lịch thanh toán dùng: bỏ nó khỏi các mẫu lịch trước khi ngừng dùng.",
+    "EVIDENCE_TYPE_IN_USE": "Chứng từ này còn được một mốc trong danh mục hoặc mẫu lịch thanh toán đang dùng yêu cầu: bỏ nó ở đó trước khi ngừng dùng.",
+    "APPROVAL_REQUIRED": "Mốc khác luôn cần người bên mua duyệt, không tắt được.",
+    "SEED_NOT_DELETABLE": "Đây là dữ liệu gốc (Data Pack) nên không xoá được; hãy Ngừng dùng.",
+    "STILL_IN_USE": "Đang được dùng (hợp đồng, mẫu hợp đồng, mẫu lịch hoặc mốc) nên không xoá được; hãy Ngừng dùng.",
+    "APPROVAL_POLICY_TOO_WEAK": "Giá trị hợp đồng này cần chính sách duyệt chặt hơn (xem dòng nhắc dưới ô).",
+    "TIER_ZERO_MISSING": "Phải có một mức áp dụng cho mọi hợp đồng (trên 0 đồng).",
+    "TIER_DUPLICATE": "Hai mức không được cùng một số tiền.",
+    "TIER_LOOSER_THAN_BELOW": "Mức tiền cao hơn không được cho chọn chính sách mà mức thấp hơn không cho."
   },
   "review": {
     "agreement": {
@@ -456,18 +633,22 @@
       "draftHint": "Bản nháp chưa gửi: gửi rà soát để bên bán xem, rồi hai bên lần lượt xác nhận điều khoản."
     },
     "actions": {
-      "SUBMIT_REVIEW": "Gửi bên bán rà soát",
       "REQUEST_CHANGES": "Yêu cầu sửa",
       "CONFIRM": "Xác nhận điều khoản",
       "CANCEL": "Huỷ hợp đồng",
       "edit": "Sửa bản nháp",
-      "signPositions": "Vị trí ký"
+      "signPositions": "Vị trí ký",
+      "SEND_TO_SIGN": "Chuyển sang ký",
+      "REOPEN": "Mở lại để sửa",
+      "SUBMIT_REVIEW": "Gửi bên bán rà soát"
     },
     "confirm": {
-      "SUBMIT_REVIEW": "Gửi hợp đồng cho bên bán rà soát? Trong lúc rà soát, điều khoản không sửa được.",
       "CONFIRM": "Xác nhận đồng ý với điều khoản bản {{version}}?",
       "ok": "Đồng ý",
-      "cancel": "Thôi"
+      "cancel": "Thôi",
+      "SEND_TO_SIGN": "Chuyển hợp đồng sang ký? Điều khoản khoá lại, nhà cung cấp thấy hợp đồng và ký hoặc từ chối khi tới lượt.",
+      "REOPEN": "Đưa hợp đồng về bản nháp để sửa? Nhà cung cấp tạm không thấy cho tới khi chuyển sang ký lần nữa.",
+      "SUBMIT_REVIEW": "Gửi hợp đồng cho bên bán rà soát? Trong lúc rà soát, điều khoản không sửa được."
     },
     "reason": {
       "REQUEST_CHANGES": "Cần sửa gì",
@@ -477,10 +658,12 @@
       "required": "Hãy ghi rõ cần sửa gì để bên mua biết."
     },
     "done": {
-      "SUBMIT_REVIEW": "Đã gửi bên bán rà soát.",
       "REQUEST_CHANGES": "Đã gửi yêu cầu sửa cho bên mua.",
       "CONFIRM": "Đã xác nhận điều khoản.",
-      "CANCEL": "Đã huỷ hợp đồng."
+      "CANCEL": "Đã huỷ hợp đồng.",
+      "SEND_TO_SIGN": "Đã chuyển hợp đồng sang ký.",
+      "REOPEN": "Hợp đồng đã về bản nháp.",
+      "SUBMIT_REVIEW": "Đã gửi bên bán rà soát."
     },
     "changeRequest": "Bên bán yêu cầu sửa ({{date}}): {{reason}}",
     "cancelled": "Hợp đồng đã huỷ.",
@@ -652,7 +835,8 @@
     "fields": {
       "valueVnd": "Giá trị mặc định (VND)",
       "penalty": "Phạt chậm",
-      "ruleSet": "Bộ luật chấm mốc"
+      "ruleSet": "Bộ luật chấm mốc",
+      "workflow": "Mẫu lịch thanh toán"
     },
     "codeHint": "Chữ, số, gạch dưới hoặc gạch ngang; là mã của mẫu, không đổi được sau khi tạo.",
     "codeFixed": "Mã mẫu không đổi được.",
@@ -666,7 +850,19 @@
     "restore": "Dùng lại",
     "retiredDone": "Đã ngừng dùng mẫu.",
     "activeDone": "Đã dùng lại mẫu.",
-    "importUnavailable": "Dịch vụ hợp đồng chưa nhận nhập mẫu từ tệp: thêm từng mẫu bằng \"Thêm mới\"."
+    "importUnavailable": "Dịch vụ hợp đồng chưa nhận nhập mẫu từ tệp: thêm từng mẫu bằng \"Thêm mới\".",
+    "workflowTip": "Lịch trả tiền mà hợp đồng soạn từ mẫu này bắt đầu với: các mốc, % tiền, giấy tờ. Người soạn vẫn sửa được ở bước 2.",
+    "workflowDefault": "Mặc định của loại hợp đồng",
+    "workflowHint": "Chọn một mẫu lịch thanh toán của loại này; để trống thì dùng mẫu lịch thanh toán mặc định của loại.",
+    "bundle": "Mỗi mẫu hợp đồng là một gói: thứ tự ký, điều khoản mặc định (giá trị, phạt, chính sách duyệt chi), nội dung hợp đồng và mẫu lịch thanh toán. Người soạn chọn một mẫu là có đủ các phần này, vẫn sửa được điều khoản trước khi lưu.",
+    "schedule": {
+      "default": "Mẫu mặc định của loại: {{name}}",
+      "none": "Loại này chưa có mẫu lịch thanh toán",
+      "offset": "Hạn gợi ý: {{count}} ngày sau ngày bắt đầu",
+      "penalty": "Tính phạt chậm",
+      "total": "Tổng {{total}}%",
+      "atStart": "Ngay khi bắt đầu hợp đồng"
+    }
   },
   "prepLite": {
     "digitize": {
@@ -834,6 +1030,21 @@
     "documents": {
       "noFile": "Hợp đồng chưa có tệp gốc. Bên dưới là văn bản dựng từ điều khoản đã nhập.",
       "attach": "Tải tệp hợp đồng lên"
+    },
+    "rules": {
+      "title": "Luật xét chi tiền",
+      "hint": "Xét từ trên xuống, điều kiện đầu tiên đúng quyết định kết quả.",
+      "formula": "Công thức hệ thống dùng",
+      "empty": "Bộ luật không có luật cho mốc này.",
+      "unavailable": "Chưa đọc được nội dung bộ luật từ dịch vụ quyết định.",
+      "amount": {
+        "release": "Chi",
+        "penalty": "Trừ {{rate}}%/ngày trễ sau {{grace}} ngày ân hạn, tối đa {{cap}}% giá trị mốc",
+        "noPenalty": "Mốc này không tính phạt chậm"
+      },
+      "show": "Xem {{count}} luật",
+      "showAny": "Xem luật",
+      "hide": "Ẩn luật"
     }
   },
   "wizard": {
@@ -845,5 +1056,141 @@
       "EFFECTIVE": "Có hiệu lực"
     },
     "label": "Các bước đưa hợp đồng vào hiệu lực"
+  },
+  "catalog": {
+    "codeFormat": "Chỉ chữ in hoa, số và dấu gạch dưới, bắt đầu bằng chữ.",
+    "types": {
+      "title": "Loại hợp đồng",
+      "search": "Tìm theo mã, tên, bộ luật",
+      "create": "Thêm loại hợp đồng",
+      "edit": "Sửa loại hợp đồng",
+      "saved": "Đã lưu loại hợp đồng.",
+      "defaultWorkflow": "Mẫu lịch mặc định",
+      "workflowCount": "Số mẫu lịch",
+      "noWorkflow": "Chưa có mẫu lịch thanh toán",
+      "codeHint": "Mã dùng trong hợp đồng, không đổi được sau khi tạo.",
+      "ruleSetHint": "Bộ luật của bên xét chi (TV5) dùng để chấm các mốc của loại này. Đã có mẫu lịch thanh toán thì không đổi được.",
+      "nextStep": "Lưu xong, hệ thống mở phần Mẫu lịch thanh toán của loại này để bạn tích các mốc từ danh mục; có mẫu lịch thì người soạn mới dùng được loại.",
+      "workflowsOf": "{{count}} mẫu lịch thanh toán",
+      "descriptionHint": "Loại này dùng cho hợp đồng nào: mua bán, thuê, thi công… Máy đọc hợp đồng dựa vào câu này để nhận loại khi tải file lên.",
+      "advanced": "Nâng cao: bộ luật chấm mốc ({{ruleSet}})",
+      "advancedNone": "chưa chọn",
+      "flow": "Cách dựng: (1) Danh mục mốc: các mốc bên xét chi chấm được (Ký, Giao hàng, Nghiệm thu…), dùng chung cho các loại cùng bộ luật. (2) Mẫu lịch thanh toán: tích mốc từ danh mục, đặt tỷ lệ và hạn. (3) Mẫu hợp đồng: chọn một mẫu lịch. Mở (1) và (2) ở \"Mẫu lịch thanh toán\" trong menu của từng loại."
+    },
+    "workflows": {
+      "title": "Mẫu lịch thanh toán",
+      "search": "Tìm theo mã, tên",
+      "create": "Thêm mẫu lịch thanh toán",
+      "edit": "Sửa mẫu lịch thanh toán",
+      "saved": "Đã lưu mẫu lịch thanh toán. Hợp đồng đã tạo trước đó giữ nguyên các mốc cũ.",
+      "default": "Mặc định",
+      "stages": "Các giai đoạn",
+      "total": "Tổng: {{total}}%",
+      "stageType": "Mốc trong danh mục",
+      "stageName": "Tên giai đoạn",
+      "percent": "Tỷ lệ",
+      "events": "Chứng từ phải nộp",
+      "offsetDays": "Hạn (ngày từ khi bắt đầu)",
+      "latePenalty": "Phạt trễ",
+      "addStage": "Thêm giai đoạn",
+      "removeStage": "Xoá giai đoạn",
+      "of": "Mẫu lịch thanh toán · {{name}}",
+      "drawerHint": "Mỗi mẫu là một cách chia mốc thanh toán của loại này; người soạn chọn mẫu khi tạo hợp đồng, bỏ trống thì dùng mẫu mặc định. Bộ luật chấm mốc: {{ruleSet}}.",
+      "pick": "Chọn mốc",
+      "pickHint": "Tích các mốc của hợp đồng (chỉ những mốc bộ luật {{ruleSet}} chấm được); mỗi mốc có sẵn chứng từ, áp phạt và hạn gợi ý, rồi chỉnh tỷ lệ bên dưới.",
+      "noStages": "Chưa có mốc nào. Tích ở trên để thêm.",
+      "makeDefault": "Đặt làm mặc định",
+      "defaultSaved": "Đã đặt mẫu lịch thanh toán mặc định.",
+      "empty": "Loại này chưa có mẫu lịch thanh toán. Thêm mẫu đầu tiên thì người soạn mới dùng được loại này."
+    },
+    "milestoneTypes": {
+      "title": "Danh mục mốc · bộ luật {{ruleSetId}}",
+      "open": "Danh mục mốc ({{count}})",
+      "create": "Thêm mốc vào danh mục",
+      "edit": "Sửa mốc trong danh mục",
+      "saved": "Đã lưu mốc vào danh mục.",
+      "codeHint": "Mã mốc trong bộ luật của bên xét chi, không đổi được sau khi tạo.",
+      "offsetHint": "Hạn gợi ý tính từ ngày bắt đầu hợp đồng; cũng dùng để xếp thứ tự các mốc.",
+      "decisionHint": "Bộ luật {{ruleSetId}} của bên xét chi (TV5) phải có luật cho mã mốc này, nếu không mốc sẽ không được chấm khi thanh toán.",
+      "descriptionHint": "Khi nào là mốc này, bằng lời hợp đồng hay dùng (ví dụ \"Bên mua kiểm tra hàng đạt yêu cầu và ký biên bản nghiệm thu\"). Gợi ý mốc từ file hợp đồng dựa vào mô tả này để chọn đúng mốc."
+    },
+    "evidenceTypes": {
+      "title": "Loại chứng từ",
+      "open": "Chứng từ ({{count}})",
+      "create": "Thêm chứng từ",
+      "edit": "Sửa chứng từ",
+      "saved": "Đã lưu loại chứng từ.",
+      "side": "Bên nộp",
+      "codeHint": "Mã chứng từ mà bên thực hiện và bên xét chi đọc trong hợp đồng; không đổi được sau khi tạo.",
+      "sideHint": "Chỉ thành viên của bên này được nộp chứng từ (BR-A06); không đổi được sau khi tạo.",
+      "hint": "Bên thực hiện (TV3) và bên xét chi (TV5) phải biết mã chứng từ mới, nếu không mốc yêu cầu nó sẽ bị kẹt khi thực hiện. Báo trưởng nhóm trước khi dùng cho hợp đồng thật."
+    },
+    "nameShort": "Tên cần ít nhất 3 ký tự.",
+    "descriptionShort": "Mô tả cần một câu rõ nghĩa (ít nhất 3 từ, 20 ký tự): người soạn chọn theo mô tả và máy đọc hợp đồng so hợp đồng với mô tả này."
+  },
+  "history": {
+    "open": "Lịch sử",
+    "title": "Lịch sử sửa · {{name}}",
+    "none": "Chưa có lần sửa nào được ghi.",
+    "noDetail": "Đã ghi thay đổi nhưng không kèm chi tiết (lần sửa trước khi có lịch sử, hoặc nạp dữ liệu gốc).",
+    "nothing": "Không trường nào đổi.",
+    "empty": "(trống)",
+    "yes": "Có",
+    "no": "Không",
+    "changed": "(đã đổi)",
+    "items_one": "{{count}} mục",
+    "items_other": "{{count}} mục",
+    "action": {
+      "CREATE": "Tạo",
+      "UPDATE": "Sửa",
+      "SYSTEM_WRITE": "Hệ thống ghi",
+      "DELETE": "Xoá"
+    },
+    "fields": {
+      "name": "Tên",
+      "description": "Mô tả",
+      "active": "Đang dùng",
+      "code": "Mã",
+      "type": "Mã",
+      "contractType": "Loại hợp đồng",
+      "approvalPolicy": "Chính sách duyệt chi",
+      "valueVnd": "Giá trị mặc định",
+      "graceDays": "Ân hạn (ngày)",
+      "penaltyRatePct": "Phạt / ngày (%)",
+      "maxPenaltyPct": "Trần phạt (%)",
+      "signerRoles": "Thứ tự ký",
+      "documentBody": "Nội dung hợp đồng",
+      "workflowId": "Mẫu lịch thanh toán",
+      "defaultWorkflowId": "Mẫu lịch mặc định",
+      "ruleSetId": "Bộ luật chấm mốc",
+      "ruleSetVersion": "Phiên bản bộ luật",
+      "stages": "Các giai đoạn",
+      "eventTypes": "Chứng từ phải nộp",
+      "latePenalty": "Phạt trễ",
+      "offsetDays": "Hạn gợi ý (ngày)",
+      "side": "Bên nộp",
+      "paymentPercent": "Tỷ lệ",
+      "tiers": "Các mức"
+    }
+  },
+  "remove": {
+    "title": "Xoá hẳn \"{{name}}\"?",
+    "content": "Chỉ xoá được thứ quản trị tạo mà chưa có gì dùng tới (hợp đồng, mẫu hợp đồng, mẫu lịch, mốc). Đang dùng thì hãy Ngừng dùng. Nhật ký vẫn giữ dấu vết lần xoá.",
+    "ok": "Xoá",
+    "cancel": "Huỷ",
+    "done": "Đã xoá \"{{name}}\"."
+  },
+  "approvalTiers": {
+    "title": "Mức duyệt theo giá trị",
+    "intro": "Hợp đồng có giá trị trên mỗi mức chỉ được chọn các chính sách duyệt của mức đó; mức cao nhất mà giá trị vượt qua được áp dụng. Người soạn thấy nhắc ngay khi gõ giá trị, máy chủ chặn khi lưu.",
+    "above": "Trên",
+    "every": "Mọi hợp đồng",
+    "policies": "Được chọn",
+    "add": "Thêm mức",
+    "remove": "Bỏ mức",
+    "save": "Lưu",
+    "saved": "Đã lưu mức duyệt",
+    "history": "Lịch sử",
+    "historyName": "mức duyệt theo giá trị"
   }
 }

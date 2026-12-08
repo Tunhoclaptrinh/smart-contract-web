@@ -14,6 +14,8 @@ export interface TermsForm {
   templateId?: string;
   title: string;
   type: ContractType;
+  /** The milestone template of the type; left empty, the type's default one. */
+  workflowId?: string;
   supplierId: string;
   /** Whole VND, digits only. */
   valueVnd: string;
@@ -49,6 +51,8 @@ export function fromTemplate(
   return {
     templateId: template.id,
     type: template.contractType,
+    // The template's own milestone schedule, when it names one; else the type's default.
+    ...(template.workflowId && { workflowId: template.workflowId }),
     valueVnd: template.valueVnd,
     period: [start, start.add(6, "month").subtract(1, "day")],
     approvalPolicy: template.approvalPolicy,
@@ -67,6 +71,7 @@ export function fromContract(contract: Contract): TermsForm {
     templateId: contract.templateId,
     title: contract.title,
     type: contract.type,
+    workflowId: contract.workflowTemplate,
     supplierId: contract.supplierId,
     valueVnd: contract.valueVnd,
     period: [dayjs(contract.startDate), dayjs(contract.endDate)],

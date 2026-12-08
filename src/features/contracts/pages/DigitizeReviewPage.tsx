@@ -3,6 +3,7 @@ import { Alert, Button, Collapse, Input, Table, Tag } from "antd";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
+import { useEvidenceTypes } from "../hooks/useCatalog";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { addVnd, compareVnd } from "@scw/contracts";
 import { withPermission } from "@/shared/auth/Can";
@@ -102,6 +103,8 @@ function Review({
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  // Registers the catalogue's document names (`domain:eventType.<code>`).
+  useEvidenceTypes();
   const navigate = useNavigate();
   const pending = data.milestones.find(
     (m) => m.source === "NEEDS_CONFIRMATION",
@@ -438,6 +441,8 @@ function SourceClauseText({
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  // Registers the catalogue's document names (`domain:eventType.<code>`).
+  useEvidenceTypes();
   const vnd = (value: string) =>
     t("digitize.source.vnd", { value: formatMoney(value, "full") });
   const delivery = data.milestones.find((m) => m.sourceClause === "DELIVERY");

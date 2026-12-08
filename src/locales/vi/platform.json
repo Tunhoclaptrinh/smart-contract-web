@@ -21,7 +21,8 @@
     "settings": "Cấu hình",
     "documents": "Tài liệu",
     "audit": "Nhật ký hệ thống",
-    "contract-templates": "Mẫu hợp đồng"
+    "contract-templates": "Mẫu hợp đồng",
+    "contract-types": "Loại hợp đồng"
   },
   "fields": {
     "accounts": "Tài khoản",

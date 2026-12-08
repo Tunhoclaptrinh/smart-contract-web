@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useEvidenceTypes } from "../hooks/useCatalog";
 import { useNavigate } from "react-router-dom";
 import {
   Alert,
@@ -63,6 +64,8 @@ export function ContractModal({
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  // Registers the catalogue's document names (`domain:eventType.<code>`).
+  useEvidenceTypes();
   const navigate = useNavigate();
   const user = useCurrentUser();
   const hasPermission = usePermission;

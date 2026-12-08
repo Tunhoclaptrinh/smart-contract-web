@@ -21,7 +21,8 @@
     "settings": "Settings",
     "documents": "Documents",
     "audit": "System audit",
-    "contract-templates": "Contract templates"
+    "contract-templates": "Contract templates",
+    "contract-types": "Contract types"
   },
   "fields": {
     "accounts": "Accounts",
