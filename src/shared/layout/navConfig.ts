@@ -50,7 +50,7 @@ export interface NavItem {
   ns?: "common" | "platform";
   /** Shows the pending-task count; the header bell opens this inbox. */
   badge?: boolean;
-  /** Rendered as an always-open submenu, as in the UniFlow sidebar. */
+  /** Rendered as an always-open submenu so its permitted destinations remain visible. */
   children?: NavChild[];
 }
 

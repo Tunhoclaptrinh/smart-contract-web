@@ -2,7 +2,10 @@ import React from "react";
 import { Button as AntButton, Tooltip } from "antd";
 import { useAppConfig } from "../../context/AppConfigContext";
 import { BaseButtonProps } from "./types";
-export const BaseButton = React.forwardRef<any, BaseButtonProps>(
+export const BaseButton = React.forwardRef<
+  React.ComponentRef<typeof AntButton>,
+  BaseButtonProps
+>(
   (
     {
       variant = "primary",

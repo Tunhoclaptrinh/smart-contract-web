@@ -10,14 +10,14 @@ import {
   InputNumber,
 } from "antd";
 import { DownloadOutlined, OrderedListOutlined } from "@ant-design/icons";
-import { FilterConfig, DataTableColumn } from "./types";
+import { FilterConfig } from "./types";
 import { BaseButton } from "../BaseButton";
 export interface ExportModalProps {
   visible: boolean;
   onCancel: () => void;
   onOk: (options: {
     scope: "page" | "all" | "custom";
-    format: "xlsx" | "csv" | "json";
+    format: "csv" | "json";
     columns?: string[];
     limit?: number;
   }) => void;
@@ -25,8 +25,13 @@ export interface ExportModalProps {
   totalRecords?: number;
   currentPageSize?: number;
   filters?: FilterConfig[];
-  currentFilters?: any;
-  columns?: DataTableColumn[];
+  currentFilters?: Record<string, unknown>;
+  columns?: {
+    key?: React.Key;
+    dataIndex?: unknown;
+    exportHidden?: boolean;
+    title?: unknown;
+  }[];
   fieldLabelMap?: Record<string, string>;
 }
 export const ExportModal: React.FC<ExportModalProps> = ({
@@ -39,7 +44,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   columns = [],
 }) => {
   const [scope, setScope] = useState<"page" | "all" | "custom">("all");
-  const [format, setFormat] = useState<"xlsx" | "csv" | "json">("csv");
+  const [format, setFormat] = useState<"csv" | "json">("csv");
   const [customLimit, setCustomLimit] = useState<number>(100);
   const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
   useEffect(() => {

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { Drawer, Form, Space } from "antd";
 import { BaseButton } from "./BaseButton";
 import { FormDrawerProps } from "./types";
-export function FormDrawer<T = any>({
+export function FormDrawer<T = Record<string, unknown>>({
   open,
   title,
   icon,
@@ -21,7 +21,9 @@ export function FormDrawer<T = any>({
     if (open) {
       form.resetFields();
       if (initialValues) {
-        form.setFieldsValue(initialValues as any);
+        form.setFieldsValue(
+          initialValues as Parameters<typeof form.setFieldsValue>[0],
+        );
       }
     }
   }, [open, initialValues, form]);

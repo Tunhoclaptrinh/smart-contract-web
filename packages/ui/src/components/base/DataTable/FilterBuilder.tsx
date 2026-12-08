@@ -4,16 +4,16 @@ import { Dropdown, Select, Input, DatePicker, Tooltip, Checkbox } from "antd";
 import { PlusOutlined, DeleteOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import { BaseButton } from "../BaseButton";
-import { FilterConfig } from "./types";
+import { FilterConfig, FilterValue } from "./types";
 export interface FilterBuilderProps {
   filters: FilterConfig[];
   activeFilters: FilterConfig[];
-  filterValues: Record<string, any>;
+  filterValues: Record<string, unknown>;
   operators: Record<string, string>;
   enabledFilters: Record<string, boolean>;
   onAddFilter: (key: string) => void;
   onRemoveFilter: (key: string) => void;
-  onFilterChange: (key: string, value: any) => void;
+  onFilterChange: (key: string, value: FilterValue) => void;
   onOperatorChange: (key: string, op: string) => void;
   onToggleFilter: (key: string) => void;
   onApply?: () => void;
@@ -153,7 +153,10 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
                     {filter.type === "select" && (
                       <Select
                         placeholder={uiText("filter.selectValue")}
-                        value={filterValues[activeKey]}
+                        value={
+                          filterValues[activeKey] as
+                            string | number | string[] | undefined
+                        }
                         disabled={filter.disabled}
                         onChange={(val) =>
                           !filter.disabled && onFilterChange(filter.key, val)
@@ -176,7 +179,10 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
                     {(filter.type === "input" || filter.type === "number") && (
                       <Input
                         placeholder={uiText("filter.enterValue")}
-                        value={filterValues[activeKey]}
+                        value={
+                          filterValues[activeKey] as
+                            string | number | string[] | undefined
+                        }
                         disabled={filter.disabled}
                         onChange={(e) =>
                           !filter.disabled &&
@@ -196,7 +202,7 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
                         style={{ width: "100%" }}
                         value={
                           filterValues[activeKey]
-                            ? dayjs(filterValues[activeKey])
+                            ? dayjs(String(filterValues[activeKey]))
                             : null
                         }
                         onChange={(_date, dateString) => {
