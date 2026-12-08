@@ -50,6 +50,7 @@ import { ContractDocumentLayout } from "../components/ContractDocumentLayout";
 import { ContractPreview } from "../components/ContractPreview";
 import { ReviewActions } from "../components/ReviewActions";
 import { useOrganizationNames } from "../hooks/useOrganizationNames";
+import { isOneOf, useUrlChoice } from "../hooks/useUrlChoice";
 import { formatDay } from "../lib/dates";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
@@ -81,8 +82,6 @@ const TABS = [
   "participants",
 ] as const;
 type TabKey = (typeof TABS)[number];
-const isTab = (value: string | null): value is TabKey =>
-  !!value && (TABS as readonly string[]).includes(value);
 
 /** States in which the contract runs and execution (TV4) has its own page for it. */
 const RUNNING = new Set(["ACTIVE"]);
@@ -113,7 +112,6 @@ function ContractReviewPage() {
   const errorText = useErrorText();
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const [search, setSearch] = useSearchParams();
   const user = useCurrentUser();
   const canDraft = usePermission("contracts:draft-write");
   const canDigitize = usePermission("contracts:digitize");
@@ -123,18 +121,11 @@ function ContractReviewPage() {
   const queryClient = useQueryClient();
   const nameOf = useOrganizationNames();
   const [problem, setProblem] = useState<Problem>();
+  // The open tab lives in the URL (`?tab=signing`): a shared link or a reload shows the same one.
+  const [tab, setTab] = useUrlChoice<TabKey>("tab", TABS, "milestones");
+  // `?tab=comments` (a notification's link) opens the parties' thread, which is not a tab.
+  const [search] = useSearchParams();
   const requested = search.get("tab");
-  const tab: TabKey = isTab(requested) ? requested : "milestones";
-  const setTab = (key: TabKey) =>
-    setSearch(
-      (current) => {
-        const next = new URLSearchParams(current);
-        if (key === "milestones") next.delete("tab");
-        else next.set("tab", key);
-        return next;
-      },
-      { replace: true },
-    );
   const key = ["contract", id];
   const contract = useQuery({ queryKey: key, queryFn: () => getContract(id) });
 
@@ -402,7 +393,9 @@ function ContractReviewPage() {
             <Tabs
               className={styles.tabs}
               activeKey={tab}
-              onChange={(next) => setTab(next as TabKey)}
+              onChange={(next) => {
+                if (isOneOf(TABS, next)) setTab(next);
+              }}
               items={TABS.filter(
                 // CodeCash shows amendments and liquidation once the contract is signed.
                 (item) =>
