@@ -2,41 +2,28 @@ import "../registerLocales";
 import { useState, type ReactNode } from "react";
 import { demoContractTitle } from "../lib/demo-contract-title";
 import { useTranslation } from "react-i18next";
-import { milestoneLabel } from "../lib/milestones";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Alert,
-  App,
-  Button,
-  Segmented,
-  Space,
-  Steps,
-  Tabs,
-  Tag,
-  Timeline,
-} from "antd";
+import { Alert, App, Space, Tabs } from "antd";
 import {
   AuditOutlined,
   EditOutlined,
   HighlightOutlined,
   HistoryOutlined,
   OrderedListOutlined,
-  RightOutlined,
   ScheduleOutlined,
 } from "@ant-design/icons";
 import { PageContainer } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
-import { formatDate, formatDateTime } from "@/shared/lib/format";
-import { initialsOf } from "@/shared/lib/initials";
+import { formatDate } from "@/shared/lib/format";
 import { ActionBar, type BarAction } from "@/shared/ui/ActionBar";
 import { OriginTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
-import { useContractTypes, useEvidenceTypes } from "../hooks/useCatalog";
+import { useContractTypes } from "../hooks/useCatalog";
 import { Panel } from "@/shared/ui/Panel";
 import { TechnicalDetails } from "@/shared/ui/TechnicalInfo";
 import { ToneTag } from "@/shared/ui/ToneTag";
@@ -45,7 +32,6 @@ import { getContract, transitionContract } from "../api";
 import { TermWarnings } from "../components/TermWarnings";
 import { CommentDock } from "../components/CommentDock";
 import { ContractDocuments } from "../components/ContractDocuments";
-import { MilestoneRules } from "../components/MilestoneRules";
 import { ContractDocumentLayout } from "../components/ContractDocumentLayout";
 import { ContractPreview } from "../components/ContractPreview";
 import { ReviewActions } from "../components/ReviewActions";
@@ -54,12 +40,18 @@ import { isOneOf, useUrlChoice } from "../hooks/useUrlChoice";
 import { formatDay } from "../lib/dates";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
-import { historyOf, lifecycleOf, type StageState } from "../lib/lifecycle";
-import { toMemberRows } from "../lib/members";
 import { canComment, hadReview, reviewActions } from "../lib/review";
 import { STATE_TONE, isEditableDraft, partyOf } from "../lib/states";
-import type { Contract, Milestone, Party, ReviewAction } from "../types";
+import type { Contract, ReviewAction } from "../types";
 import styles from "./ContractReviewPage.module.css";
+import { MilestoneTimeline } from "../components/review/ContractMilestones";
+import {
+  HistoryPanel,
+  ParticipantRows,
+  RunningOnly,
+  SigningPanel,
+} from "../components/review/ContractPanels";
+import { RUNNING, type Names } from "../components/review/types";
 
 type Problem = ReturnType<typeof problemOf>;
 /** A step refused because the contract moved on: the screen reloads it. */
@@ -82,18 +74,6 @@ const TABS = [
   "participants",
 ] as const;
 type TabKey = (typeof TABS)[number];
-
-/** States in which the contract runs and execution (TV4) has its own page for it. */
-const RUNNING = new Set(["ACTIVE"]);
-
-/** The names a page shows for the parties and people of one contract. */
-interface Names {
-  buyer: string;
-  supplier: string;
-  /** "You · Nguyễn Văn An" for the signed-in user, the user id for anyone else. */
-  who: (userId: string) => string;
-  organizationOf: (party: Party) => string;
-}
 
 /**
  * One contract (`contracts:read`, members only, BR-A01), laid out as CodeCash's contract detail:
@@ -657,539 +637,5 @@ function TermsPanel({ contract, names }: { contract: Contract; names: Names }) {
         ]}
       />
     </Panel>
-  );
-}
-
-type MilestoneFilter = "all" | "open" | "done";
-/** The first milestone starts open, the rest folded to one line each, as on CodeCash. */
-const OPEN_AT_START = 1;
-
-/**
- * The milestones as CodeCash's timeline: a filter (all, to handle, eligible), open or fold all,
- * and a card per milestone on a rail. Before the contract runs none is eligible yet; each card
- * says who carries it out and who approves it (the members' duties), its documents and terms.
- */
-function MilestoneTimeline({
-  contract,
-  names,
-}: {
-  contract: Contract;
-  names: Names;
-}) {
-  const { t } = useTranslation("contracts");
-  const milestones = contract.milestones;
-  const [filter, setFilter] = useState<MilestoneFilter>("all");
-  const [open, setOpen] = useState<Set<number>>(
-    () => new Set(milestones.slice(0, OPEN_AT_START).map((m) => m.sequence)),
-  );
-  // Eligibility is execution's; nothing is eligible before the contract runs.
-  const finished = 0;
-  const shown = filter === "done" ? [] : milestones;
-  const allOpen = shown.every((m) => open.has(m.sequence));
-  const rows = toMemberRows(contract.members);
-  const toggle = (sequence: number) =>
-    setOpen((current) => {
-      const next = new Set(current);
-      if (next.has(sequence)) next.delete(sequence);
-      else next.add(sequence);
-      return next;
-    });
-  return (
-    <div className={styles.timelineWrap}>
-      <div className={styles.timelineBar}>
-        <Segmented<MilestoneFilter>
-          size="small"
-          value={filter}
-          onChange={setFilter}
-          options={[
-            {
-              value: "all",
-              label: t("detail.timeline.all", { count: milestones.length }),
-            },
-            {
-              value: "open",
-              label: t("detail.timeline.open", {
-                count: milestones.length - finished,
-              }),
-            },
-            {
-              value: "done",
-              label: t("detail.timeline.done", { count: finished }),
-            },
-          ]}
-          data-testid="milestone-filter"
-        />
-        <Button
-          type="link"
-          size="small"
-          onClick={() =>
-            setOpen(
-              allOpen ? new Set() : new Set(milestones.map((m) => m.sequence)),
-            )
-          }
-          data-testid="milestone-toggle-all"
-        >
-          {allOpen
-            ? t("detail.timeline.collapseAll")
-            : t("detail.timeline.expandAll")}
-        </Button>
-      </div>
-      {shown.length ? (
-        <ol className={styles.timeline} data-testid="milestone-timeline">
-          {shown.map((m, index) => (
-            <MilestoneItem
-              key={m.sequence}
-              milestone={m}
-              contract={contract}
-              running={RUNNING.has(contract.state)}
-              executors={rows
-                .filter((row) => row.executes.includes(m.sequence))
-                .map((row) => names.who(row.userId))}
-              approvers={rows
-                .filter((row) => row.approves.includes(m.sequence))
-                .map((row) => names.who(row.userId))}
-              isLast={index === shown.length - 1}
-              open={open.has(m.sequence)}
-              onToggle={() => toggle(m.sequence)}
-            />
-          ))}
-        </ol>
-      ) : (
-        <p className={styles.empty}>{t(`detail.timeline.none.${filter}`)}</p>
-      )}
-    </div>
-  );
-}
-
-function MilestoneItem({
-  milestone: m,
-  contract,
-  running,
-  executors,
-  approvers,
-  isLast,
-  open,
-  onToggle,
-}: {
-  milestone: Milestone;
-  contract: Contract;
-  running: boolean;
-  executors: string[];
-  approvers: string[];
-  isLast: boolean;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  const { t } = useTranslation("contracts");
-  const { t: td } = useTranslation("domain");
-  // Registers the catalogue's document names (`domain:eventType.<code>`).
-  useEvidenceTypes();
-  const due = m.dueDate
-    ? t("detail.milestone.due", { date: formatDay(m.dueDate) })
-    : t("detail.milestone.noDue");
-  // The share of the value sits with the terms, so the head keeps CodeCash's name, state, amount.
-  const terms = [
-    t("detail.milestone.share", { percent: m.paymentPercent }),
-    t(`detail.milestone.approval.${m.approval ?? "CONTRACT"}`),
-    m.latePenalty
-      ? t("detail.milestone.penaltyOn")
-      : t("detail.milestone.penaltyOff"),
-  ].join(" · ");
-  return (
-    <li className={styles.milestone} data-testid="milestone-item">
-      <div className={styles.rail}>
-        {isLast ? null : <span className={styles.railLine} />}
-        <span className={`${styles.marker} ${styles.markerActive}`}>
-          {m.sequence}
-        </span>
-      </div>
-      <Panel
-        as="div"
-        className={`${styles.milestoneCard} ${styles.cardActive}`}
-      >
-        <div
-          className={styles.cardHead}
-          role="button"
-          tabIndex={0}
-          aria-expanded={open}
-          onClick={onToggle}
-          onKeyDown={(event) => {
-            if (event.target !== event.currentTarget) return;
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              onToggle();
-            }
-          }}
-          data-testid="milestone-head"
-        >
-          <div className={styles.nameRow}>
-            <RightOutlined
-              className={styles.chevron}
-              data-open={open || undefined}
-              aria-hidden
-            />
-            <b className={styles.name}>
-              {td("milestoneNo", { no: m.sequence })} · {milestoneLabel(m, td)}
-            </b>
-            <Tag
-              color={running ? "processing" : "default"}
-              style={{ margin: 0 }}
-            >
-              {running
-                ? t("detail.milestone.running")
-                : t("detail.milestone.notStarted")}
-            </Tag>
-            {m.source === "EDITED" ? (
-              <Tag color="processing" bordered={false} style={{ margin: 0 }}>
-                {t("draft.milestones.edited")}
-              </Tag>
-            ) : null}
-            {m.source === "ADDED" ? (
-              <Tag color="warning" bordered={false} style={{ margin: 0 }}>
-                {t("draft.milestones.added")}
-              </Tag>
-            ) : null}
-          </div>
-          <div className={styles.amountBlock}>
-            <Money
-              value={m.plannedVnd}
-              context="full"
-              className={styles.amount}
-            />
-          </div>
-          {open ? null : (
-            <div className={styles.foldedLine}>
-              <span className={styles.due}>
-                {due} · {terms}
-              </span>
-            </div>
-          )}
-        </div>
-        {open ? (
-          <div className={styles.cardBody}>
-            <div className={styles.info}>
-              <div className={styles.meta}>
-                <span className={styles.due}>{due}</span>
-                {(m.eventTypes ?? []).map((event) => (
-                  <Tag key={event} color="blue" bordered={false}>
-                    {td(`eventType.${event}`, { defaultValue: event })}
-                  </Tag>
-                ))}
-              </div>
-              {m.evidenceNote ? (
-                <div
-                  className={styles.fact}
-                  data-testid="milestone-evidence-note"
-                >
-                  <span className={styles.factLabel}>
-                    {t("draft.milestones.evidenceNote")}{" "}
-                  </span>
-                  <b>{m.evidenceNote}</b>
-                </div>
-              ) : null}
-              <div className={styles.fact}>
-                <span className={styles.factLabel}>
-                  {t("detail.milestone.terms")}{" "}
-                </span>
-                <b>{terms}</b>
-              </div>
-              <div className={styles.fact}>
-                <span className={styles.factLabel}>
-                  {t("detail.milestone.executors")}{" "}
-                </span>
-                <b>{executors.join(", ") || t("detail.milestone.nobody")}</b>
-              </div>
-              <div className={styles.fact}>
-                <span className={styles.factLabel}>
-                  {t("detail.milestone.approvers")}{" "}
-                </span>
-                <b>{approvers.join(", ") || t("detail.milestone.nobody")}</b>
-              </div>
-            </div>
-            <MilestoneRules contract={contract} milestone={m} />
-          </div>
-        ) : null}
-      </Panel>
-    </li>
-  );
-}
-
-/**
- * A part of CodeCash's contract that runs on execution's data (TV4): kept in its place, it says
- * what will be there and, once the contract is active, links to execution's page for it.
- */
-function RunningOnly({ contract, text }: { contract: Contract; text: string }) {
-  const { t } = useTranslation("contracts");
-  const navigate = useNavigate();
-  return (
-    <Panel className={styles.tabPanel}>
-      <div className={styles.panelBody} data-testid="running-only">
-        <p className={styles.empty}>{text}</p>
-        {RUNNING.has(contract.state) ? (
-          <div>
-            <Button
-              icon={<ScheduleOutlined />}
-              onClick={() =>
-                navigate(
-                  `/execution/contracts/${encodeURIComponent(contract.id)}`,
-                )
-              }
-            >
-              {t("detail.actions.execution")}
-            </Button>
-          </div>
-        ) : null}
-      </div>
-    </Panel>
-  );
-}
-
-const stepStatus: Record<StageState, "finish" | "process" | "wait"> = {
-  DONE: "finish",
-  CURRENT: "process",
-  PENDING: "wait",
-};
-
-/** CodeCash's state history: the lifecycle as steps, then what happened, newest first. */
-function HistoryPanel({
-  contract,
-  names,
-}: {
-  contract: Contract;
-  names: Names;
-}) {
-  const { t } = useTranslation("contracts");
-  const { t: td } = useTranslation("domain");
-  const { t: tc } = useTranslation("common");
-  const cancelled = contract.state === "CANCELLED";
-  return (
-    <Space orientation="vertical" size={16} style={{ width: "100%" }}>
-      <Panel className={styles.tabPanel}>
-        <Steps
-          size="small"
-          responsive
-          data-testid="lifecycle"
-          items={lifecycleOf(contract).map((row) => ({
-            title: t(`detail.lifecycle.${row.stage}`),
-            status:
-              cancelled && row.state === "CURRENT"
-                ? "error"
-                : stepStatus[row.state],
-            content:
-              cancelled && row.state === "CURRENT"
-                ? t("detail.lifecycle.cancelled")
-                : row.at
-                  ? formatDate(row.at)
-                  : undefined,
-          }))}
-        />
-      </Panel>
-      <Panel className={styles.tabPanel}>
-        <div className={styles.panelBody}>
-          <h2>{t("detail.history.title")}</h2>
-          <Timeline
-            data-testid="history"
-            items={historyOf(contract).map((entry) => ({
-              key: `${entry.kind}-${entry.at}`,
-              content: (
-                <>
-                  <b>
-                    {entry.kind === "CONFIRMED"
-                      ? t("detail.history.CONFIRMED", {
-                          party: td(`side.${entry.party}`),
-                          version: entry.version,
-                        })
-                      : entry.kind === "CHANGES_REQUESTED"
-                        ? t("detail.history.CHANGES_REQUESTED", {
-                            reason: entry.reason,
-                          })
-                        : "role" in entry
-                          ? t(`detail.history.${entry.kind}`, {
-                              role: tc(`roles.${entry.role}.name`),
-                            })
-                          : t(`detail.history.${entry.kind}`)}
-                  </b>
-                  {"note" in entry && entry.note ? (
-                    <div data-testid="history-note">
-                      {t("detail.history.deviationNote", { note: entry.note })}
-                    </div>
-                  ) : null}
-                  <div className={styles.duty}>
-                    {[
-                      formatDateTime(entry.at),
-                      "name" in entry && entry.name
-                        ? entry.name
-                        : "userId" in entry
-                          ? names.who(entry.userId)
-                          : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </div>
-                </>
-              ),
-            }))}
-          />
-        </div>
-      </Panel>
-    </Space>
-  );
-}
-
-/**
- * Who signs and in which order (CodeCash's signing tab): one row per turn, with the role the
- * template gives it and its party. Signing itself, and each turn's progress, is the signing
- * service's (TV3); here a turn is ahead, waiting, or signed once the contract is active.
- */
-function SigningPanel({
-  contract,
-  names,
-  onSign,
-}: {
-  contract: Contract;
-  names: Names;
-  onSign?: () => void;
-}) {
-  const { t } = useTranslation("contracts");
-  const { t: tc } = useTranslation("common");
-  const { t: td } = useTranslation("domain");
-  const roles = contract.templateSnapshot?.signerRoles?.split(";") ?? [];
-  const state =
-    contract.state === "ACTIVE"
-      ? "SIGNED"
-      : contract.state === "AGREED" || contract.state === "SIGNING"
-        ? "PENDING"
-        : "AHEAD";
-  return (
-    <Panel className={styles.tabPanel}>
-      <div className={styles.panelBody} data-testid="signing-panel">
-        {contract.signers.length ? (
-          <>
-            <Space
-              style={{ justifyContent: "space-between", width: "100%" }}
-              wrap
-            >
-              <h2 style={{ margin: 0 }}>
-                {t("detail.signing.title", { count: contract.signers.length })}
-              </h2>
-              {onSign ? (
-                <Button
-                  type="primary"
-                  icon={<HighlightOutlined />}
-                  onClick={onSign}
-                >
-                  {t("contractList.actions.signNow")}
-                </Button>
-              ) : null}
-            </Space>
-            <p className={styles.empty}>{t(`detail.signing.hint.${state}`)}</p>
-            {contract.signers.map((signer, index) => (
-              <div
-                key={index}
-                className={styles.person}
-                data-testid="signing-turn"
-              >
-                <span className={styles.avatar}>{index + 1}</span>
-                <div className={styles.personInfo}>
-                  <b>{signer.userId ? names.who(signer.userId) : "—"}</b>
-                  <div className={styles.personRole}>
-                    {[
-                      roles[index]
-                        ? tc(`roles.${roles[index]}.name`)
-                        : td(`side.${signer.party}`),
-                      names.organizationOf(signer.party),
-                    ].join(" · ")}
-                  </div>
-                </div>
-                <Tag
-                  color={
-                    state === "SIGNED"
-                      ? "success"
-                      : state === "PENDING"
-                        ? "processing"
-                        : "default"
-                  }
-                >
-                  {t(`detail.signing.state.${state}`)}
-                </Tag>
-              </div>
-            ))}
-          </>
-        ) : (
-          <p className={styles.empty}>{t("detail.signing.none")}</p>
-        )}
-      </div>
-    </Panel>
-  );
-}
-
-/** One row per member, with the role, the milestones they carry out or approve, and their turns. */
-function ParticipantRows({
-  contract,
-  names,
-}: {
-  contract: Contract;
-  names: Names;
-}) {
-  const { t } = useTranslation("contracts");
-  const { t: tc } = useTranslation("common");
-  const { t: td } = useTranslation("domain");
-  const rows = toMemberRows(contract.members);
-  if (!rows.length)
-    return <p className={styles.empty}>{t("detail.participants.none")}</p>;
-  return (
-    <>
-      {rows.map((row) => {
-        const turns = contract.signers
-          .map((signer, index) => ({ signer, index }))
-          .filter(({ signer }) => signer.userId === row.userId);
-        const duties = [
-          row.executes.length
-            ? t("detail.participants.executes", {
-                list: row.executes.map((no) => `MS${no}`).join(", "),
-              })
-            : null,
-          row.approves.length
-            ? t("detail.participants.approves", {
-                list: row.approves.map((no) => `MS${no}`).join(", "),
-              })
-            : null,
-        ].filter(Boolean);
-        const who = names.who(row.userId);
-        return (
-          <div
-            key={row.userId}
-            className={styles.person}
-            data-testid="review-member"
-          >
-            <span className={styles.avatar}>{initialsOf(who)}</span>
-            <div className={styles.personInfo}>
-              <b>{who}</b>
-              <div className={styles.personRole}>
-                {[
-                  td(`side.${row.party}`),
-                  names.organizationOf(row.party),
-                ].join(" · ")}
-              </div>
-              {duties.length ? (
-                <div className={styles.duty}>{duties.join(" · ")}</div>
-              ) : null}
-            </div>
-            <Space size={4} wrap>
-              {row.role ? (
-                <Tag color="blue" style={{ margin: 0 }}>
-                  {tc(`roles.${row.role}.name`, { defaultValue: row.role })}
-                </Tag>
-              ) : null}
-              {turns.map(({ index }) => (
-                <Tag key={index} color="purple" style={{ margin: 0 }}>
-                  {t("detail.participants.step", { step: index + 1 })}
-                </Tag>
-              ))}
-            </Space>
-          </div>
-        );
-      })}
-    </>
   );
 }
