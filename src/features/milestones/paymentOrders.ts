@@ -78,42 +78,116 @@ export function errorCodeOf(error: unknown): string {
   return "NETWORK";
 }
 
-/** The backend answered that execution or decision cannot confirm the milestone yet. */
-export const isUpstreamUnavailable = (error: unknown) =>
-  error instanceof HttpError && error.status === 503;
+export type BankTransferStatus =
+  "PENDING" | "PROCESSING" | "SETTLED" | "FAILED";
+export type BankProviderName = "SIMULATOR" | "PAYOS";
+export type RecoveryStatus =
+  "IDLE" | "RETRYING" | "MANUAL_RECONCILIATION_REQUIRED" | "RECOVERED";
 
-/** Bank state is separate from the payment order; only Payment determines settlement. */
+export interface TransferAttempt {
+  number: number;
+  actorId: string;
+  at: string;
+  outcome: string;
+}
+
 export interface BankTransfer {
   id: string;
   orderId: string;
+  organizationId?: string;
+  transferId?: string | null;
   amountVnd: string;
-  status: "PENDING" | "PROCESSING" | "SETTLED" | "FAILED";
-  reference: string | null;
+  status: BankTransferStatus;
   attempts: number;
-  history: { number: number; actorId: string; at: string; outcome: string }[];
+  reference: string | null;
+  error?: string | null;
+  history: TransferAttempt[];
+  createdAt?: string;
+  updatedAt?: string;
+  provider?: BankProviderName;
+  providerPayoutId?: string | null;
+  providerTransactionId?: string | null;
+  approvalState?: string | null;
+  transactionState?: string | null;
+  providerReference?: string | null;
+  recoveryAttempts?: number;
+  recoveryStatus?: RecoveryStatus;
+  manualReconciliationRequired?: boolean;
+  nextRetryAt?: string | null;
+  lastRecoveryError?: string | null;
+  maskedBeneficiaryAccount?: string | null;
+  beneficiaryName?: string | null;
+  beneficiaryBankBin?: string | null;
 }
-const bankPath = (orderId: string) =>
-  `/payment-orders/${encodeURIComponent(orderId)}/bank-transfers`;
-export async function getBankTransfer(orderId: string, signal?: AbortSignal) {
+
+export interface BankTransferHistory {
+  orderId: string;
+  transferId: string | null;
+  attempts: TransferAttempt[];
+}
+
+export const reconcilePaymentOrder = (id: string) =>
+  platform.request<PaymentOrder>(
+    `/payment-orders/${encodeURIComponent(id)}/reconcile`,
+    { method: "POST" },
+  );
+
+export async function getBankTransfer(
+  orderId: string,
+  signal?: AbortSignal,
+): Promise<BankTransfer | null> {
   try {
-    return await platform.get<BankTransfer>(bankPath(orderId), signal);
+    return await platform.get<BankTransfer>(
+      `/payment-orders/${encodeURIComponent(orderId)}/bank-transfers`,
+      signal,
+    );
   } catch (error) {
-    if (
-      error instanceof HttpError &&
-      error.status === 404 &&
-      error.code === "TRANSFER_NOT_FOUND"
-    )
-      return null;
+    if (isTransferNotFound(error)) return null;
     throw error;
   }
 }
+
+export const getBankTransferHistory = (orderId: string, signal?: AbortSignal) =>
+  platform.get<BankTransferHistory>(
+    `/payment-orders/${encodeURIComponent(orderId)}/bank-transfers/history`,
+    signal,
+  );
+
 export const sendBankTransfer = (orderId: string) =>
-  platform.request<BankTransfer>(bankPath(orderId), { method: "POST" });
+  platform.request<BankTransfer>(
+    `/payment-orders/${encodeURIComponent(orderId)}/bank-transfers`,
+    { method: "POST" },
+  );
+
 export const reconcileBankTransfer = (orderId: string) =>
-  platform.request<BankTransfer>(`${bankPath(orderId)}/reconcile`, {
-    method: "POST",
-  });
+  platform.request<BankTransfer>(
+    `/payment-orders/${encodeURIComponent(orderId)}/bank-transfers/reconcile`,
+    { method: "POST" },
+  );
+
 export const retryBankTransfer = (orderId: string) =>
-  platform.request<BankTransfer>(`${bankPath(orderId)}/retry`, {
-    method: "POST",
-  });
+  platform.request<BankTransfer>(
+    `/payment-orders/${encodeURIComponent(orderId)}/bank-transfers/retry`,
+    { method: "POST" },
+  );
+
+/** Masks a bank account number to at most the last 4 characters. */
+export function maskAccountNumber(account?: string | null): string {
+  if (!account) return "—";
+  const trimmed = account.trim();
+  if (trimmed.length <= 4) return "****";
+  return `${"*".repeat(trimmed.length - 4)}${trimmed.slice(-4)}`;
+}
+
+export const isTimeoutError = (error: unknown) =>
+  error instanceof HttpError &&
+  (error.status === 504 || error.code === "UPSTREAM_TIMEOUT");
+
+export const isTransferNotFound = (error: unknown) =>
+  error instanceof HttpError &&
+  error.status === 404 &&
+  error.code === "TRANSFER_NOT_FOUND";
+
+/** The backend answered that execution or decision cannot confirm the milestone yet. */
+export const isUpstreamUnavailable = (error: unknown) =>
+  error instanceof HttpError && error.status === 503;

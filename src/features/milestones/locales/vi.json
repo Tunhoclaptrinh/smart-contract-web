@@ -900,6 +900,18 @@
     },
     "order": {
       "title": "Lệnh chi",
+      "idLabel": "Mã lệnh chi",
+      "contractLabel": "Hợp đồng",
+      "milestoneLabel": "Mốc thanh toán",
+      "evaluationLabel": "Mã đánh giá Decision",
+      "reservationLabel": "Trạng thái giữ chỗ S4",
+      "reservationStates": {
+        "CONFIRMED": "Đã xác nhận S4",
+        "CONFIRMATION_PENDING": "Chờ xác nhận S4",
+        "UNKNOWN": "Theo trạng thái lệnh chi"
+      },
+      "reconcileAction": "Đối soát xác nhận S4",
+      "reconcileDone": "Đã đối soát xác nhận S4 cho lệnh chi.",
       "state": {
         "APPROVED": "Lệnh chi đã lập từ quyết định; chưa gửi sang ngân hàng.",
         "SENT": "Lệnh chi đã gửi sang ngân hàng.",
@@ -918,32 +930,111 @@
         "FAILED": "Lỗi"
       }
     },
+    "transfer": {
+      "title": "Chuyển tiền ngân hàng",
+      "notSent": "Chưa gửi lệnh chuyển tiền sang ngân hàng.",
+      "sendAction": "Gửi lệnh chuyển tiền",
+      "reconcileAction": "Đối soát trạng thái",
+      "retryAction": "Thử lại cùng khoá",
+      "refreshAction": "Làm mới",
+      "statusLabel": "Trạng thái chuyển tiền",
+      "providerLabel": "Kênh thanh toán",
+      "referenceLabel": "Mã tham chiếu",
+      "transferIdLabel": "Mã giao dịch ngân hàng",
+      "attemptsLabel": "Số lần gửi",
+      "status": {
+        "PENDING": "Chờ xác nhận",
+        "PROCESSING": "Đang xử lý",
+        "SETTLED": "Đã quyết toán",
+        "FAILED": "Thất bại"
+      },
+      "provider": {
+        "SIMULATOR": "Ngân hàng giả lập (Simulator)",
+        "PAYOS": "payOS Payout (Live)"
+      },
+      "simulatedNotice": "Giao dịch thử nghiệm qua Bank Simulator — không chuyển tiền thật.",
+      "liveNotice": "Kênh chi hộ payOS (chỉ bật khi backend cho phép LIVE_PAYOUT_ENABLED).",
+      "recovery": {
+        "title": "Trạng thái phục hồi",
+        "RETRYING": "Đang tự động đối soát lại (lần {{count}})",
+        "MANUAL_RECONCILIATION_REQUIRED": "Cần đối soát thủ công",
+        "RECOVERED": "Đã phục hồi",
+        "IDLE": "Bình thường",
+        "manualNotice": "Hệ thống đã hết giới hạn tự động thử lại nhưng kết quả ngân hàng vẫn chưa rõ. Không tự đánh dấu thất bại; vui lòng đối soát thủ công trước khi xử lý tiếp."
+      },
+      "timeoutNotice": "Yêu cầu gửi bị hết thời gian chờ hoặc gián đoạn mạng. Kết quả tại ngân hàng chưa được xác nhận (không phải thành công hay thất bại); hệ thống không tự tạo lệnh thay thế. Hãy đối soát theo mã lệnh gốc.",
+      "onlyFinanceApprover": "Chỉ Finance Approver của bên mua có quyền payments:transfer mới được gửi, đối soát hoặc thử lại chuyển tiền.",
+      "confirm": {
+        "title": "Xác nhận gửi lệnh chuyển tiền",
+        "body": "Kiểm tra số tiền và người nhận trước khi gửi sang ngân hàng. Thao tác giữ nguyên khoá idempotency cho lệnh chi này.",
+        "amountLabel": "Số tiền chi",
+        "recipientLabel": "Người nhận thông báo / Thụ hưởng",
+        "providerLabel": "Kênh thực hiện",
+        "submit": "Xác nhận chuyển tiền",
+        "cancel": "Huỷ"
+      },
+      "beneficiary": {
+        "title": "Thông tin thụ hưởng",
+        "name": "Chủ tài khoản",
+        "bin": "Mã BIN ngân hàng",
+        "account": "Số tài khoản",
+        "managedByBackend": "Do hệ thống backend xác thực khi gửi lệnh"
+      },
+      "history": {
+        "title": "Lịch sử gửi & đối soát",
+        "empty": "Chưa có lần gửi nào.",
+        "attempt": "Lần #{{number}} · {{outcome}}"
+      }
+    },
     "list": {
       "title": "Lệnh chi của tổ chức",
       "empty": "Chưa có lệnh chi nào.",
       "open": "Mở",
-      "hint": "Chọn một lệnh để xem chi tiết. Lệnh chi mới được lập từ màn của mốc."
+      "hint": "Chọn một lệnh để xem chi tiết, đối soát S4 và gửi chuyển tiền. Lệnh chi mới được lập từ màn của mốc.",
+      "searchPlaceholder": "Lọc theo mã mốc (milestoneId)",
+      "statusFilter": "Trạng thái lệnh",
+      "allStatuses": "Tất cả trạng thái",
+      "clearFilters": "Xoá bộ lọc",
+      "totalCount": "Tổng {{total}} lệnh chi"
     },
     "errors": {
       "UPSTREAM_UNAVAILABLE": "Chưa kết nối được execution hoặc decision. Không có lệnh chi nào được tạo.",
-      "UPSTREAM_ERROR": "Xác nhận từ execution hoặc decision không đầy đủ. Không có lệnh chi nào được tạo.",
+      "UPSTREAM_ERROR": "Xác nhận từ upstream không đầy đủ hoặc không hợp lệ.",
+      "UPSTREAM_TIMEOUT": "Ngân hàng chưa trả lời kịp. Lệnh có thể đã được nhận; hãy đối soát trước khi thử lại.",
       "PERMISSION_DENIED": "Bạn không có quyền thực hiện thao tác này.",
       "AUTHENTICATION_REQUIRED": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
       "INVALID_SESSION": "Phiên đăng nhập đã hết. Hãy đăng nhập lại.",
       "ORDER_EXISTS": "Mốc này đã có lệnh chi.",
+      "ORDER_NOT_CONFIRMED": "Lệnh chi chưa được xác nhận.",
+      "TRANSFER_EXISTS": "Đã có lệnh gửi ngân hàng. Hãy đối soát.",
+      "TRANSFER_FINAL": "Giao dịch đã kết thúc; không gửi lại.",
+      "TRANSFER_IN_PROGRESS": "Lệnh đang xử lý. Hãy tải lại trạng thái.",
+      "TRANSFER_NOT_FOUND": "Chưa có giao dịch chuyển tiền cho lệnh chi này.",
+      "NO_NOTIFICATION_RECIPIENTS": "Không xác định được người nhận thông báo hợp lệ.",
+      "RECIPIENT_METADATA_MISSING": "Thiếu thông tin người nhận thông báo trên giao dịch cũ.",
+      "BANK_PROVIDER_MISMATCH": "Kênh thanh toán hiện tại không khớp với kênh đã lưu của giao dịch.",
+      "LIVE_PAYOUT_DISABLED": "Chi tiền thật (live payout) đang tắt ở backend.",
+      "PAYOS_CREDENTIALS_MISSING": "Chưa cấu hình thông tin xác thực payOS trên backend.",
+      "BENEFICIARY_VERIFICATION_MISSING": "Chưa có thông tin tài khoản thụ hưởng đã xác thực cho kênh live.",
+      "BENEFICIARY_ORG_MISMATCH": "Tài khoản thụ hưởng không hợp lệ (trùng tổ chức bên mua).",
+      "PAYOUT_AMOUNT_LIMIT_EXCEEDED": "Số tiền vượt hạn mức cho phép mỗi giao dịch.",
+      "DAILY_PAYOUT_LIMIT_EXCEEDED": "Đã vượt hạn mức chi tiền trong ngày.",
+      "DEMO_MODE_LIVE_PAYOUT_FORBIDDEN": "Không cho phép chi tiền thật trong chế độ demo.",
+      "DEMO_DATA_LIVE_PAYOUT_FORBIDDEN": "Không cho phép dùng dữ liệu demo cho chi tiền thật.",
+      "RESERVATION_STATE_CONFLICT": "Trạng thái giữ chỗ S4 bị xung đột; cần kiểm tra lại.",
+      "RESERVATION_MISMATCH": "Dữ liệu giữ chỗ S4 không khớp với lệnh chi.",
       "DECISION_NOT_PAYABLE": "Quyết định hiện tại không cho phép chi tiền cho mốc này.",
+      "DECISION_CHANGED": "Đánh giá Decision đã thay đổi so với bản ghim.",
+      "EVALUATION_NOT_PINNED": "Mốc chưa ghim evaluationId từ Decision.",
+      "MILESTONE_NOT_ELIGIBLE": "Mốc chưa đủ điều kiện lập lệnh chi.",
+      "RESERVATION_IN_PROGRESS": "Đang giữ chỗ S4 cho mốc này, thử lại sau.",
       "IDEMPOTENCY_IN_PROGRESS": "Yêu cầu trước đó vẫn đang xử lý. Đọc lại danh sách lệnh chi rồi thử lại sau.",
       "IDEMPOTENCY_KEY_REUSED": "Khoá yêu cầu đã dùng cho nội dung khác. Thử lại.",
       "RECORD_NOT_FOUND": "Không tìm thấy lệnh chi.",
-      "VALIDATION_ERROR": "Mã mốc không hợp lệ.",
+      "VALIDATION_ERROR": "Dữ liệu đầu vào không hợp lệ.",
       "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
       "UNKNOWN": "Không thực hiện được. Thử lại sau.",
-      "UPSTREAM_TIMEOUT": "Ngân hàng chưa trả lời kịp. Lệnh có thể đã được nhận; hãy đối soát trước khi thử lại.",
-      "CIRCUIT_OPEN": "Kết nối ngân hàng đang tạm ngắt. Chờ một lát rồi đối soát.",
-      "TRANSFER_IN_PROGRESS": "Lệnh đang xử lý. Hãy tải lại trạng thái.",
-      "TRANSFER_EXISTS": "Đã có lệnh gửi ngân hàng. Hãy đối soát.",
-      "TRANSFER_FINAL": "Giao dịch đã kết thúc; không gửi lại.",
-      "ORDER_NOT_CONFIRMED": "Lệnh chi chưa được xác nhận."
+      "CIRCUIT_OPEN": "Kết nối ngân hàng đang tạm ngắt. Chờ một lát rồi đối soát."
     },
     "bank": {
       "title": "Chuyển tiền ngân hàng",
