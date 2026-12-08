@@ -6,6 +6,7 @@ vi.mock("../lib/pdf", () => ({
     numPages: 2,
     getPage: async () => ({
       getViewport: () => ({ width: 595.28, height: 841.89 }),
+      getTextContent: async () => ({ items: [] }),
     }),
     loadingTask: { destroy: async () => undefined },
   }),

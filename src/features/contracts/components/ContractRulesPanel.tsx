@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useState } from "react";
 import {
   Alert,

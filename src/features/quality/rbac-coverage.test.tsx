@@ -83,6 +83,26 @@ const MENU = [
         ] as const,
       ]
     : []),
+  // Contract types with their milestone templates (contracts branch), when the route is present.
+  ...(registeredPaths(router.routes).includes("/platform/contract-types")
+    ? [
+        [
+          "/platform/contract-types",
+          "contract-templates:read",
+          "platform:resources.contract-types",
+        ] as const,
+      ]
+    : []),
+  // Approval tiers by contract value (contracts branch), when the route is present.
+  ...(registeredPaths(router.routes).includes("/platform/approval-tiers")
+    ? [
+        [
+          "/platform/approval-tiers",
+          "contract-templates:update",
+          "platform:resources.approval-tiers",
+        ] as const,
+      ]
+    : []),
   ["/platform/users", "users:read", "platform:resources.users"],
   ["/platform/settings", "settings:read", "platform:resources.settings"],
   ["/platform/audit", "audit:read", "platform:resources.audit"],

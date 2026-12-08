@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -5,18 +6,24 @@ import {
   Button,
   Flex,
   Input,
+  Segmented,
   Select,
   Space,
   Table,
   Typography,
 } from "antd";
-import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import {
+  CheckSquareOutlined,
+  DeleteOutlined,
+  PlusOutlined,
+} from "@ant-design/icons";
 import { useCurrentUser } from "@/shared/auth/session";
 import { DemoFillButton } from "@/shared/ui/DemoFillButton";
 import { usePeople } from "../hooks/usePeople";
+import { useEvidenceTypes } from "../hooks/useCatalog";
 import { useErrorText } from "../lib/errorText";
 import {
-  EVENT_SIDE,
+  dutiesFor,
   MEMBER_ROLES,
   fitsTurn,
   canExecute,
@@ -31,18 +38,34 @@ import {
   type MemberRow,
 } from "../lib/members";
 import {
-  EVENT_TYPES,
   type ApprovalPolicy,
   type Member,
   type Milestone,
   type Party,
   type Signer,
 } from "../types";
+import { APPROVAL_ROLES } from "../lib/digitize";
 import { FieldError } from "./FieldError";
+import { MilestoneTeam } from "./MilestoneTeam";
+import styles from "./MilestoneTeam.module.css";
 import { StepSection } from "./StepSection";
 import { UploadSigningSection } from "./UploadSigningSection";
 
 type Problems = Record<number, Record<string, string>>;
+type View = "milestones" | "people";
+/** "Vũ Thanh Hà" → "VH": the first and last words' letters, for the member's badge. */
+const initials = (name: string) => {
+  const words = name
+    .replace(/^.*·\s*/, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  return words.length
+    ? (
+        words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")
+      ).toUpperCase()
+    : "?";
+};
 
 interface Props {
   milestones: Milestone[];
@@ -60,8 +83,12 @@ interface Props {
   problems: { members: Problems; signers: Problems };
   busy: boolean;
   /** Saves the members and the signers; the page then opens the contract for review. */
-  onSubmit: (rows: MemberRow[], signers: Signer[]) => void;
-  /** Opens the contract for review without saving: nothing on this step was changed. */
+  /**
+   * Saves the step; with `send`, the draft then goes straight to signing (SEND_TO_SIGN, as
+   * CodeCash went on to the signature positions once the form was saved).
+   */
+  onSubmit: (rows: MemberRow[], signers: Signer[], send: boolean) => void;
+  /** Opens the contract without saving: nothing on this step was changed. */
   onReview?: () => void;
 }
 
@@ -114,11 +141,14 @@ export function MembersStep({
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  const evidence = useEvidenceTypes();
   const { t: tc } = useTranslation("common");
   const errorText = useErrorText();
   const user = useCurrentUser();
   const people = usePeople(supplierId);
   const [rows, setRows] = useState(() => toMemberRows(members));
+  // By milestone (who carries out and approves each one) or by person (CodeCash's table): the same rows.
+  const [view, setView] = useState<View>("milestones");
   // The template fixes the turns (CodeCash): one per role, in its order; only the people are picked.
   const roles = signerRoles ? signerRoles.split(";") : [];
   const fixed = roles.length > 0;
@@ -134,6 +164,35 @@ export function MembersStep({
     problems.members[index]?.[field];
   const signerProblem = (index: number, field: string) =>
     problems.signers[index]?.[field];
+  /**
+   * A role picked ticks what that role does (`dutiesFor`): its milestones and documents, from the
+   * milestones' documents and the approval policy; the drafter edits them afterwards.
+   */
+  const withDuties = (row: MemberRow, role?: string): Partial<MemberRow> => ({
+    role,
+    ...(role !== row.role
+      ? dutiesFor(role, row.party, milestones, approvalPolicy, evidence.sideOf)
+      : undefined),
+  });
+  /** Every member with a role gets that role's milestones and documents again. */
+  const fillDuties = () =>
+    setRows((current) =>
+      current.map((row) => ({
+        ...row,
+        ...dutiesFor(
+          row.role,
+          row.party,
+          milestones,
+          approvalPolicy,
+          evidence.sideOf,
+        ),
+      })),
+    );
+  /** An approver role the approval policy does not ask for: it has nothing to approve. */
+  const idleApprover = (row: MemberRow) =>
+    !!row.role &&
+    ["FINANCE_APPROVER", "SECONDARY_APPROVER"].includes(row.role) &&
+    !(approvalPolicy && APPROVAL_ROLES[approvalPolicy].includes(row.role));
   const changeMember = (index: number, patch: Partial<MemberRow>) =>
     setRows((current) =>
       current.map((row, i) => (i === index ? { ...row, ...patch } : row)),
@@ -154,7 +213,9 @@ export function MembersStep({
       }),
       disabled:
         taken.includes(m.sequence) ||
-        (!!party && !canExecute(party, m) && !chosen.includes(m.sequence)),
+        (!!party &&
+          !canExecute(party, m, evidence.sideOf) &&
+          !chosen.includes(m.sequence)),
     }));
   /** Fills a team that passes BR-A06 and BR-A07; the people already listed stay. */
   const fillSample = () => {
@@ -163,6 +224,7 @@ export function MembersStep({
       user.id,
       DEMO_SUPPLIER_ID,
       fixed ? roles : undefined,
+      evidence.sideOf,
     );
     const ids = new Set(sample.rows.map((row) => row.userId));
     setRows((current) => [
@@ -213,10 +275,12 @@ export function MembersStep({
     const person = userId ? people.find(userId) : undefined;
     changeMember(index, {
       userId: userId ?? "",
-      role:
+      ...withDuties(
+        row,
         person && MEMBER_ROLES[row.party].includes(person.role)
           ? person.role
           : row.role,
+      ),
     });
   };
   const partyOptions = PARTIES.map((value) => ({
@@ -224,11 +288,8 @@ export function MembersStep({
     label: td(`side.${value}`),
   }));
   // Only the documents of the member's own party (BR-A06): a wrong side cannot be picked.
-  const eventOptions = (party: Party) =>
-    EVENT_TYPES.filter((value) => EVENT_SIDE[value] === party).map((value) => ({
-      value,
-      label: td(`eventType.${value}`),
-    }));
+  const eventOptions = (party: Party, keep: string[]) =>
+    evidence.options(party, keep);
   // The roles of the member's party; a role outside the list (an organisation's own) stays shown.
   const roleOptions = (row: MemberRow) =>
     [
@@ -293,234 +354,318 @@ export function MembersStep({
     ) : null;
   };
 
+  // The member's own fields, shared by the table ("Theo người") and the team cards ("Theo mốc").
+  const personField = (row: MemberRow, index: number) => (
+    <FieldError code={memberProblem(index, "userId")}>
+      {people.listFor(row.party) ? (
+        <Select
+          showSearch
+          allowClear
+          value={row.userId.trim() || undefined}
+          options={personOptions(row, index)}
+          // "vu thanh" finds "Vũ Thanh Hà": every word, without accents or case.
+          filterOption={(input, option) =>
+            matchesPerson(option?.search ?? "", input)
+          }
+          // Wider than the column, so the email and title read in full.
+          popupMatchSelectWidth={340}
+          optionRender={(option) => (
+            <div data-testid="person-option">
+              <div style={{ fontWeight: 500 }}>{option.data.label}</div>
+              {option.data.detail ? (
+                <Typography.Text
+                  type="secondary"
+                  style={{ display: "block", fontSize: 12 }}
+                >
+                  {option.data.detail}
+                </Typography.Text>
+              ) : null}
+            </div>
+          )}
+          // The email of the person chosen shows on hover; the box keeps the name.
+          labelRender={({ label, value }) => (
+            <span title={people.find(String(value))?.email}>{label}</span>
+          )}
+          placeholder={t("draft.members.pickPerson")}
+          aria-label={t("draft.members.person")}
+          style={{ width: "100%" }}
+          onChange={(userId?: string) => pickPerson(index, row, userId)}
+          data-testid="member-person"
+        />
+      ) : (
+        // The directory could not be read: the id is typed, as before it existed.
+        <Input
+          value={row.userId}
+          placeholder={t("draft.members.userIdPlaceholder")}
+          aria-label={t("draft.members.userId")}
+          onChange={(e) => changeMember(index, { userId: e.target.value })}
+        />
+      )}
+      {!people.listFor(row.party) && row.userId.trim() === user.id ? (
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {who(user.id)}
+        </Typography.Text>
+      ) : null}
+    </FieldError>
+  );
+  const partyField = (row: MemberRow, index: number) => (
+    <Select
+      value={row.party}
+      options={partyOptions}
+      aria-label={t("draft.members.party")}
+      style={{ width: "100%" }}
+      // Milestones, documents and roles of the other party no longer fit (BR-A06).
+      onChange={(party: Party) =>
+        changeMember(index, {
+          party,
+          executes: row.executes.filter((sequence) =>
+            milestones.some(
+              (m) =>
+                m.sequence === sequence &&
+                canExecute(party, m, evidence.sideOf),
+            ),
+          ),
+          role: isOtherSideRole(row.role, party) ? undefined : row.role,
+          eventTypes: row.eventTypes.filter(
+            (event) => evidence.sideOf(event) === party,
+          ),
+        })
+      }
+    />
+  );
+  const roleField = (row: MemberRow, index: number) => (
+    <FieldError code={memberProblem(index, "role")}>
+      <Select
+        value={row.role}
+        allowClear
+        placeholder={t("draft.members.pickRole")}
+        options={roleOptions(row)}
+        aria-label={t("draft.members.role")}
+        style={{ width: "100%" }}
+        onChange={(role?: string) => changeMember(index, withDuties(row, role))}
+        data-testid="member-role"
+      />
+      {idleApprover(row) && approvalPolicy ? (
+        <Typography.Text
+          type="secondary"
+          style={{ display: "block", fontSize: 12, marginTop: 4 }}
+          data-testid="member-role-idle"
+        >
+          {t("draft.members.roleIdle", {
+            policy: td(`policy.${approvalPolicy}`),
+          })}
+        </Typography.Text>
+      ) : null}
+    </FieldError>
+  );
+  const removeButton = (index: number) => (
+    <Button
+      type="text"
+      danger
+      icon={<DeleteOutlined />}
+      aria-label={t("draft.members.remove")}
+      onClick={() =>
+        setRows((current) => current.filter((_, i) => i !== index))
+      }
+    />
+  );
+
   return (
     <Space orientation="vertical" size={24} style={{ width: "100%" }}>
       <Alert type="info" showIcon title={t("draft.members.intro")} />
 
       <StepSection title={t("draft.members.membersTitle")}>
-        <Flex justify="flex-end" style={{ marginTop: -36, marginBottom: 8 }}>
+        <Flex
+          justify="space-between"
+          align="center"
+          gap={8}
+          wrap
+          style={{ marginBottom: 12 }}
+        >
+          <Segmented<View>
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "milestones", label: t("draft.members.viewMilestones") },
+              { value: "people", label: t("draft.members.viewPeople") },
+            ]}
+            data-testid="members-view"
+          />
           <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
         </Flex>
         {roleGap}
         {listAlert(problems.members)}
-        <Table<MemberRow>
-          size="small"
-          rowKey={(_, index) => String(index)}
-          dataSource={rows}
-          pagination={false}
-          // Every column keeps its width; the table scrolls sideways when the page is narrower.
-          tableLayout="fixed"
-          scroll={{ x: 1236 }}
-          columns={[
-            {
-              key: "userId",
-              title: t("draft.members.person"),
-              width: 260,
-              render: (_, row, index) => (
-                <FieldError code={memberProblem(index, "userId")}>
-                  {people.listFor(row.party) ? (
-                    <Select
-                      showSearch
-                      allowClear
-                      value={row.userId.trim() || undefined}
-                      options={personOptions(row, index)}
-                      // "vu thanh" finds "Vũ Thanh Hà": every word, without accents or case.
-                      filterOption={(input, option) =>
-                        matchesPerson(option?.search ?? "", input)
-                      }
-                      // Wider than the column, so the email and title read in full.
-                      popupMatchSelectWidth={340}
-                      optionRender={(option) => (
-                        <div data-testid="person-option">
-                          <div style={{ fontWeight: 500 }}>
-                            {option.data.label}
-                          </div>
-                          {option.data.detail ? (
-                            <Typography.Text
-                              type="secondary"
-                              style={{ display: "block", fontSize: 12 }}
-                            >
-                              {option.data.detail}
-                            </Typography.Text>
-                          ) : null}
-                        </div>
-                      )}
-                      // The email of the person chosen shows on hover; the box keeps the name.
-                      labelRender={({ label, value }) => (
-                        <span title={people.find(String(value))?.email}>
-                          {label}
-                        </span>
-                      )}
-                      placeholder={t("draft.members.pickPerson")}
-                      aria-label={t("draft.members.person")}
-                      style={{ width: "100%" }}
-                      onChange={(userId?: string) =>
-                        pickPerson(index, row, userId)
-                      }
-                      data-testid="member-person"
-                    />
-                  ) : (
-                    // The directory could not be read: the id is typed, as before it existed.
-                    <Input
-                      value={row.userId}
-                      placeholder={t("draft.members.userIdPlaceholder")}
-                      aria-label={t("draft.members.userId")}
-                      onChange={(e) =>
-                        changeMember(index, { userId: e.target.value })
-                      }
-                    />
-                  )}
-                  {!people.listFor(row.party) &&
-                  row.userId.trim() === user.id ? (
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                      {who(user.id)}
-                    </Typography.Text>
-                  ) : null}
-                </FieldError>
-              ),
-            },
-            {
-              key: "party",
-              title: t("draft.members.party"),
-              width: 140,
-              render: (_, row, index) => (
-                <Select
-                  value={row.party}
-                  options={partyOptions}
-                  aria-label={t("draft.members.party")}
-                  style={{ width: "100%" }}
-                  // Milestones, documents and roles of the other party no longer fit (BR-A06).
-                  onChange={(party: Party) =>
-                    changeMember(index, {
-                      party,
-                      executes: row.executes.filter((sequence) =>
-                        milestones.some(
-                          (m) =>
-                            m.sequence === sequence && canExecute(party, m),
-                        ),
-                      ),
-                      role: isOtherSideRole(row.role, party)
-                        ? undefined
-                        : row.role,
-                      eventTypes: row.eventTypes.filter(
-                        (event) => EVENT_SIDE[event] === party,
-                      ),
-                    })
-                  }
-                />
-              ),
-            },
-            {
-              key: "role",
-              title: t("draft.members.role"),
-              width: 160,
-              render: (_, row, index) => (
-                <FieldError code={memberProblem(index, "role")}>
-                  <Select
-                    value={row.role}
-                    allowClear
-                    placeholder={t("draft.members.pickRole")}
-                    options={roleOptions(row)}
-                    aria-label={t("draft.members.role")}
-                    style={{ width: "100%" }}
-                    onChange={(role?: string) => changeMember(index, { role })}
-                    data-testid="member-role"
-                  />
-                </FieldError>
-              ),
-            },
-            {
-              key: "executes",
-              title: t("draft.members.executes"),
-              width: 210,
-              render: (_, row, index) => (
-                <Select
-                  mode="multiple"
-                  value={row.executes}
-                  placeholder={t("draft.members.pickMilestones")}
-                  options={sequenceOptions(
-                    row.approves,
-                    row.party,
-                    row.executes,
-                  )}
-                  aria-label={t("draft.members.executes")}
-                  style={{ width: "100%" }}
-                  onChange={(executes: number[]) =>
-                    changeMember(index, { executes })
-                  }
-                />
-              ),
-            },
-            {
-              key: "approves",
-              title: t("draft.members.approves"),
-              width: 190,
-              render: (_, row, index) => (
-                <FieldError
-                  code={
-                    memberProblem(index, "duties") ??
-                    (sodClash(row).length ? "SOD_CONFLICT" : undefined)
-                  }
-                >
+        {view === "milestones" ? (
+          <Space orientation="vertical" size={16} style={{ width: "100%" }}>
+            <div className={styles.team} data-testid="member-team">
+              {rows.map((row, index) => {
+                const duty =
+                  memberProblem(index, "duties") ??
+                  memberProblem(index, "eventTypes") ??
+                  (sodClash(row).length ? "SOD_CONFLICT" : undefined);
+                return (
+                  <div
+                    key={index}
+                    className={[
+                      styles.member,
+                      row.party === "SUPPLIER" ? styles.supplier : "",
+                    ].join(" ")}
+                    data-testid="member-card"
+                  >
+                    <div className={styles.memberHead}>
+                      <span className={styles.avatar} aria-hidden>
+                        {initials(
+                          row.userId.trim() ? who(row.userId.trim()) : "",
+                        )}
+                      </span>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        {personField(row, index)}
+                      </div>
+                      {removeButton(index)}
+                    </div>
+                    <div className={styles.memberFields}>
+                      {partyField(row, index)}
+                      {roleField(row, index)}
+                    </div>
+                    {duty ? (
+                      <Typography.Text type="danger" style={{ fontSize: 12 }}>
+                        {errorText(duty)}
+                      </Typography.Text>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+            <MilestoneTeam
+              milestones={milestones}
+              rows={rows}
+              onChange={setRows}
+              approvalPolicy={approvalPolicy}
+              sideOf={evidence.sideOf}
+              docName={evidence.nameOf}
+              who={who}
+            />
+          </Space>
+        ) : (
+          <Table<MemberRow>
+            size="small"
+            rowKey={(_, index) => String(index)}
+            dataSource={rows}
+            pagination={false}
+            // Every column keeps its width; the table scrolls sideways when the page is narrower.
+            tableLayout="fixed"
+            scroll={{ x: 1236 }}
+            columns={[
+              {
+                key: "userId",
+                title: t("draft.members.person"),
+                width: 260,
+                render: (_, row, index) => personField(row, index),
+              },
+              {
+                key: "party",
+                title: t("draft.members.party"),
+                width: 140,
+                render: (_, row, index) => partyField(row, index),
+              },
+              {
+                key: "role",
+                title: t("draft.members.role"),
+                width: 160,
+                render: (_, row, index) => roleField(row, index),
+              },
+              {
+                key: "executes",
+                title: t("draft.members.executes"),
+                width: 210,
+                render: (_, row, index) => (
                   <Select
                     mode="multiple"
-                    value={row.approves}
+                    value={row.executes}
                     placeholder={t("draft.members.pickMilestones")}
-                    options={sequenceOptions(row.executes)}
-                    aria-label={t("draft.members.approves")}
+                    options={sequenceOptions(
+                      row.approves,
+                      row.party,
+                      row.executes,
+                    )}
+                    aria-label={t("draft.members.executes")}
                     style={{ width: "100%" }}
-                    onChange={(approves: number[]) =>
-                      changeMember(index, { approves })
+                    onChange={(executes: number[]) =>
+                      changeMember(index, { executes })
                     }
                   />
-                </FieldError>
-              ),
-            },
-            {
-              key: "eventTypes",
-              title: t("draft.members.eventTypes"),
-              width: 220,
-              render: (_, row, index) => (
-                <FieldError code={memberProblem(index, "eventTypes")}>
-                  <Select
-                    mode="multiple"
-                    value={row.eventTypes}
-                    aria-label={t("draft.members.eventTypes")}
-                    style={{ width: "100%" }}
-                    placeholder={t("draft.members.pickDocuments")}
-                    options={eventOptions(row.party)}
-                    onChange={(eventTypes) =>
-                      changeMember(index, { eventTypes })
+                ),
+              },
+              {
+                key: "approves",
+                title: t("draft.members.approves"),
+                width: 190,
+                render: (_, row, index) => (
+                  <FieldError
+                    code={
+                      memberProblem(index, "duties") ??
+                      (sodClash(row).length ? "SOD_CONFLICT" : undefined)
                     }
-                  />
-                </FieldError>
-              ),
-            },
-            {
-              key: "remove",
-              width: 56,
-              render: (_, __, index) => (
-                <Button
-                  type="text"
-                  danger
-                  icon={<DeleteOutlined />}
-                  aria-label={t("draft.members.remove")}
-                  onClick={() =>
-                    setRows((current) => current.filter((_, i) => i !== index))
-                  }
-                />
-              ),
-            },
-          ]}
-        />
-        <Button
-          icon={<PlusOutlined />}
-          style={{ marginTop: 12 }}
-          onClick={() => setRows((current) => [...current, emptyMember()])}
-          data-testid="member-add"
-        >
-          {t("draft.members.add")}
-        </Button>
+                  >
+                    <Select
+                      mode="multiple"
+                      value={row.approves}
+                      placeholder={t("draft.members.pickMilestones")}
+                      options={sequenceOptions(row.executes)}
+                      aria-label={t("draft.members.approves")}
+                      style={{ width: "100%" }}
+                      onChange={(approves: number[]) =>
+                        changeMember(index, { approves })
+                      }
+                    />
+                  </FieldError>
+                ),
+              },
+              {
+                key: "eventTypes",
+                title: t("draft.members.eventTypes"),
+                width: 220,
+                render: (_, row, index) => (
+                  <FieldError code={memberProblem(index, "eventTypes")}>
+                    <Select
+                      mode="multiple"
+                      value={row.eventTypes}
+                      aria-label={t("draft.members.eventTypes")}
+                      style={{ width: "100%" }}
+                      placeholder={t("draft.members.pickDocuments")}
+                      options={eventOptions(row.party, row.eventTypes)}
+                      onChange={(eventTypes) =>
+                        changeMember(index, { eventTypes })
+                      }
+                    />
+                  </FieldError>
+                ),
+              },
+              {
+                key: "remove",
+                width: 56,
+                render: (_, __, index) => removeButton(index),
+              },
+            ]}
+          />
+        )}
+        <Flex gap={8} wrap style={{ marginTop: 12 }}>
+          <Button
+            icon={<PlusOutlined />}
+            onClick={() => setRows((current) => [...current, emptyMember()])}
+            data-testid="member-add"
+          >
+            {t("draft.members.add")}
+          </Button>
+          <Button
+            icon={<CheckSquareOutlined />}
+            disabled={!rows.some((row) => row.role)}
+            onClick={fillDuties}
+            data-testid="member-fill-duties"
+          >
+            {t("draft.members.fillDuties")}
+          </Button>
+        </Flex>
       </StepSection>
 
       <UploadSigningSection
@@ -541,7 +686,9 @@ export function MembersStep({
         {onReview ? (
           <Button
             disabled={busy}
-            onClick={() => (changed ? onSubmit(rows, order) : onReview())}
+            onClick={() =>
+              changed ? onSubmit(rows, order, false) : onReview()
+            }
             data-testid="draft-to-review"
           >
             {t("draft.toReview")}
@@ -550,10 +697,10 @@ export function MembersStep({
         <Button
           type="primary"
           loading={busy}
-          onClick={() => onSubmit(rows, order)}
+          onClick={() => onSubmit(rows, order, true)}
           data-testid="members-submit"
         >
-          {t("draft.members.save")}
+          {t("draft.members.sendToSign")}
         </Button>
       </Flex>
     </Space>

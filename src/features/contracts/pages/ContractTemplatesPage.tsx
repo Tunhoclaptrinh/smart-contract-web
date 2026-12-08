@@ -1,7 +1,9 @@
+import "../registerLocales";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Alert,
   App,
   Col,
   Form,
@@ -14,7 +16,12 @@ import {
   Tooltip,
   Typography,
 } from "antd";
-import { EditOutlined, EyeOutlined } from "@ant-design/icons";
+import {
+  EditOutlined,
+  EyeOutlined,
+  HistoryOutlined,
+  DeleteOutlined,
+} from "@ant-design/icons";
 import {
   DataTable,
   DetailModal,
@@ -31,6 +38,7 @@ import { OriginTag } from "@/shared/ui/DomainTags";
 import { PageState } from "@/shared/ui/PageState";
 import { TechnicalDetails } from "@/shared/ui/TechnicalInfo";
 import { TableRowActions } from "@/shared/ui/TableRowActions";
+import { HistoryDrawer, type HistoryTarget } from "../components/HistoryDrawer";
 import { SigningRolePicker } from "@/shared/ui/SigningRolePicker";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import {
@@ -42,15 +50,17 @@ import {
 } from "../api";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
-import { TYPE_RULE_SET, ruleSetChoices } from "../lib/templates";
-import type { ApprovalPolicy, ContractTemplate, ContractType } from "../types";
+import { useConfirmDelete } from "../hooks/useConfirmDelete";
+import { ruleSetChoices } from "../lib/templates";
+import { useContractTypes } from "../hooks/useCatalog";
+import { TemplateSchedule } from "../components/TemplateSchedule";
+import type {
+  ApprovalPolicy,
+  ContractTemplate,
+  ContractType,
+  Workflow,
+} from "../types";
 
-const TYPES: ContractType[] = [
-  "GOODS_SUPPLY",
-  "SERVICES",
-  "SOFTWARE_IMPLEMENTATION",
-  "MAINTENANCE",
-];
 const POLICIES: ApprovalPolicy[] = [
   "AUTO_IF_ALL_CONDITIONS",
   "SINGLE_BUYER_APPROVAL",
@@ -67,6 +77,17 @@ type FormValues = TemplateInput;
  * A draft copies its template when created, so an edit never changes existing contracts.
  */
 function ContractTemplatesPage() {
+  const contractTypes = useContractTypes();
+  /** The schedule a template starts a draft from: its own, else its type's default. */
+  const scheduleFor = (template: ContractTemplate) => {
+    const id =
+      template.workflowId ??
+      contractTypes.types.find((row) => row.code === template.contractType)
+        ?.defaultWorkflowId;
+    return templates.data?.workflows.find((row) => row.id === id);
+  };
+  // The types the administrator manages (`GET /templates/contract-types`), no longer four fixed.
+  const TYPES = contractTypes.types.map((row) => row.code);
   const { t } = useTranslation("contracts");
   const { t: tp } = useTranslation("platform");
   const { t: td } = useTranslation("domain");
@@ -76,6 +97,8 @@ function ContractTemplatesPage() {
   const queryClient = useQueryClient();
   const canCreate = usePermission("contract-templates:create");
   const canEdit = usePermission("contract-templates:update");
+  const canDelete = usePermission("contract-templates:delete");
+  const confirmDelete = useConfirmDelete();
   const canImport = usePermission("contract-templates:import");
   const canExport = usePermission("contract-templates:export");
   const [search, setSearch] = useState("");
@@ -85,6 +108,7 @@ function ContractTemplatesPage() {
   const [editor, setEditor] = useState<ContractTemplate | null>();
   // The template opened read-only (CodeCash ResourcePage `viewing`, its DetailModal).
   const [viewing, setViewing] = useState<ContractTemplate>();
+  const [history, setHistory] = useState<HistoryTarget>();
   const key = ["contract-templates", "admin", canEdit];
   const templates = useQuery({
     queryKey: key,
@@ -300,6 +324,7 @@ function ContractTemplatesPage() {
             maxPenaltyPct: editor.maxPenaltyPct,
             signerRoles: editor.signerRoles,
             ruleSetId: editor.ruleSetId,
+            workflowId: editor.workflowId ?? undefined,
             documentBody: editor.documentBody ?? "",
             active: editor.active,
           }
@@ -327,6 +352,13 @@ function ContractTemplatesPage() {
       ]}
     >
       <PageContainer>
+        <Alert
+          type="info"
+          showIcon
+          title={t("templates.bundle")}
+          style={{ marginBottom: 16 }}
+          data-testid="templates-bundle"
+        />
         {templates.isError ? (
           <PageState kind="error" onRetry={() => void templates.refetch()} />
         ) : (
@@ -365,6 +397,17 @@ function ContractTemplatesPage() {
                   ...(canEdit
                     ? [
                         {
+                          key: "history",
+                          icon: <HistoryOutlined />,
+                          label: t("history.open"),
+                          onClick: () =>
+                            setHistory({
+                              kind: "templates",
+                              id: row.id,
+                              name: row.name,
+                            }),
+                        },
+                        {
                           key: "toggle",
                           label: t(
                             row.active
@@ -374,6 +417,27 @@ function ContractTemplatesPage() {
                           disabled: toggle.isPending,
                           onClick: () => toggle.mutate(row),
                         },
+                        // Only a template made here can go; the service checks no draft used it.
+                        ...(canDelete && row.origin === "APP"
+                          ? [
+                              {
+                                key: "delete",
+                                danger: true,
+                                icon: <DeleteOutlined />,
+                                label: t("remove.ok"),
+                                onClick: () =>
+                                  confirmDelete(
+                                    "templates",
+                                    row.id,
+                                    row.name,
+                                    () =>
+                                      void queryClient.invalidateQueries({
+                                        queryKey: ["contract-templates"],
+                                      }),
+                                  ),
+                              },
+                            ]
+                          : []),
                       ]
                     : []),
                 ]}
@@ -462,9 +526,15 @@ function ContractTemplatesPage() {
                       value,
                       label: td(`contractType.${value}`),
                     }))}
-                    onChange={(type: ContractType) =>
-                      form.setFieldValue("ruleSetId", TYPE_RULE_SET[type])
-                    }
+                    onChange={(type: ContractType) => {
+                      form.setFieldValue(
+                        "ruleSetId",
+                        contractTypes.types.find((row) => row.code === type)
+                          ?.ruleSetId,
+                      );
+                      // Milestone templates belong to a type.
+                      form.setFieldValue("workflowId", undefined);
+                    }}
                   />
                 </Form.Item>
               </Col>
@@ -551,6 +621,15 @@ function ContractTemplatesPage() {
               </Col>
               <Col xs={24} md={12}>
                 <Form.Item
+                  name="workflowId"
+                  label={t("templates.fields.workflow")}
+                  tooltip={t("templates.workflowTip")}
+                >
+                  <WorkflowSelect workflows={templates.data?.workflows ?? []} />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
+                <Form.Item
                   name="active"
                   label={tp("fields.active")}
                   valuePropName="checked"
@@ -605,6 +684,18 @@ function ContractTemplatesPage() {
                   span: 2,
                   value: viewing.description || "—",
                 },
+                // The whole bundle in one place: the schedule a draft starts from, in full.
+                {
+                  key: "workflow",
+                  label: t("templates.fields.workflow"),
+                  span: 2,
+                  value: (
+                    <TemplateSchedule
+                      workflow={scheduleFor(viewing)}
+                      fromType={!viewing.workflowId}
+                    />
+                  ),
+                },
                 {
                   key: "contractType",
                   label: tp("fields.contractType"),
@@ -650,6 +741,7 @@ function ContractTemplatesPage() {
                       })}${viewing.ruleSetVersion ? ` · ${viewing.ruleSetVersion}` : ""}`
                     : "—",
                 },
+
                 {
                   key: "documentBody",
                   label: tp("fields.documentBody"),
@@ -712,6 +804,7 @@ function ContractTemplatesPage() {
             : []
         }
       />
+      <HistoryDrawer target={history} onClose={() => setHistory(undefined)} />
     </AppPage>
   );
 }
@@ -736,7 +829,14 @@ function RuleSetSelect({
   const { t: td } = useTranslation("domain");
   // Follows the type picked in the same form.
   const type = Form.useWatch<ContractType | undefined>("contractType");
-  const ids = type ? ruleSetChoices(type, templates) : [];
+  const { types } = useContractTypes();
+  const ids = type
+    ? ruleSetChoices(
+        type,
+        templates,
+        types.find((row) => row.code === type)?.ruleSetId,
+      )
+    : [];
   const label = (id: string) =>
     `${td(`ruleSet.${id}`, { defaultValue: id })} · ${id}`;
   // One rule set for the type (the usual case): nothing to choose, so it is shown, not asked.
@@ -776,6 +876,76 @@ function RuleSetSelect({
       />
       <Typography.Text type="secondary" style={{ fontSize: 13 }}>
         {t("templates.ruleSetHint")}
+      </Typography.Text>
+    </>
+  );
+}
+
+/** "Ký hợp đồng 20% → Giao hàng 40% → …": a schedule by its milestone types' names. */
+function scheduleOf(
+  workflow: Workflow,
+  td: (key: string, options: { defaultValue: string }) => string,
+) {
+  return workflow.stages
+    .map(
+      (stage) =>
+        `${td(`milestoneType.${stage.type}`, { defaultValue: stage.name })} ${Number(stage.paymentPercent)}%`,
+    )
+    .join(" → ");
+}
+
+/**
+ * The milestone template a draft of this template starts from: an active one of the type picked
+ * in the same form (the service accepts no other, 422 INVALID_OPTION); empty, the type's default.
+ */
+function WorkflowSelect({
+  workflows,
+  value,
+  onChange,
+}: {
+  workflows: Workflow[];
+  value?: string;
+  onChange?: (value?: string) => void;
+}) {
+  const { t } = useTranslation("contracts");
+  const { t: td } = useTranslation("domain");
+  const type = Form.useWatch<ContractType | undefined>("contractType");
+  const options = workflows
+    .filter(
+      (row) =>
+        row.contractType === type && (row.active !== false || row.id === value),
+    )
+    .map((row) => ({
+      value: row.id,
+      label: row.name,
+      schedule: scheduleOf(row, td),
+    }));
+  return (
+    <>
+      <Select
+        value={value}
+        onChange={onChange}
+        allowClear
+        placeholder={t("templates.workflowDefault")}
+        aria-label={t("templates.fields.workflow")}
+        options={options}
+        // Wide enough for the whole schedule.
+        popupMatchSelectWidth={480}
+        optionRender={(option) => (
+          <div>
+            <div>{option.data.label}</div>
+            <Typography.Text
+              type="secondary"
+              style={{ fontSize: 12, whiteSpace: "normal" }}
+            >
+              {option.data.schedule}
+            </Typography.Text>
+          </div>
+        )}
+        data-testid="template-workflow"
+      />
+      <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+        {t("templates.workflowHint")}
       </Typography.Text>
     </>
   );

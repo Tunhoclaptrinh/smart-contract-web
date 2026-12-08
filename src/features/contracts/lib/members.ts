@@ -5,6 +5,7 @@ import type {
   Party,
   Signer,
 } from "../types";
+import { CUSTOM_MILESTONE } from "../types";
 import { APPROVAL_ROLES } from "./digitize";
 
 /** One member as the editor shows it: duties split into the milestones executed and approved. */
@@ -104,6 +105,11 @@ export const EVENT_SIDE: Record<EventType, Party> = {
   WARRANTY_COMPLETED: "SUPPLIER",
 };
 
+/** The party that submits a document code, or undefined for one it does not know. */
+export type SideOf = (type: EventType) => Party | undefined;
+export const builtInSide: SideOf = (type) =>
+  EVENT_SIDE[type] as Party | undefined;
+
 /**
  * A sample team that passes BR-A06 and BR-A07, for the "fill sample" button, the buyer as contract
  * owner and the supplier as supplier: each milestone is
@@ -121,9 +127,11 @@ export function suggestTeam(
   supplierId: string,
   /** The template's signing order; both parties, buyer first, when the draft has none. */
   signerRoles: string[] = ["CONTRACT_OWNER", "SUPPLIER"],
+  /** The party of each document: the evidence catalogue's (`useEvidenceTypes`). */
+  sideOf: SideOf = builtInSide,
 ): { rows: MemberRow[]; signers: Signer[] } {
   const sidesOf = (m: { eventTypes?: EventType[] }) =>
-    new Set((m.eventTypes ?? []).map((event) => EVENT_SIDE[event]));
+    new Set((m.eventTypes ?? []).map(sideOf));
   const by = (party: Party) =>
     milestones.filter((m) => {
       const sides = sidesOf(m);
@@ -132,7 +140,7 @@ export function suggestTeam(
   const documents = (party: Party) => [
     ...new Set(
       by(party).flatMap((m) =>
-        (m.eventTypes ?? []).filter((event) => EVENT_SIDE[event] === party),
+        (m.eventTypes ?? []).filter((event) => sideOf(event) === party),
       ),
     ),
   ];
@@ -244,9 +252,179 @@ export function missingApprovalRoles(
 export function canExecute(
   party: Party,
   milestone: { eventTypes?: EventType[] },
+  sideOf: SideOf = builtInSide,
 ): boolean {
-  const sides = new Set(
-    (milestone.eventTypes ?? []).map((event) => EVENT_SIDE[event]),
-  );
+  const sides = new Set((milestone.eventTypes ?? []).map(sideOf));
   return sides.size === 0 || sides.has(party);
+}
+
+/**
+ * What a member of a role does on the contract, worked out from the rules the step already
+ * follows, so picking a role ticks their milestones and documents:
+ * - the supplier carries out the milestones with the supplier's documents and submits them;
+ * - the contract owner carries out the buyer's own milestones (the buyer's documents, or none),
+ *   submits the buyer's documents, and approves the supplier's milestones when the approval policy
+ *   asks the owner to;
+ * - the finance and second approvers approve every milestone that needs approval when the policy
+ *   asks for them, and carry out none;
+ * - the legal reviewer only reads and comments.
+ * Never a milestone carried out and approved by the same member (BR-A07). Only a starting point:
+ * the drafter edits it and the service checks it again.
+ */
+export function dutiesFor(
+  role: string | undefined,
+  party: Party,
+  milestones: {
+    sequence: number;
+    eventTypes?: EventType[];
+    approval?: string;
+  }[],
+  policy: ApprovalPolicy | undefined,
+  sideOf: SideOf = builtInSide,
+): Pick<MemberRow, "executes" | "approves" | "eventTypes"> | undefined {
+  if (!role || !MEMBER_ROLES[party].includes(role)) return undefined;
+  const sidesOf = (m: { eventTypes?: EventType[] }) =>
+    new Set((m.eventTypes ?? []).map(sideOf));
+  const carries = milestones.filter((m) => {
+    if (role === "SUPPLIER") return sidesOf(m).has("SUPPLIER");
+    if (role !== "CONTRACT_OWNER") return false;
+    const sides = sidesOf(m);
+    return sides.size === 0 || sides.has("BUYER");
+  });
+  const executes = carries.map((m) => m.sequence);
+  const approving = !!policy && APPROVAL_ROLES[policy].includes(role);
+  const approves = approving
+    ? milestones
+        .filter((m) => m.approval !== "NONE" && !executes.includes(m.sequence))
+        .map((m) => m.sequence)
+    : [];
+  const eventTypes = [
+    ...new Set(
+      carries.flatMap((m) =>
+        (m.eventTypes ?? []).filter((event) => sideOf(event) === party),
+      ),
+    ),
+  ];
+  return { executes, approves, eventTypes };
+}
+
+/** A milestone as step 3 sees it: its documents and whether it waits on approval. */
+type DutyMilestone = {
+  sequence: number;
+  type?: string;
+  eventTypes?: EventType[];
+  approval?: string;
+};
+
+/** Who carries out and who approves a milestone. */
+export interface Coverage {
+  executors: number[];
+  approvers: number[];
+  /** The policy asks someone to approve this milestone. */
+  needsApproval: boolean;
+  /**
+   * The roles that approve it, as the service packs them (`approvalRolesOf`), each with the buyer
+   * members holding it: they approve by their role even when nobody is picked on the milestone.
+   */
+  approvingRoles: { role: string; holders: number[] }[];
+  /**
+   * Someone carries it out (BR-A06). The approval roles are the contract's, not each milestone's:
+   * the service asks only that buyer members hold them (`missingApprovalRoles`).
+   */
+  complete: boolean;
+}
+
+/** Step 3 by milestone: the members on it, by row, and whether it is fully staffed. */
+export function coverageOf(
+  milestone: DutyMilestone,
+  rows: MemberRow[],
+  policy: ApprovalPolicy | undefined,
+): Coverage {
+  const on = (list: (row: MemberRow) => number[]) =>
+    rows.flatMap((row, index) =>
+      row.userId.trim() && list(row).includes(milestone.sequence)
+        ? [index]
+        : [],
+    );
+  const executors = on((row) => row.executes);
+  const approvers = on((row) => row.approves);
+  const policyRoles = policy ? APPROVAL_ROLES[policy] : [];
+  // A "Mốc khác" is always approved by a person: the contract owner when the policy names nobody.
+  const roles =
+    milestone.type === CUSTOM_MILESTONE
+      ? policyRoles.length
+        ? policyRoles
+        : ["CONTRACT_OWNER"]
+      : milestone.approval === "NONE"
+        ? []
+        : policyRoles;
+  const needsApproval = roles.length > 0;
+  const approvingRoles = roles.map((role) => ({
+    role,
+    holders: rows.flatMap((row, index) =>
+      row.userId.trim() && row.party === "BUYER" && row.role === role
+        ? [index]
+        : [],
+    ),
+  }));
+  return {
+    executors,
+    approvers,
+    needsApproval,
+    approvingRoles,
+    complete: executors.length > 0,
+  };
+}
+
+/**
+ * The member at `index` carries out the milestone (or no longer does): with it go the documents
+ * of their side it asks for, as `dutiesFor` gives them; documents no other milestone of theirs
+ * needs leave with it.
+ */
+export function setExecutor(
+  rows: MemberRow[],
+  index: number,
+  milestone: DutyMilestone,
+  on: boolean,
+  milestones: DutyMilestone[],
+  sideOf: SideOf = builtInSide,
+): MemberRow[] {
+  return rows.map((row, i) => {
+    if (i !== index) return row;
+    const executes = on
+      ? [...new Set([...row.executes, milestone.sequence])].sort(
+          (a, b) => a - b,
+        )
+      : row.executes.filter((sequence) => sequence !== milestone.sequence);
+    const own = (m: DutyMilestone) =>
+      (m.eventTypes ?? []).filter((event) => sideOf(event) === row.party);
+    const kept = new Set(
+      milestones.filter((m) => executes.includes(m.sequence)).flatMap(own),
+    );
+    const eventTypes = on
+      ? [...new Set([...row.eventTypes, ...own(milestone)])]
+      : row.eventTypes.filter(
+          (event) => kept.has(event) || !own(milestone).includes(event),
+        );
+    return { ...row, executes, eventTypes };
+  });
+}
+
+/** The member at `index` approves the milestone (or no longer does). */
+export function setApprover(
+  rows: MemberRow[],
+  index: number,
+  sequence: number,
+  on: boolean,
+): MemberRow[] {
+  return rows.map((row, i) =>
+    i !== index
+      ? row
+      : {
+          ...row,
+          approves: on
+            ? [...new Set([...row.approves, sequence])].sort((a, b) => a - b)
+            : row.approves.filter((s) => s !== sequence),
+        },
+  );
 }

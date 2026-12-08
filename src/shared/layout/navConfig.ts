@@ -103,6 +103,16 @@ const platform: NavItem = {
       ns: "platform",
     },
     {
+      to: "/platform/contract-types",
+      labelKey: "resources.contract-types",
+      ns: "platform",
+    },
+    {
+      to: "/platform/approval-tiers",
+      labelKey: "resources.approval-tiers",
+      ns: "platform",
+    },
+    {
       to: "/platform/permissions",
       labelKey: "permissions.title",
       ns: "platform",
@@ -250,6 +260,8 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/submissions/:milestoneId", "contracts:read"],
   ["/submissions", "contracts:read"],
   ["/platform/contract-templates", "contract-templates:read"],
+  ["/platform/contract-types", "contract-templates:read"],
+  ["/platform/approval-tiers", "contract-templates:update"],
   ["/verify/:contractId", "signing:verify"],
   ["/verify", "signing:verify"],
   ["/signing/new", "signing:sign"],

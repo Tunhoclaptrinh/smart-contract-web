@@ -14,6 +14,8 @@ export interface TermsForm {
   templateId?: string;
   title: string;
   type: ContractType;
+  /** The milestone template of the type; left empty, the type's default one. */
+  workflowId?: string;
   supplierId: string;
   /** Whole VND, digits only. */
   valueVnd: string;
@@ -49,6 +51,8 @@ export function fromTemplate(
   return {
     templateId: template.id,
     type: template.contractType,
+    // The template's own milestone schedule, when it names one; else the type's default.
+    ...(template.workflowId && { workflowId: template.workflowId }),
     valueVnd: template.valueVnd,
     period: [start, start.add(6, "month").subtract(1, "day")],
     approvalPolicy: template.approvalPolicy,
@@ -67,6 +71,7 @@ export function fromContract(contract: Contract): TermsForm {
     templateId: contract.templateId,
     title: contract.title,
     type: contract.type,
+    workflowId: contract.workflowTemplate,
     supplierId: contract.supplierId,
     valueVnd: contract.valueVnd,
     period: [dayjs(contract.startDate), dayjs(contract.endDate)],
@@ -121,7 +126,51 @@ export const validVnd = (value: string) =>
  * VND, checked here until the shared rules take it. The service checks them all again with the
  * cap of the type's legal profile (BR-A05, P1).
  */
-export function termProblems(form: TermsForm): Record<string, string> {
+/**
+ * Approval tiers by contract value (contract service `GET /templates/approval-tiers`, set by the
+ * system administrator): above `aboveVnd`, only `policies` may be chosen; the highest tier the
+ * value passes applies. The service refuses another policy (422 `approvalPolicy`
+ * APPROVAL_POLICY_TOO_WEAK); shown here so the drafter sees it as they type.
+ */
+export interface ApprovalTier {
+  aboveVnd: string;
+  policies: ApprovalPolicy[];
+}
+
+/** The tiers before an administrator edits them, used until the service's arrive. */
+export const DEFAULT_APPROVAL_TIERS: ApprovalTier[] = [
+  {
+    aboveVnd: "0",
+    policies: [
+      "AUTO_IF_ALL_CONDITIONS",
+      "SINGLE_BUYER_APPROVAL",
+      "DUAL_APPROVAL",
+      "FINANCE_PLUS_OWNER",
+    ],
+  },
+  { aboveVnd: "1000000000", policies: ["DUAL_APPROVAL", "FINANCE_PLUS_OWNER"] },
+];
+
+/** The tier a value falls in: the highest `aboveVnd` below it (none for an invalid value). */
+export function tierOf(
+  valueVnd: string | undefined,
+  tiers: ApprovalTier[],
+): ApprovalTier | undefined {
+  if (!valueVnd || !/^\d+$/.test(valueVnd)) return undefined;
+  const value = BigInt(valueVnd);
+  return tiers
+    .filter((tier) => value > BigInt(tier.aboveVnd))
+    .reduce<ApprovalTier | undefined>(
+      (best, tier) =>
+        !best || BigInt(tier.aboveVnd) > BigInt(best.aboveVnd) ? tier : best,
+      undefined,
+    );
+}
+
+export function termProblems(
+  form: TermsForm,
+  tiers: ApprovalTier[] = DEFAULT_APPROVAL_TIERS,
+): Record<string, string> {
   const terms = toTerms(form);
   // The shared rules still read the value in millions: any valid one stands in for it.
   const shared = draftProblems({ ...terms, valueMillion: "1" });
@@ -130,6 +179,13 @@ export function termProblems(form: TermsForm): Record<string, string> {
     : { valueVnd: "INVALID_VALUE" };
   for (const [field, code] of Object.entries(shared))
     problems[formField(field)] ??= code;
+  const tier = problems.valueVnd ? undefined : tierOf(terms.valueVnd, tiers);
+  if (
+    tier &&
+    form.approvalPolicy &&
+    !tier.policies.includes(form.approvalPolicy)
+  )
+    problems.approvalPolicy ??= "APPROVAL_POLICY_TOO_WEAK";
   return problems;
 }
 

@@ -5,115 +5,6 @@
     "new": "Draft a contract",
     "review": "Review"
   },
-  "contractList": {
-    "upload": "Upload a contract",
-    "disputeFlag": "Dispute",
-    "tiles": {
-      "YOUR_TURN": "My turn",
-      "DRAFT": "Draft",
-      "IN_REVIEW": "In review",
-      "CHANGES_REQUESTED": "Changes requested",
-      "AGREED": "Agreed",
-      "ACTIVE": "Active"
-    },
-    "filters": {
-      "searchPlaceholder": "Search code, title, buyer or supplier",
-      "typeLabel": "Contract type",
-      "policyLabel": "Approval policy",
-      "originLabel": "Data source",
-      "searchCode": "Search code, title"
-    },
-    "table": {
-      "columns": {
-        "contract": "Contract",
-        "buyer": "Buyer",
-        "supplier": "Supplier",
-        "value": "Value (VND)",
-        "payable": "Eligible (million VND)",
-        "penalty": "Penalty (million VND)",
-        "progress": "Milestones",
-        "status": "Status",
-        "waiting": "Waiting for",
-        "actions": "Actions",
-        "term": "Term",
-        "updated": "Updated",
-        "counterparty": "Counterparty"
-      }
-    },
-    "progress": {
-      "eligible": "{{eligible}}/{{total}} milestones eligible",
-      "hold_one": "{{count}} held",
-      "hold_other": "{{count}} held",
-      "penalty_one": "{{count}} penalty",
-      "penalty_other": "{{count}} penalties",
-      "none": "No milestones yet",
-      "noExecution": "No execution data yet"
-    },
-    "waiting": {
-      "you": "You:",
-      "BUYER": "Buyer drafts the terms",
-      "BOTH": "Both parties confirm the terms",
-      "SIGNERS": "The parties sign",
-      "EXECUTION": "Milestones under way",
-      "mine": {
-        "BUYER": "finish the terms",
-        "BOTH": "confirm or ask for changes",
-        "SIGNERS": "sign the contract",
-        "EXECUTION": "carry out the milestones"
-      }
-    },
-    "actions": {
-      "signNow": "Sign now",
-      "completeDraft": "Continue the file",
-      "act": "Act now",
-      "open": "Open contract",
-      "detail": "Quick view",
-      "verify": "Verify signatures",
-      "activity": "View activity",
-      "more": "More actions",
-      "continueDraft": "Continue drafting"
-    },
-    "tabs": {
-      "ALL": "All"
-    },
-    "detail": {
-      "title": "Contract title"
-    },
-    "modal": {
-      "overview": "Overview",
-      "term": "Term",
-      "penaltyTerms": "Penalty terms",
-      "penaltyValue": "Grace {{grace}} days · {{rate}}%/day · cap {{cap}}%",
-      "eligible": "Eligible",
-      "penalty": "Penalty",
-      "held": "Held",
-      "rejected": "Rejected",
-      "transferred": "Transferred",
-      "milestone": "Milestone",
-      "milestones_one": "{{count}} milestone",
-      "milestones_other": "{{count}} milestones",
-      "participants": "Participants",
-      "events_one": "Records & events ({{count}})",
-      "events_other": "Records & events ({{count}})",
-      "at": "Time",
-      "event": "Event",
-      "actor": "By",
-      "due": "Due",
-      "paid": "Eligible",
-      "discard": "Close",
-      "cancelSigning": "Cancel signing",
-      "cancelBody": "Cancel the signing of {{code}} and return it to draft. Only possible while nobody has signed; the action is logged.",
-      "cancelled": "Signing cancelled; the contract is a draft again",
-      "openPage": "Open the detail page",
-      "paymentTerms": "Payment term",
-      "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year",
-      "noExecution": "Not carried out yet",
-      "noExecutionHint": "Payment figures (eligible, held, transferred) appear once the contract runs; execution fills them after signing.",
-      "cancelUnavailable": "Cancelling the signing sequence is not supported yet: the signing service has no such action."
-    },
-    "supplierNotice": "You only see the contracts the buyer sent you for review.",
-    "newDraft": "Draft a contract"
-  },
   "contractUpload": {
     "form": {
       "type": {
@@ -266,7 +157,9 @@
       "notice": "Administrators manage templates. Adjust signers and terms for this draft without changing the source template.",
       "body": "Contract content override",
       "bodyHint": "Variables: title, buyer, supplier, valueVnd, startDate, endDate; enclose in double braces. Leave blank for default content.",
-      "fixedOnDraft": "Change the template in step 1 (Details & terms). A template with another signing order needs the signers picked again here."
+      "fixedOnDraft": "Change the template in step 1 (Details & terms). A template with another signing order needs the signers picked again here.",
+      "signingByTemplate": "Signed as template \"{{name}}\" sets: {{count}} turns, in the order below. To change the template, go back to step 1.",
+      "byTemplate": "Drafted from template \"{{name}}\". To change the template, go back to step 1."
     },
     "demo": {
       "title": "Equipment supply agreement — demo",
@@ -299,108 +192,6 @@
     "SIGNING": "Signing",
     "ACTIVE": "Active",
     "CANCELLED": "Cancelled"
-  },
-  "draft": {
-    "steps": {
-      "terms": "Details & terms",
-      "milestones": "Payment milestones",
-      "members": "Members & signers"
-    },
-    "notEditable": "Contract {{code}} is “{{state}}”; its terms can no longer be changed.",
-    "conflict": "Someone else just changed this draft. The latest version is loaded; check it and save again.",
-    "saved": "Saved",
-    "savedToReview": "Members and signers saved. Next: send the draft for review.",
-    "created": "Draft {{code}} created",
-    "restored": "Restored what you were typing last time.",
-    "discard": "Discard unsaved input",
-    "back": "Back",
-    "next": "Continue",
-    "terms": {
-      "parties": "Parties",
-      "money": "Value & term",
-      "penalty": "Late delivery penalty",
-      "payment": "Payment",
-      "template": "Contract template",
-      "templateHint": "The template sets the signing order and the default terms. It can change while the contract is a draft; a template with another signing order needs the signers picked again in step 3.",
-      "title": "Contract title",
-      "titlePlaceholder": "e.g. Supply of servers and network equipment",
-      "type": "Contract type",
-      "typeHint": "The type decides which payment milestones are prepared.",
-      "supplierId": "Supplier",
-      "supplierPlaceholder": "e.g. S015",
-      "valueVnd": "Value (VND)",
-      "period": "Contract term",
-      "approvalPolicy": "Payment approval policy",
-      "graceDays": "Grace period",
-      "penaltyRatePct": "Penalty per day late",
-      "maxPenaltyPct": "Penalty cap",
-      "legalCap": "Legal cap {{cap}}% · Commercial Law 2005, Article 301",
-      "paymentTerms": "Late payment terms",
-      "paymentTermDays": "Payment term",
-      "latePaymentRatePct": "Late payment interest",
-      "latePaymentBasis": "Proposed under Commercial Law 2005, Article 306; the parties may change it.",
-      "create": "Create draft",
-      "save": "Save terms",
-      "info": "Contract details",
-      "supplierPick": "Pick a supplier",
-      "unitDays": "days",
-      "unitYear": "%/year",
-      "demoTitle": "Servers and network equipment supply",
-      "signersCleared": "The new template has another signing order: pick the signers again in step 3."
-    },
-    "milestones": {
-      "intro": "Milestones are prepared from the contract type. Change the share, due date and documents; the number of milestones stays.",
-      "sequence": "No.",
-      "name": "Milestone",
-      "paymentPercent": "Share (%)",
-      "plannedVnd": "Amount (VND)",
-      "dueDate": "Due",
-      "eventTypes": "Documents required",
-      "latePenalty": "Late penalty",
-      "approval": "Needs approval",
-      "total": "Total share: {{total}}%",
-      "totalHint": "Must total exactly 100.00%",
-      "edited": "Edited",
-      "save": "Save milestones",
-      "yes": "Yes",
-      "no": "No",
-      "approverTitle": "Approver under the contract",
-      "sumTitle": "Milestones in total",
-      "matches": "Matches the contract value",
-      "recomputed": "Amounts recomputed on save"
-    },
-    "members": {
-      "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone.",
-      "membersTitle": "Members",
-      "signersTitle": "Signers (in order)",
-      "signersHint": "One to four people; with more than one, both parties sign. A signer must be a member of their party.",
-      "userId": "User ID",
-      "party": "Party",
-      "role": "Role",
-      "executes": "Executes",
-      "approves": "Approves",
-      "eventTypes": "Submits",
-      "add": "Add member",
-      "addSigner": "Add signer",
-      "remove": "Remove",
-      "milestoneNo": "Milestone {{no}}",
-      "save": "Save members & signers",
-      "signerOrder": "Signing turn {{order}}",
-      "signerPick": "Pick the member who signs",
-      "signerCount": "{{count}}/{{max}} signers",
-      "milestoneLabel": "MS{{no}} · {{name}}",
-      "you": "You · {{name}}",
-      "userIdPlaceholder": "User code, e.g. u-supplier",
-      "pickMilestones": "Pick milestones",
-      "pickDocuments": "Pick documents",
-      "signersByTemplate": "The contract template sets who signs and in what order; pick a person for each turn. A signer is a member of their party, and of the turn's role when the table above gives them one.",
-      "signerTurns": "{{count}} signing turns of the template \"{{name}}\"",
-      "pickRole": "Pick a role",
-      "approvalRolesMissing": "The approval policy \"{{policy}}\" needs buyer members holding: {{roles}}. Give the role in the Role column (add a person if needed), or the milestones will have nobody to approve them.",
-      "person": "Person",
-      "pickPerson": "Search by name or email"
-    },
-    "toReview": "View and send for review"
   },
   "errors": {
     "REQUIRED": "Required.",
@@ -441,232 +232,24 @@
     "SIGNER_ORDER_MISMATCH": "The signers do not follow the template's signing order.",
     "ROLE_WRONG_SIDE": "This role belongs to the other party: a supplier member only holds the Supplier role, the other signing and approval roles are the buyer's.",
     "APPROVAL_ROLE_MISSING": "The approval policy needs a milestone approval role that no buyer member holds.",
-    "EXECUTOR_WRONG_SIDE": "A milestone needs documents of a party nobody of that party carries it out for (a delivery, or a milestone with an invoice, needs someone of the supplier)."
-  },
-  "review": {
-    "agreement": {
-      "title": "Agreement of both parties",
-      "BUYER": "Buyer",
-      "SUPPLIER": "Supplier",
-      "confirmed": "Confirmed version {{version}}",
-      "waiting": "Not confirmed yet",
-      "notSent": "Not sent for review",
-      "agreed": "Both parties agreed on the terms of version {{version}}.",
-      "hint": "Any change to the terms voids the confirmations; both parties confirm again.",
-      "draftHint": "Not sent yet: send it for review so the supplier sees it, then both parties confirm the terms."
-    },
-    "actions": {
-      "SUBMIT_REVIEW": "Send to the supplier for review",
-      "REQUEST_CHANGES": "Request changes",
-      "CONFIRM": "Confirm the terms",
-      "CANCEL": "Cancel the contract",
-      "edit": "Edit the draft",
-      "signPositions": "Signature positions"
-    },
-    "confirm": {
-      "SUBMIT_REVIEW": "Send the contract to the supplier for review? The terms are locked while it is reviewed.",
-      "CONFIRM": "Confirm that you agree with the terms of version {{version}}?",
-      "ok": "Yes",
-      "cancel": "No"
-    },
-    "reason": {
-      "REQUEST_CHANGES": "What needs to change",
-      "REQUEST_CHANGESPlaceholder": "For example: move the delivery date to April",
-      "CANCEL": "Reason for cancelling (optional)",
-      "CANCELPlaceholder": "For example: the buyer stopped the project",
-      "required": "Say what needs to change so the buyer knows."
-    },
-    "done": {
-      "SUBMIT_REVIEW": "Sent to the supplier for review.",
-      "REQUEST_CHANGES": "Change request sent to the buyer.",
-      "CONFIRM": "Terms confirmed.",
-      "CANCEL": "Contract cancelled."
-    },
-    "changeRequest": "The supplier requested changes ({{date}}): {{reason}}",
-    "cancelled": "The contract is cancelled.",
-    "cancelledBecause": "The contract is cancelled: {{reason}}",
-    "notReady": "Cannot send for review yet. Fix these in the draft:",
-    "conflict": "Someone else just changed the contract. The latest version is loaded; check it and try again.",
-    "terms": {
-      "penaltyValue": "{{grace}} days grace, {{rate}}%/day, capped at {{cap}}%",
-      "paymentValue": "{{days}} days after completion, late interest {{rate}}%/year",
-      "noPayment": "No late payment terms",
-      "ruleSet": "Milestone rule set"
-    },
-    "comments": {
-      "title": "Discussion",
-      "empty": "No discussion yet. Ask a question or suggest a change to the terms here.",
-      "placeholder": "Message the other party about the terms…",
-      "send": "Send",
-      "closed": "The discussion is closed: the contract is no longer being negotiated.",
-      "you": "You",
-      "between": "Between {{buyer}} and {{supplier}}",
-      "today": "Today",
-      "hint": "Enter to send · Shift + Enter for a new line",
-      "open": "Open the chat with the other party",
-      "close": "Close the chat",
-      "live": "Open for messages",
-      "ended": "Closed"
-    },
-    "notFound": "This contract was not found, or you are not one of its members."
-  },
-  "preview": {
-    "title": "Contract document",
-    "illustrative": "Preview, illustrative",
-    "nation": "Socialist Republic of Vietnam",
-    "motto": "Independence - Freedom - Happiness",
-    "heading": "{{type}} CONTRACT",
-    "headingAny": "CONTRACT",
-    "number": "No.:",
-    "codeLater": "(given when the draft is saved)",
-    "grounds": {
-      "civil": "Pursuant to the Civil Code No. 91/2015/QH13;",
-      "commercial": "Pursuant to the Commercial Law No. 36/2005/QH11;",
-      "needs": "Pursuant to the needs and capacity of the parties,"
-    },
-    "buyer": "BUYER (Party A):",
-    "supplier": "SUPPLIER (Party B):",
-    "agree": "The parties agree on the contract and the confirmation process below.",
-    "rows": {
-      "value": "Contract value",
-      "start": "Start date",
-      "end": "End date",
-      "grace": "Grace period",
-      "penalty": "Late penalty per day",
-      "cap": "Penalty cap",
-      "payment": "Payment"
-    },
-    "vnd": "{{value}} VND",
-    "days_one": "{{count}} day",
-    "days_other": "{{count}} days",
-    "payment": "Within {{days}} days after a milestone completes; late interest {{rate}}% a year",
-    "noPayment": "Per milestone",
-    "article1": "Article 1. Subject and purpose",
-    "article1Body": "Party B carries out the work named in the contract, milestone by milestone. Only documents of this contract and of the right event type are assessed.",
-    "article2": "Article 2. Late penalty",
-    "article2Body": "Beyond {{grace}} days of grace, Party B pays {{rate}}% of the milestone value per day late, at most {{cap}}% of the milestone value (Commercial Law 2005, Article 301).",
-    "ownTerms": "Own terms"
-  },
-  "digitize": {
-    "breadcrumb": {
-      "parent": "Signature positions",
-      "current": "Digitisation and clause review"
-    },
-    "source": {
-      "location": "Article {{article}} of the template",
-      "vnd": "{{value}}",
-      "clause": {
-        "TOTAL_VALUE": "The total contract value is <mark>{{value}}</mark>, paid in {{milestones}} milestones.",
-        "DELIVERY": "Delivery milestone: <mark>{{value}}</mark>, delivery due <mark>{{date}}</mark>. Documents: {{documents}}.",
-        "LATE_PENALTY": "Late delivery is penalised at <mark>{{rate}}% of the milestone value per day</mark>, with a total penalty of no more than <mark>{{cap}}% of the milestone value</mark>.",
-        "APPROVALS": "Each payment needs the approval of <mark>{{approvers}} buyer role(s)</mark>."
-      },
-      "locationPage": "Article {{article}} · page {{page}} of the file",
-      "quote": "Quoted from the file: “{{quote}}”"
-    },
-    "result": {
-      "title_one": "Digitised terms: {{count}} payment milestone",
-      "title_other": "Digitised terms: {{count}} payment milestones",
-      "columns": {
-        "milestone": "Milestone",
-        "value": "Value",
-        "dueDate": "Due",
-        "documents": "Required documents",
-        "penalty": "Late penalty",
-        "source": "Source",
-        "approval": "Approval"
-      },
-      "milestoneCode": "MS{{no}}",
-      "dueUnknown": "Unknown",
-      "penalty": {
-        "NONE": "None",
-        "RATE": "{{rate}}%/day, cap {{cap}}%",
-        "RATE_GRACE": "{{rate}}%/day after {{grace}} grace days, capped at {{cap}}%"
-      },
-      "sourceStatus": {
-        "MATCH": "From the workflow",
-        "NEEDS_CONFIRMATION": "Needs confirmation",
-        "CONFIRMED": "Confirmed",
-        "EDITED": "Edited"
-      },
-      "noApproval": "Not needed",
-      "documentBy": "{{document}} ({{side}})"
-    },
-    "ambiguity": {
-      "title": "MS{{no}}: the contract only says \"after {{months}} months of warranty\"",
-      "label": "MS{{no}} due date",
-      "invalid": "That date is not valid.",
-      "loadSuggestion": "Load suggested date",
-      "placeholder": "For example {{example}}"
-    },
-    "approvers": {
-      "title": "Approvers named in the contract",
-      "none": "No approval needed"
-    },
-    "total": {
-      "title": "Sum of milestones",
-      "value": "{{value}}",
-      "mismatch": "Does not match the contract value ({{value}})."
-    },
-    "footer": {
-      "back": "Back",
-      "confirm": "Confirm the digitised terms and go back to the contract",
-      "continue": "Back to the contract"
-    },
-    "edit": {
-      "open": "Edit milestones",
-      "save": "Save changes",
-      "cancel": "Cancel",
-      "reset": "Back to the workflow",
-      "saved": "The corrected milestones are saved.",
-      "percent": "Share",
-      "total": "Total share: {{total}}% (must be exactly 100%)",
-      "notice": "Correct the milestones to match the contract text: payment share, due date, required documents, late penalty and approval of each. The number and types of milestones follow the chosen workflow. Dates keep the milestone order inside the contract period; leave a date empty if the text gives none (the milestone then waits for an amendment).",
-      "origin": "The milestones are built from the workflow of the contract type, not read from the document. Compare them with the text and correct any difference.",
-      "editedBy": "The buyer corrected the digitised milestones by hand (updated {{at}}). Rows marked \"Edited\" differ from the workflow's proposal.",
-      "approval": {
-        "CONTRACT": "Per policy",
-        "NONE": "No approval"
-      },
-      "resetUnavailable": "The contract service has no reset to the workflow yet: correct each milestone, or change the contract type in step 1 to rebuild them."
-    },
-    "open": "Digitise milestones",
-    "ruleSet": {
-      "title": "Milestone rule set",
-      "hint": "Once the contract runs, each milestone asking for payment is checked against this rule set (documents, lateness, penalty). It follows the contract type; its version is fixed so later rule changes do not affect the contract.",
-      "none": "No rule set yet",
-      "version": "Version {{version}}",
-      "pick": "Pick a rule set",
-      "save": "Apply the rule set",
-      "saved": "Rule set changed."
-    }
-  },
-  "templates": {
-    "search": "Search code, template name",
-    "saved": "Contract template saved.",
-    "create": "Add a contract template",
-    "edit": "Edit the contract template",
-    "active": "In use",
-    "retired": "Retired",
-    "penaltyValue": "{{grace}} days grace, {{rate}}%/day, cap {{cap}}%",
-    "fields": {
-      "valueVnd": "Default value (VND)",
-      "penalty": "Late penalty",
-      "ruleSet": "Milestone rule set"
-    },
-    "codeHint": "Letters, digits, underscore or hyphen; the template's code, fixed once created.",
-    "codeFixed": "The template code cannot change.",
-    "capHint": "At most the legal cap of 8% (Commercial Law 2005, Article 301).",
-    "signerHint": "Signing order from top to bottom; at most 4 roles.",
-    "ruleSetHint": "Pick a rule set of the same contract type; leave empty for the type's standard one. It decides each milestone's payment conditions and late penalty.",
-    "ruleSetDefault": "The type's standard rule set",
-    "ruleSetByType": "Follows the contract type. Decides whether each milestone may be paid and how much late penalty applies.",
-    "ruleSetTip": "Once the contract runs, each milestone asking for payment is checked against this rule set: documents complete, how late, what penalty. Its version is fixed when both parties agree, so later rule changes do not affect signed contracts.",
-    "retire": "Retire",
-    "restore": "Bring back",
-    "retiredDone": "Template retired.",
-    "activeDone": "Template back in use.",
-    "importUnavailable": "The contract service does not import templates from a file yet: add each with \"Add\"."
+    "EXECUTOR_WRONG_SIDE": "A milestone needs documents of a party nobody of that party carries it out for (a delivery, or a milestone with an invoice, needs someone of the supplier).",
+    "PAYMENT_PERCENT_TOTAL": "The stage shares must total exactly 100%.",
+    "MILESTONE_TYPE_NOT_IN_RULE_SET": "The type's rule set has no rules for this milestone type, so payment could not be decided.",
+    "DUE_DATE_ORDER": "A later stage may not fall due before an earlier one.",
+    "SEQUENCE_GAP": "Stages must be numbered from 1 without gaps.",
+    "RULE_SET_IN_USE": "The type already has payment schedule templates, so its rule set is fixed.",
+    "WORKFLOW_IS_DEFAULT": "This is the type's default template: pick another default before retiring it.",
+    "TEMPLATE_CODE_TAKEN": "This code is already used.",
+    "INVALID_OPTION": "The choice is invalid or retired.",
+    "MILESTONE_TYPE_IN_USE": "A payment schedule template still uses this milestone type: remove it there before retiring it.",
+    "EVIDENCE_TYPE_IN_USE": "An active catalogue milestone or schedule template still asks for this document: remove it there before retiring it.",
+    "APPROVAL_REQUIRED": "An other milestone always needs the buyer's approval; it cannot be waived.",
+    "SEED_NOT_DELETABLE": "This is seed data (Data Pack), so it cannot be deleted; retire it instead.",
+    "STILL_IN_USE": "It is still used (a contract, contract template, schedule template or milestone), so it cannot be deleted; retire it instead.",
+    "APPROVAL_POLICY_TOO_WEAK": "This contract value needs a stricter approval policy (see the note below the field).",
+    "TIER_ZERO_MISSING": "One tier must apply to every contract (above 0).",
+    "TIER_DUPLICATE": "Two tiers cannot have the same amount.",
+    "TIER_LOOSER_THAN_BELOW": "A higher tier cannot allow a policy a lower tier refuses."
   },
   "prepLite": {
     "digitize": {
@@ -676,45 +259,6 @@
       "lockNote": "The digitised terms lock when the draft is sent for review.",
       "locked": "Sent for review: the digitised terms are locked."
     }
-  },
-  "contractRules": {
-    "title": "Contract's own rules",
-    "edit": "Add or edit own rules",
-    "add": "Add sentence",
-    "save": "Save own rules",
-    "cancel": "Cancel",
-    "remove": "Remove this sentence",
-    "saved": "Own rules saved. The safety check passed: no sentence pays during a dispute, after a rejection, with a missing document or without the approvals.",
-    "notice": "Tighten or loosen the shared rules for this contract only (for example, forgive a short delay for a trusted supplier). The shared rules stay as they are; when the terms are locked the sentences join the contract's rule set and both parties sign it.",
-    "editedBy": "{{name}} set the own rules at {{at}}.",
-    "empty": "The contract uses the shared rules as they are.",
-    "template": "Sentence",
-    "milestone": "For milestone",
-    "value": "Value",
-    "kind": {
-      "TIGHTEN": "Tighten",
-      "LOOSEN": "Loosen"
-    },
-    "unit": {
-      "DAYS": "days",
-      "APPROVALS": "people",
-      "MILLION_VND": "million"
-    },
-    "name": {
-      "LATE_REVIEW": "Hold for review when more than n days late",
-      "MIN_APPROVALS": "Require at least n approvals",
-      "LARGE_REVIEW": "Hold milestones above n million for review",
-      "WAIVE_SHORT_DELAY": "No penalty for at most n days late",
-      "HALF_PENALTY": "Half the late penalty"
-    },
-    "sentence": {
-      "LATE_REVIEW": "{{milestone}}: more than {{n}} days late after the grace period, hold the payment for review.",
-      "MIN_APPROVALS": "{{milestone}}: fewer than {{n}} valid approvals, hold the payment.",
-      "LARGE_REVIEW": "{{milestone}}: above {{n}} million VND, hold the payment for review.",
-      "WAIVE_SHORT_DELAY": "{{milestone}}: at most {{n}} days late after the grace period, pay in full without penalty.",
-      "HALF_PENALTY": "{{milestone}}: when late, apply half the contract's penalty rate."
-    },
-    "unavailable": "The BTL decision service takes no contract rules yet: the contract is assessed by the rule set chosen above."
   },
   "detail": {
     "tabs": {
@@ -834,6 +378,21 @@
     "documents": {
       "noFile": "No original file yet. Below is the text built from the terms entered.",
       "attach": "Upload the contract file"
+    },
+    "rules": {
+      "title": "Payment rules",
+      "hint": "Checked top to bottom; the first condition that holds decides.",
+      "formula": "Formula the system uses",
+      "empty": "The rule set has no rules for this milestone type.",
+      "unavailable": "The rule set's content could not be read from the decision service.",
+      "amount": {
+        "release": "Pays",
+        "penalty": "Less {{rate}}%/day late after {{grace}} days' grace, at most {{cap}}% of the milestone",
+        "noPenalty": "No late penalty on this milestone"
+      },
+      "show": "Show {{count}} rules",
+      "showAny": "Show rules",
+      "hide": "Hide rules"
     }
   },
   "wizard": {
@@ -845,5 +404,57 @@
       "EFFECTIVE": "In force"
     },
     "label": "Steps to put the contract into force"
+  },
+  "history": {
+    "open": "History",
+    "title": "Change history · {{name}}",
+    "none": "No change recorded yet.",
+    "noDetail": "A change was logged without detail (before history was kept, or the seed data).",
+    "nothing": "No field changed.",
+    "empty": "(empty)",
+    "yes": "Yes",
+    "no": "No",
+    "changed": "(changed)",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "action": {
+      "CREATE": "Created",
+      "UPDATE": "Edited",
+      "SYSTEM_WRITE": "System write",
+      "DELETE": "Deleted"
+    },
+    "fields": {
+      "name": "Name",
+      "description": "Description",
+      "active": "Active",
+      "code": "Code",
+      "type": "Code",
+      "contractType": "Contract type",
+      "approvalPolicy": "Payment approval policy",
+      "valueVnd": "Default value",
+      "graceDays": "Grace days",
+      "penaltyRatePct": "Penalty / day (%)",
+      "maxPenaltyPct": "Penalty cap (%)",
+      "signerRoles": "Signing order",
+      "documentBody": "Contract text",
+      "workflowId": "Payment schedule template",
+      "defaultWorkflowId": "Default schedule template",
+      "ruleSetId": "Milestone rule set",
+      "ruleSetVersion": "Rule set version",
+      "stages": "Stages",
+      "eventTypes": "Required documents",
+      "latePenalty": "Late penalty",
+      "offsetDays": "Suggested due (days)",
+      "side": "Submitted by",
+      "paymentPercent": "Share",
+      "tiers": "Tiers"
+    }
+  },
+  "remove": {
+    "title": "Delete \"{{name}}\" for good?",
+    "content": "Only what an administrator made and nothing uses (contracts, contract templates, schedule templates, milestones) can be deleted. Retire it if it is used. The log keeps a trace of the deletion.",
+    "ok": "Delete",
+    "cancel": "Cancel",
+    "done": "\"{{name}}\" deleted."
   }
 }

@@ -52,7 +52,11 @@ export function useContractDocuments(contract?: Contract) {
   function onReplaceFile(event: ChangeEvent<HTMLInputElement>) {
     const chosen = event.target.files?.[0];
     event.target.value = "";
-    if (!chosen) return;
+    if (chosen) chooseFile(chosen);
+  }
+
+  /** The contract file, picked here or read from on step 1 ("Đọc từ file hợp đồng"). */
+  function chooseFile(chosen: File) {
     const kind = fileKindOf(chosen.name);
     if (!kind) return setFileError("type");
     if (chosen.size > FILE_MAX_BYTES) return setFileError("size");
@@ -137,6 +141,7 @@ export function useContractDocuments(contract?: Contract) {
     appendixError,
     documentStale,
     pendingFile,
+    chooseFile,
     onReplaceFile,
     onAddAppendix,
     removeAppendix,

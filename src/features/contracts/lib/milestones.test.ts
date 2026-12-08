@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Milestone } from "../types";
 import { listProblems } from "./draftForm";
-import { splitTotal, toMilestoneInputs } from "./milestones";
+import { deviationOf, splitTotal, toMilestoneInputs } from "./milestones";
 
 const milestone = (sequence: number, paymentPercent: string): Milestone => ({
   sequence,
@@ -44,6 +44,7 @@ describe("toMilestoneInputs", () => {
         eventTypes: ["DELIVERY"],
         latePenalty: true,
         approval: "CONTRACT",
+        evidenceNote: "",
       },
     ]);
   });
@@ -68,6 +69,42 @@ describe("listProblems of the milestones", () => {
       0: { row: "EXECUTOR_MISSING" },
       1: { dueDate: "MILESTONE_DATES_INVALID" },
       2: { eventTypes: "INVALID_OPTION" },
+    });
+  });
+});
+
+describe("added and removed milestones", () => {
+  it("sends a row not saved yet by its type, without a sequence", () => {
+    const added: Milestone = {
+      ...milestone(-1, "40"),
+      type: "WARRANTY",
+      source: "ADDED",
+    };
+    const [input] = toMilestoneInputs([added]);
+    expect(input).toMatchObject({ type: "WARRANTY", paymentPercent: "40" });
+    expect(input).not.toHaveProperty("sequence");
+  });
+
+  it("lists what differs from the template; an added row removed again leaves no trace", () => {
+    const added: Milestone = {
+      ...milestone(-1, "40"),
+      type: "WARRANTY",
+      name: "Bảo hành",
+      source: "ADDED",
+    };
+    const deviation = deviationOf(
+      [milestone(2, "60"), added],
+      [{ type: "SIGNING", name: "Ký hợp đồng" }],
+      [milestone(3, "0"), { ...added, sequence: 4 }],
+    );
+    expect(deviation.added.map((row) => row.type)).toEqual(["WARRANTY"]);
+    expect(deviation.removed.map((row) => row.type)).toEqual([
+      "SIGNING",
+      "DELIVERY",
+    ]);
+    expect(deviationOf([milestone(1, "100")])).toEqual({
+      added: [],
+      removed: [],
     });
   });
 });

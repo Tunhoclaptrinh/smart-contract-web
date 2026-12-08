@@ -15,14 +15,15 @@ const contract = (
 ) => ({ state, confirmations, version: 3 });
 
 describe("reviewActions (BR-A02)", () => {
-  it("the buyer drafter sends a draft and may cancel it", () => {
+  it("the buyer drafter sends a draft straight to signing and may cancel it", () => {
     expect(reviewActions(contract("DRAFT"), "BUYER", true)).toEqual([
-      "SUBMIT_REVIEW",
+      "SEND_TO_SIGN",
       "CANCEL",
     ]);
     expect(reviewActions(contract("CHANGES_REQUESTED"), "BUYER", true)).toEqual(
-      ["SUBMIT_REVIEW", "CANCEL"],
+      ["SEND_TO_SIGN", "CANCEL"],
     );
+    expect(reviewActions(contract("DRAFT"), "SUPPLIER", false)).toEqual([]);
   });
 
   it("a buyer member without drafting rights only confirms", () => {
@@ -55,8 +56,10 @@ describe("reviewActions (BR-A02)", () => {
     for (const state of ["SIGNING", "ACTIVE", "CANCELLED"] as const)
       expect(reviewActions(contract(state), "BUYER", true)).toEqual([]);
     expect(reviewActions(contract("AGREED"), "BUYER", true)).toEqual([
+      "REOPEN",
       "CANCEL",
     ]);
+    expect(reviewActions(contract("AGREED"), "SUPPLIER", false)).toEqual([]);
   });
 
   it("a reader of neither party (an auditor) takes no step", () => {
@@ -67,6 +70,7 @@ describe("reviewActions (BR-A02)", () => {
 describe("the review thread and confirmations", () => {
   it("is open while the terms are discussed", () => {
     expect(canComment("IN_REVIEW")).toBe(true);
+    expect(canComment("DRAFT")).toBe(false);
     expect(canComment("AGREED")).toBe(false);
     expect(canComment("CANCELLED")).toBe(false);
   });

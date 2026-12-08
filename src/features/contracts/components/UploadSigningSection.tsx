@@ -1,3 +1,4 @@
+import "../registerLocales";
 import type { ReactNode } from "react";
 import { Alert, Button, Divider, Form, Select, Tag, Typography } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
@@ -29,10 +30,10 @@ interface UploadSigningSectionProps {
 }
 
 /**
- * Template picker and the ordered signer list (ported from CodeCash `UploadSigningSection`).
+ * The template's signing rule and the ordered signer list (ported from CodeCash `UploadSigningSection`).
  *
- * BTL: the template is picked when the draft is created and fixes the signing order, so the picker
- * shows it without changing it; a template's turn keeps its party and names its role, and its
+ * BTL: the template is picked in step 1 and fixes the signing order, so this step names it (no
+ * picker asking again); a template's turn keeps its party and names its role, and its
  * order is not moved, added to or removed (the service checks it, SIGNER_ORDER_MISMATCH). The
  * people come from the contract's members (`peopleFor`), as the BTL has no user directory.
  */
@@ -67,28 +68,25 @@ export function UploadSigningSection({
       ) : null}
       {listProblem}
       <div data-testid="template-and-signers">
-        <Form.Item
-          layout="vertical"
-          label={
-            <HelpLabel
-              label={t("contractUpload.templates.choose")}
-              hint={t("contractUpload.templates.fixedOnDraft")}
-            />
-          }
-        >
-          <Select
+        {/* The template was picked in step 1: said here, not asked again. */}
+        {templateId || templateName ? (
+          <Alert
+            type="info"
+            showIcon
+            style={{ marginBottom: 16 }}
             data-testid="contract-template-picker"
-            style={{ width: "100%" }}
-            disabled
-            placeholder={t("contractUpload.templates.choose")}
-            value={templateId}
-            options={
-              templateId
-                ? [{ value: templateId, label: templateName ?? templateId }]
-                : []
+            title={
+              fixed
+                ? t("contractUpload.templates.signingByTemplate", {
+                    name: templateName ?? templateId,
+                    count: roles.length,
+                  })
+                : t("contractUpload.templates.byTemplate", {
+                    name: templateName ?? templateId,
+                  })
             }
           />
-        </Form.Item>
+        ) : null}
         <Form.Item
           layout="vertical"
           label={
@@ -221,17 +219,15 @@ export function UploadSigningSection({
             >
               {t("contractUpload.form.signers.add")}
             </Button>{" "}
-            <Typography.Text type="secondary" data-testid="signer-count">
-              {fixed
-                ? t("draft.members.signerTurns", {
-                    count: signers.length,
-                    name: templateName,
-                  })
-                : t("contractUpload.form.signers.count", {
-                    count: signers.length,
-                    max: MAX_SIGNERS,
-                  })}
-            </Typography.Text>
+            {/* A template's turns are said in the note above. */}
+            {fixed ? null : (
+              <Typography.Text type="secondary" data-testid="signer-count">
+                {t("contractUpload.form.signers.count", {
+                  count: signers.length,
+                  max: MAX_SIGNERS,
+                })}
+              </Typography.Text>
+            )}
           </div>
         </Form.Item>
       </div>

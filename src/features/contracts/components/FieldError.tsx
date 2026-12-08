@@ -1,3 +1,4 @@
+import "../registerLocales";
 import type { ReactNode } from "react";
 import { Form } from "antd";
 import { useErrorText } from "../lib/errorText";

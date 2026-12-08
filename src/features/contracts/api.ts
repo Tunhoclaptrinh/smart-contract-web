@@ -7,16 +7,26 @@ import {
 import { platform } from "@/shared/api/platform";
 import { listParams, toListPage } from "./lib/listing";
 import { toTemplateBody } from "./lib/templates";
+import type { ApprovalTier } from "./lib/draftForm";
 import type {
   Contract,
   ContractPage,
   ContractSummary,
   ContractTemplate,
   ContractTerms,
+  ContractTypeRow,
+  EvidenceTypeRow,
+  RuleSetOption,
+  Workflow,
+  WorkflowStage,
   DocumentRef,
   ContractComment,
   Member,
-  MilestoneInput,
+  MilestoneEdit,
+  MilestoneSuggestions,
+  MilestoneTypeRow,
+  PageText,
+  Party,
   ReviewAction,
 } from "./types";
 
@@ -38,13 +48,26 @@ const contractPath = (id: string) => `/contracts/${encodeURIComponent(id)}`;
 export const getContract = (id: string) =>
   platform.get<Contract>(contractPath(id));
 
-/** Active templates; a draft starts from one (signing order, default terms). */
+/**
+ * Active templates; a draft starts from one (signing order, default terms). The active milestone
+ * templates come along: the drafter picks one of the type's.
+ */
 export const listTemplates = () =>
-  platform.get<{ contractTemplates: ContractTemplate[] }>("/templates");
+  platform.get<{
+    contractTemplates: ContractTemplate[];
+    workflows: Workflow[];
+  }>("/templates");
 
-/** A new draft from a template; the milestones are cut from the type's workflow. */
+/**
+ * A new draft from a template; the milestones are cut from the milestone template picked
+ * (`workflowId`), else the type's default.
+ */
 export const createContract = (
-  input: ContractTerms & { templateId: string; templateVersion: number },
+  input: ContractTerms & {
+    templateId: string;
+    templateVersion: number;
+    workflowId?: string;
+  },
 ) => platform.post<Contract>("/contracts", input);
 
 /** Edits the terms of the version the drafter read (409 VERSION_CONFLICT otherwise). */
@@ -57,6 +80,8 @@ export const patchContract = (
     /** Another active template for the draft, and the version read (CodeCash let it switch). */
     templateId?: string;
     templateVersion?: number;
+    /** Another milestone template of the type: the milestones are cut again. */
+    workflowId?: string;
   },
 ) => platform.patch<Contract>(contractPath(id), { ...terms, version });
 
@@ -90,7 +115,7 @@ export async function uploadContractFile(
 export const putMilestones = (
   id: string,
   version: number,
-  milestones: MilestoneInput[],
+  milestones: MilestoneEdit[],
 ) =>
   platform.put<Contract>(`${contractPath(id)}/milestones`, {
     version,
@@ -168,15 +193,18 @@ export interface TemplateInput {
   maxPenaltyPct: string;
   signerRoles: string;
   ruleSetId?: string;
+  /** The milestone template of the type; empty: the type's default. */
+  workflowId?: string;
   documentBody?: string;
   active: boolean;
 }
 
 /** Every template, retired ones too when the caller administers them (`includeInactive`). */
 export const listTemplatesForAdmin = (includeInactive: boolean) =>
-  platform.get<{ contractTemplates: ContractTemplate[] }>(
-    includeInactive ? "/templates?includeInactive=true" : "/templates",
-  );
+  platform.get<{
+    contractTemplates: ContractTemplate[];
+    workflows: Workflow[];
+  }>(includeInactive ? "/templates?includeInactive=true" : "/templates");
 
 /** A new shared template (system administrator). */
 export const createTemplate = (input: TemplateInput) =>
@@ -191,7 +219,8 @@ export const updateTemplate = (
   const { code: _code, ...terms } = input;
   return platform.patch<ContractTemplate>(
     `/templates/${encodeURIComponent(id)}`,
-    { ...toTemplateBody(terms), version },
+    // An empty milestone template is sent as null: back to the type's default.
+    { ...toTemplateBody(terms), workflowId: terms.workflowId || null, version },
   );
 };
 
@@ -209,3 +238,297 @@ export const setTemplateActive = (
 /** Where signing serves a stored file's bytes, checked against its SHA-256 (`GET /documents/{id}/content`). */
 export const documentContentPath = (id: string) =>
   `/documents/${encodeURIComponent(id)}/content`;
+
+/** One rule of a rule set, as decision stores it (`StoredRule`, values as text). */
+export interface StoredRule {
+  rule_id: string;
+  priority: string;
+  active: string;
+  decision: "RELEASE" | "HOLD" | "PENALTY" | "REJECT";
+  reason_code: string;
+  condition_expression: string;
+  penalty_amount_formula: string;
+  payable_amount_formula: string;
+}
+
+/** A published rule set version: its rules per milestone type (`<id>:<milestoneType>`). */
+export interface RuleSetVersion {
+  id: string;
+  version: string;
+  status: string;
+  scopes: Record<string, { rules: StoredRule[] }>;
+}
+
+/** Every rule set version decision (TV5) holds; needs `engine:read` (403 for a supplier). */
+export const listRuleSets = () => platform.get<RuleSetVersion[]>("/rule-sets");
+
+/** Contract types; the retired ones too for the administration (`includeInactive`). */
+export const listContractTypes = (includeInactive = false) =>
+  platform.get<{ contractTypes: ContractTypeRow[] }>(
+    includeInactive
+      ? "/templates/contract-types?includeInactive=true"
+      : "/templates/contract-types",
+  );
+
+/** What the administrator sets on a contract type. */
+export interface ContractTypeInput {
+  code: string;
+  name: string;
+  description?: string;
+  ruleSetId: string;
+  ruleSetVersion?: string;
+  defaultWorkflowId?: string;
+  active?: boolean;
+}
+
+/** A new contract type (`contract-templates:create`). */
+export const createContractType = (input: ContractTypeInput) =>
+  platform.post<ContractTypeRow>("/templates/contract-types", {
+    code: input.code,
+    name: input.name,
+    description: input.description ?? "",
+    ruleSetId: input.ruleSetId,
+    ...(input.ruleSetVersion ? { ruleSetVersion: input.ruleSetVersion } : {}),
+    active: input.active ?? true,
+  });
+
+/** An edit of a contract type at the version read; the code never changes. */
+export const updateContractType = (
+  code: string,
+  version: number,
+  changes: Partial<Omit<ContractTypeInput, "code">>,
+) =>
+  platform.patch<ContractTypeRow>(
+    `/templates/contract-types/${encodeURIComponent(code)}`,
+    { ...changes, version },
+  );
+
+/** The rule set releases in use, with the milestone types each scores. */
+export const listRuleSetOptions = () =>
+  platform.get<{ ruleSets: RuleSetOption[] }>("/templates/rule-sets");
+
+/** Every milestone template, retired ones too for the administration. */
+export const listWorkflowsForAdmin = async (includeInactive: boolean) =>
+  (
+    await platform.get<{ workflows: Workflow[] }>(
+      includeInactive ? "/templates?includeInactive=true" : "/templates",
+    )
+  ).workflows;
+
+/** What the administrator sets on a milestone template. */
+export interface WorkflowInput {
+  id: string;
+  name: string;
+  description?: string;
+  contractType: string;
+  stages: WorkflowStage[];
+  active?: boolean;
+}
+
+/** A new milestone template of a type (`milestone-templates:create`). */
+export const createWorkflow = (input: WorkflowInput) =>
+  platform.post<Workflow>("/templates/workflows", input);
+
+/** An edit of a milestone template at the version read; its type never changes. */
+export const updateWorkflow = (
+  id: string,
+  version: number,
+  changes: Partial<Omit<WorkflowInput, "id" | "contractType">>,
+) =>
+  platform.patch<Workflow>(`/templates/workflows/${encodeURIComponent(id)}`, {
+    ...changes,
+    version,
+  });
+
+/** The milestone types of a rule set, the retired ones too for the administration. */
+export const listMilestoneTypes = (
+  ruleSetId: string,
+  includeInactive = false,
+) =>
+  platform.get<{ milestoneTypes: MilestoneTypeRow[] }>(
+    `/templates/milestone-types?ruleSetId=${encodeURIComponent(ruleSetId)}${includeInactive ? "&includeInactive=true" : ""}`,
+  );
+
+export interface MilestoneTypeInput {
+  type: string;
+  ruleSetId: string;
+  name: string;
+  description?: string;
+  eventTypes: string[];
+  latePenalty: boolean;
+  offsetDays: number;
+  active?: boolean;
+}
+
+/** A new milestone type of a rule set (`milestone-templates:create`). */
+export const createMilestoneType = (input: MilestoneTypeInput) =>
+  platform.post<MilestoneTypeRow>("/templates/milestone-types", input);
+
+/** An edit of a milestone type at the version read; its code and rule set never change. */
+export const updateMilestoneType = (
+  id: string,
+  version: number,
+  changes: Partial<Omit<MilestoneTypeInput, "type" | "ruleSetId">>,
+) =>
+  platform.patch<MilestoneTypeRow>(
+    `/templates/milestone-types/${encodeURIComponent(id)}`,
+    { ...changes, version },
+  );
+
+/** The document types (`GET /templates/evidence-types`); retired ones for the administration. */
+export const listEvidenceTypes = (includeInactive = false) =>
+  platform.get<{ evidenceTypes: EvidenceTypeRow[] }>(
+    `/templates/evidence-types${includeInactive ? "?includeInactive=true" : ""}`,
+  );
+
+export interface EvidenceTypeInput {
+  type: string;
+  name: string;
+  description?: string;
+  side: Party;
+  active?: boolean;
+}
+
+/** A new document type (`milestone-templates:create`). */
+export const createEvidenceType = (input: EvidenceTypeInput) =>
+  platform.post<EvidenceTypeRow>("/templates/evidence-types", input);
+
+/** Renaming or retiring a document type at the version read; code and party never change. */
+export const updateEvidenceType = (
+  type: string,
+  version: number,
+  changes: Partial<Pick<EvidenceTypeInput, "name" | "description" | "active">>,
+) =>
+  platform.patch<EvidenceTypeRow>(
+    `/templates/evidence-types/${encodeURIComponent(type)}`,
+    { ...changes, version },
+  );
+
+/**
+ * What the drafting form holds so far, for the typeset sample (`POST /contracts/samples`); names
+ * are display text, every field optional. Milestones are the service's own (a saved draft's);
+ * without them the service cuts them from the type's milestone template.
+ */
+export interface ContractSample {
+  language: "vi" | "en";
+  code?: string;
+  title?: string;
+  type?: string;
+  workflowId?: string;
+  buyer?: string;
+  supplier?: string;
+  valueVnd?: string;
+  startDate?: string;
+  endDate?: string;
+  graceDays?: number;
+  penaltyRatePct?: string;
+  maxPenaltyPct?: string;
+  approvalPolicy?: string;
+  paymentTermDays?: number | null;
+  latePaymentRatePct?: string | null;
+  documentBody?: string;
+  signers?: { party: Party; name: string }[];
+  milestones?: {
+    sequence: number;
+    type: string;
+    name: string;
+    paymentPercent: string;
+    plannedVnd?: string;
+    dueDate?: string;
+    eventTypes: string[];
+    latePenalty?: boolean;
+    approval?: "CONTRACT" | "NONE";
+    evidenceNote?: string;
+  }[];
+}
+
+/** The sample as a PDF, as CodeCash's `/contract-samples` (here PDF directly, no conversion). */
+export const renderContractSample = (input: ContractSample) =>
+  platform.download("/contracts/samples", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+
+/**
+ * The payment milestones of the company's own contract, read by a model from the text of its PDF
+ * and typed from the contract type's rule set; nothing is stored (`POST /contracts/milestone-suggestions`).
+ */
+export const suggestMilestones = (input: {
+  type?: string;
+  valueVnd?: string;
+  startDate?: string;
+  endDate?: string;
+  pages: PageText[];
+}) =>
+  platform.post<MilestoneSuggestions>(
+    "/contracts/milestone-suggestions",
+    input,
+  );
+
+/** The catalogue kinds and templates whose history the administration reads. */
+export type HistoryKind =
+  | "templates"
+  | "contract-types"
+  | "milestone-types"
+  | "evidence-types"
+  | "workflows"
+  | "approval-tiers";
+
+/** One field a write changed, before and after (null when it had none). */
+export interface HistoryChange {
+  field: string;
+  before: unknown;
+  after: unknown;
+}
+
+/** One write to a template or catalogue row: who, when, which fields. */
+export interface HistoryEntry {
+  at: string;
+  action: string;
+  actorId: string;
+  actorName: string;
+  actorRole: string;
+  /** Null for a write logged before fields were kept. */
+  changes: HistoryChange[] | null;
+}
+
+/** GET /templates/{id}/history or /templates/{kind}/{id}/history, newest first. */
+export const getHistory = (kind: HistoryKind, id: string) =>
+  platform.get<{ entries: HistoryEntry[] }>(
+    kind === "templates"
+      ? `/templates/${encodeURIComponent(id)}/history`
+      : kind === "approval-tiers"
+        ? "/templates/approval-tiers/history"
+        : `/templates/${kind}/${encodeURIComponent(id)}/history`,
+  );
+
+/**
+ * Deletes a template or catalogue row made by mistake. The service refuses a Data Pack row
+ * (409 SEED_NOT_DELETABLE) or one still used (409 STILL_IN_USE, WORKFLOW_IS_DEFAULT): retire it.
+ */
+export const deleteRow = (
+  kind: Exclude<HistoryKind, "contract-types">,
+  id: string,
+) =>
+  platform.delete<void>(
+    kind === "templates"
+      ? `/templates/${encodeURIComponent(id)}`
+      : `/templates/${kind}/${encodeURIComponent(id)}`,
+  );
+
+/** The approval tiers by contract value, with the version an edit sends back. */
+export interface ApprovalTiers {
+  id: string;
+  version: number;
+  tiers: ApprovalTier[];
+  updatedAt: string | null;
+}
+
+/** GET /templates/approval-tiers: any signed-in user (drafting checks the policy against it). */
+export const getApprovalTiers = () =>
+  platform.get<ApprovalTiers>("/templates/approval-tiers");
+
+/** PUT /templates/approval-tiers (`contract-templates:update`): the whole list, at the version read. */
+export const setApprovalTiers = (tiers: ApprovalTier[], version: number) =>
+  platform.put<ApprovalTiers>("/templates/approval-tiers", { tiers, version });

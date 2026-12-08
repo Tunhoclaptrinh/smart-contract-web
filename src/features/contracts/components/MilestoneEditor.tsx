@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useState } from "react";
 import {
   Alert,
@@ -18,26 +19,12 @@ import { putMilestones } from "../api";
 import type { Digitization, DigitizedMilestone } from "../lib/digitize";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
+import { useEvidenceTypes } from "../hooks/useCatalog";
 import type {
   Contract,
   EventType as BusinessEventType,
   MilestoneInput as MilestoneEdit,
 } from "../types";
-
-/** Every required-document type of the specification (spec 4.2). */
-const EVENT_TYPES: BusinessEventType[] = [
-  "CONTRACT_SIGNED",
-  "KICKOFF_CONFIRMED",
-  "REQUIREMENTS_APPROVED",
-  "UAT_PASSED",
-  "ACCEPTANCE",
-  "DELIVERY",
-  "INVOICE",
-  "GO_LIVE",
-  "SERVICE_ACTIVATED",
-  "SERVICE_COMPLETED",
-  "WARRANTY_COMPLETED",
-];
 
 const toEdit = (m: DigitizedMilestone): MilestoneEdit => ({
   sequence: m.sequence,
@@ -67,6 +54,7 @@ export function MilestoneEditor({
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  const evidence = useEvidenceTypes();
   const errorText = useErrorText();
   const { message } = AntApp.useApp();
   const queryClient = useQueryClient();
@@ -169,10 +157,7 @@ export function MilestoneEditor({
                 value={row.eventTypes}
                 maxCount={6}
                 status={row.eventTypes?.length ? undefined : "error"}
-                options={EVENT_TYPES.map((value) => ({
-                  value,
-                  label: td(`eventType.${value}`),
-                }))}
+                options={evidence.options(undefined, row.eventTypes ?? [])}
                 onChange={(eventTypes) => patch(row.sequence, { eventTypes })}
                 data-testid={`edit-events-${row.sequence}`}
               />

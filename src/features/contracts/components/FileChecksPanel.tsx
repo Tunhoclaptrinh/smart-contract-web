@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useTranslation } from "react-i18next";
 import { Alert, Space } from "antd";
 import { Section } from "@/shared/ui/Section";

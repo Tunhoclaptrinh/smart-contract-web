@@ -1,0 +1,35 @@
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.changes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 0;
+  line-height: 1.5;
+}
+
+.field {
+  min-width: 140px;
+  color: var(--ant-color-text-secondary);
+}
+
+.before {
+  color: var(--ant-color-text-tertiary);
+  text-decoration: line-through;
+}
+
+.after {
+  font-weight: 500;
+}

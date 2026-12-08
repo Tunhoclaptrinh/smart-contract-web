@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -10,6 +11,8 @@ import { withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
 import { PageState } from "@/shared/ui/PageState";
+import { useContractTypes } from "../hooks/useCatalog";
+import { SplitView } from "@/shared/ui/SplitView";
 import {
   createContract,
   getContract,
@@ -17,11 +20,19 @@ import {
   patchContract,
   putMembers,
   putMilestones,
+  listMilestoneTypes,
+  listPeople,
+  transitionContract,
 } from "../api";
 import { MembersStep } from "../components/MembersStep";
+import { ContractPreview } from "../components/ContractPreview";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
+import { MilestoneSuggest } from "../components/MilestoneSuggest";
+import { PagePreviewPanel } from "../components/PagePreviewPanel";
 import { TermsStep } from "../components/TermsStep";
 import { useContractDocuments } from "../hooks/useContractDocuments";
+import { useOrganizations } from "../hooks/useOrganizationNames";
+import { usePeople } from "../hooks/usePeople";
 import { usePersistentDraft } from "../hooks/usePersistentDraft";
 import {
   fromContract,
@@ -34,7 +45,9 @@ import {
 import { toMembers, toSigners, type MemberRow } from "../lib/members";
 import { useErrorText } from "../lib/errorText";
 import { toMilestoneInputs } from "../lib/milestones";
+import { contractSample, sampleSigners } from "../lib/sample";
 import { isEditableDraft } from "../lib/states";
+import type { ContractReading } from "../lib/suggestions";
 import type { Contract, Milestone, Signer } from "../types";
 
 const STEPS = ["terms", "milestones", "members"] as const;
@@ -65,6 +78,8 @@ const termsCodec = {
  * typed before the draft exists is kept in the browser (`usePersistentDraft`).
  */
 function ContractDraftPage() {
+  // Names of the types the administrator added, registered before the page draws them.
+  useContractTypes();
   const { t } = useTranslation("contracts");
   const { message } = App.useApp();
   const errorText = useErrorText();
@@ -88,6 +103,8 @@ function ContractDraftPage() {
   // Whether this visit opened with input restored, and a counter to reopen the form empty.
   const [restored, setRestored] = useState(() => !draftId && !!unsaved.draft);
   const [formRound, setFormRound] = useState(0);
+  // Milestones read from the contract file on step 1, confirmed on step 2 without reading it again.
+  const [preread, setPreread] = useState<ContractReading | null>(null);
   const discard = () => {
     unsaved.clear();
     setRestored(false);
@@ -107,6 +124,8 @@ function ContractDraftPage() {
   });
   // CodeCash's document section: the own text, the contract file and its appendices.
   const documents = useContractDocuments(contract.data);
+  // Names of the draft's signers on the document beside step 1.
+  const people = usePeople(contract.data?.supplierId);
 
   const goTo = (next: number, id = draftId) => {
     setProblem(undefined);
@@ -140,9 +159,14 @@ function ContractDraftPage() {
           !!form.templateId && form.templateId !== contract.data.templateId;
         if (switched && !template)
           throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
+        // Another milestone template cuts the milestones again: sent only when it changed.
+        const workflowChanged =
+          !!form.workflowId &&
+          form.workflowId !== contract.data.workflowTemplate;
         return documents.upload(
           await patchContract(contract.data.id, contract.data.version, {
             ...terms,
+            ...(workflowChanged ? { workflowId: form.workflowId } : {}),
             ...(switched && template
               ? { templateId: template.id, templateVersion: template.version }
               : {}),
@@ -160,6 +184,7 @@ function ContractDraftPage() {
           ...(body.trim() ? { documentBody: body } : {}),
           templateId: template.id,
           templateVersion: template.version,
+          ...(form.workflowId ? { workflowId: form.workflowId } : {}),
         }),
       );
     },
@@ -196,9 +221,11 @@ function ContractDraftPage() {
     mutationFn: async ({
       rows,
       signers,
+      send,
     }: {
       rows: MemberRow[];
       signers: Signer[];
+      send: boolean;
     }) => {
       const current = contract.data!;
       const withMembers = await putMembers(
@@ -206,20 +233,56 @@ function ContractDraftPage() {
         current.version,
         toMembers(rows),
       );
+      // Signing needs the supplier's name in the terms (no review step records it any more):
+      // the directory names the supplier's company, as it lists its people.
+      const supplierName = current.supplierName?.trim()
+        ? undefined
+        : await queryClient
+            .fetchQuery({
+              queryKey: ["directory-people", current.supplierId],
+              queryFn: () => listPeople(current.supplierId),
+              staleTime: 5 * 60_000,
+            })
+            .then((list) => list.organization.name.trim() || undefined)
+            .catch(() => undefined);
+      let saved: Contract;
       try {
-        return await patchContract(current.id, withMembers.version, {
+        saved = await patchContract(current.id, withMembers.version, {
           signers: toSigners(signers),
+          ...(supplierName ? { supplierName } : {}),
         });
       } catch (error) {
         // The members are saved: keep that version, and the signers the user chose on screen.
         accept(withMembers);
         throw error;
       }
+      if (!send) return { saved, sent: false };
+      try {
+        return {
+          saved: await transitionContract(
+            saved.id,
+            saved.version,
+            "SEND_TO_SIGN",
+          ),
+          sent: true,
+        };
+      } catch (error) {
+        // Saved but not ready to sign: the step stays, with what the service found.
+        accept(saved);
+        throw error;
+      }
     },
-    // The last step: the drafter goes on to the contract, where it is sent for review
-    // (CodeCash went on to the next screen once the form was saved, too).
-    onSuccess: (saved) => {
+    // The last step. As CodeCash, a finished draft goes on to its signature positions; saved
+    // only, the drafter goes on to the contract.
+    onSuccess: ({ saved, sent }) => {
       accept(saved);
+      if (sent) {
+        void message.success(t("draft.sentToSign"));
+        void navigate(
+          `/contracts/${encodeURIComponent(saved.id)}/sign-positions`,
+        );
+        return;
+      }
       void message.success(t("draft.savedToReview"));
       openReview(saved.id);
     },
@@ -320,6 +383,7 @@ function ContractDraftPage() {
               templates={(templates.data?.contractTemplates ?? []).filter(
                 (item) => item.active,
               )}
+              workflows={templates.data?.workflows ?? []}
               initial={
                 contract.data ? fromContract(contract.data) : newDraftDefaults()
               }
@@ -331,6 +395,16 @@ function ContractDraftPage() {
               documents={documents}
               documentId={contract.data?.documentId ?? undefined}
               signingSteps={contract.data?.signers.length ?? 0}
+              milestones={contract.data?.milestones}
+              onRead={setPreread}
+              signers={
+                contract.data
+                  ? sampleSigners(
+                      contract.data.signers,
+                      (id) => people.find(id)?.name,
+                    )
+                  : undefined
+              }
             />
           ) : null}
           {contract.data && !locked && step === 1 ? (
@@ -340,6 +414,8 @@ function ContractDraftPage() {
               problems={listProblems(issues, "milestones")}
               busy={saveMilestones.isPending}
               onSubmit={(rows) => saveMilestones.mutate(rows)}
+              preread={preread}
+              onPrereadShown={() => setPreread(null)}
             />
           ) : null}
           {contract.data && !locked && step === 2 ? (
@@ -360,8 +436,8 @@ function ContractDraftPage() {
                 signers: listProblems(issues, "signers"),
               }}
               busy={saveMembers.isPending}
-              onSubmit={(rows, signers) =>
-                saveMembers.mutate({ rows, signers })
+              onSubmit={(rows, signers, send) =>
+                saveMembers.mutate({ rows, signers, send })
               }
               onReview={() => openReview(contract.data!.id)}
             />
@@ -378,19 +454,86 @@ function MilestonesPanel({
   problems,
   busy,
   onSubmit,
+  preread = null,
+  onPrereadShown,
 }: {
   contract: Contract;
   problems: Record<number, Record<string, string>>;
   busy: boolean;
   onSubmit: (rows: Milestone[]) => void;
+  /** Read on step 1 from the contract file: its milestones open for confirming at once. */
+  preread?: ContractReading | null;
+  onPrereadShown?: () => void;
 }) {
   const { t } = useTranslation("contracts");
   const [rows, setRows] = useState(contract.milestones);
-  return (
+  // The milestone types of the contract's rule set: the only ones a drafter may add.
+  const addable = useQuery({
+    queryKey: ["contract-milestone-types", contract.ruleSetId, false],
+    queryFn: () => listMilestoneTypes(String(contract.ruleSetId)),
+    enabled: !!contract.ruleSetId,
+    staleTime: 5 * 60 * 1000,
+  });
+  const people = usePeople(contract.supplierId);
+  const organizations = useOrganizations();
+  // As step 1: the contract document stays beside the milestones, so the drafter sets the
+  // payment stages and due dates while reading the clauses they come from.
+  const document = (
+    <PagePreviewPanel
+      // The rows being edited: the document's Article 4 follows the table beside it.
+      sample={contractSample(
+        contract,
+        (id) => people.find(id)?.name,
+        rows,
+        organizations.nameOf(contract.supplierId),
+      )}
+      fallback={
+        <ContractPreview
+          terms={{
+            code: contract.code,
+            title: contract.title,
+            type: contract.type,
+            buyer: contract.buyerName ?? contract.organizationId,
+            supplier: contract.supplierName ?? contract.supplierId,
+            valueVnd: contract.valueVnd,
+            startDate: contract.startDate,
+            endDate: contract.endDate,
+            graceDays: contract.graceDays,
+            penaltyRatePct: contract.penaltyRatePct,
+            maxPenaltyPct: contract.maxPenaltyPct,
+            paymentTermDays: contract.paymentTermDays,
+            latePaymentRatePct: contract.latePaymentRatePct,
+            documentBody: contract.documentBody,
+          }}
+        />
+      }
+      documentId={contract.documentId ?? undefined}
+      name={contract.document?.name ?? ""}
+    />
+  );
+  const editor = (
     <Space orientation="vertical" size={16} style={{ width: "100%" }}>
       <Alert type="info" showIcon title={t("draft.milestones.intro")} />
-      <MilestoneBuilder value={rows} onChange={setRows} problems={problems}>
+      <MilestoneSuggest
+        contract={contract}
+        types={addable.data?.milestoneTypes ?? []}
+        current={rows}
+        onApply={setRows}
+        opened={preread}
+        onClosed={onPrereadShown}
+      />
+      <MilestoneBuilder
+        value={rows}
+        onChange={setRows}
+        problems={problems}
+        addable={addable.data?.milestoneTypes ?? []}
+      >
+        <MilestoneBuilder.Deviation
+          removed={contract.removedMilestones}
+          saved={contract.milestones}
+        />
         <MilestoneBuilder.Table />
+        <MilestoneBuilder.Add />
         <MilestoneBuilder.Summary
           approvalPolicy={contract.approvalPolicy}
           valueVnd={contract.valueVnd}
@@ -407,6 +550,19 @@ function MilestonesPanel({
         </Button>
       </Flex>
     </Space>
+  );
+  return (
+    <div data-testid="milestones-split">
+      <SplitView
+        storageKey="contract-milestones"
+        defaultStart="36%"
+        minStart={320}
+        minEnd={620}
+        stackEndFirst
+        start={document}
+        end={editor}
+      />
+    </div>
   );
 }
 

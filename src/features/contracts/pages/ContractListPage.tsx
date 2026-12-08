@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { demoContractTitle } from "../lib/demo-contract-title";
 import { TableRowActions } from "@/shared/ui/TableRowActions";
 import { ClickableCell } from "@/shared/ui/ClickableCell";
@@ -31,6 +32,7 @@ import { OriginTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { listContracts } from "../api";
+import { useContractTypes } from "../hooks/useCatalog";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { ContractModal } from "../components/ContractModal";
 import { useOrganizationNames } from "../hooks/useOrganizationNames";
@@ -75,6 +77,8 @@ const sameSet = (a: readonly unknown[] = [], b: readonly unknown[] = []) =>
  * was sent for review (BR-A01).
  */
 function ContractListPage() {
+  // Names of the types the administrator added, registered before the page draws them.
+  useContractTypes();
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
   const user = useCurrentUser();

@@ -1,3 +1,4 @@
+import "../registerLocales";
 import { useRef } from "react";
 import {
   Alert,
