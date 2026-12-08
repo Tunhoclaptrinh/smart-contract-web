@@ -22,7 +22,8 @@
     "documents": "Tài liệu",
     "audit": "Nhật ký hệ thống",
     "contract-templates": "Mẫu hợp đồng",
-    "contract-types": "Loại hợp đồng"
+    "contract-types": "Loại hợp đồng",
+    "approval-tiers": "Mức duyệt theo giá trị"
   },
   "fields": {
     "accounts": "Tài khoản",

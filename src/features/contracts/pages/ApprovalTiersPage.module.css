@@ -1,0 +1,43 @@
+/* One tier per row: the amount, the policies it allows, then removing it. */
+.tier {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) 32px;
+  gap: 16px;
+  align-items: start;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ant-color-split, #f0f0f0);
+  margin-bottom: 16px;
+}
+
+.amount,
+.policies {
+  margin-bottom: 12px;
+}
+
+.every {
+  display: inline-block;
+  line-height: 32px;
+}
+
+.remove {
+  margin-top: 30px;
+}
+
+.actions {
+  margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+  .tier {
+    grid-template-columns: minmax(0, 1fr) 32px;
+  }
+
+  .policies {
+    grid-column: 1 / 2;
+  }
+
+  .remove {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

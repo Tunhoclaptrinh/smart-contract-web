@@ -8,6 +8,7 @@ import {
   fromTemplate,
   problemOf,
   termProblems,
+  tierOf,
   toTerms,
   type TermsForm,
 } from "./draftForm";
@@ -30,7 +31,7 @@ const form = (overrides: Partial<TermsForm> = {}): TermsForm => ({
   title: "  Cung cấp máy chủ ",
   type: "GOODS_SUPPLY",
   supplierId: "S015",
-  valueVnd: "1250500000",
+  valueVnd: "950500000",
   period: [dayjs("2026-12-01"), dayjs("2027-06-30")],
   approvalPolicy: "SINGLE_BUYER_APPROVAL",
   graceDays: 5,
@@ -105,8 +106,12 @@ describe("termProblems", () => {
   });
 
   it("takes the value in whole VND, above zero and up to 1,000 billion", () => {
-    for (const value of ["1", "1250500000", "1000000000000"])
-      expect(termProblems(form({ valueVnd: value }))).toEqual({});
+    for (const value of ["1", "950500000", "1000000000000"])
+      expect(
+        termProblems(
+          form({ valueVnd: value, approvalPolicy: "DUAL_APPROVAL" }),
+        ),
+      ).toEqual({});
     for (const value of [
       "0",
       "1250.50",
@@ -118,6 +123,60 @@ describe("termProblems", () => {
       expect(termProblems(form({ valueVnd: value }))).toEqual({
         valueVnd: "INVALID_VALUE",
       });
+  });
+
+  it("above 1 billion VND asks for two approvers", () => {
+    expect(termProblems(form({ valueVnd: "1000000000" }))).toEqual({});
+    for (const approvalPolicy of [
+      "AUTO_IF_ALL_CONDITIONS",
+      "SINGLE_BUYER_APPROVAL",
+    ] as const)
+      expect(
+        termProblems(form({ valueVnd: "1000000001", approvalPolicy })),
+      ).toEqual({ approvalPolicy: "APPROVAL_POLICY_TOO_WEAK" });
+    for (const approvalPolicy of [
+      "DUAL_APPROVAL",
+      "FINANCE_PLUS_OWNER",
+    ] as const)
+      expect(
+        termProblems(form({ valueVnd: "3000000000", approvalPolicy })),
+      ).toEqual({});
+  });
+
+  it("reads the value's tier from the administrator's tiers", () => {
+    const tiers = [
+      {
+        aboveVnd: "0",
+        policies: [
+          "AUTO_IF_ALL_CONDITIONS",
+          "SINGLE_BUYER_APPROVAL",
+          "DUAL_APPROVAL",
+        ],
+      },
+      {
+        aboveVnd: "200000000",
+        policies: ["SINGLE_BUYER_APPROVAL", "DUAL_APPROVAL"],
+      },
+      { aboveVnd: "5000000000", policies: ["DUAL_APPROVAL"] },
+    ] as const;
+    const list = tiers.map((tier) => ({
+      ...tier,
+      policies: [...tier.policies],
+    }));
+    expect(tierOf("200000000", list)?.aboveVnd).toBe("0");
+    expect(tierOf("200000001", list)?.aboveVnd).toBe("200000000");
+    expect(tierOf("9000000000", list)?.aboveVnd).toBe("5000000000");
+    expect(tierOf("1.000", list)).toBeUndefined();
+    expect(
+      termProblems(
+        form({
+          valueVnd: "300000000",
+          approvalPolicy: "AUTO_IF_ALL_CONDITIONS",
+        }),
+        list,
+      ),
+    ).toEqual({ approvalPolicy: "APPROVAL_POLICY_TOO_WEAK" });
+    expect(termProblems(form({ valueVnd: "3000000000" }), list)).toEqual({});
   });
 
   it("asks for both payment terms or none", () => {

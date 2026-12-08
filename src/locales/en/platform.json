@@ -22,7 +22,8 @@
     "documents": "Documents",
     "audit": "System audit",
     "contract-templates": "Contract templates",
-    "contract-types": "Contract types"
+    "contract-types": "Contract types",
+    "approval-tiers": "Approval tiers"
   },
   "fields": {
     "accounts": "Accounts",

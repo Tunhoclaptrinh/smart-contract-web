@@ -206,12 +206,12 @@ describe("drafting a contract", () => {
     const value = await screen.findByTestId("terms-value");
     expect(value).toHaveValue("1.000.000.000");
     await user.clear(value);
-    await enter(user, value, "1250500000");
-    expect(value).toHaveValue("1.250.500.000");
+    await enter(user, value, "950500000");
+    expect(value).toHaveValue("950.500.000");
     await enter(user, screen.getByTestId("terms-title"), "X");
     await enter(user, screen.getByTestId("terms-supplier"), "S015");
     await user.click(saveTerms());
-    await waitFor(() => expect(body.valueVnd).toBe("1250500000"));
+    await waitFor(() => expect(body.valueVnd).toBe("950500000"));
   });
 
   it("warns before sending a penalty cap above the legal 8% (BR-A05)", async () => {

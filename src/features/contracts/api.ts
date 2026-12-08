@@ -7,6 +7,7 @@ import {
 import { platform } from "@/shared/api/platform";
 import { listParams, toListPage } from "./lib/listing";
 import { toTemplateBody } from "./lib/templates";
+import type { ApprovalTier } from "./lib/draftForm";
 import type {
   Contract,
   ContractPage,
@@ -471,7 +472,8 @@ export type HistoryKind =
   | "contract-types"
   | "milestone-types"
   | "evidence-types"
-  | "workflows";
+  | "workflows"
+  | "approval-tiers";
 
 /** One field a write changed, before and after (null when it had none). */
 export interface HistoryChange {
@@ -496,7 +498,9 @@ export const getHistory = (kind: HistoryKind, id: string) =>
   platform.get<{ entries: HistoryEntry[] }>(
     kind === "templates"
       ? `/templates/${encodeURIComponent(id)}/history`
-      : `/templates/${kind}/${encodeURIComponent(id)}/history`,
+      : kind === "approval-tiers"
+        ? "/templates/approval-tiers/history"
+        : `/templates/${kind}/${encodeURIComponent(id)}/history`,
   );
 
 /**
@@ -512,3 +516,19 @@ export const deleteRow = (
       ? `/templates/${encodeURIComponent(id)}`
       : `/templates/${kind}/${encodeURIComponent(id)}`,
   );
+
+/** The approval tiers by contract value, with the version an edit sends back. */
+export interface ApprovalTiers {
+  id: string;
+  version: number;
+  tiers: ApprovalTier[];
+  updatedAt: string | null;
+}
+
+/** GET /templates/approval-tiers: any signed-in user (drafting checks the policy against it). */
+export const getApprovalTiers = () =>
+  platform.get<ApprovalTiers>("/templates/approval-tiers");
+
+/** PUT /templates/approval-tiers (`contract-templates:update`): the whole list, at the version read. */
+export const setApprovalTiers = (tiers: ApprovalTier[], version: number) =>
+  platform.put<ApprovalTiers>("/templates/approval-tiers", { tiers, version });

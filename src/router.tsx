@@ -176,6 +176,12 @@ function pages() {
       lazy: () =>
         import("@/features/contracts/pages/ContractTypesPage").then(asRoute),
     },
+    // Approval tiers by contract value (TV2, contract service): which policies each value may use.
+    {
+      path: "/platform/approval-tiers",
+      lazy: () =>
+        import("@/features/contracts/pages/ApprovalTiersPage").then(asRoute),
+    },
     {
       path: "/platform/:resource?",
       lazy: () => import("@/features/platform/ResourcePage").then(asRoute),
