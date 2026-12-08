@@ -1029,7 +1029,11 @@ function HistoryPanel({
                   <div className={styles.duty}>
                     {[
                       formatDateTime(entry.at),
-                      "userId" in entry ? names.who(entry.userId) : null,
+                      "name" in entry && entry.name
+                        ? entry.name
+                        : "userId" in entry
+                          ? names.who(entry.userId)
+                          : null,
                     ]
                       .filter(Boolean)
                       .join(" · ")}

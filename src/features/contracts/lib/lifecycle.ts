@@ -76,6 +76,8 @@ export type HistoryEntry =
       kind: "DEVIATION_APPROVED" | "DEVIATION_REJECTED";
       at: string;
       userId: string;
+      /** The reviewer's name as recorded: they need not be in the drafter's directory. */
+      name: string;
       role: string;
       note: string | null;
     };
@@ -112,6 +114,7 @@ export function historyOf(contract: Contract): HistoryEntry[] {
           : "DEVIATION_REJECTED",
       at: review.at,
       userId: review.userId,
+      name: review.name,
       role: review.role,
       note: review.note,
     });

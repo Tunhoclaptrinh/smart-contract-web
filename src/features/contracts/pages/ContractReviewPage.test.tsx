@@ -599,6 +599,7 @@ describe("laid out as CodeCash's contract detail", () => {
         .getAllByTestId("history-note")
         .map((note) => note.textContent),
     ).toEqual(["Lý do: Độc quyền", "Lý do: Hạn quá ngắn"]);
+    expect(history).toHaveTextContent("Lê Thu Hà");
   });
 
   it("an active contract adds amendments and liquidation, and sends the running parts to execution", async () => {
