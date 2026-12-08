@@ -46,6 +46,11 @@ export const router = createBrowserRouter([
     HydrateFallback: () => null,
     children: [
       {
+        path: "/device/confirm/:sessionId/:stepNo/:transactionId",
+        lazy: () =>
+          import("@/features/signing/pages/ContractDevicePage").then(asRoute),
+      },
+      {
         path: "/device",
         lazy: () => import("@/features/signing/pages/DevicePage").then(asRoute),
       },

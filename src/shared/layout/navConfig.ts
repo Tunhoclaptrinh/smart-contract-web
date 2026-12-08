@@ -5,6 +5,7 @@ import {
   CheckSquareOutlined,
   CloudUploadOutlined,
   DollarOutlined,
+  EditOutlined,
   FileTextOutlined,
   SafetyCertificateOutlined,
   ScheduleOutlined,
@@ -188,7 +189,7 @@ const verify: NavItem = {
 const signing: NavItem = {
   key: "signing",
   to: "/signing",
-  icon: SafetyCertificateOutlined,
+  icon: EditOutlined,
   labelKey: "signing:nav.signing",
 };
 

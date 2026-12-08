@@ -18,7 +18,10 @@ import {
   signingKeys,
 } from "../api";
 import { ContractSideLayout } from "../components/ContractSideLayout";
+import { SignatureVerificationResultPanel } from "../components/SignatureVerificationResultPanel";
+import { SigningError } from "../components/SigningError";
 import { WizardStepper } from "../components/WizardStepper";
+import { useSignatureVerification } from "../hooks/useSignatureVerification";
 import { signerDisplayName } from "../lib/signer-display-name";
 import { cx } from "../lib/helpers";
 import { toneClass } from "../lib/tone";
@@ -34,7 +37,11 @@ function stepState(
   overview: SigningScreenOverview,
 ): StepState {
   if (step.status === "SIGNED") return "SIGNED";
-  if (step.status === "WAITING") return "WAITING";
+  if (
+    step.status === "WAITING" ||
+    overview.sessionStatus === "CHANGES_REQUIRED"
+  )
+    return "WAITING";
   return overview.myStepNo === step.stepNo ? "MINE" : "CURRENT";
 }
 
@@ -42,9 +49,20 @@ function SigningFlowScreen() {
   const { t } = useTranslation("signing");
   const contractId = useParams().contractId ?? "";
   const user = useCurrentUser();
+  const canReadDirectory = usePermission("contracts:draft-write");
   const overview = useQuery({
     queryKey: signingKeys.overview(contractId, user.id),
-    queryFn: () => getSigningOverview(contractId, user.id, false),
+    queryFn: () =>
+      getSigningOverview(contractId, user.id, false, canReadDirectory),
+    refetchIntervalInBackground: true,
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      return data?.contractState === "AGREED" ||
+        data?.contractState === "SIGNING" ||
+        data?.sessionStatus === "IN_PROGRESS"
+        ? 5000
+        : false;
+    },
   });
 
   return (
@@ -98,12 +116,25 @@ function Flow({
   const hasCancelPermission = usePermission("signing:cancel");
   const canCancel = !overview.anySigned && hasCancelPermission;
   const canSign = usePermission("signing:sign");
+  const canManageDocument = usePermission("documents:upload");
   const { steps } = overview;
   const allSigned =
     steps.length > 0 && steps.every((s) => s.status === "SIGNED");
+  const effective = allSigned && overview.contractState === "ACTIVE";
+  const verification = useSignatureVerification({
+    contractId,
+    enabled: effective && overview.sessionStatus === "COMPLETED",
+    completedHash: overview.documentSha256,
+  });
+  const result = verification.data?.detail;
+  const checking =
+    verification.isFetching || result?.verificationStatus === "VERIFYING";
   const myTurn =
     overview.currentStepNo !== null &&
     overview.currentStepNo === overview.myStepNo;
+  const currentSigner = steps.find(
+    (step) => step.stepNo === overview.currentStepNo,
+  );
 
   const correctSession = useMutation({
     mutationFn: async () => {
@@ -116,9 +147,43 @@ function Flow({
     },
   });
 
+  if (effective) {
+    return (
+      <ContractSideLayout
+        contractId={contractId}
+        nav={<WizardStepper current="EFFECTIVE" />}
+      >
+        {result ? (
+          <>
+            <SigningError error={result.verificationError} />
+            <SignatureVerificationResultPanel
+              contractId={contractId}
+              result={result}
+              checked={!checking}
+              checking={checking}
+            />
+            {result.verificationError ? (
+              <Button
+                onClick={() => void verification.refetch()}
+                loading={checking}
+              >
+                {t("common:common.retry")}
+              </Button>
+            ) : null}
+          </>
+        ) : (
+          <PageState
+            kind={verification.isError ? "error" : "loading"}
+            onRetry={() => void verification.refetch()}
+          />
+        )}
+      </ContractSideLayout>
+    );
+  }
+
   const changesRequired = overview.sessionStatus === "CHANGES_REQUIRED";
   const statusKey = allSigned
-    ? "SIGNED"
+    ? "ACTIVATING"
     : changesRequired
       ? "CHANGES_REQUIRED"
       : "WAITING";
@@ -126,7 +191,7 @@ function Flow({
   return (
     <ContractSideLayout
       contractId={contractId}
-      nav={<WizardStepper current={allSigned ? "EFFECTIVE" : "SIGN"} />}
+      nav={<WizardStepper current="SIGN" />}
     >
       <SideCard>
         <SideSection
@@ -173,6 +238,13 @@ function Flow({
         </SideSection>
 
         <SideSection title={t("flow.sequence.title")}>
+          {currentSigner && (
+            <p className={styles.meta} data-testid="flow-current-signer">
+              {t("mobileDevice.currentSigner", {
+                name: currentSigner.signerName,
+              })}
+            </p>
+          )}
           <ol className={styles.steps}>
             {steps.map((step) => (
               <StepItem key={step.stepNo} step={step} overview={overview} />
@@ -190,14 +262,10 @@ function Flow({
             <Link to="/contracts" className={shared.btnSecondary}>
               {t("flow.actions.later")}
             </Link>
-            {allSigned ? (
-              <Link
-                to={`/verify/${encodeURIComponent(contractId)}`}
-                className={shared.btnPrimary}
-              >
-                {t("flow.actions.viewVerification")}
-              </Link>
-            ) : changesRequired && overview.sessionId && canSign ? (
+            {allSigned ? null : changesRequired &&
+              overview.sessionId &&
+              canSign &&
+              canManageDocument ? (
               <Button
                 type="primary"
                 loading={correctSession.isPending}
@@ -207,7 +275,10 @@ function Flow({
               >
                 {t("flow.actions.correctDocument")}
               </Button>
-            ) : !overview.sessionId && overview.canStartSession && canSign ? (
+            ) : !overview.sessionId &&
+              overview.canStartSession &&
+              canSign &&
+              canManageDocument ? (
               <Link
                 to={`/contracts/${encodeURIComponent(contractId)}/sign-positions`}
                 data-testid="start-signing-session"
@@ -287,7 +358,11 @@ function StepItem({
               styles[`stepBadge${state}`],
             )}
           >
-            {t(`flow.sequence.badge.${state}`, { stepNo: step.stepNo - 1 })}
+            {state === "WAITING" &&
+            (!overview.sessionId ||
+              overview.sessionStatus === "CHANGES_REQUIRED")
+              ? t("flow.status.WAITING")
+              : t(`flow.sequence.badge.${state}`, { stepNo: step.stepNo - 1 })}
           </span>
         </div>
         <div className={styles.stepNote}>

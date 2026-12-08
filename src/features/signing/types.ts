@@ -7,7 +7,6 @@ export type {
   SignerCertificate,
   SigningConfig,
   SigningOverview,
-  SigningRequest,
   SigningRequestStatus,
   SignMethod,
   SignStep,
@@ -24,7 +23,10 @@ export type {
 export type { Side as SignParty } from "@scw/contracts";
 
 import type { ContractState } from "@/features/contracts/types";
-import type { VerificationResult as BaseVerificationResult } from "@scw/contracts";
+import type {
+  SigningRequest as BaseSigningRequest,
+  VerificationResult as BaseVerificationResult,
+} from "@scw/contracts";
 import type {
   SignMethod,
   SignParty,
@@ -41,6 +43,7 @@ export interface FileCheckResult {
   outcome: FileCheckOutcome;
   signatureCount?: number;
   sha256?: string;
+  documentSha256?: string;
   contractId?: string | null;
   documentId?: string;
   sealedAt?: string;
@@ -91,6 +94,7 @@ export interface SigningSetupResponse {
 export interface SigningSessionSummary {
   id: string;
   contractId: string;
+  contractCode?: string;
   title: string;
   status: "IN_PROGRESS" | "CHANGES_REQUIRED" | "COMPLETED" | "CANCELLED";
   nextSignerName: string | null;
@@ -192,6 +196,10 @@ export interface DeviceChallengeResponse {
   hash?: string;
 }
 
+export type SigningRequest = BaseSigningRequest & {
+  deviceStatus?: DeviceChallengeResponse["status"];
+};
+
 export interface VerificationEvidence {
   checkedAt: string;
   contentIntact: boolean;
@@ -221,6 +229,7 @@ export interface VerificationJobRecord {
 }
 
 export interface SigningVerificationResult extends BaseVerificationResult {
+  sessionStatus: SigningSessionRecord["status"];
   documentSha256?: string;
   verificationError?: unknown;
   verificationId?: string;
@@ -231,6 +240,7 @@ export interface SigningVerificationResult extends BaseVerificationResult {
 export interface PublicVerifyResponse {
   status: "VALID" | "UNKNOWN" | "INVALID";
   sha256: string;
+  documentSha256?: string;
   level?: "SIMULATED";
   multipleMatches?: boolean;
   documentId?: string;

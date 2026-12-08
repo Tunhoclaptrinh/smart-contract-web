@@ -5,6 +5,7 @@ import { ClickableCell } from "@/shared/ui/ClickableCell";
 import { STAT_TONE } from "@/shared/ui/statTone";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { Alert, Button, Progress, Space, Tag, Typography } from "antd";
 import type { MenuProps } from "antd";
@@ -34,6 +35,7 @@ import { ToneTag } from "@/shared/ui/ToneTag";
 import { listContracts } from "../api";
 import { useContractTypes } from "../hooks/useCatalog";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
+import { listSigningSessions, signingKeys } from "@/features/signing/api";
 import { ContractModal } from "../components/ContractModal";
 import { useOrganizationNames } from "../hooks/useOrganizationNames";
 import { STATE_TONE, WAITING_ON, isEditableDraft } from "../lib/states";
@@ -69,6 +71,9 @@ const tiles: Array<{
 const sameSet = (a: readonly unknown[] = [], b: readonly unknown[] = []) =>
   a.length === b.length && a.every((x) => b.includes(x));
 
+const isSigning = (c: ContractSummary) =>
+  c.state === "AGREED" || c.state === "SIGNING";
+
 /**
  * Contracts in the user's scope, read page by page from the API (ported from CodeCash
  * `ContractListPage`). Search, the filter builder, the column filters, the tiles, the tabs and
@@ -103,6 +108,26 @@ function ContractListPage() {
       ? (c.buyerName ?? nameOf(c.organizationId))
       : (c.supplierName ?? nameOf(c.supplierId));
   const canUpload = usePermission("contracts:draft-write");
+  const canSign = usePermission("signing:sign");
+  const canViewSigning = usePermission("signing:verify");
+  const canStartSigning = usePermission("documents:upload");
+  const sessions = useQuery({
+    queryKey: [...signingKeys.list(), user.id],
+    queryFn: ({ signal }) => listSigningSessions(signal),
+    enabled: canViewSigning && Boolean(list.data?.items.some(isSigning)),
+    refetchInterval: 5000,
+  });
+  const sessionsByContract = new Map(
+    sessions.data?.map((session) => [session.contractId, session]),
+  );
+  const isMyTurn = (c: ContractSummary) => {
+    if (!isSigning(c)) return Boolean(c.yourTurn);
+    if (!canSign || !canViewSigning || !sessions.isSuccess) return false;
+    const session = sessionsByContract.get(c.id);
+    return session
+      ? session.status === "IN_PROGRESS" && session.userStepStatus === "CURRENT"
+      : c.state === "AGREED" && Boolean(c.yourTurn) && canStartSigning;
+  };
 
   const count = (key: string, value: string | boolean) =>
     facets[key]?.find((f) => String(f.value) === String(value))?.count ?? 0;
@@ -154,9 +179,16 @@ function ContractListPage() {
   ];
 
   const waitingText = (c: ContractSummary) => {
+    if (isSigning(c)) {
+      const sessionStatus = sessionsByContract.get(c.id)?.status;
+      if (sessionStatus === "CHANGES_REQUIRED")
+        return t("contractList.waiting.signingChanges");
+      if (sessionStatus === "COMPLETED")
+        return t("contractList.waiting.activation");
+    }
     const on = WAITING_ON[c.state];
     if (!on) return td("next.NONE");
-    return c.yourTurn
+    return isMyTurn(c)
       ? t(`contractList.waiting.mine.${on}`)
       : t(`contractList.waiting.${on}`);
   };
@@ -201,12 +233,19 @@ function ContractListPage() {
         to: `/contracts/new?draft=${c.id}`,
         tone: "primary" as const,
       };
-    if ((c.state === "AGREED" || c.state === "SIGNING") && c.yourTurn)
+    if (isSigning(c)) {
+      if (!canViewSigning) return null;
+      const myTurn = isMyTurn(c);
       return {
-        label: t("contractList.actions.signNow"),
-        to: `/contracts/${c.id}/signing`,
-        tone: "success" as const,
+        label: t(
+          myTurn
+            ? "contractList.actions.signNow"
+            : "contractList.actions.viewSigning",
+        ),
+        to: `/contracts/${encodeURIComponent(c.id)}/signing`,
+        tone: myTurn ? ("success" as const) : ("neutral" as const),
       };
+    }
     if (c.yourTurn)
       return {
         label: t("contractList.actions.act"),
@@ -306,7 +345,7 @@ function ContractListPage() {
       title: t("contractList.table.columns.waiting"),
       render: (_: unknown, c: ContractSummary) => (
         <span>
-          {c.yourTurn ? (
+          {isMyTurn(c) ? (
             <Typography.Text strong style={{ color: "var(--color-primary)" }}>
               {t("contractList.waiting.you")}{" "}
             </Typography.Text>

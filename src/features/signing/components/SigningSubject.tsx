@@ -1,6 +1,6 @@
-import { Alert, Descriptions, Space } from "antd";
+import { Space } from "antd";
 import { useTranslation } from "react-i18next";
-import { TrackingCode } from "@/shared/ui/TechnicalInfo";
+import { TechnicalDetails, TrackingCode } from "@/shared/ui/TechnicalInfo";
 import type { SigningScreenOverview } from "../types";
 
 /**
@@ -22,44 +22,28 @@ export function SigningSubject({
     : "";
 
   return (
-    <Alert
-      type="info"
-      showIcon
-      data-testid="signing-subject"
-      title={t("subject.title")}
-      description={
-        <Descriptions
-          size="small"
-          column={1}
-          items={[
-            ...(overview.documentSha256
-              ? [
-                  {
-                    key: "document",
-                    label: t("subject.basis.DOCUMENT_BYTES"),
-                    children: <TrackingCode code={overview.documentSha256} />,
-                  },
-                ]
-              : []),
-            ...(overview.ruleSetId
-              ? [
-                  {
-                    key: "rules",
-                    label: t("subject.rules"),
-                    children: overview.ruleSetVersion ? (
-                      <Space orientation="vertical" size={0}>
-                        <span>{t("subject.ruleVersion", { ruleSet })}</span>
-                        <TrackingCode code={overview.ruleSetVersion} />
-                      </Space>
-                    ) : (
-                      t("subject.ruleSet", { ruleSet })
-                    ),
-                  },
-                ]
-              : []),
-          ]}
-        />
-      }
+    <TechnicalDetails
+      items={[
+        {
+          key: "document",
+          label: t("subject.basis.DOCUMENT_BYTES"),
+          value: overview.documentSha256 ? (
+            <TrackingCode code={overview.documentSha256} />
+          ) : null,
+        },
+        {
+          key: "rules",
+          label: t("subject.rules"),
+          value: !overview.ruleSetId ? null : overview.ruleSetVersion ? (
+            <Space orientation="vertical" size={0}>
+              <span>{t("subject.ruleVersion", { ruleSet })}</span>
+              <TrackingCode code={overview.ruleSetVersion} />
+            </Space>
+          ) : (
+            t("subject.ruleSet", { ruleSet })
+          ),
+        },
+      ]}
     />
   );
 }

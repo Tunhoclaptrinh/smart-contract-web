@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../test/mock-pdf";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -93,6 +93,7 @@ function renderMethod(path: string, user = buyerUser) {
 }
 
 describe("SigningMethodPage", () => {
+  afterEach(() => vi.restoreAllMocks());
   beforeEach(() => {
     server.use(
       http.get("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
@@ -100,20 +101,23 @@ describe("SigningMethodPage", () => {
       ),
     );
   });
-  it("redirects to verification when the user's step is already SIGNED", async () => {
-    server.use(
-      http.get("*/api/v1/signing-sessions/:id", () =>
-        ok(buildSession({ step1Status: "SIGNED", step2Status: "CURRENT" })),
-      ),
-      http.get("*/api/v1/contracts/:id", () =>
-        ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
-      ),
-      http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
-    );
+  it.each(["CURRENT", "SIGNED"] as const)(
+    "returns to the sequence when the user's step is signed and the following step is %s",
+    async (step2Status) => {
+      server.use(
+        http.get("*/api/v1/signing-sessions/:id", () =>
+          ok(buildSession({ step1Status: "SIGNED", step2Status })),
+        ),
+        http.get("*/api/v1/contracts/:id", () =>
+          ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
+        ),
+        http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
+      );
 
-    renderMethod("/contracts/c-1/signing/1", buyerUser);
-    expect(await screen.findByText("Verification route")).toBeTruthy();
-  });
+      renderMethod("/contracts/c-1/signing/1", buyerUser);
+      expect(await screen.findByText("Sequence route")).toBeTruthy();
+    },
+  );
 
   it("redirects to sequence when inspecting another signer's step", async () => {
     server.use(
@@ -130,58 +134,117 @@ describe("SigningMethodPage", () => {
     expect(await screen.findByText("Sequence route")).toBeTruthy();
   });
 
-  it("submits an image signature and moves to sequence when the next signer remains", async () => {
-    const initial = buildSession({
-      step1Status: "CURRENT",
-      step2Status: "WAITING",
-      digitalRequired: false,
-    });
-    const afterSign = buildSession({
-      step1Status: "SIGNED",
-      step2Status: "CURRENT",
-    });
-    const captured: { body?: Record<string, unknown> } = {};
-
+  it("opens the signing position and keeps the document hash in collapsed technical details", async () => {
     server.use(
-      http.get("*/api/v1/signing-sessions/:id", () => ok(initial)),
+      http.get("*/api/v1/signing-sessions/:id", () =>
+        ok({
+          ...buildSession(),
+          signaturePositions: [
+            {
+              signerUserId: "u-owner",
+              page: 2,
+              x: 0.2,
+              y: 0.7,
+              width: 0.25,
+              height: 0.1,
+            },
+          ],
+        }),
+      ),
       http.get("*/api/v1/contracts/:id", () =>
         ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
       ),
       http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
-      http.post(
-        "*/api/v1/signing-sessions/:id/steps/:step/sign",
-        async ({ request }) => {
-          captured.body = (await request.json()) as Record<string, unknown>;
-          return ok({ status: "SIGNED", session: afterSign });
-        },
-      ),
     );
-
     const user = userEvent.setup();
     renderMethod("/contracts/c-1/signing/1", buyerUser);
 
-    await user.click(await screen.findByText("Ảnh chữ ký"));
-    await user.click(screen.getByTestId("sign-now"));
+    const details = await screen.findByRole("button", {
+      name: "Chi tiết kỹ thuật",
+    });
+    expect(details).toHaveAttribute("aria-expanded", "false");
+    await user.click(details);
+    expect(screen.getByText("d".repeat(64))).toBeInTheDocument();
 
-    expect(await screen.findByText("Sequence route")).toBeTruthy();
-    expect(captured.body?.method).toBe("IMAGE");
-    expect(captured.body?.deviceApproval).toBe(false);
-    expect(captured.body?.documentSha256).toBe("d".repeat(64));
+    await user.click(
+      screen.getByRole("button", { name: "Xem vị trí ký trên trang 2" }),
+    );
+    expect(
+      await screen.findByTestId("consent-signature-slot"),
+    ).toBeInTheDocument();
   });
 
+  it.each([false, true])(
+    "submits an image signature and returns to the sequence (final signer: %s)",
+    async (finalSigner) => {
+      const initial = buildSession({
+        step1Status: finalSigner ? "SIGNED" : "CURRENT",
+        step2Status: finalSigner ? "CURRENT" : "WAITING",
+        digitalRequired: false,
+      });
+      const afterSign = buildSession({
+        step1Status: "SIGNED",
+        step2Status: finalSigner ? "SIGNED" : "CURRENT",
+      });
+      const captured: { body?: Record<string, unknown> } = {};
+
+      server.use(
+        http.get("*/api/v1/signing-sessions/:id", () => ok(initial)),
+        http.get("*/api/v1/contracts/:id", () =>
+          ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
+        ),
+        http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
+        http.post(
+          "*/api/v1/signing-sessions/:id/steps/:step/sign",
+          async ({ request }) => {
+            captured.body = (await request.json()) as Record<string, unknown>;
+            return ok({ status: "SIGNED", session: afterSign });
+          },
+        ),
+      );
+
+      const user = userEvent.setup();
+      renderMethod(
+        `/contracts/c-1/signing/${finalSigner ? 2 : 1}`,
+        finalSigner ? supplierUser : buyerUser,
+      );
+
+      await user.click(await screen.findByText("Ảnh chữ ký"));
+      await user.click(screen.getByTestId("sign-now"));
+
+      expect(await screen.findByText("Sequence route")).toBeTruthy();
+      expect(captured.body?.method).toBe("IMAGE");
+      expect(captured.body?.deviceApproval).toBe(false);
+      expect(captured.body?.documentSha256).toBe("d".repeat(64));
+    },
+  );
+
   it.each([
-    ["USB token", "USB_TOKEN"],
-    ["VNPT SmartCA", "VNPT_SMARTCA"],
-    ["Viettel MySign", "VIETTEL_MYSIGN"],
+    ["USB token", "USB_TOKEN", false],
+    ["VNPT SmartCA", "VNPT_SMARTCA", false],
+    ["Viettel MySign", "VIETTEL_MYSIGN", false],
+    ["VNPT SmartCA", "VNPT_SMARTCA", true],
   ])(
-    "requires the PIN on the simulated device for %s",
-    async (label, method) => {
+    "waits for confirmation in the separate device page for %s (%s, blocked: %s)",
+    async (label, method, blocked) => {
       const session = buildSession({
         step1Status: "SIGNED",
         step2Status: "CURRENT",
       });
-      let approvedCode: string | null = null;
+      let completedInDeviceTab = false;
       let requested = false;
+      const deviceLocation = vi.fn();
+      const openTab = vi.spyOn(window, "open").mockImplementation(() => {
+        expect(requested).toBe(false);
+        return blocked
+          ? null
+          : ({
+              closed: false,
+              document: { body: {} },
+              location: { replace: deviceLocation },
+              close: vi.fn(),
+            } as unknown as Window);
+      });
       const afterSign = buildSession({
         step1Status: "SIGNED",
         step2Status: "SIGNED",
@@ -189,7 +252,7 @@ describe("SigningMethodPage", () => {
 
       server.use(
         http.get("*/api/v1/signing-sessions/:id", () =>
-          ok(approvedCode === "4821" ? afterSign : session),
+          ok(completedInDeviceTab ? afterSign : session),
         ),
         http.get("*/api/v1/contracts/:id", () =>
           ok({ id: "c-1", state: "SIGNING", valueVnd: "500000000" }),
@@ -212,24 +275,21 @@ describe("SigningMethodPage", () => {
             );
           },
         ),
-        http.get("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
-          requested
-            ? ok({
-                status: "PENDING",
-                code: "4821",
-                method,
-                expiresAt: "2099-01-01T00:00:00Z",
-              })
-            : fail(404, "DEVICE_CHALLENGE_NOT_FOUND"),
-        ),
-        http.post(
+        http.get(
           "*/api/v1/signing-sessions/:id/steps/:step/challenge",
-          async ({ request }) => {
-            const body = (await request.json()) as { code: string };
-            approvedCode = body.code;
-            return body.code === "4821"
-              ? ok({ status: "APPROVED" })
-              : fail(422, "DEVICE_CODE_INVALID");
+          ({ request }) => {
+            expect(new URL(request.url).searchParams.get("view")).toBe(
+              "status",
+            );
+            return requested
+              ? ok({
+                  status: "PENDING",
+                  code: "4821",
+                  method,
+                  transactionId: "tx-99",
+                  expiresAt: "2099-01-01T00:00:00Z",
+                })
+              : fail(404, "DEVICE_CHALLENGE_NOT_FOUND");
           },
         ),
       );
@@ -239,26 +299,36 @@ describe("SigningMethodPage", () => {
 
       await user.click(await screen.findByText(label));
       await user.click(await screen.findByTestId("sign-now"));
+      expect(openTab).toHaveBeenCalledOnce();
+      expect(openTab).toHaveBeenCalledWith("about:blank", "_blank");
       expect(await screen.findByTestId("remote-waiting")).toBeTruthy();
-      expect(await screen.findByTestId("remote-code")).toHaveTextContent(
-        "4821",
-      );
-      expect(screen.getByTestId("remote-cancel")).toBeDisabled();
-
-      await user.click(await screen.findByTestId("remote-open-device"));
-      const input = await screen.findByLabelText("Nhập mã xác nhận bốn chữ số");
-      await waitFor(() =>
-        expect(screen.getByTestId("device-code")).toHaveTextContent("4821"),
-      );
-      if (method === "USB_TOKEN") {
-        expect(input).toBeDisabled();
-        await user.click(screen.getByTestId("device-insert-token"));
+      if (blocked) {
+        const fallback = await screen.findByTestId("remote-open-device");
+        expect(fallback).toHaveAttribute(
+          "href",
+          "/device/confirm/sess-1/2/tx-99",
+        );
+        expect(fallback).toHaveAttribute("target", "_blank");
+        expect(fallback).toHaveAccessibleName("Mở thiết bị mô phỏng");
+      } else {
+        await waitFor(() =>
+          expect(deviceLocation).toHaveBeenCalledWith(
+            `${window.location.origin}/device/confirm/sess-1/2/tx-99`,
+          ),
+        );
+        expect(
+          screen.queryByTestId("remote-open-device"),
+        ).not.toBeInTheDocument();
       }
-      await waitFor(() => expect(input).toBeEnabled());
-      await user.type(input, "4821");
-      await user.click(screen.getByRole("button", { name: "Xác nhận mã" }));
-      expect(await screen.findByText("Verification route")).toBeTruthy();
-      expect(approvedCode).toBe("4821");
+      expect(screen.queryByText("4821")).not.toBeInTheDocument();
+      expect(
+        screen.getByTestId("remote-waiting").querySelector("canvas"),
+      ).toBeNull();
+      expect(
+        screen.queryByTestId("device-confirm-code"),
+      ).not.toBeInTheDocument();
+      completedInDeviceTab = true;
+      expect(await screen.findByText("Sequence route")).toBeTruthy();
     },
   );
 

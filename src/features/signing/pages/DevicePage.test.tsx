@@ -1,13 +1,28 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { http, ok, server } from "@/test/server";
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { renderWithApp, testUser } from "@/test/render";
 import DevicePage from "./DevicePage";
+import ContractDevicePage from "./ContractDevicePage";
 import { DevicePanel } from "../device/DevicePanel";
 import type { SigningDevice } from "../device/useSigningDevice";
 
 const signer = testUser({ id: "u-owner", permissions: ["signing:sign"] });
+afterEach(() => vi.restoreAllMocks());
+
+function renderConfirmation(user = signer) {
+  return renderWithApp(
+    <Routes>
+      <Route
+        path="/device/confirm/:sessionId/:stepNo/:transactionId"
+        element={<ContractDevicePage />}
+      />
+    </Routes>,
+    { user, path: "/device/confirm/S1/1/tx-original" },
+  );
+}
 
 function makeMockDevice(overrides: Partial<SigningDevice> = {}): SigningDevice {
   return {
@@ -65,6 +80,77 @@ describe("DevicePage & DevicePanel", () => {
     );
 
     expect(await screen.findByTestId("device-idle")).toBeTruthy();
+  });
+
+  it("lets the assigned signer approve in the device tab on desktop", async () => {
+    const approved = vi.fn();
+    server.use(
+      http.get("*/api/v1/signing-sessions/:id", () =>
+        ok({
+          id: "S1",
+          status: approved.mock.calls.length ? "COMPLETED" : "IN_PROGRESS",
+          steps: [
+            {
+              stepNo: 1,
+              signerUserId: "u-owner",
+              status: approved.mock.calls.length ? "SIGNED" : "CURRENT",
+            },
+          ],
+        }),
+      ),
+      http.get("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
+        ok({
+          status: "PENDING",
+          transactionId: "tx-original",
+          method: "VNPT_SMARTCA",
+          confirmationMode: "APP_APPROVAL",
+        }),
+      ),
+      http.post(
+        "*/api/v1/signing-sessions/:id/steps/:step/challenge",
+        async ({ request }) => {
+          approved(await request.json());
+          return ok({ status: "APPROVED" });
+        },
+      ),
+    );
+    renderConfirmation();
+    expect(
+      screen.getByRole("heading", { name: "Thiết bị ký mô phỏng" }),
+    ).toBeInTheDocument();
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Duyệt yêu cầu ký" }),
+    );
+    expect(await screen.findByTestId("device-result")).toBeInTheDocument();
+    expect(approved).toHaveBeenCalledWith({
+      decision: "APPROVE",
+      transactionId: "tx-original",
+    });
+  });
+
+  it("rejects a stale device link when a new transaction replaces it", async () => {
+    server.use(
+      http.get("*/api/v1/signing-sessions/:id", () =>
+        ok({
+          id: "S1",
+          status: "IN_PROGRESS",
+          steps: [{ stepNo: 1, signerUserId: "u-owner", status: "CURRENT" }],
+        }),
+      ),
+      http.get("*/api/v1/signing-sessions/:id/steps/:step/challenge", () =>
+        ok({
+          status: "PENDING",
+          transactionId: "tx-new",
+          method: "VIETTEL_MYSIGN",
+          confirmationMode: "MESSAGE_OTP",
+          code: "1234",
+        }),
+      ),
+    );
+    renderConfirmation();
+    expect(await screen.findByText(/Yêu cầu đã thay đổi/)).toBeInTheDocument();
+    expect(screen.queryByTestId("device-code")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("device-confirm-code")).not.toBeInTheDocument();
   });
 
   it("renders DevicePanel idle view with certificate info when device is connected", () => {

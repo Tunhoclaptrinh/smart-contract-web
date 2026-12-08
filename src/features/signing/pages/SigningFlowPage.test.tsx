@@ -1,13 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import "../test/mock-pdf";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router-dom";
 import { renderWithApp, testUser } from "@/test/render";
+import { ApiForbiddenBoundary } from "@/shared/auth/Forbidden";
 import { fail, http, ok, server } from "@/test/server";
 import SigningFlowPage from "./SigningFlowPage";
 
-const VERIFY_SIGN = ["signing:verify", "signing:sign", "signing:cancel"];
+const VERIFY_SIGN = [
+  "signing:verify",
+  "signing:sign",
+  "signing:cancel",
+  "documents:upload",
+];
 const buyer = testUser({ id: "u-owner", permissions: VERIFY_SIGN });
 
 function renderFlow(user = buyer) {
@@ -16,7 +22,11 @@ function renderFlow(user = buyer) {
     <Routes>
       <Route
         path="/contracts/:contractId/signing"
-        element={<SigningFlowPage />}
+        element={
+          <ApiForbiddenBoundary>
+            <SigningFlowPage />
+          </ApiForbiddenBoundary>
+        }
       />
       <Route
         path="/contracts/:contractId/signing/:stepNo"
@@ -117,6 +127,38 @@ describe("SigningFlowPage", () => {
     expect(screen.queryByTestId("flow-sign-now")).toBeNull();
   });
 
+  it("shows the sequence to an invited supplier without calling the restricted directory", async () => {
+    const directory = vi.fn(() => fail(403, "PERMISSION_DENIED"));
+    server.use(
+      http.get("*/api/v1/signing-sessions/:id", () => ok(sessionPayload())),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({
+          id: "c-1",
+          state: "SIGNING",
+          supplierId: "S015",
+          valueVnd: "1500000000",
+        }),
+      ),
+      http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/directory/people", directory),
+    );
+    renderFlow(
+      testUser({
+        id: "u-supplier",
+        role: "SUPPLIER",
+        displayName: "Trần Minh",
+        permissions: ["signing:verify", "signing:sign"],
+      }),
+    );
+    expect(
+      await screen.findByText(/Bên mua.*Nguyễn Văn An/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Nhà cung cấp.*Trần Minh/)).toBeInTheDocument();
+    expect(screen.getByTestId("flow-sign-disabled")).toBeDisabled();
+    expect(screen.queryByTestId("forbidden")).not.toBeInTheDocument();
+    expect(directory).not.toHaveBeenCalled();
+  });
+
   it("opens position confirmation before creating a session for an AGREED contract", async () => {
     let created = false;
     server.use(
@@ -206,28 +248,80 @@ describe("SigningFlowPage", () => {
     ).toBeDisabled();
   });
 
-  it("shows Verification CTA when all steps are SIGNED", async () => {
+  it("shows step 5 and verifies signatures inline once the signed contract becomes active", async () => {
+    let active = false;
+    const startVerification = vi.fn(() =>
+      ok({ id: "verify-effective" }, { status: 202 }),
+    );
     server.use(
       http.get("*/api/v1/signing-sessions/:id", () =>
         ok(
           sessionPayload({
-            status: "COMPLETED",
+            status: active ? "COMPLETED" : "IN_PROGRESS",
             step1Signed: true,
             step2Signed: true,
           }),
         ),
       ),
-      http.get("*/api/v1/contracts/:id", () => fail(404, "NOT_FOUND")),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({
+          id: "c-1",
+          state: active ? "ACTIVE" : "SIGNING",
+          activatedAt: active ? "2026-12-09T00:15:00+07:00" : null,
+          valueVnd: "500000000",
+        }),
+      ),
       http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
+      http.post("*/api/v1/verifications", startVerification),
+      http.get("*/api/v1/verifications/verify-effective", () =>
+        ok({
+          id: "verify-effective",
+          status: "VERIFIED",
+          evidence: {
+            contentIntact: true,
+            certificateStatus: "NOT_CHECKED",
+            signatures: [
+              { stepNo: 1, signerUserId: "u-owner", cryptoValid: true },
+              { stepNo: 2, signerUserId: "u-supplier", cryptoValid: true },
+            ],
+          },
+        }),
+      ),
     );
 
     renderFlow();
 
-    const link = await screen.findByRole("link", {
-      name: /Xem kết quả kiểm tra chữ ký/,
-    });
-    expect(link).toHaveAttribute("href", "/verify/c-1");
-  });
+    expect(
+      await screen.findByText("Đã ký đủ, đang kích hoạt"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("wizard-steps")).toHaveAttribute(
+      "data-current-step",
+      "SIGN",
+    );
+    expect(startVerification).not.toHaveBeenCalled();
+    active = true;
+    await waitFor(
+      () =>
+        expect(screen.getByTestId("wizard-steps")).toHaveAttribute(
+          "data-current-step",
+          "EFFECTIVE",
+        ),
+      { timeout: 7000 },
+    );
+    expect(
+      await screen.findByText(/Hợp đồng đã đủ chữ ký, có hiệu lực từ/),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText("Hợp lệ")).toHaveLength(2);
+    expect(startVerification).toHaveBeenCalledOnce();
+    expect(
+      screen.queryByRole("link", { name: /Xem kết quả kiểm tra chữ ký/ }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByTestId("open-contract-preview"));
+    expect(
+      await screen.findByRole("button", { name: /Tải tệp đã ký/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Đến trang ký")).not.toBeInTheDocument();
+  }, 12000);
 
   it("allows regenerating PDF and correcting session when status is CHANGES_REQUIRED", async () => {
     let corrected = false;

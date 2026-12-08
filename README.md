@@ -13,6 +13,10 @@ pnpm coverage     # tests and coverage report (coverage/)
 
 The API is `btl-backend` (`pnpm dev` there, port 3000). Tests never call it: they answer requests with MSW (`src/test/server.ts`).
 
+### Signing with the simulated device
+
+On the signing screen, select a digital signing method and send the request. Open **Open simulated device** to confirm in a separate browser tab with the same assigned signer account. The contract tab polls for the result and advances when Signing records the signature.
+
 ## State and access
 
 - Global client state: Redux Toolkit (`src/shared/state`), the session slice (`signInWithPassword`, `completeOAuthLogin`, `refreshSessionThunk`, `signOutSession`, selectors) behind `useSession()`, with cross-tab sign-out sync (`BroadcastChannel` + `storage` event) and single-flight 401 token refresh. Server data: TanStack Query.

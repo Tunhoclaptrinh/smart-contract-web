@@ -144,6 +144,101 @@
   line-height: 1.4;
 }
 
+.challengeRequest {
+  gap: 16px;
+  padding: 20px clamp(14px, 5vw, 24px);
+}
+
+.requestHeading {
+  display: grid;
+  gap: 6px;
+}
+
+.requestHeading .from {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.requestHeading .docTitle {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.requestHint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.timing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--color-primary-soft-border);
+  border-radius: 12px;
+  background: var(--color-primary-subtle);
+}
+
+.clock {
+  flex: none;
+  font-size: 18px;
+  color: var(--color-primary);
+}
+
+.timingFacts {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.timingFacts dt {
+  color: var(--color-text-secondary);
+}
+
+.timingFacts dd {
+  margin: 0;
+}
+
+.countdown,
+.timingFacts .soon {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.fingerprint {
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.fingerprint summary {
+  padding: 10px 0;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.fingerprint summary:hover {
+  color: var(--color-primary);
+}
+
+.fingerprint p {
+  margin: 0 0 8px;
+  color: var(--color-text-secondary);
+}
+
+.fingerprint[open] {
+  padding-bottom: 12px;
+}
+
 .code {
   display: flex;
   flex-direction: column;
@@ -226,7 +321,8 @@
   gap: 8px;
 }
 
-.pin label {
+.pin label,
+.pinLabel {
   font-size: 13px;
   font-weight: 600;
 }
@@ -242,6 +338,19 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.challengeActions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.challengeActions > button {
+  min-height: 44px;
+}
+
+.challengeActions .refresh {
+  grid-column: 1 / -1;
+  justify-self: center;
 }
 
 .done {

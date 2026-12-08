@@ -1,18 +1,25 @@
 import { useState } from "react";
-import { Alert, Button, Pagination, Tag, Tooltip } from "antd";
+import { Alert, Button, Pagination, Tag } from "antd";
 import { BellOutlined, CheckOutlined } from "@ant-design/icons";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import { formatDateTime } from "@/shared/lib/format";
 import { useSession } from "@/shared/auth/session";
 import { PageState } from "@/shared/ui/PageState";
 import { auditApi } from "./api";
 import { Result, Screen } from "./audit-ui";
+import {
+  notificationContractCode,
+  notificationTarget,
+  notificationTitleKey,
+} from "./notification-target";
 import styles from "./Audit.module.css";
 
 export default function NotificationsPage() {
   const { t } = useTranslation("audit");
   const { user } = useSession();
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const client = useQueryClient();
   const list = useQuery({
@@ -62,26 +69,30 @@ export default function NotificationsPage() {
                 </span>
                 <div className={styles.noticeBody}>
                   <div className={styles.noticeTitle}>
-                    <strong>
-                      {t(`tv6.eventNames.${row.type.replaceAll(".", "_")}`, {
-                        defaultValue: row.type,
+                    <Button
+                      type="link"
+                      className={styles.noticeLink}
+                      onClick={() => {
+                        if (!row.readAt) read.mutate(row.id);
+                        void notificationTarget(
+                          row,
+                          user?.permissions ?? [],
+                        ).then(navigate);
+                      }}
+                    >
+                      {t(notificationTitleKey(row.type), {
+                        defaultValue: t("tv6.notificationUpdate"),
                       })}
-                    </strong>
+                    </Button>
                     <Tag color={row.readAt ? undefined : "processing"}>
                       {t(row.readAt ? "tv6.read" : "tv6.unreadBadge")}
                     </Tag>
                   </div>
-                  <Tooltip
-                    title={`${row.subject.resource} · ${row.subject.id}`}
-                    trigger={["hover", "focus"]}
-                  >
-                    <span
-                      className={`${styles.muted} ${styles.noticeSubject}`}
-                      tabIndex={0}
-                    >
-                      {row.subject.resource} · {row.subject.id}
+                  {notificationContractCode(row) && (
+                    <span className={styles.muted}>
+                      {notificationContractCode(row)}
                     </span>
-                  </Tooltip>
+                  )}
                   <time className={styles.muted} dateTime={row.createdAt}>
                     {formatDateTime(row.createdAt)}
                   </time>

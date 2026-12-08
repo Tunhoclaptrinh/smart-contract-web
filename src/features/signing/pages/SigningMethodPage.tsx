@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Modal, Tag, Tooltip, Input } from "antd";
-import { ContractSigningDeviceDock } from "../device/ContractSigningDeviceDock";
 import { SigningError } from "../components/SigningError";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { withPermission } from "@/shared/auth/Can";
+import { usePermission, withPermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
 import { PageState } from "@/shared/ui/PageState";
@@ -17,6 +16,7 @@ import {
   rejectSigningStep,
   signSigningStep,
   signingKeys,
+  signingOperationKey,
 } from "../api";
 import { ContractSideLayout } from "../components/ContractSideLayout";
 import { RemoteWaiting } from "../components/RemoteWaiting";
@@ -40,9 +40,11 @@ function SigningMethodPage() {
   const contractId = params.contractId ?? "";
   const stepNo = Number(params.stepNo);
   const user = useCurrentUser();
+  const canReadDirectory = usePermission("contracts:draft-write");
   const overview = useQuery({
     queryKey: signingKeys.overview(contractId, user.id),
-    queryFn: () => getSigningOverview(contractId, user.id),
+    queryFn: () =>
+      getSigningOverview(contractId, user.id, true, canReadDirectory),
   });
 
   return (
@@ -110,7 +112,8 @@ function MethodSelection({
   const [rejectOpen, setRejectOpen] = useState(false);
   const [rejectReason, setRejectReason] = useState("");
   const [createdSessionId, setCreatedSessionId] = useState<string>();
-  const [deviceOpen, setDeviceOpen] = useState(false);
+  const [deviceTab, setDeviceTab] = useState<Window | null>(null);
+  const pendingDeviceTab = useRef<{ tab: Window; sessionId?: string }>(null);
   const completed = useRef(false);
   const sessionId = overview.sessionId ?? createdSessionId;
   const turnIsOpen =
@@ -121,8 +124,9 @@ function MethodSelection({
 
   const pollRequest = useQuery({
     queryKey: [...signingKeys.request(sessionId ?? "", stepNo), userId],
-    queryFn: () => getSigningRequest(sessionId!, stepNo),
+    queryFn: ({ signal }) => getSigningRequest(sessionId!, stepNo, signal),
     enabled: Boolean(sessionId) && turnIsOpen,
+    refetchIntervalInBackground: true,
     refetchInterval: (query) =>
       query.state.data?.status === "PENDING" ? 3000 : false,
   });
@@ -130,22 +134,45 @@ function MethodSelection({
   const current = pollRequest.data;
   const waiting = current?.status === "PENDING" && Boolean(current.remote);
   const sequencePath = `/contracts/${encodeURIComponent(contractId)}/signing`;
-  const verificationPath = `/verify/${encodeURIComponent(contractId)}`;
-  const nextPath = overview.steps.some(
+  const nextSigner = overview.steps.find(
     (candidate) => candidate.stepNo > stepNo && candidate.status !== "SIGNED",
-  )
-    ? sequencePath
-    : verificationPath;
+  );
+  const devicePath =
+    sessionId && current?.transactionId && current.deviceStatus === "PENDING"
+      ? `/device/confirm/${encodeURIComponent(sessionId)}/${stepNo}/${encodeURIComponent(current.transactionId)}`
+      : undefined;
+
+  useEffect(() => {
+    const pending = pendingDeviceTab.current;
+    if (!pending?.sessionId || pending.sessionId !== sessionId) return;
+    if (pending.tab.closed) {
+      pendingDeviceTab.current = null;
+      return;
+    }
+    if (devicePath) {
+      pendingDeviceTab.current = null;
+      pending.tab.location.replace(
+        new URL(devicePath, window.location.origin).href,
+      );
+    } else if (current && current.status !== "PENDING") {
+      pendingDeviceTab.current = null;
+      pending.tab.close();
+    }
+  }, [current, devicePath, sessionId]);
+
+  useEffect(() => () => pendingDeviceTab.current?.tab.close(), []);
 
   useEffect(() => {
     if (current?.status !== "COMPLETED" || completed.current) return;
     completed.current = true;
-    void navigate(nextPath);
+    void navigate(sequencePath, { replace: true });
     void queryClient.invalidateQueries({
       queryKey: ["pending-task-count", userId],
     });
     void queryClient.invalidateQueries({ queryKey: ["signing"] });
-  }, [current?.status, nextPath, navigate, queryClient, userId]);
+    void queryClient.invalidateQueries({ queryKey: ["pending-tasks", userId] });
+    void queryClient.invalidateQueries({ queryKey: ["notifications", userId] });
+  }, [current?.status, sequencePath, navigate, queryClient, userId]);
 
   const operationKeys = useRef(new Map<string, string>());
   const sign = useMutation({
@@ -167,7 +194,7 @@ function MethodSelection({
       ]);
       let operationKey = operationKeys.current.get(identity);
       if (!operationKey) {
-        operationKey = crypto.randomUUID();
+        operationKey = signingOperationKey();
         operationKeys.current.set(identity, operationKey);
       }
       const result = await signSigningStep({
@@ -179,10 +206,7 @@ function MethodSelection({
         operationKey,
       });
       if (result.status === "SIGNED") {
-        const nextPending = result.session.steps.some(
-          (s) => s.status !== "SIGNED",
-        );
-        return { kind: "SIGNED" as const, nextPending };
+        return { kind: "SIGNED" as const };
       }
       const nextRequest: SigningRequest = {
         id: result.requestId,
@@ -192,7 +216,8 @@ function MethodSelection({
         status: "PENDING",
         code: "",
         sentAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+        expiresAt: "",
+        deviceStatus: "PENDING_PROVIDER",
         autoConfirmAt: null,
         remote: true,
         channel: selected === "USB_TOKEN" ? "USB_TOKEN" : "MOBILE_APP",
@@ -208,16 +233,17 @@ function MethodSelection({
     },
     onSuccess: (outcome) => {
       if (outcome.kind === "SIGNED") {
+        pendingDeviceTab.current?.tab.close();
+        pendingDeviceTab.current = null;
         completed.current = true;
         void queryClient.invalidateQueries({
           queryKey: ["pending-task-count", userId],
         });
-        void navigate(
-          outcome.nextPending
-            ? `/contracts/${encodeURIComponent(contractId)}/signing`
-            : `/verify/${encodeURIComponent(contractId)}`,
-        );
+        void navigate(sequencePath, { replace: true });
       } else {
+        if (pendingDeviceTab.current) {
+          pendingDeviceTab.current.sessionId = outcome.sessionId;
+        }
         setCreatedSessionId(outcome.sessionId);
         queryClient.setQueryData(
           [...signingKeys.request(outcome.sessionId, stepNo), userId],
@@ -225,6 +251,10 @@ function MethodSelection({
         );
       }
       void queryClient.invalidateQueries({ queryKey: ["signing"] });
+    },
+    onError: () => {
+      pendingDeviceTab.current?.tab.close();
+      pendingDeviceTab.current = null;
     },
   });
 
@@ -242,16 +272,7 @@ function MethodSelection({
 
   if (!step) return <Navigate to={sequencePath} replace />;
   if (step.status === "SIGNED" && overview.myStepNo === stepNo) {
-    return (
-      <Navigate
-        to={
-          waiting || current?.status === "COMPLETED"
-            ? nextPath
-            : verificationPath
-        }
-        replace
-      />
-    );
+    return <Navigate to={sequencePath} replace />;
   }
   if (!turnIsOpen && !completed.current && current?.status !== "COMPLETED") {
     return <Navigate to={sequencePath} replace />;
@@ -271,6 +292,7 @@ function MethodSelection({
           })}
         </span>
         <Tooltip
+          trigger={["hover", "focus"]}
           title={t(
             overview.simulated
               ? "localProof.notice"
@@ -293,7 +315,9 @@ function MethodSelection({
         {waiting && current ? (
           <RemoteWaiting
             request={current}
-            onOpenDevice={() => setDeviceOpen(true)}
+            devicePath={devicePath}
+            deviceTab={deviceTab}
+            nextSigner={nextSigner?.signerName}
           />
         ) : (
           <section className={cx(shared.card, styles.methods)}>
@@ -340,8 +364,13 @@ function MethodSelection({
                 })}
               </p>
             ) : null}
-            <SignaturePlacementPreview config={overview} stepNo={step.stepNo} />
-            <SigningSubject overview={overview} />
+            <div className={styles.reviewTools}>
+              <SignaturePlacementPreview
+                config={overview}
+                stepNo={step.stepNo}
+              />
+              <SigningSubject overview={overview} />
+            </div>
             <div className={styles.footer}>
               {stepNo >= 2 && overview.sessionId ? (
                 <Button
@@ -363,9 +392,24 @@ function MethodSelection({
                   selected === "IMAGE" && overview.digitalSignatureRequired
                 }
                 onClick={() => {
+                  if (sign.isPending) return;
                   if (current && current.status !== "PENDING")
                     operationKeys.current.clear();
-                  setDeviceOpen(false);
+                  if (selected !== "IMAGE") {
+                    // Open during the click so the browser keeps the user activation.
+                    const tab = window.open("about:blank", "_blank");
+                    setDeviceTab(tab);
+                    if (tab) {
+                      tab.opener = null;
+                      tab.document.title = t("mobileDevice.title");
+                      if (tab.document.body) {
+                        tab.document.body.textContent = t(
+                          "mobileDevice.sending",
+                        );
+                      }
+                      pendingDeviceTab.current = { tab };
+                    }
+                  }
                   sign.mutate();
                 }}
                 data-testid="sign-now"
@@ -400,15 +444,6 @@ function MethodSelection({
           data-testid="signing-reject-reason"
         />
       </Modal>
-      {sessionId ? (
-        <ContractSigningDeviceDock
-          sessionId={sessionId}
-          stepNo={stepNo}
-          pending={waiting}
-          open={deviceOpen}
-          onOpenChange={setDeviceOpen}
-        />
-      ) : null}
     </ContractSideLayout>
   );
 }

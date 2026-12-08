@@ -696,7 +696,9 @@
       "you": "Bạn:",
       "BUYER": "Bên mua soạn, sửa điều khoản",
       "BOTH": "Hai bên xác nhận điều khoản",
-      "SIGNERS": "Các bên ký hợp đồng",
+      "SIGNERS": "Đang chờ ký",
+      "signingChanges": "Cần sửa tài liệu ký",
+      "activation": "Đã ký đủ, đang kích hoạt",
       "EXECUTION": "Thực hiện các mốc",
       "mine": {
         "BUYER": "soạn tiếp điều khoản",
@@ -707,6 +709,7 @@
     },
     "actions": {
       "signNow": "Ký ngay",
+      "viewSigning": "Xem trình tự ký",
       "completeDraft": "Tiếp tục hồ sơ",
       "act": "Xử lý ngay",
       "open": "Mở hợp đồng",
