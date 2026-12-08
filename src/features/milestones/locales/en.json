@@ -586,7 +586,13 @@
       "deadline": "Deadline",
       "done": "Done",
       "progress": "Approval progress",
-      "grace": "Grace ends"
+      "grace": "Grace ends",
+      "order": "Order ID",
+      "created": "Created at",
+      "opened": "Opened at",
+      "reason": "Reason",
+      "payable": "Payable amount",
+      "evaluated": "Evaluated at"
     },
     "noPeople": "No account holds this role yet",
     "ruleValue": "Rule {{priority}} · {{reason}}",
@@ -622,7 +628,17 @@
     "disputeOpen_other": "{{count}} open",
     "disputeNone": "No open dispute",
     "paymentDone": "Paid",
-    "paymentWaiting": "Awaiting approval"
+    "paymentWaiting": "Awaiting approval",
+    "details": {
+      "unavailable": "No data available",
+      "paymentHint": "The milestone's payment order step.",
+      "approvalsRecorded_one": "{{count}} role approved",
+      "approvalsRecorded_other": "{{count}} roles approved",
+      "dispute": {
+        "OPEN": "Open dispute",
+        "RESOLVED": "Resolved dispute"
+      }
+    }
   },
   "invoice": {
     "form": {

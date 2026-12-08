@@ -143,7 +143,9 @@ function MilestoneDecisionPage() {
           reference.milestone ? (
             <MilestoneJourney
               milestone={reference.milestone}
+              contract={reference.contract}
               evaluation={evaluation}
+              order={fixtureOrder}
               demo={
                 showDemo && !awaitingDecision
                   ? { decision: mockDecision, payment: mockPayment, closed }
