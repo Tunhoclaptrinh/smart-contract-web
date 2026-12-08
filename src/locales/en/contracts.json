@@ -256,7 +256,8 @@
     "EVIDENCE_TYPES_PLATFORM_ONLY": "Only the platform administrators add or edit document types (the evidence and decision services know a fixed set).",
     "DEVIATION_APPROVAL_REQUIRED": "A term is beyond your company's fallback: a legal reviewer or the controller must approve the deviation before sending to sign.",
     "NO_DEVIATION": "No term is beyond the fallback; there is nothing to approve.",
-    "DEVIATION_SELF_APPROVAL": "The drafter of a contract cannot approve its own deviations."
+    "DEVIATION_SELF_APPROVAL": "The drafter of a contract cannot approve its own deviations.",
+    "TEMPLATE_NOT_SHARED": "Retire your company's own template instead of hiding it."
   },
   "prepLite": {
     "digitize": {

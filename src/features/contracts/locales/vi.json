@@ -500,7 +500,12 @@
       "penalty": "Tính phạt chậm",
       "total": "Tổng {{total}}%",
       "atStart": "Ngay khi bắt đầu hợp đồng"
-    }
+    },
+    "hide": "Ẩn với công ty",
+    "show": "Hiện lại cho công ty",
+    "hiddenTag": "Đã ẩn",
+    "hiddenDone": "Đã ẩn mẫu: người soạn của công ty không còn thấy mẫu này.",
+    "shownDone": "Đã hiện lại mẫu cho người soạn của công ty."
   },
   "contractRules": {
     "title": "Luật riêng của hợp đồng",

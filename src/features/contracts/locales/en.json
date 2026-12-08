@@ -500,7 +500,12 @@
       "penalty": "Late penalty",
       "total": "Total {{total}}%",
       "atStart": "At the contract start"
-    }
+    },
+    "hide": "Hide for my company",
+    "show": "Show for my company",
+    "hiddenTag": "Hidden",
+    "hiddenDone": "Template hidden: your company's drafters no longer see it.",
+    "shownDone": "Template shown again to your company's drafters."
   },
   "contractRules": {
     "title": "Contract's own rules",

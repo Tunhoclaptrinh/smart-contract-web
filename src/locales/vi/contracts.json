@@ -256,7 +256,8 @@
     "EVIDENCE_TYPES_PLATFORM_ONLY": "Chỉ quản trị nền tảng thêm, sửa loại chứng từ (service chứng từ và quyết định đang dùng bộ cố định).",
     "DEVIATION_APPROVAL_REQUIRED": "Có điều khoản vượt mức chấp nhận được của công ty: cần pháp chế hoặc kiểm soát viên duyệt ngoại lệ trước khi chuyển sang ký.",
     "NO_DEVIATION": "Không có điều khoản nào vượt mức chấp nhận được, không cần duyệt.",
-    "DEVIATION_SELF_APPROVAL": "Người soạn hợp đồng không tự duyệt ngoại lệ của mình."
+    "DEVIATION_SELF_APPROVAL": "Người soạn hợp đồng không tự duyệt ngoại lệ của mình.",
+    "TEMPLATE_NOT_SHARED": "Mẫu của công ty thì ngừng dùng, không ẩn."
   },
   "prepLite": {
     "digitize": {

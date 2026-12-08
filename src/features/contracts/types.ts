@@ -210,6 +210,8 @@ export interface ContractTemplate {
   origin?: "SEED" | "APP";
   /** The company that owns the row; null or absent: shared by the platform. */
   organizationId?: string | null;
+  /** A shared template the caller's company hid from its drafters. */
+  hidden?: boolean;
   updatedAt?: string;
 }
 

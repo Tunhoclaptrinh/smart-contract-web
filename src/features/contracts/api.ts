@@ -236,6 +236,16 @@ export const setTemplateActive = (
     version,
   });
 
+/**
+ * Hides a shared template from the caller's company's drafters, or shows it again
+ * (`PUT /templates/{id}/hidden`); other companies keep it.
+ */
+export const setTemplateHidden = (id: string, hidden: boolean) =>
+  platform.put<ContractTemplate>(
+    `/templates/${encodeURIComponent(id)}/hidden`,
+    { hidden },
+  );
+
 /** Where signing serves a stored file's bytes, checked against its SHA-256 (`GET /documents/{id}/content`). */
 export const documentContentPath = (id: string) =>
   `/documents/${encodeURIComponent(id)}/content`;
