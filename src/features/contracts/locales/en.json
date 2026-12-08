@@ -262,17 +262,6 @@
     }
   },
   "review": {
-    "agreement": {
-      "title": "Agreement of both parties",
-      "BUYER": "Buyer",
-      "SUPPLIER": "Supplier",
-      "confirmed": "Confirmed version {{version}}",
-      "waiting": "Not confirmed yet",
-      "notSent": "Not sent for review",
-      "agreed": "Both parties agreed on the terms of version {{version}}.",
-      "hint": "Any change to the terms voids the confirmations; both parties confirm again.",
-      "draftHint": "Not sent to signing yet: once checked, send it to signing; the supplier signs or refuses at their turn."
-    },
     "actions": {
       "REQUEST_CHANGES": "Request changes",
       "CONFIRM": "Confirm the terms",

@@ -262,17 +262,6 @@
     }
   },
   "review": {
-    "agreement": {
-      "title": "Hai bên đồng thuận",
-      "BUYER": "Bên mua",
-      "SUPPLIER": "Bên bán",
-      "confirmed": "Đã xác nhận bản {{version}}",
-      "waiting": "Chưa xác nhận",
-      "notSent": "Chưa gửi rà soát",
-      "agreed": "Hai bên đã thống nhất điều khoản bản {{version}}.",
-      "hint": "Mỗi lần sửa điều khoản, các xác nhận cũ bị huỷ và hai bên xác nhận lại.",
-      "draftHint": "Bản nháp chưa chuyển sang ký: kiểm tra xong thì chuyển sang ký, nhà cung cấp ký hoặc từ chối khi tới lượt."
-    },
     "actions": {
       "REQUEST_CHANGES": "Yêu cầu sửa",
       "CONFIRM": "Xác nhận điều khoản",

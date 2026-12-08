@@ -148,7 +148,6 @@ describe("the steps of each party (BR-A02)", () => {
     renderReview(buyerWithSlots);
     const user = userEvent.setup();
     expect(screen.queryByTestId("comment-dock")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("agreement")).not.toBeInTheDocument();
     await user.click(await screen.findByTestId("review-SEND_TO_SIGN"));
     await user.click(await screen.findByRole("button", { name: "Đồng ý" }));
     await waitFor(() =>
@@ -266,7 +265,7 @@ describe("the steps of each party (BR-A02)", () => {
 });
 
 describe("confirming the terms (BR-A08)", () => {
-  it("shows who confirmed this version and asks only the other party", async () => {
+  it("asks the party that has not confirmed this version yet", async () => {
     serve(
       contract({
         confirmations: [
@@ -281,13 +280,7 @@ describe("confirming the terms (BR-A08)", () => {
       }),
     );
     renderReview();
-    expect(await screen.findByTestId("agreement-SUPPLIER")).toHaveTextContent(
-      "Đã xác nhận bản 3",
-    );
-    expect(screen.getByTestId("agreement-BUYER")).toHaveTextContent(
-      "Chưa xác nhận",
-    );
-    expect(screen.getByTestId("review-CONFIRM")).toBeInTheDocument();
+    expect(await screen.findByTestId("review-CONFIRM")).toBeInTheDocument();
   });
 
   it("terms changed meanwhile: the screen reloads and explains", async () => {
@@ -410,9 +403,6 @@ describe("the review thread", () => {
     expect(await screen.findByText("Đã chốt")).toBeInTheDocument();
     expect(screen.queryByTestId("comment-text")).not.toBeInTheDocument();
     expect(screen.getByText(/Trao đổi đã đóng/)).toBeInTheDocument();
-    expect(screen.getByTestId("agreement")).toHaveTextContent(
-      "Hai bên đã thống nhất điều khoản bản 3.",
-    );
   });
 });
 
@@ -423,7 +413,6 @@ describe("access", () => {
     );
     renderReview();
     expect(await screen.findByText(NOT_FOUND)).toBeInTheDocument();
-    expect(screen.queryByTestId("agreement")).not.toBeInTheDocument();
   });
 
   it("a user without contracts:read gets the forbidden page", () => {
