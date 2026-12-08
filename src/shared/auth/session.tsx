@@ -108,6 +108,7 @@ function broadcastLogout(): void {
 export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const dispatch = useAppDispatch();
+  const userId = useAppSelector(selectSession).user?.id;
 
   useEffect(() => {
     const storedUserId = readStoredUserId();
@@ -180,9 +181,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const start = useCallback(
     (user: User) => {
       dispatch(signedIn(user));
+      // Password renewal keeps the same principal and must not unmount guarded routes.
+      if (user.id === userId) {
+        writeStoredUserId(user.id);
+        void queryClient.invalidateQueries();
+        return user;
+      }
       return finalizeAuthenticated(user);
     },
-    [dispatch, finalizeAuthenticated],
+    [dispatch, finalizeAuthenticated, queryClient, userId],
   );
 
   const signIn = useCallback(
