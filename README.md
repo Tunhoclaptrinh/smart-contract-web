@@ -67,3 +67,8 @@ packages/config/     cấu hình TypeScript dùng chung
 [CLAUDE.md](CLAUDE.md) và [AGENTS.md](AGENTS.md) hướng dẫn đóng góp và phạm vi sửa mã.
 Tài liệu thiết kế khởi tạo và đối chiếu nguồn được giữ tại [docs/PHAN_TICH.md](docs/PHAN_TICH.md),
 [docs/DOI_CHIEU_CODECASH.md](docs/DOI_CHIEU_CODECASH.md); lịch sử thay đổi ở [CHANGELOG.md](CHANGELOG.md).
+
+## Triển khai Vercel Hobby
+
+Xem [hướng dẫn Vercel](docs/hosting/VERCEL.md). Cấu hình API cùng origin qua rewrite tới
+gateway HTTPS; không đặt database URL hoặc khóa riêng vào biến `VITE_*`.

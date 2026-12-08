@@ -55,3 +55,5 @@ Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 - Derive every UI grant from the live identity matrix and update permission checks immediately after writes.
 - Share forbidden feedback across route guards, HOCs and API 403 failures; make usePermission generic.
 - Add fourteen MSW-backed interaction, authorization and type-level tests with matching Vietnamese/English strings.
+
+- Thêm cấu hình Vercel Hobby, generator gateway HTTPS, SPA fallback, API no-store và build guard chặn URL mẫu chưa cấu hình.
