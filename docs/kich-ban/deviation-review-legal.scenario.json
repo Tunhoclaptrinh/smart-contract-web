@@ -1,0 +1,23 @@
+{
+  "name": "deviation-review-legal",
+  "login": "controller@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/contracts/B010-2026-0088" },
+    { "waitFor": "css=[data-testid=\"deviation-reject\"]" },
+    { "wait": 600 },
+    { "screenshot": "buttons" },
+    { "click": "css=[data-testid=\"deviation-reject\"]" },
+    { "waitFor": "css=[data-testid=\"deviation-note\"]" },
+    {
+      "type": {
+        "into": "css=[data-testid=\"deviation-note\"]",
+        "text": "Thời hạn thanh toán 10 ngày quá ngắn, cần ít nhất 15 ngày."
+      }
+    },
+    { "wait": 400 },
+    { "screenshot": "reject" },
+    { "press": "Escape" }
+  ]
+}

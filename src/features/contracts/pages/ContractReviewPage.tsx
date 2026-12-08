@@ -43,6 +43,7 @@ import { ToneTag } from "@/shared/ui/ToneTag";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { getContract, transitionContract } from "../api";
 import { AgreementStrip } from "../components/AgreementStrip";
+import { TermWarnings } from "../components/TermWarnings";
 import { CommentDock } from "../components/CommentDock";
 import { ContractDocuments } from "../components/ContractDocuments";
 import { MilestoneRules } from "../components/MilestoneRules";
@@ -365,6 +366,12 @@ function ContractReviewPage() {
                       </ul>
                     ) : undefined
                   }
+                />
+              ) : null}
+              {data.state !== "ACTIVE" && data.state !== "CANCELLED" ? (
+                <TermWarnings
+                  contract={data}
+                  onChanged={(saved) => queryClient.setQueryData(key, saved)}
                 />
               ) : null}
               {data.state === "CHANGES_REQUESTED" && data.changeRequest ? (
@@ -965,6 +972,7 @@ function HistoryPanel({
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  const { t: tc } = useTranslation("common");
   const cancelled = contract.state === "CANCELLED";
   return (
     <Space orientation="vertical" size={16} style={{ width: "100%" }}>
@@ -1007,12 +1015,25 @@ function HistoryPanel({
                         ? t("detail.history.CHANGES_REQUESTED", {
                             reason: entry.reason,
                           })
-                        : t(`detail.history.${entry.kind}`)}
+                        : "role" in entry
+                          ? t(`detail.history.${entry.kind}`, {
+                              role: tc(`roles.${entry.role}.name`),
+                            })
+                          : t(`detail.history.${entry.kind}`)}
                   </b>
+                  {"note" in entry && entry.note ? (
+                    <div data-testid="history-note">
+                      {t("detail.history.deviationNote", { note: entry.note })}
+                    </div>
+                  ) : null}
                   <div className={styles.duty}>
                     {[
                       formatDateTime(entry.at),
-                      "userId" in entry ? names.who(entry.userId) : null,
+                      "name" in entry && entry.name
+                        ? entry.name
+                        : "userId" in entry
+                          ? names.who(entry.userId)
+                          : null,
                     ]
                       .filter(Boolean)
                       .join(" · ")}

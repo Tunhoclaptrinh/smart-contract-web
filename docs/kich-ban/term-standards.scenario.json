@@ -1,0 +1,56 @@
+{
+  "name": "term-standards",
+  "login": "sysadmin@scw.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/platform/term-standards"
+    },
+    {
+      "expectText": "Điều khoản chuẩn"
+    },
+    {
+      "expectText": "Phạt chậm mỗi ngày"
+    },
+    {
+      "expectText": "Mặc định của nền tảng"
+    },
+    {
+      "expectText": "Hướng dẫn cho người soạn"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "screenshot": "page"
+    },
+    {
+      "click": "css=[data-testid=\"standards-type\"] .ant-select-selector, [data-testid=\"standards-type\"]"
+    },
+    {
+      "click": "text=Dịch vụ"
+    },
+    {
+      "expectText": "Đang dùng bộ chung"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "screenshot": "type"
+    },
+    {
+      "goto": "/platform/approval-tiers"
+    },
+    {
+      "expectText": "Mức duyệt theo giá trị"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "screenshot": "tiers"
+    }
+  ]
+}

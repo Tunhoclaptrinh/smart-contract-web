@@ -80,6 +80,11 @@ interface Props {
   approvalPolicy?: ApprovalPolicy;
   /** The contract's supplier company, whose people are offered for supplier rows. */
   supplierId?: string;
+  /**
+   * Some term is beyond the company's playbook fallback: a legal reviewer (or the controller)
+   * must approve it before signing, and sees the draft only as a member.
+   */
+  deviationRequired?: boolean;
   problems: { members: Problems; signers: Problems };
   busy: boolean;
   /** Saves the members and the signers; the page then opens the contract for review. */
@@ -93,6 +98,8 @@ interface Props {
 }
 
 const PARTIES: Party[] = ["BUYER", "SUPPLIER"];
+/** Who approves a deviation from the playbook (the service checks again). */
+const DEVIATION_APPROVERS = ["LEGAL_REVIEWER", "ADMIN_AUDITOR"];
 /** Lower case without Vietnamese accents: "Vũ Thanh Hà" → "vu thanh ha". */
 const plain = (text: string) =>
   text
@@ -134,6 +141,7 @@ export function MembersStep({
   templateName,
   approvalPolicy,
   supplierId,
+  deviationRequired,
   problems,
   busy,
   onSubmit,
@@ -345,6 +353,24 @@ export function MembersStep({
         })}
       />
     ) : null;
+  const deviationGap =
+    deviationRequired &&
+    !rows.some(
+      (row) =>
+        row.party === "BUYER" && DEVIATION_APPROVERS.includes(row.role ?? ""),
+    ) ? (
+      <Alert
+        type="warning"
+        showIcon
+        style={{ marginBottom: 12 }}
+        data-testid="deviation-reviewer-gap"
+        title={t("draft.members.deviationReviewerMissing", {
+          roles: DEVIATION_APPROVERS.map((role) =>
+            tc(`roles.${role}.name`),
+          ).join(t("draft.members.or")),
+        })}
+      />
+    ) : null;
   const listAlert = (list: Problems) => {
     // The policy's missing roles are said by `roleGap`, which names them.
     if (list[-1]?.row === "APPROVAL_ROLE_MISSING") return null;
@@ -494,6 +520,7 @@ export function MembersStep({
           <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
         </Flex>
         {roleGap}
+        {deviationGap}
         {listAlert(problems.members)}
         {view === "milestones" ? (
           <Space orientation="vertical" size={16} style={{ width: "100%" }}>

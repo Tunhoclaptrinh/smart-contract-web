@@ -561,6 +561,47 @@ describe("laid out as CodeCash's contract detail", () => {
     expect(history).toHaveTextContent("Tạo bản nháp");
   });
 
+  it("the history shows legal's decisions on deviations, with the reason", async () => {
+    const decided = (
+      decision: "APPROVED" | "REJECTED",
+      at: string,
+      note: string,
+    ) => ({
+      decision,
+      userId: "u-legal",
+      name: "Lê Thu Hà",
+      role: "LEGAL_REVIEWER",
+      at,
+      note,
+      terms: [{ field: "paymentTermDays" as const, actual: "10" }],
+    });
+    serve(
+      contract({
+        deviationReviews: [
+          decided("REJECTED", "2026-11-29T08:00:00.000Z", "Hạn quá ngắn"),
+          decided("APPROVED", "2026-11-30T08:00:00.000Z", "Độc quyền"),
+        ],
+      }),
+    );
+    renderReview();
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("tab", { name: "Lịch sử trạng thái" }));
+    const history = await screen.findByTestId("history");
+    expect(history).toHaveTextContent(
+      "Cán bộ hợp đồng bên mua từ chối ngoại lệ điều khoản",
+    );
+    expect(history).toHaveTextContent(
+      "Cán bộ hợp đồng bên mua duyệt ngoại lệ điều khoản",
+    );
+    expect(
+      within(history)
+        .getAllByTestId("history-note")
+        .map((note) => note.textContent),
+    ).toEqual(["Lý do: Độc quyền", "Lý do: Hạn quá ngắn"]);
+    expect(history).toHaveTextContent("Lê Thu Hà");
+  });
+
   it("an active contract adds amendments and liquidation, and sends the running parts to execution", async () => {
     serve(contract({ state: "ACTIVE", activatedAt: "2026-12-01T00:00:00Z" }));
     renderAt("/contracts/B010-2026-0001?tab=events");

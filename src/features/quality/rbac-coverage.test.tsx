@@ -103,6 +103,16 @@ const MENU = [
         ] as const,
       ]
     : []),
+  // The company's standard terms (contracts branch), when the route is present.
+  ...(registeredPaths(router.routes).includes("/platform/term-standards")
+    ? [
+        [
+          "/platform/term-standards",
+          "contract-templates:read",
+          "platform:resources.term-standards",
+        ] as const,
+      ]
+    : []),
   ["/platform/users", "users:read", "platform:resources.users"],
   ["/platform/settings", "settings:read", "platform:resources.settings"],
   ["/platform/audit", "audit:read", "platform:resources.audit"],

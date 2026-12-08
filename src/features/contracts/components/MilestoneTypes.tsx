@@ -35,6 +35,7 @@ import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
 import { useConfirmDelete } from "../hooks/useConfirmDelete";
 import { usePermission } from "@/shared/auth/Can";
+import { useOwnership } from "../hooks/useOwnership";
 import { useEvidenceTypes } from "../hooks/useCatalog";
 import { CUSTOM_MILESTONE, type MilestoneTypeRow } from "../types";
 import { EvidenceSelect } from "./EvidenceTypes";
@@ -255,6 +256,7 @@ export function MilestoneTypesModal({
   const [editing, setEditing] = useState<MilestoneTypeRow | null>();
   const [history, setHistory] = useState<HistoryTarget>();
   const canDelete = usePermission("milestone-templates:delete");
+  const ownership = useOwnership();
   const confirmDelete = useConfirmDelete();
   // Registers the catalogue's document names for the table below.
   useEvidenceTypes();
@@ -299,7 +301,17 @@ export function MilestoneTypesModal({
           pagination={false}
           scroll={{ x: 760 }}
           columns={[
-            { key: "name", dataIndex: "name", title: tp("fields.name") },
+            {
+              key: "name",
+              dataIndex: "name",
+              title: tp("fields.name"),
+              render: (name: string, row: MilestoneTypeRow) => (
+                <>
+                  {name}
+                  {ownership.tag(row)}
+                </>
+              ),
+            },
             { key: "type", dataIndex: "type", title: tp("fields.code") },
             {
               key: "events",
@@ -346,27 +358,32 @@ export function MilestoneTypesModal({
                         >
                           {t("history.open")}
                         </Button>
-                        <Button
-                          size="small"
-                          type="link"
-                          icon={<EditOutlined />}
-                          onClick={() => setEditing(row)}
-                        >
-                          {tp("edit")}
-                        </Button>
-                        <Button
-                          size="small"
-                          type="link"
-                          disabled={toggle.isPending}
-                          onClick={() => toggle.mutate(row)}
-                        >
-                          {t(
-                            row.active
-                              ? "templates.retire"
-                              : "templates.restore",
-                          )}
-                        </Button>
+                        {ownership.mine(row) ? (
+                          <>
+                            <Button
+                              size="small"
+                              type="link"
+                              icon={<EditOutlined />}
+                              onClick={() => setEditing(row)}
+                            >
+                              {tp("edit")}
+                            </Button>
+                            <Button
+                              size="small"
+                              type="link"
+                              disabled={toggle.isPending}
+                              onClick={() => toggle.mutate(row)}
+                            >
+                              {t(
+                                row.active
+                                  ? "templates.retire"
+                                  : "templates.restore",
+                              )}
+                            </Button>
+                          </>
+                        ) : null}
                         {canDelete &&
+                        ownership.mine(row) &&
                         row.origin === "APP" &&
                         row.type !== CUSTOM_MILESTONE ? (
                           <Button

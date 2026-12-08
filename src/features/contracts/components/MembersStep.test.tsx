@@ -572,3 +572,36 @@ describe("matchesPerson", () => {
     expect(matchesPerson(text, "trang")).toBe(false);
   });
 });
+
+describe("members step: deviation reviewer", () => {
+  it("asks for a legal reviewer or the controller when some term is beyond the playbook", () => {
+    const { unmount } = renderWithApp(
+      <MembersStep {...props} deviationRequired />,
+    );
+    expect(screen.getByTestId("deviation-reviewer-gap")).toHaveTextContent(
+      "cần Cán bộ hợp đồng bên mua hoặc",
+    );
+    unmount();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        deviationRequired
+        members={[
+          ...props.members,
+          {
+            userId: "u-ctrl",
+            party: "BUYER",
+            role: "ADMIN_AUDITOR",
+            duties: [],
+          },
+        ]}
+      />,
+    );
+    expect(screen.queryByTestId("deviation-reviewer-gap")).toBeNull();
+  });
+
+  it("says nothing when every term is within the playbook", () => {
+    renderWithApp(<MembersStep {...props} />);
+    expect(screen.queryByTestId("deviation-reviewer-gap")).toBeNull();
+  });
+});

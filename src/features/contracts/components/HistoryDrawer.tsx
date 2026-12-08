@@ -5,6 +5,8 @@ import { Drawer, Empty, Skeleton, Tag, Timeline, Typography } from "antd";
 import { formatDateTime, formatMoney } from "@/shared/lib/format";
 import { PageState } from "@/shared/ui/PageState";
 import { getHistory, type HistoryChange, type HistoryKind } from "../api";
+import { positionText } from "../lib/standardText";
+import type { TermStandard } from "../lib/standards";
 import styles from "./HistoryDrawer.module.css";
 
 /** The row whose history is shown. */
@@ -22,6 +24,12 @@ const isTier = (
   item !== null &&
   "aboveVnd" in item &&
   Array.isArray((item as { policies?: unknown }).policies);
+
+const isStandard = (item: unknown): item is TermStandard =>
+  typeof item === "object" &&
+  item !== null &&
+  "field" in item &&
+  "standard" in item;
 
 /** Long text (a contract body) is cut, so one change does not fill the drawer. */
 const MAX_TEXT = 140;
@@ -62,6 +70,31 @@ export function HistoryDrawer({
               .map((policy) => td(`policy.${policy}`))
               .join(", ")}`,
         )
+        .join("; ");
+    // Standard terms read as "Late penalty per day: 0.10 % (accepted 0.05 %)".
+    if (Array.isArray(raw) && raw.every(isStandard))
+      return raw
+        .map((row) => {
+          const name = t(`termStandards.fields.${row.field}`);
+          const standard = positionText(
+            t,
+            i18n.language,
+            row.field,
+            row.standard,
+          );
+          return row.fallback
+            ? t("termStandards.historyRow", {
+                name,
+                standard,
+                fallback: positionText(
+                  t,
+                  i18n.language,
+                  row.field,
+                  row.fallback,
+                ),
+              })
+            : `${name}: ${standard}`;
+        })
         .join("; ");
     if (Array.isArray(raw))
       return raw.every((item) => typeof item !== "object")

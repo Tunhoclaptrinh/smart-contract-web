@@ -139,7 +139,9 @@
       "documents": "Nộp:",
       "noSubmitter": "Chưa ai nộp chứng từ này",
       "byRole": "Duyệt theo vai trò: {{roles}}",
-      "roleNobody": "{{role}} (chưa ai giữ vai trò này)"
+      "roleNobody": "{{role}} (chưa ai giữ vai trò này)",
+      "deviationReviewerMissing": "Hợp đồng có điều khoản \"Không chấp nhận\" so với chuẩn của công ty: cần {{roles}} duyệt ngoại lệ trước khi ký. Thêm một người như vậy vào thành viên để họ thấy và duyệt được hợp đồng.",
+      "or": " hoặc "
     },
     "toReview": "Xem hợp đồng",
     "sentToSign": "Đã lưu. Hợp đồng chuyển sang ký: đặt vị trí ký cho từng người.",
@@ -605,7 +607,9 @@
       "side": "Bên nộp",
       "codeHint": "Mã chứng từ mà bên thực hiện và bên xét chi đọc trong hợp đồng; không đổi được sau khi tạo.",
       "sideHint": "Chỉ thành viên của bên này được nộp chứng từ (BR-A06); không đổi được sau khi tạo.",
-      "hint": "Bên thực hiện (TV3) và bên xét chi (TV5) phải biết mã chứng từ mới, nếu không mốc yêu cầu nó sẽ bị kẹt khi thực hiện. Báo trưởng nhóm trước khi dùng cho hợp đồng thật."
+      "hint": "Bên thực hiện mốc (TV4) và bộ chấm (TV5) hiện chỉ nhận 11 loại chứng từ có sẵn. Hợp đồng có mốc đòi loại mới sẽ bị kẹt: chứng từ không được tính là đã nộp, mốc không được trả tiền. Chỉ dùng cho hợp đồng thật khi TV4 và TV5 đã hỗ trợ.",
+      "notEvaluated": "Chưa được chấm",
+      "notEvaluatedHint": "Bên thực hiện (TV4) và bộ chấm (TV5) chưa nhận loại chứng từ này: mốc đòi nó sẽ không được trả tiền."
     },
     "nameShort": "Tên cần ít nhất 3 ký tự.",
     "descriptionShort": "Mô tả cần một câu rõ nghĩa (ít nhất 3 từ, 20 ký tự): người soạn chọn theo mô tả và máy đọc hợp đồng so hợp đồng với mô tả này."
@@ -731,5 +735,122 @@
     },
     "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát.",
     "newDraft": "Soạn hợp đồng"
+  },
+  "companySetting": {
+    "platform": "Mặc định của nền tảng",
+    "platformHint": "Công ty nào chưa đặt riêng thì dùng bộ này.",
+    "inherited": "Đang dùng mặc định",
+    "inheritedHint": "Công ty bạn chưa đặt riêng: đang dùng bộ của nền tảng. Lưu để có bộ của công ty.",
+    "own": "Đã đặt riêng cho công ty",
+    "ownHint": "Hợp đồng của công ty bạn dùng bộ này.",
+    "reset": "Về mặc định",
+    "resetConfirm": "Bỏ bộ riêng của công ty và dùng lại mặc định của nền tảng?",
+    "resetDone": "Đã quay về mặc định của nền tảng",
+    "type": {
+      "inherited": "Đang dùng bộ chung",
+      "inheritedHint": "Loại {{type}} chưa có bộ riêng: đang dùng bộ chung. Lưu để đặt riêng cho loại này.",
+      "own": "Đã đặt riêng cho loại này",
+      "ownHint": "Hợp đồng loại {{type}} dùng bộ này thay cho bộ chung.",
+      "reset": "Về bộ chung",
+      "resetConfirm": "Bỏ bộ riêng của loại {{type}} và dùng lại bộ chung?",
+      "resetDone": "Đã quay về bộ chung"
+    }
+  },
+  "termStandards": {
+    "title": "Điều khoản chuẩn",
+    "intro": "Mức điều khoản công ty muốn có trong hợp đồng mua. Mỗi điều khoản có mức chuẩn và mức chấp nhận được sau khi xem xét. Bản nháp lệch chuẩn được nhắc cho bên mua khi soạn và khi rà soát; không chặn lưu (trần phạt theo luật vẫn là kiểm tra bắt buộc).",
+    "fields": {
+      "penaltyRatePct": "Phạt chậm mỗi ngày",
+      "maxPenaltyPct": "Trần phạt",
+      "graceDays": "Số ngày ân hạn",
+      "paymentTermDays": "Thời hạn thanh toán"
+    },
+    "direction": {
+      "MIN": "Bên mua muốn ít nhất mức này",
+      "MAX": "Bên mua muốn nhiều nhất mức này"
+    },
+    "standard": "Mức chuẩn",
+    "standardHint": "Hợp đồng đạt mức này thì không có gì cần xem.",
+    "fallback": "Mức chấp nhận được",
+    "fallbackHint": "Lệch chuẩn nhưng chưa quá mức này thì cần xem xét; quá mức này là không chấp nhận. Để trống: cứ lệch chuẩn là không chấp nhận.",
+    "noFallback": "Không có",
+    "format": "Nhập số, tối đa hai chữ số thập phân (dùng dấu chấm).",
+    "suffix": {
+      "percent": "%",
+      "days": "ngày"
+    },
+    "unit": {
+      "percent": "{{value}} %",
+      "days": "{{value}} ngày"
+    },
+    "zone": {
+      "MIN": {
+        "ok": "từ {{standard}}",
+        "okFallback": "từ {{fallback}}",
+        "review": "từ {{fallback}} đến dưới {{standard}}: cần xem xét",
+        "unacceptable": "dưới {{fallback}}: không chấp nhận",
+        "unacceptableNoFallback": "dưới {{standard}}: không chấp nhận"
+      },
+      "MAX": {
+        "ok": "đến {{standard}}",
+        "okFallback": "đến {{fallback}}",
+        "review": "trên {{standard}} đến {{fallback}}: cần xem xét",
+        "unacceptable": "trên {{fallback}}: không chấp nhận",
+        "unacceptableNoFallback": "trên {{standard}}: không chấp nhận"
+      }
+    },
+    "verdict": {
+      "REVIEW": "Cần xem xét",
+      "UNACCEPTABLE": "Không chấp nhận"
+    },
+    "warning": {
+      "REVIEW": "Cần xem xét: chuẩn công ty là {{standard}}.",
+      "UNACCEPTABLE": "Không chấp nhận theo chuẩn công ty ({{standard}})."
+    },
+    "reviewTitle": "{{count}} điều khoản lệch chuẩn của công ty",
+    "reviewRow": " {{name}}: hợp đồng ghi {{actual}}, chuẩn {{standard}}.",
+    "reviewFallback": "Chấp nhận được {{fallback}}.",
+    "historyRow": "{{name}}: {{standard}} (chấp nhận {{fallback}})",
+    "historyName": "điều khoản chuẩn",
+    "save": "Lưu",
+    "saved": "Đã lưu điều khoản chuẩn",
+    "useStandard": "Dùng mức chuẩn",
+    "note": "Hướng dẫn cho người soạn",
+    "noteHint": "Hiện cạnh cảnh báo khi soạn và trên trang hợp đồng: vì sao đặt mức này, nhà cung cấp đòi khác thì làm gì, hỏi ai.",
+    "notePlaceholder": "Ví dụ: nhà cung cấp đòi kém hơn mức chấp nhận được thì hỏi pháp chế trước khi đồng ý.",
+    "readNote": "Lệch chuẩn công ty: {{terms}}",
+    "readTerm": "{{name}} {{verdict}} (chuẩn {{standard}})",
+    "scope": "Áp dụng cho",
+    "general": "Bộ chung (mọi loại hợp đồng)",
+    "typeOwn": "{{name}} · đã đặt riêng",
+    "scopeHint": "Loại hợp đồng nào chưa có bộ riêng thì dùng bộ chung này.",
+    "scopeTypeHint": "Chỉ hợp đồng thuộc loại này dùng bộ dưới đây."
+  },
+  "ownership": {
+    "shared": "Mẫu chung",
+    "own": "Của công ty",
+    "copy": "Sao chép thành của công ty",
+    "copyName": "{{name}} (bản của công ty)",
+    "copyTitle": "Sao chép mẫu mốc thành của công ty",
+    "copyTemplateTitle": "Sao chép mẫu hợp đồng thành của công ty"
+  },
+  "deviation": {
+    "needed": "Cần pháp chế hoặc kiểm soát viên duyệt ngoại lệ trước khi chuyển sang ký.",
+    "stale": "Điều khoản đã đổi sau khi duyệt: cần duyệt lại.",
+    "approve": "Duyệt ngoại lệ",
+    "approveTitle": "Duyệt ngoại lệ điều khoản",
+    "approveHint": "Bạn chấp nhận các điều khoản \"Không chấp nhận\" ở trên cho hợp đồng này. Nếu điều khoản bị sửa sau đó, cần duyệt lại.",
+    "note": "Lý do chấp nhận",
+    "notePlaceholder": "Lý do (không bắt buộc), ví dụ: nhà cung cấp độc quyền, đã thương lượng giá.",
+    "approved": "Đã duyệt ngoại lệ",
+    "approvedBy": "{{name}} đã duyệt ngoại lệ lúc {{at}}.",
+    "reject": "Từ chối",
+    "rejectTitle": "Từ chối ngoại lệ điều khoản",
+    "rejectHint": "Hợp đồng không được chuyển sang ký đến khi điều khoản được sửa và duyệt lại. Ghi rõ lý do để người soạn biết cần sửa gì.",
+    "reason": "Lý do từ chối",
+    "reasonPlaceholder": "Ví dụ: thời hạn thanh toán 10 ngày quá ngắn, cần ít nhất 15 ngày.",
+    "reasonRequired": "Nhập lý do từ chối",
+    "rejected": "Đã từ chối ngoại lệ",
+    "rejectedBy": "{{name}} đã từ chối lúc {{at}}: “{{note}}”. Sửa điều khoản rồi xin duyệt lại."
   }
 }

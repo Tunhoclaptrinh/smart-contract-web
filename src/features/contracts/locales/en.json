@@ -139,7 +139,9 @@
       "documents": "Submits:",
       "noSubmitter": "No one submits this document",
       "byRole": "Approved by role: {{roles}}",
-      "roleNobody": "{{role}} (nobody holds this role)"
+      "roleNobody": "{{role}} (nobody holds this role)",
+      "deviationReviewerMissing": "Some terms are \"Unacceptable\" against the company's standard: {{roles}} must approve the deviation before signing. Add such a person as a member so they can see and approve the contract.",
+      "or": " or "
     },
     "toReview": "View contract",
     "sentToSign": "Saved. The contract goes to signing: place each signer's signature.",
@@ -605,7 +607,9 @@
       "side": "Submitted by",
       "codeHint": "The document code execution and the payment decision read in the contract; it cannot change once created.",
       "sideHint": "Only members of this party submit the document (BR-A06); it cannot change once created.",
-      "hint": "Execution (TV3) and the payment decision (TV5) must know a new document code, or milestones asking for it get stuck. Tell the lead before using it on a real contract."
+      "hint": "Execution (TV4) and the decision engine (TV5) only know the 11 built-in document types. A contract with a milestone asking for a new one gets stuck: the document never counts as submitted and the milestone is never paid. Use it on a real contract only once TV4 and TV5 support it.",
+      "notEvaluated": "Not evaluated yet",
+      "notEvaluatedHint": "Execution (TV4) and the decision engine (TV5) do not know this document type yet: a milestone asking for it will not be paid."
     },
     "nameShort": "A name needs 3 characters at least.",
     "descriptionShort": "Write a clear sentence (3 words, 20 characters at least): drafters pick by it and the contract reader matches contracts to it."
@@ -731,5 +735,122 @@
     },
     "supplierNotice": "You only see the contracts the buyer sent you for review.",
     "newDraft": "Draft a contract"
+  },
+  "companySetting": {
+    "platform": "Platform default",
+    "platformHint": "Companies that set none of their own use these.",
+    "inherited": "Using the default",
+    "inheritedHint": "Your company has set none of its own: the platform's apply. Save to keep your company's own.",
+    "own": "Set for your company",
+    "ownHint": "Your company's contracts use these.",
+    "reset": "Back to default",
+    "resetConfirm": "Drop your company's own and use the platform's default again?",
+    "resetDone": "Back to the platform's default",
+    "type": {
+      "inherited": "Using the general set",
+      "inheritedHint": "{{type}} has no set of its own: the general one applies. Save to set one for this type.",
+      "own": "Set for this type",
+      "ownHint": "{{type}} contracts use this set instead of the general one.",
+      "reset": "Back to the general set",
+      "resetConfirm": "Drop the set of {{type}} and use the general one again?",
+      "resetDone": "Back to the general set"
+    }
+  },
+  "termStandards": {
+    "title": "Standard terms",
+    "intro": "The terms your company wants in its purchase contracts. Each has a standard position and a fallback still accepted after a review. A draft that misses them is flagged to the buyer while drafting and on review; nothing is refused (the legal penalty cap stays the hard check).",
+    "fields": {
+      "penaltyRatePct": "Late penalty per day",
+      "maxPenaltyPct": "Penalty cap",
+      "graceDays": "Grace days",
+      "paymentTermDays": "Payment term"
+    },
+    "direction": {
+      "MIN": "The buyer wants at least this",
+      "MAX": "The buyer wants at most this"
+    },
+    "standard": "Standard",
+    "standardHint": "A contract at this position needs no look.",
+    "fallback": "Fallback",
+    "fallbackHint": "Short of the standard but within this needs a review; beyond it is unacceptable. Empty: anything short of the standard is unacceptable.",
+    "noFallback": "None",
+    "format": "Enter a number with at most two decimals (use a point).",
+    "suffix": {
+      "percent": "%",
+      "days": "days"
+    },
+    "unit": {
+      "percent": "{{value}} %",
+      "days": "{{value}} days"
+    },
+    "zone": {
+      "MIN": {
+        "ok": "{{standard}} or more",
+        "okFallback": "{{fallback}} or more",
+        "review": "{{fallback}} to under {{standard}}: needs review",
+        "unacceptable": "under {{fallback}}: unacceptable",
+        "unacceptableNoFallback": "under {{standard}}: unacceptable"
+      },
+      "MAX": {
+        "ok": "up to {{standard}}",
+        "okFallback": "up to {{fallback}}",
+        "review": "over {{standard}} to {{fallback}}: needs review",
+        "unacceptable": "over {{fallback}}: unacceptable",
+        "unacceptableNoFallback": "over {{standard}}: unacceptable"
+      }
+    },
+    "verdict": {
+      "REVIEW": "Needs review",
+      "UNACCEPTABLE": "Unacceptable"
+    },
+    "warning": {
+      "REVIEW": "Needs review: your company's standard is {{standard}}.",
+      "UNACCEPTABLE": "Unacceptable by your company's standard ({{standard}})."
+    },
+    "reviewTitle": "{{count}} terms miss your company's standard",
+    "reviewRow": " {{name}}: the contract states {{actual}}, the standard is {{standard}}.",
+    "reviewFallback": "Accepted: {{fallback}}.",
+    "historyRow": "{{name}}: {{standard}} (accepted {{fallback}})",
+    "historyName": "standard terms",
+    "save": "Save",
+    "saved": "Standard terms saved",
+    "useStandard": "Use the standard",
+    "note": "Guidance for drafters",
+    "noteHint": "Shown beside the warning while drafting and on the contract: why this position, what to do when the supplier asks for less, whom to ask.",
+    "notePlaceholder": "For example: if the supplier asks for less than the fallback, ask legal before agreeing.",
+    "readNote": "Misses your company's standard: {{terms}}",
+    "readTerm": "{{name}} {{verdict}} (standard {{standard}})",
+    "scope": "Applies to",
+    "general": "General set (every contract type)",
+    "typeOwn": "{{name}} · own set",
+    "scopeHint": "A contract type without its own set uses this general one.",
+    "scopeTypeHint": "Only contracts of this type use the set below."
+  },
+  "ownership": {
+    "shared": "Shared",
+    "own": "Your company",
+    "copy": "Copy to your company",
+    "copyName": "{{name}} (company copy)",
+    "copyTitle": "Copy the milestone template to your company",
+    "copyTemplateTitle": "Copy the contract template to your company"
+  },
+  "deviation": {
+    "needed": "A legal reviewer or the controller must approve the deviation before sending to sign.",
+    "stale": "A term changed after the approval: it needs approving again.",
+    "approve": "Approve deviation",
+    "approveTitle": "Approve the term deviation",
+    "approveHint": "You accept the \"Unacceptable\" terms above for this contract. If a term changes later, it needs approving again.",
+    "note": "Why it is accepted",
+    "notePlaceholder": "Reason (optional), e.g. sole supplier, price negotiated.",
+    "approved": "Deviation approved",
+    "approvedBy": "{{name}} approved the deviation at {{at}}.",
+    "reject": "Reject",
+    "rejectTitle": "Reject the term deviation",
+    "rejectHint": "The contract cannot go to signing until the terms are changed and approved. Say why, so the drafter knows what to change.",
+    "reason": "Why it is rejected",
+    "reasonPlaceholder": "E.g. a 10-day payment term is too short; we need at least 15 days.",
+    "reasonRequired": "Enter the reason",
+    "rejected": "Deviation rejected",
+    "rejectedBy": "{{name}} rejected it at {{at}}: “{{note}}”. Change the terms and ask again."
   }
 }

@@ -1,7 +1,7 @@
 import "../registerLocales";
 import { useTranslation } from "react-i18next";
 import { App } from "antd";
-import { deleteRow, type HistoryKind } from "../api";
+import { deleteRow } from "../api";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
 
@@ -14,7 +14,7 @@ export function useConfirmDelete() {
   const { modal, message } = App.useApp();
   const errorText = useErrorText();
   return (
-    kind: Exclude<HistoryKind, "contract-types">,
+    kind: Parameters<typeof deleteRow>[0],
     id: string,
     name: string,
     onDone: () => void,

@@ -1,0 +1,41 @@
+{
+  "name": "term-warnings",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/contracts/B010-2026-0088"
+    },
+    {
+      "expectText": "lệch chuẩn của công ty"
+    },
+    {
+      "expectText": "Cần pháp chế hoặc kiểm soát viên duyệt ngoại lệ"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "screenshot": "review"
+    },
+    {
+      "goto": "/contracts/new"
+    },
+    {
+      "waitFor": "css=[data-testid=\"terms-max-penalty\"]"
+    },
+    {
+      "type": {
+        "into": "css=[data-testid=\"terms-max-penalty\"]",
+        "text": ""
+      }
+    },
+    {
+      "wait": 300
+    },
+    {
+      "screenshot": "draft"
+    }
+  ]
+}

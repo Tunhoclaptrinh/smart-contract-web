@@ -1,0 +1,41 @@
+{
+  "name": "deviation-review-owner",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/contracts/B010-2026-0088"
+    },
+    {
+      "waitFor": "css=[data-testid=\"deviation-rejected\"]"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "screenshot": "rejected"
+    },
+    {
+      "goto": "/contracts/B010-2026-0088?tab=history"
+    },
+    {
+      "wait": 800
+    },
+    {
+      "click": "text=Lịch sử trạng thái"
+    },
+    {
+      "waitFor": "css=[data-testid=\"history-note\"]"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "click": "css=[data-testid=\"history-note\"]"
+    },
+    {
+      "screenshot": "history"
+    }
+  ]
+}

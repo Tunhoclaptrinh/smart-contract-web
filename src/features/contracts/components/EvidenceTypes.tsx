@@ -15,6 +15,7 @@ import {
   Select,
   Switch,
   Table,
+  Tooltip,
   Typography,
   type SelectProps,
 } from "antd";
@@ -37,6 +38,8 @@ import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
 import { useConfirmDelete } from "../hooks/useConfirmDelete";
 import { usePermission } from "@/shared/auth/Can";
+import { isEvaluated } from "../lib/members";
+import { useOwnership } from "../hooks/useOwnership";
 import type { EvidenceTypeRow, Party } from "../types";
 import { catalogRules } from "../lib/catalog";
 
@@ -220,6 +223,9 @@ export function EvidenceSelect({
 } & Omit<SelectProps<string[]>, "value" | "onChange" | "options" | "mode">) {
   const { t } = useTranslation("contracts");
   const evidence = useEvidenceTypes();
+  // Only the platform adds document types: evidence and decision know a fixed set (TV4, TV5).
+  const { platform } = useOwnership();
+  const canAddType = canAdd && platform;
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState(false);
   return (
@@ -235,7 +241,7 @@ export function EvidenceSelect({
         popupRender={(menu) => (
           <>
             {menu}
-            {canAdd ? (
+            {canAddType ? (
               <Button
                 type="link"
                 icon={<PlusOutlined />}
@@ -323,7 +329,30 @@ export function EvidenceTypesModal({
           pagination={false}
           scroll={{ x: 680 }}
           columns={[
-            { key: "name", dataIndex: "name", title: tp("fields.name") },
+            {
+              key: "name",
+              dataIndex: "name",
+              title: tp("fields.name"),
+              render: (name: string, row: EvidenceTypeRow) => (
+                <>
+                  {name}
+                  {isEvaluated(row.type) ? null : (
+                    <Tooltip
+                      title={t("catalog.evidenceTypes.notEvaluatedHint")}
+                    >
+                      <span
+                        style={{ marginLeft: 8 }}
+                        data-testid="evidence-not-evaluated"
+                      >
+                        <ToneTag tone="warning">
+                          {t("catalog.evidenceTypes.notEvaluated")}
+                        </ToneTag>
+                      </span>
+                    </Tooltip>
+                  )}
+                </>
+              ),
+            },
             { key: "type", dataIndex: "type", title: tp("fields.code") },
             {
               key: "side",

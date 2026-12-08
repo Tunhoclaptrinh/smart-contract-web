@@ -51,7 +51,10 @@ function renderPage(permissions = ADMIN) {
     <App>
       <ContractTemplatesPage />
     </App>,
-    { path: "/platform/contract-templates", user: testUser({ permissions }) },
+    {
+      path: "/platform/contract-templates",
+      user: testUser({ permissions, organizationId: "OPS" }),
+    },
   );
 }
 
@@ -490,5 +493,60 @@ describe("what a reader of the templates sees", () => {
     expect(schedule).toHaveTextContent("Ký hợp đồng30%");
     expect(schedule).toHaveTextContent("30 ngày sau ngày bắt đầu");
     expect(schedule).toHaveTextContent("Tính phạt chậm");
+  });
+});
+
+describe("a company's own templates (ORG_ADMIN)", () => {
+  const renderCompany = () =>
+    renderWithApp(
+      <App>
+        <ContractTemplatesPage />
+      </App>,
+      {
+        path: "/platform/contract-templates",
+        user: testUser({
+          role: "ORG_ADMIN",
+          permissions: ADMIN,
+          organizationId: "B010",
+        }),
+      },
+    );
+
+  it("tags shared and own templates; only its own opens for editing", async () => {
+    serve([
+      template({ organizationId: "OPS" }),
+      template({
+        id: "NOVA_OWN",
+        name: "Mẫu riêng Nova",
+        organizationId: "B010",
+      }),
+    ]);
+    renderCompany();
+    await screen.findAllByText("NOVA_OWN");
+    const tags = screen.getAllByTestId("owner-tag");
+    expect(tags.map((tag) => tag.textContent)).toEqual([
+      "Mẫu chung",
+      "Của công ty",
+    ]);
+    // The shared one opens read-only, its own for editing.
+    expect(
+      screen.getAllByTestId("table-row-primary").map((b) => b.dataset.tone),
+    ).toEqual(["neutral", "primary"]);
+  });
+
+  it("copies a shared template into a new one of its own, prefilled", async () => {
+    serve([template({ organizationId: "OPS" })]);
+    renderCompany();
+    const user = userEvent.setup();
+    await screen.findAllByText("BUYER_FIRST");
+    await user.click(screen.getByRole("button", { name: "Thao tác khác" }));
+    await user.click(await screen.findByText("Sao chép thành của công ty"));
+    expect(
+      await screen.findByText("Sao chép mẫu hợp đồng thành của công ty"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByDisplayValue("Bên mua ký trước (bản của công ty)"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("template-code")).toHaveValue("");
   });
 });

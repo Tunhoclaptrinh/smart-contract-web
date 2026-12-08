@@ -23,6 +23,7 @@ import {
 } from "@ant-design/icons";
 import { DataTable, FormModal, PageContainer } from "@scw/ui";
 import { usePermission, withPermission } from "@/shared/auth/Can";
+import { useOwnership } from "../hooks/useOwnership";
 import { AppPage } from "@/shared/layout/AppPage";
 import { PageState } from "@/shared/ui/PageState";
 import { TableRowActions } from "@/shared/ui/TableRowActions";
@@ -56,6 +57,7 @@ function ContractTypesPage() {
   const errorText = useErrorText();
   const queryClient = useQueryClient();
   const canCreate = usePermission("contract-templates:create");
+  const ownership = useOwnership();
   const canEdit = usePermission("contract-templates:update");
   const canCreateWorkflow = usePermission("milestone-templates:create");
   const canEditWorkflow = usePermission("milestone-templates:update");
@@ -142,6 +144,12 @@ function ContractTypesPage() {
       title: tp("fields.name"),
       sorter: (a: ContractTypeRow, b: ContractTypeRow) =>
         a.name.localeCompare(b.name),
+      render: (name: string, row: ContractTypeRow) => (
+        <>
+          {name}
+          {ownership.tag(row)}
+        </>
+      ),
     },
     {
       key: "ruleSet",
@@ -274,19 +282,34 @@ function ContractTypesPage() {
               actionsWidth={104}
               customActions={(row: ContractTypeRow) => (
                 <TableRowActions
-                  primary={{
-                    label: tp("edit"),
-                    icon: <EditOutlined />,
-                    tone: "primary",
-                    onClick: () => setEditor(row),
-                  }}
+                  // A shared type stays the platform's: a company opens its milestone templates.
+                  primary={
+                    ownership.mine(row)
+                      ? {
+                          label: tp("edit"),
+                          icon: <EditOutlined />,
+                          tone: "primary",
+                          onClick: () => setEditor(row),
+                        }
+                      : {
+                          label: t("catalog.workflows.title"),
+                          icon: <NodeIndexOutlined />,
+                          tone: "neutral",
+                          onClick: () =>
+                            setDrawer({ code: row.code, fresh: false }),
+                        }
+                  }
                   menu={[
-                    {
-                      key: "workflows",
-                      label: t("catalog.workflows.title"),
-                      onClick: () =>
-                        setDrawer({ code: row.code, fresh: false }),
-                    },
+                    ...(ownership.mine(row)
+                      ? [
+                          {
+                            key: "workflows",
+                            label: t("catalog.workflows.title"),
+                            onClick: () =>
+                              setDrawer({ code: row.code, fresh: false }),
+                          },
+                        ]
+                      : []),
                     {
                       key: "history",
                       icon: <HistoryOutlined />,
@@ -298,14 +321,20 @@ function ContractTypesPage() {
                           name: row.name,
                         }),
                     },
-                    {
-                      key: "toggle",
-                      label: t(
-                        row.active ? "templates.retire" : "templates.restore",
-                      ),
-                      disabled: toggle.isPending,
-                      onClick: () => toggle.mutate(row),
-                    },
+                    ...(ownership.mine(row)
+                      ? [
+                          {
+                            key: "toggle",
+                            label: t(
+                              row.active
+                                ? "templates.retire"
+                                : "templates.restore",
+                            ),
+                            disabled: toggle.isPending,
+                            onClick: () => toggle.mutate(row),
+                          },
+                        ]
+                      : []),
                   ]}
                   moreLabel={tp("moreActions")}
                 />

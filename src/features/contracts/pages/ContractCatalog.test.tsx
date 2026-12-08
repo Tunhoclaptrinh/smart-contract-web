@@ -156,7 +156,7 @@ describe("contract types", () => {
       </App>,
       {
         path: "/platform/contract-types",
-        user: testUser({ permissions: TYPE_ADMIN }),
+        user: testUser({ permissions: TYPE_ADMIN, organizationId: "OPS" }),
       },
     );
     expect(await screen.findAllByText("EQUIPMENT_LEASE")).not.toHaveLength(0);
@@ -185,7 +185,7 @@ describe("contract types", () => {
       </App>,
       {
         path: "/platform/contract-types",
-        user: testUser({ permissions: TYPE_ADMIN }),
+        user: testUser({ permissions: TYPE_ADMIN, organizationId: "OPS" }),
       },
     );
     const user = userEvent.setup();
@@ -223,7 +223,7 @@ describe("contract types", () => {
       </App>,
       {
         path: "/platform/contract-types",
-        user: testUser({ permissions: TYPE_ADMIN }),
+        user: testUser({ permissions: TYPE_ADMIN, organizationId: "OPS" }),
       },
     );
     const user = userEvent.setup();
@@ -254,7 +254,10 @@ function renderTypes() {
     </App>,
     {
       path: "/platform/contract-types",
-      user: testUser({ permissions: [...TYPE_ADMIN, ...WORKFLOW_ADMIN] }),
+      user: testUser({
+        permissions: [...TYPE_ADMIN, ...WORKFLOW_ADMIN],
+        organizationId: "OPS",
+      }),
     },
   );
 }
@@ -341,6 +344,7 @@ describe("milestone templates inside a type", () => {
             ...WORKFLOW_ADMIN,
             "milestone-templates:delete",
           ],
+          organizationId: "OPS",
         }),
       },
     );
@@ -578,6 +582,18 @@ describe("milestone templates inside a type", () => {
         side: "SUPPLIER",
       }),
     );
+    // A document execution and the decision engine do not know yet is flagged where it is chosen.
+    await waitFor(() =>
+      expect(screen.queryByTestId("evidence-type-form")).toBeNull(),
+    );
+    await user.click(
+      within(stages).getAllByRole("combobox", { name: "Chứng từ phải nộp" })[0],
+    );
+    expect(
+      (await screen.findAllByText("Biên bản hiện trường · Chưa được chấm"))
+        .length,
+    ).toBeGreaterThan(0);
+    await user.keyboard("{Escape}");
     // The workflow is saved with the new document on the first stage.
     let saved: { stages?: { eventTypes: string[] }[] } = {};
     server.use(

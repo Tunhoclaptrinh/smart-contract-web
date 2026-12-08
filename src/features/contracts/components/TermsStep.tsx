@@ -11,7 +11,7 @@ import { SplitView } from "@/shared/ui/SplitView";
 import { useOrganizations } from "../hooks/useOrganizationNames";
 import type { ContractDocumentsState } from "../hooks/useContractDocuments";
 import { useTermsForm } from "../hooks/useTermsForm";
-import type { TermsForm } from "../lib/draftForm";
+import type { ApprovalTier, TermsForm } from "../lib/draftForm";
 import { useContractTypes } from "../hooks/useCatalog";
 import { sampleInput, sampleMilestones } from "../lib/sample";
 import type {
@@ -67,6 +67,8 @@ interface Props {
   signers?: { party: Party; name: string }[];
   /** The milestones read with the terms from the contract file, for step 2 to confirm. */
   onRead?: (reading: ContractReading) => void;
+  /** The approval tiers the saved draft started with. */
+  tiers?: ApprovalTier[] | null;
 }
 
 /**
@@ -91,6 +93,7 @@ export function TermsStep({
   milestones,
   signers,
   onRead,
+  tiers: draftTiers,
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: tc } = useTranslation("common");
@@ -104,6 +107,7 @@ export function TermsStep({
     initial,
     templates,
     problems,
+    tiers: draftTiers,
     onChange,
     onSubmit,
   });

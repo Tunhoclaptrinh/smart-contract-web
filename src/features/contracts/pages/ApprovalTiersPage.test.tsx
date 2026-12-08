@@ -129,4 +129,39 @@ describe("approval tiers", () => {
     expect(screen.queryByTestId("tiers-save")).toBeNull();
     expect(screen.queryByTestId("tier-add")).toBeNull();
   });
+
+  it("tells a company it uses the platform's tiers until it saves its own, then lets it go back", async () => {
+    let reset = false;
+    let own = false;
+    server.use(
+      http.get("*/api/v1/templates/approval-tiers", () =>
+        ok({ ...tiers(own ? 1 : 0), id: "B010", inherited: !own }),
+      ),
+      http.put("*/api/v1/templates/approval-tiers", async ({ request }) => {
+        const body = (await request.json()) as { version: number };
+        expect(body.version).toBe(0);
+        own = true;
+        return ok({ ...tiers(1), id: "B010", inherited: false });
+      }),
+      http.delete("*/api/v1/templates/approval-tiers", () => {
+        reset = true;
+        own = false;
+        return ok({ ...tiers(0), id: "B010", inherited: true });
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    expect(await screen.findByText("Đang dùng mặc định")).toBeInTheDocument();
+    expect(screen.queryByTestId("setting-reset")).toBeNull();
+    await user.click(screen.getByTestId("tiers-save"));
+    expect(
+      await screen.findByText("Đã đặt riêng cho công ty"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByTestId("setting-reset"));
+    await user.click(
+      await screen.findByRole("button", { name: "Về mặc định" }),
+    );
+    await waitFor(() => expect(reset).toBe(true));
+    expect(await screen.findByText("Đang dùng mặc định")).toBeInTheDocument();
+  });
 });

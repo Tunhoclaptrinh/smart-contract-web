@@ -19,6 +19,7 @@ import {
   StarOutlined,
   HistoryOutlined,
   DeleteOutlined,
+  CopyOutlined,
 } from "@ant-design/icons";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { HistoryDrawer, type HistoryTarget } from "./HistoryDrawer";
@@ -32,6 +33,7 @@ import { useEvidenceTypes } from "../hooks/useCatalog";
 import { EvidenceTypesModal } from "./EvidenceTypes";
 import { MilestoneTypesModal } from "./MilestoneTypes";
 import { WorkflowEditor } from "./WorkflowEditor";
+import { useOwnership } from "../hooks/useOwnership";
 
 /**
  * The milestone templates of one contract type, opened from the type's row: the administrator
@@ -70,6 +72,8 @@ export function TypeWorkflowsDrawer({
   const [editing, setEditing] = useState<Workflow | null | undefined>(
     startWithNew && canCreate ? null : undefined,
   );
+  const [copyOf, setCopyOf] = useState<Workflow>();
+  const ownership = useOwnership();
   const [history, setHistory] = useState<HistoryTarget>();
   const [typesOpen, setTypesOpen] = useState(false);
   const [evidenceOpen, setEvidenceOpen] = useState(false);
@@ -110,7 +114,10 @@ export function TypeWorkflowsDrawer({
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            onClick={() => setEditing(null)}
+            onClick={() => {
+              setCopyOf(undefined);
+              setEditing(null);
+            }}
             data-testid="workflow-add"
           >
             {t("catalog.workflows.create")}
@@ -166,6 +173,7 @@ export function TypeWorkflowsDrawer({
                   <div>
                     <Typography.Text strong>{row.name}</Typography.Text>{" "}
                     <Typography.Text type="secondary">{row.id}</Typography.Text>
+                    {ownership.tag(row)}
                     <div style={{ marginTop: 4 }}>
                       {row.id === defaultId ? (
                         <Tag bordered={false} color="blue">
@@ -179,7 +187,22 @@ export function TypeWorkflowsDrawer({
                       </ToneTag>
                     </div>
                   </div>
-                  {canEdit ? (
+                  {!ownership.mine(row) ? (
+                    // A shared template stays the platform's: a company copies it, then edits.
+                    canCreate ? (
+                      <Button
+                        size="small"
+                        icon={<CopyOutlined />}
+                        onClick={() => {
+                          setCopyOf(row);
+                          setEditing(null);
+                        }}
+                        data-testid={`workflow-copy-${row.id}`}
+                      >
+                        {t("ownership.copy")}
+                      </Button>
+                    ) : null
+                  ) : canEdit ? (
                     <Space size={4} wrap>
                       <Button
                         size="small"
@@ -201,7 +224,10 @@ export function TypeWorkflowsDrawer({
                       >
                         {t("history.open")}
                       </Button>
-                      {row.active && row.id !== defaultId ? (
+                      {row.active &&
+                      row.id !== defaultId &&
+                      type &&
+                      ownership.mine(type) ? (
                         <Button
                           size="small"
                           icon={<StarOutlined />}
@@ -272,21 +298,30 @@ export function TypeWorkflowsDrawer({
           />
           <EvidenceTypesModal
             open={evidenceOpen}
-            canCreate={canCreate}
-            canEdit={canEdit}
+            canCreate={canCreate && ownership.platform}
+            canEdit={canEdit && ownership.platform}
             onClose={() => setEvidenceOpen(false)}
           />
           <WorkflowEditor
-            key={editing === undefined ? "closed" : (editing?.id ?? "new")}
+            key={
+              editing === undefined
+                ? "closed"
+                : (editing?.id ?? `new-${copyOf?.id ?? ""}`)
+            }
             type={type}
             editing={editing}
+            copyOf={editing === null ? copyOf : undefined}
             milestones={milestones}
             takenIds={workflows.map((w) => w.id)}
             canAddType={canCreate}
             onTypesChanged={onChanged}
-            onClose={() => setEditing(undefined)}
+            onClose={() => {
+              setEditing(undefined);
+              setCopyOf(undefined);
+            }}
             onSaved={() => {
               setEditing(undefined);
+              setCopyOf(undefined);
               onChanged();
               void message.success(t("catalog.workflows.saved"));
             }}

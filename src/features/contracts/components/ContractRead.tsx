@@ -1,7 +1,7 @@
 import "../registerLocales";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import type { TFunction } from "i18next";
 import { Alert, Button, Checkbox, Flex, Modal, Space, Typography } from "antd";
@@ -17,6 +17,13 @@ import {
   type ContractReading,
 } from "../lib/suggestions";
 import { PdfQuote } from "./PdfQuote";
+import { getTermStandards } from "../api";
+import { positionText } from "../lib/standardText";
+import {
+  DEFAULT_TERM_STANDARDS,
+  termWarnings,
+  type StandardField,
+} from "../lib/standards";
 import styles from "./ReadReview.module.css";
 import type { MilestoneSuggestions, ReadTerms } from "../types";
 
@@ -78,7 +85,7 @@ export function ContractRead({
     result: MilestoneSuggestions,
   ) => void;
 }) {
-  const { t } = useTranslation("contracts");
+  const { t, i18n } = useTranslation("contracts");
   const input = useRef<HTMLInputElement>(null);
   const [read, setRead] = useState<ContractReading | null>(null);
   // The term whose sentence the file beside the table shows, and the terms left out.
@@ -103,7 +110,53 @@ export function ContractRead({
     : null;
 
   const terms = read?.result.terms;
-  const rows = terms ? rowsOf(terms, current, { t, typeName, suppliers }) : [];
+  // The supplier's paper against the company's playbook for its type, before anything is taken
+  // (Ironclad).
+  const playbookType = terms?.contractType ?? current.type ?? "";
+  const standards =
+    useQuery({
+      queryKey: ["term-standards", playbookType],
+      queryFn: () => getTermStandards(playbookType || undefined),
+      staleTime: 60_000,
+      enabled: !!terms,
+    }).data?.standards ?? DEFAULT_TERM_STANDARDS;
+  const warnings = terms
+    ? termWarnings(
+        {
+          graceDays: terms.graceDays,
+          penaltyRatePct: terms.penaltyRatePct,
+          maxPenaltyPct: terms.maxPenaltyPct,
+          paymentTermDays: terms.paymentTermDays,
+        },
+        standards,
+      )
+    : [];
+  const playbook = (fields: StandardField[]) => {
+    const shown = warnings.filter((warning) => fields.includes(warning.field));
+    return shown.length
+      ? t("termStandards.readNote", {
+          terms: shown
+            .map((warning) =>
+              t("termStandards.readTerm", {
+                name: t(`termStandards.fields.${warning.field}`),
+                verdict: t(`termStandards.verdict.${warning.verdict}`),
+                standard: t(`termStandards.zone.${warning.op}.ok`, {
+                  standard: positionText(
+                    t,
+                    i18n.language,
+                    warning.field,
+                    warning.standard,
+                  ),
+                }),
+              }),
+            )
+            .join("; "),
+        })
+      : undefined;
+  };
+  const rows = terms
+    ? rowsOf(terms, current, { t, typeName, suppliers, playbook })
+    : [];
   const shown = rows.find((row) => row.key === selected);
   const count = read?.result.milestones.length ?? 0;
   const taken = rows.filter((row) => row.fills && !left.includes(row.key));
@@ -303,10 +356,13 @@ function rowsOf(
     t,
     typeName,
     suppliers,
+    playbook = () => undefined,
   }: {
     t: TFunction<"contracts">;
     typeName: (code: string) => string;
     suppliers: { id: string; name: string }[];
+    /** Where the terms read miss the company's standard terms, as a sentence. */
+    playbook?: (fields: StandardField[]) => string | undefined;
   },
 ): Row[] {
   const problems = (key: Key) =>
@@ -433,6 +489,7 @@ function rowsOf(
       quote: terms.penaltyQuote ?? null,
       problems: problems("penalty"),
       fills: filled(readPenalty),
+      note: playbook(["graceDays", "penaltyRatePct", "maxPenaltyPct"]),
     },
     {
       key: "payment",
@@ -441,6 +498,7 @@ function rowsOf(
       quote: terms.paymentQuote ?? null,
       problems: problems("payment"),
       fills: filled(readPayment),
+      note: playbook(["paymentTermDays"]),
     },
   ];
 }

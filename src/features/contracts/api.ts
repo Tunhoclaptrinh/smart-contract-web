@@ -8,6 +8,7 @@ import { platform } from "@/shared/api/platform";
 import { listParams, toListPage } from "./lib/listing";
 import { toTemplateBody } from "./lib/templates";
 import type { ApprovalTier } from "./lib/draftForm";
+import type { TermStandard } from "./lib/standards";
 import type {
   Contract,
   ContractPage,
@@ -323,6 +324,8 @@ export interface WorkflowInput {
   contractType: string;
   stages: WorkflowStage[];
   active?: boolean;
+  /** The shared template a company copied this one from (kept in its history). */
+  copiedFrom?: string;
 }
 
 /** A new milestone template of a type (`milestone-templates:create`). */
@@ -466,6 +469,22 @@ export const suggestMilestones = (input: {
     input,
   );
 
+/**
+ * POST /contracts/{id}/deviation-review: a legal reviewer of the buyer (not the drafter)
+ * approves the terms beyond the company's standard terms, so the draft may go to signing, or
+ * rejects them with a reason.
+ */
+export const reviewDeviation = (
+  id: string,
+  version: number,
+  decision: "APPROVE" | "REJECT",
+  note?: string,
+) =>
+  platform.post<Contract>(
+    `/contracts/${encodeURIComponent(id)}/deviation-review`,
+    { version, decision, ...(note?.trim() ? { note: note.trim() } : {}) },
+  );
+
 /** The catalogue kinds and templates whose history the administration reads. */
 export type HistoryKind =
   | "templates"
@@ -473,7 +492,8 @@ export type HistoryKind =
   | "milestone-types"
   | "evidence-types"
   | "workflows"
-  | "approval-tiers";
+  | "approval-tiers"
+  | "term-standards";
 
 /** One field a write changed, before and after (null when it had none). */
 export interface HistoryChange {
@@ -498,8 +518,9 @@ export const getHistory = (kind: HistoryKind, id: string) =>
   platform.get<{ entries: HistoryEntry[] }>(
     kind === "templates"
       ? `/templates/${encodeURIComponent(id)}/history`
-      : kind === "approval-tiers"
-        ? "/templates/approval-tiers/history"
+      : kind === "approval-tiers" || kind === "term-standards"
+        ? // A contract type's own playbook: its row id is `<owner>:<type>`.
+          `/templates/${kind}/history${id.includes(":") ? `?type=${encodeURIComponent(id.split(":")[1])}` : ""}`
         : `/templates/${kind}/${encodeURIComponent(id)}/history`,
   );
 
@@ -508,7 +529,10 @@ export const getHistory = (kind: HistoryKind, id: string) =>
  * (409 SEED_NOT_DELETABLE) or one still used (409 STILL_IN_USE, WORKFLOW_IS_DEFAULT): retire it.
  */
 export const deleteRow = (
-  kind: Exclude<HistoryKind, "contract-types">,
+  kind: Exclude<
+    HistoryKind,
+    "contract-types" | "approval-tiers" | "term-standards"
+  >,
   id: string,
 ) =>
   platform.delete<void>(
@@ -517,18 +541,69 @@ export const deleteRow = (
       : `/templates/${kind}/${encodeURIComponent(id)}`,
   );
 
-/** The approval tiers by contract value, with the version an edit sends back. */
-export interface ApprovalTiers {
+/**
+ * A company setting (approval tiers, standard terms): the caller's company row, or the platform's
+ * while the company has none (`inherited`, `version` 0: the first save creates the company row).
+ */
+interface CompanySetting {
+  /** "DEFAULT" for the platform's row, else the company's code. */
   id: string;
   version: number;
-  tiers: ApprovalTier[];
   updatedAt: string | null;
+  /** The company has no row of its own yet: it uses the platform's. */
+  inherited?: boolean;
 }
 
-/** GET /templates/approval-tiers: any signed-in user (drafting checks the policy against it). */
+/** The approval tiers by contract value, with the version an edit sends back. */
+export interface ApprovalTiers extends CompanySetting {
+  tiers: ApprovalTier[];
+  /** The platform's tiers, sent to a company so it sees what a reset returns to. */
+  default?: ApprovalTier[];
+}
+
+/** GET /templates/approval-tiers: any signed-in user, the tiers of their own company. */
 export const getApprovalTiers = () =>
   platform.get<ApprovalTiers>("/templates/approval-tiers");
 
 /** PUT /templates/approval-tiers (`contract-templates:update`): the whole list, at the version read. */
 export const setApprovalTiers = (tiers: ApprovalTier[], version: number) =>
   platform.put<ApprovalTiers>("/templates/approval-tiers", { tiers, version });
+
+/** DELETE /templates/approval-tiers: the company goes back to the platform's tiers. */
+export const resetApprovalTiers = () =>
+  platform.delete<ApprovalTiers>("/templates/approval-tiers");
+
+/** The company's standard terms (playbook), with the version an edit sends back. */
+export interface TermStandards extends CompanySetting {
+  standards: TermStandard[];
+  default?: TermStandard[];
+  /** The contract type read; null for the general playbook. */
+  type?: string | null;
+  /** The contract types with a playbook of their own. */
+  customTypes?: string[];
+}
+
+/** `/templates/term-standards`, for one contract type when given (else the general one). */
+const termStandardsPath = (type?: string) =>
+  type
+    ? `/templates/term-standards?type=${encodeURIComponent(type)}`
+    : "/templates/term-standards";
+
+/** GET /templates/term-standards (`contract-templates:read`). */
+export const getTermStandards = (type?: string) =>
+  platform.get<TermStandards>(termStandardsPath(type));
+
+/** PUT /templates/term-standards (`contract-templates:update`): the whole set, at the version read. */
+export const setTermStandards = (
+  standards: TermStandard[],
+  version: number,
+  type?: string,
+) =>
+  platform.put<TermStandards>(termStandardsPath(type), {
+    standards,
+    version,
+  });
+
+/** DELETE /templates/term-standards: back to the playbook above (the general one, the platform's). */
+export const resetTermStandards = (type?: string) =>
+  platform.delete<TermStandards>(termStandardsPath(type));

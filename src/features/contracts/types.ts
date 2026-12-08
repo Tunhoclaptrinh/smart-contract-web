@@ -1,3 +1,5 @@
+import type { DeviationReview, TermWarning } from "./lib/standards";
+import type { ApprovalTier } from "./lib/draftForm";
 import type { ListPage } from "@scw/contracts";
 import type { Side } from "@scw/contracts";
 
@@ -38,6 +40,8 @@ export interface ContractTypeRow {
   workflowCount: number;
   active: boolean;
   origin: string;
+  /** The company that owns the row; null or absent: shared by the platform. */
+  organizationId?: string | null;
   updatedAt?: string;
 }
 
@@ -69,6 +73,8 @@ export interface Workflow {
   origin: string;
   stages: WorkflowStage[];
   updatedAt?: string;
+  /** The company that owns the row; null or absent: shared by the platform. */
+  organizationId?: string | null;
 }
 
 /** A rule set release the catalogue knows, with the milestone types it scores. */
@@ -90,6 +96,8 @@ export interface MilestoneTypeRow extends MilestoneDefault {
   description: string;
   active: boolean;
   origin: "SEED" | "APP";
+  /** The company that owns the row; null or absent: shared by the platform. */
+  organizationId?: string | null;
 }
 
 export interface RuleSetOption {
@@ -200,6 +208,8 @@ export interface ContractTemplate {
   documentBody?: string;
   /** Seeded with the service, or added by the administration. */
   origin?: "SEED" | "APP";
+  /** The company that owns the row; null or absent: shared by the platform. */
+  organizationId?: string | null;
   updatedAt?: string;
 }
 
@@ -424,6 +434,14 @@ export interface Contract extends ContractSummary {
   cancelReason: string | null;
   activatedAt: string | null;
   createdAt: string;
+  /** The buyer's view only: terms that miss the company's standard terms (a warning, not a block). */
+  termWarnings?: TermWarning[];
+  /** Buyer only: a term is beyond the fallback, so a legal reviewer approves before signing. */
+  deviationRequired?: boolean;
+  deviationReview?: DeviationReview | null;
+  deviationReviews?: DeviationReview[];
+  /** Buyer only: the approval tiers the draft started with (null: an older draft). */
+  approvalTiers?: ApprovalTier[] | null;
 }
 
 /** A step of the contract's life a member takes (`POST /contracts/{id}/transitions`). */

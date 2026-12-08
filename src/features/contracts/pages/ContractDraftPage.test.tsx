@@ -345,6 +345,49 @@ describe("drafting a contract", () => {
     expect(posted).toBe(false);
   });
 
+  it("flags a term below the company's standard terms as the drafter types, without blocking", async () => {
+    serveTemplates();
+    server.use(
+      http.get("*/api/v1/templates/term-standards", () =>
+        ok({
+          id: "B010",
+          version: 1,
+          updatedAt: null,
+          standards: [
+            {
+              field: "maxPenaltyPct",
+              standard: "8.00",
+              fallback: "5.00",
+              note: "Tham khảo pháp chế.",
+            },
+          ],
+        }),
+      ),
+    );
+    renderDraft();
+    const cap = await screen.findByTestId("terms-max-penalty");
+    const user = userEvent.setup();
+    await user.clear(cap);
+    await enter(user, cap, "6");
+    expect(
+      await screen.findByText("Cần xem xét: chuẩn công ty là từ 8,00 %."),
+    ).toBeInTheDocument();
+    await user.clear(cap);
+    await enter(user, cap, "4");
+    expect(
+      await screen.findByText(
+        "Không chấp nhận theo chuẩn công ty (từ 8,00 %).",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Tham khảo pháp chế.")).toBeInTheDocument();
+    // One click takes the company's standard position.
+    await user.click(screen.getByTestId("term-use-standard-maxPenaltyPct"));
+    expect(cap).toHaveValue("8.00");
+    await waitFor(() =>
+      expect(screen.queryByTestId("term-help-maxPenaltyPct")).toBeNull(),
+    );
+  });
+
   it("marks every field the service refused", async () => {
     serveTemplates();
     server.use(

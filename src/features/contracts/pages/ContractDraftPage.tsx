@@ -397,6 +397,7 @@ function ContractDraftPage() {
               signingSteps={contract.data?.signers.length ?? 0}
               milestones={contract.data?.milestones}
               onRead={setPreread}
+              tiers={contract.data?.approvalTiers}
               signers={
                 contract.data
                   ? sampleSigners(
@@ -431,6 +432,7 @@ function ContractDraftPage() {
               templateName={contract.data.templateSnapshot?.name}
               approvalPolicy={contract.data.approvalPolicy}
               supplierId={contract.data.supplierId}
+              deviationRequired={contract.data.deviationRequired}
               problems={{
                 members: listProblems(issues, "members"),
                 signers: listProblems(issues, "signers"),
