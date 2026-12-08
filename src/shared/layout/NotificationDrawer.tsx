@@ -71,10 +71,19 @@ const sameDay = (iso: string) =>
  * (overdue, disputes, due soon) and what others recently did on their contracts. Everything is
  * read from the API, which decides scope and links; unread marks are a per-browser convenience.
  */
+export interface NotificationPresentation {
+  describe: (item: NotificationRecord) => { title: string; subject?: string };
+  target: (
+    item: NotificationRecord,
+    permissions: readonly string[],
+  ) => string | Promise<string>;
+}
+
 export function NotificationDrawer({
   open,
   userId,
-  permissions: _permissions,
+  permissions,
+  presentation,
   inboxPath,
   feed,
   live,
@@ -86,9 +95,9 @@ export function NotificationDrawer({
   inboxPath: string;
   feed: Notifications;
   live: LiveStatus;
+  presentation?: NotificationPresentation;
   onClose: () => void;
 }) {
-  void _permissions;
   const { t } = useTranslation("common");
   const { t: td } = useTranslation("domain");
   const { t: ta } = useTranslation("audit");
@@ -230,8 +239,10 @@ export function NotificationDrawer({
           unread={item.readAt === null}
           tone="primary"
           icon={<BellOutlined />}
-          title={item.type}
-          subject={`${item.subject.resource} · ${item.subject.id}`}
+          {...(presentation?.describe(item) ?? {
+            title: item.type,
+            subject: `${item.subject.resource} · ${item.subject.id}`,
+          })}
           meta={
             <span>
               {sameDay(item.createdAt)
@@ -239,7 +250,13 @@ export function NotificationDrawer({
                 : formatDateTime(item.createdAt)}
             </span>
           }
-          onClick={() => feed.markNotificationRead(item.id)}
+          onClick={() => {
+            feed.markNotificationRead(item.id);
+            if (presentation)
+              void Promise.resolve(presentation.target(item, permissions)).then(
+                go,
+              );
+          }}
           testId="notification-bell-item"
         />
       );
@@ -397,7 +414,7 @@ function Item({
   tone: Tone;
   icon: ReactNode;
   title: string;
-  subject: string;
+  subject?: string;
   meta?: ReactNode;
   unread?: boolean;
   onClick: () => void;
@@ -416,7 +433,7 @@ function Item({
       </span>
       <span className={styles.text}>
         <span className={styles.itemTitle}>{title}</span>
-        <span className={styles.itemSubject}>{subject}</span>
+        {subject ? <span className={styles.itemSubject}>{subject}</span> : null}
         {meta ? <span className={styles.itemMeta}>{meta}</span> : null}
       </span>
       {unread ? <span className={styles.dot} aria-hidden /> : null}
