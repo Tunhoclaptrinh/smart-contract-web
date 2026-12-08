@@ -1,5 +1,4 @@
 import { useLatestDecision } from "../hooks/useLatestDecision";
-import { DecisionReadState } from "../components/DecisionReadState";
 import { GuideButton } from "../components/GuideButton";
 import { ContractDocuments } from "../components/ContractDocuments";
 import { ContractSideLayout } from "../components/ContractSideLayout";
@@ -13,7 +12,7 @@ import {
   ContractNotices,
 } from "../components/AmendmentsPanel";
 import { SmartContractPanel } from "../components/SmartContractPanel";
-import { WaitingOnLine } from "../components/PendingItems";
+import { ExecutionWaitingOn } from "../components/PendingItems";
 import {
   Button,
   Segmented,
@@ -38,13 +37,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import type {
-  EventRow,
-  MilestoneRow,
-  Requirement,
-  Side,
-  TimelineEntry,
-} from "../types";
+import type { EventRow, MilestoneRow, Side, TimelineEntry } from "../types";
+import type { MilestoneStatus } from "@scw/contracts";
 import { ApiError } from "@scw/api-client";
 import {
   withPermission,
@@ -53,9 +47,6 @@ import {
 } from "@/shared/auth/Can";
 import { Money } from "@/shared/ui/Money";
 import { UnavailablePanel } from "../components/UnavailablePanel";
-import { AmountsPanel } from "../components/AmountsPanel";
-import { ConditionsPanel } from "../components/ConditionsPanel";
-import { MilestoneJourney } from "../components/MilestoneJourney";
 import { EvidenceViewer } from "../components/EvidenceViewer";
 import { HistoryPanel } from "../components/HistoryPanel";
 import { ExecutionBinding } from "../components/ExecutionBinding";
@@ -76,6 +67,7 @@ import {
   milestoneActionPath,
   shouldVirtualizeMilestoneTable,
   type Milestone,
+  type PendingItem,
   type EvidenceRecord,
 } from "../api";
 import {
@@ -87,7 +79,7 @@ import {
 import { useCurrentUser } from "@/shared/auth/session";
 import { useDemoMode } from "@/shared/auth/useDemoMode";
 import { AppPage } from "@/shared/layout/AppPage";
-import { actorName } from "@/shared/lib/domain";
+import { actorName, statusTone } from "@/shared/lib/domain";
 import {
   formatDate,
   formatDateTime,
@@ -96,6 +88,7 @@ import {
 } from "@/shared/lib/format";
 import { initialsOf, organizationInitials } from "@/shared/lib/initials";
 import { OriginTag } from "@/shared/ui/DomainTags";
+import { ToneTag } from "@/shared/ui/ToneTag";
 import { ActionBar } from "@/shared/ui/ActionBar";
 import { PageState } from "@/shared/ui/PageState";
 import { Panel } from "@/shared/ui/Panel";
@@ -142,10 +135,17 @@ const cardClass: Record<Emphasis, string> = {
  * What the signed-in user can do about a milestone, as a button. A UI hint only: the API checks
  * the same rules again (spec 4.2 and 17) before recording anything.
  */
-function actionFor(row: DetailMilestone, permissions: readonly string[]) {
+function actionFor(
+  row: DetailMilestone,
+  permissions: readonly string[],
+  side: Side,
+) {
   if (
     row.pending.some(
-      (item) => item.kind === "EVIDENCE" && item.state === "BLOCKING",
+      (item) =>
+        item.kind === "EVIDENCE" &&
+        item.state === "BLOCKING" &&
+        item.side === side,
     ) &&
     hasPermissions(permissions, "evidence:submit")
   )
@@ -485,6 +485,7 @@ function ContractDetailPage() {
                     <MilestoneTimeline
                       milestones={data.milestones}
                       contractId={contract.id}
+                      parties={contract}
                     />
                   </Profiler>
                 ) : (
@@ -567,33 +568,30 @@ function TermRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function RequirementChip({ requirement }: { requirement: Requirement }) {
-  const { t } = useTranslation("milestones");
+function RequirementChip({ requirement }: { requirement: PendingItem }) {
   const { t: td } = useTranslation("domain");
   const icon =
-    requirement.state === "VALID" ? (
+    requirement.state === "DONE" ? (
       <CheckCircleFilled />
-    ) : requirement.state === "UNAUTHORIZED" ? (
+    ) : requirement.kind === "UNAUTHORIZED" ? (
       <ExclamationCircleFilled />
     ) : (
       <CloseCircleFilled />
     );
   const color =
-    requirement.state === "VALID"
+    requirement.state === "DONE"
       ? "success"
-      : requirement.state === "UNAUTHORIZED"
+      : requirement.kind === "UNAUTHORIZED"
         ? "error"
         : "default";
   return (
     <Tooltip
-      title={t(`detail.requirement.${requirement.state}`, {
-        side: td(`side.${requirement.side}`),
-        at: requirement.at ? formatDateTime(requirement.at) : "",
-        id: requirement.eventId ?? "",
-      })}
+      title={`${td(`side.${requirement.side}`)} · ${td(`pendingState.${requirement.state}`)}`}
     >
       <Tag icon={icon} color={color} style={{ margin: 0 }}>
-        {td(`eventType.${requirement.eventType}`)}
+        {td(`eventType.${requirement.subject}`, {
+          defaultValue: td(`pendingKind.${requirement.kind}`),
+        })}
       </Tag>
     </Tooltip>
   );
@@ -602,6 +600,10 @@ function RequirementChip({ requirement }: { requirement: Requirement }) {
 /** Milestones shown expanded when there are few; past that, only those that need something. */
 const OPEN_ALL_UP_TO = 3;
 type MilestoneFilter = "all" | "open" | "done";
+type MilestoneParties = Pick<
+  ContractOverview["contract"],
+  "buyer" | "supplier"
+>;
 
 /**
  * The contract's milestones as a timeline. With more than a few, finished milestones fold to one
@@ -611,9 +613,11 @@ type MilestoneFilter = "all" | "open" | "done";
 function MilestoneTimeline({
   milestones,
   contractId,
+  parties,
 }: {
   milestones: DetailMilestone[];
   contractId: string;
+  parties: MilestoneParties;
 }) {
   const { t } = useTranslation("milestones");
   const navigate = useNavigate();
@@ -624,7 +628,7 @@ function MilestoneTimeline({
     () =>
       new Set(
         milestones
-          .filter(() => milestones.length <= OPEN_ALL_UP_TO)
+          .filter((row) => milestones.length <= OPEN_ALL_UP_TO || !done(row))
           .map((row) => row.id),
       ),
   );
@@ -745,6 +749,7 @@ function MilestoneTimeline({
               key={row.id}
               row={row}
               contractId={contractId}
+              parties={parties}
               isLast={index === shown.length - 1}
               open={open.has(row.id)}
               onToggle={() => toggle(row.id)}
@@ -761,12 +766,14 @@ function MilestoneTimeline({
 function MilestoneItem({
   row: sourceRow,
   contractId,
+  parties,
   isLast,
   open,
   onToggle,
 }: {
   row: DetailMilestone;
   contractId: string;
+  parties: MilestoneParties;
   isLast: boolean;
   open: boolean;
   onToggle: () => void;
@@ -776,11 +783,34 @@ function MilestoneItem({
   const { t: td } = useTranslation("domain");
   const navigate = useNavigate();
   const user = useCurrentUser();
-  const latest = useLatestDecision(sourceRow.id);
-  const evaluation = latest.data ?? undefined;
-  const row = milestoneWithDecision(sourceRow, evaluation);
+  const latest = useLatestDecision(open ? sourceRow.id : undefined);
+  const row = milestoneWithDecision(sourceRow, latest.data);
   const emphasis = emphasisOf[row.status] ?? "active";
-  const action = actionFor(row, user.permissions);
+  const action = actionFor(
+    row,
+    user.permissions,
+    user.role === "SUPPLIER" ? "SUPPLIER" : "BUYER",
+  );
+  const requirements = row.pending.filter(
+    (item) => item.kind === "EVIDENCE" || item.kind === "UNAUTHORIZED",
+  );
+  const approvals = row.pending.filter(
+    (item) => item.kind === "APPROVAL" && item.subject,
+  );
+  const quorum =
+    row.approvalRequired === false ? 0 : (row.quorum ?? approvals.length);
+  const validApprovals =
+    row.validApprovals ??
+    approvals.filter((item) => item.state === "DONE").length;
+  const reason = row.reasonCode
+    ? td(`reason.${row.reasonCode}`, {
+        defaultValue: t("restore.unavailableShort"),
+      })
+    : t(
+        row.status === "PENDING_EVALUATION"
+          ? "liveDecision.notEvaluated"
+          : "restore.unavailableShort",
+      );
   const decisionPath = `/contracts/${encodeURIComponent(contractId)}/milestones/${row.sequence}/decision`;
   const actionPath =
     action === "submit"
@@ -823,21 +853,24 @@ function MilestoneItem({
               />
               <b className={styles.name}>
                 {td("milestoneNo", { no: row.sequence })} ·{" "}
-                {td(`milestoneType.${row.name}`, { defaultValue: row.name })}
+                {td(`milestoneType.${row.type ?? row.name}`, {
+                  defaultValue: row.name,
+                })}
               </b>
             </button>
-            <Tag>
+            <ToneTag
+              tone={statusTone[row.status as MilestoneStatus] ?? "neutral"}
+            >
               {t(`execution:status.${row.status}`, {
                 defaultValue: row.status,
               })}
-            </Tag>
+            </ToneTag>
             <TrackingCode code={row.id} />
           </div>
           <div className={styles.amountBlock}>
             <b className={styles.amount}>
               <Money value={row.plannedVnd} context="full" />
             </b>
-            <span className={styles.amountUnit}>{t("restore.currency")}</span>
           </div>
           {open ? null : (
             <div className={styles.foldedLine}>
@@ -845,12 +878,7 @@ function MilestoneItem({
                 {row.dueDate
                   ? tl("due", { due: formatDate(row.dueDate) })
                   : t("detail.milestone.noDue")}{" "}
-                ·{" "}
-                {evaluation
-                  ? td(`decision.${evaluation.decision}`)
-                  : latest.isSuccess && latest.data === null
-                    ? t("liveDecision.notEvaluated")
-                    : t("restore.unavailableShort")}
+                · {reason}
               </span>
               {action ? (
                 <Button
@@ -871,14 +899,6 @@ function MilestoneItem({
         {open ? (
           <div className={styles.cardBody}>
             <div className={styles.info}>
-              <DecisionReadState
-                denied={!latest.permitted}
-                error={latest.error}
-                empty={latest.isSuccess && latest.data === null}
-                retry={
-                  latest.permitted ? () => void latest.refetch() : undefined
-                }
-              />
               <div className={styles.meta}>
                 <span className={styles.due}>
                   {row.dueDate
@@ -888,24 +908,20 @@ function MilestoneItem({
                     ? ` · ${t("detail.milestone.completed", { at: formatDate(row.completedAt) })}`
                     : ""}
                 </span>
-                {row.requirements?.map((requirement) => (
+                {requirements.map((requirement) => (
                   <RequirementChip
-                    key={requirement.eventType}
+                    key={requirement.key}
                     requirement={requirement}
                   />
                 ))}
-                {row.approvalRequired ? (
+                {quorum > 0 ? (
                   <Tag
-                    color={
-                      (row.validApprovals ?? 0) >= (row.quorum ?? 0)
-                        ? "success"
-                        : "processing"
-                    }
+                    color={validApprovals >= quorum ? "success" : "processing"}
                     style={{ margin: 0 }}
                   >
                     {t("detail.milestone.approvals", {
-                      done: row.validApprovals,
-                      quorum: row.quorum,
+                      done: validApprovals,
+                      quorum,
                     })}
                   </Tag>
                 ) : null}
@@ -914,15 +930,10 @@ function MilestoneItem({
                 <span className={styles.factLabel}>
                   {t("detail.milestone.reason")}{" "}
                 </span>
-                <b>
-                  {row.reasonCode
-                    ? td(`reason.${row.reasonCode}`, {
-                        defaultValue: t("restore.unavailableShort"),
-                      })
-                    : t("restore.unavailableShort")}
-                </b>
+                <b>{reason}</b>
               </div>
               {(row.decision === "RELEASE" || row.decision === "PENALTY") &&
+              row.payableVnd !== null &&
               row.payableVnd !== row.plannedVnd ? (
                 <div className={styles.fact}>
                   <span className={styles.factLabel}>
@@ -931,16 +942,21 @@ function MilestoneItem({
                   <b>
                     <Money value={row.payableVnd} context="full" />
                   </b>
-                  {row.decision === "PENALTY" ? (
+                  {row.decision === "PENALTY" && row.penaltyVnd ? (
                     <Typography.Text type="warning">
                       {" "}
                       ·{" "}
-                      {t("detail.milestone.penalty", {
-                        penalty: row.penaltyVnd
-                          ? formatMoney(row.penaltyVnd, "full")
-                          : "—",
-                        days: row.daysLate,
-                      })}
+                      {row.daysLate === null ? (
+                        <>
+                          {t("detail.payment.penalty")}{" "}
+                          <Money value={row.penaltyVnd} context="full" />
+                        </>
+                      ) : (
+                        t("detail.milestone.penalty", {
+                          penalty: formatMoney(row.penaltyVnd, "full"),
+                          days: row.daysLate,
+                        })
+                      )}
                     </Typography.Text>
                   ) : null}
                 </div>
@@ -949,24 +965,13 @@ function MilestoneItem({
                 <span className={styles.factLabel}>
                   {t("detail.milestone.next")}{" "}
                 </span>
-                <WaitingOnLine
-                  contractId={contractId}
-                  sequence={row.sequence}
-                  waitingOn={row.waitingOn ?? []}
-                  fallback={
-                    <ConditionsPanel
-                      items={row.pending}
-                      evaluation={evaluation}
-                    />
-                  }
+                <ExecutionWaitingOn
+                  buyer={parties.buyer.name}
+                  supplier={parties.supplier.name}
+                  items={row.pending}
+                  actionPath={action ? actionPath : milestoneActionPath(row.id)}
                 />
               </div>
-              <MilestoneJourney milestone={row} evaluation={evaluation} />
-              <AmountsPanel
-                milestone={row}
-                evaluation={evaluation}
-                trace={evaluation?.trace}
-              />
             </div>
             <div className={styles.side}>
               <Space size={6} wrap>
@@ -990,12 +995,6 @@ function MilestoneItem({
                   />
                 </Tooltip>
               </Space>
-              <Button
-                size="small"
-                onClick={() => navigate(milestoneActionPath(row.id))}
-              >
-                {t("execution:openWorkspace")}
-              </Button>
             </div>
           </div>
         ) : null}
@@ -1503,19 +1502,17 @@ function ExecutionEventsTable({ milestones }: { milestones: Milestone[] }) {
 export default withPermission(ContractDetailPage, "contracts:read");
 
 function MilestoneDecisionStatus({ milestone }: { milestone: Milestone }) {
-  const latest = useLatestDecision(milestone.id);
   const { t } = useTranslation("execution");
+  const latest = useLatestDecision(milestone.id);
+  const decision = latest.data?.decision ?? milestone.evaluation?.decision;
   return (
     <>
-      <Tag>{t(`status.${milestone.status}`)}</Tag>
-      {latest.data ? (
-        <Tag>{t(`domain:decision.${latest.data.decision}`)}</Tag>
-      ) : null}
-      <DecisionReadState
-        error={latest.error}
-        empty={latest.isSuccess && latest.data === null}
-        retry={latest.permitted ? () => void latest.refetch() : undefined}
-      />
+      <ToneTag
+        tone={statusTone[milestone.status as MilestoneStatus] ?? "neutral"}
+      >
+        {t(`status.${milestone.status}`, { defaultValue: milestone.status })}
+      </ToneTag>
+      {decision ? <Tag>{t(`domain:decision.${decision}`)}</Tag> : null}
     </>
   );
 }
