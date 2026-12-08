@@ -20,6 +20,9 @@
       "help": "Trợ giúp"
     },
     "home": "Trang chủ",
+    "decisions": "Đánh giá & bộ luật",
+    "decisionEvaluations": "Tra cứu đánh giá",
+    "decisionRuleSets": "Bộ luật quyết định",
     "exceptions": "Ngoại lệ chứng từ",
     "integrity": "Kiểm tra toàn vẹn",
     "guide": "Hướng dẫn sử dụng"

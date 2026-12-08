@@ -155,6 +155,26 @@ function pages() {
           asRoute,
         ),
     },
+    // Decision evaluations & rule sets (TV5, decision service).
+    {
+      path: "/decisions/evaluations",
+      lazy: () =>
+        import("@/features/milestones/pages/DecisionEvaluationsPage").then(
+          asRoute,
+        ),
+    },
+    {
+      path: "/decisions/evaluations/:evaluationId",
+      lazy: () =>
+        import("@/features/milestones/pages/DecisionEvaluationsPage").then(
+          asRoute,
+        ),
+    },
+    {
+      path: "/decisions/rule-sets",
+      lazy: () =>
+        import("@/features/milestones/pages/RuleSetsPage").then(asRoute),
+    },
     {
       path: "/platform/organization-profile",
       lazy: () =>

@@ -9,7 +9,13 @@ import type {
   DocumentRecord,
   SigningSessionRecord,
 } from "@/features/signing/types";
-import type { Evaluation, EvaluationTrace, RuleSetVersion } from "./types";
+import type {
+  Evaluation,
+  EvaluationRequestInput,
+  EvaluationTrace,
+  RuleSetDraftInput,
+  RuleSetVersion,
+} from "./types";
 
 export const getLatestDecision = (milestoneId: string, signal?: AbortSignal) =>
   platform.get<Evaluation>(
@@ -26,8 +32,54 @@ export const getLatestDecisionTrace = (
     signal,
   );
 
+export const getEvaluationById = (evaluationId: string, signal?: AbortSignal) =>
+  platform.get<Evaluation>(
+    `/evaluations/${encodeURIComponent(evaluationId)}`,
+    signal,
+  );
+
+export const getEvaluationTrace = (
+  evaluationId: string,
+  signal?: AbortSignal,
+) =>
+  platform.get<EvaluationTrace>(
+    `/evaluations/${encodeURIComponent(evaluationId)}/trace`,
+    signal,
+  );
+
+export const evaluateMilestone = (
+  input: EvaluationRequestInput,
+  signal?: AbortSignal,
+) =>
+  platform.request<Evaluation>("/evaluations", {
+    method: "POST",
+    body: JSON.stringify(input),
+    signal,
+  });
+
 export const listRuleSets = (signal?: AbortSignal) =>
   platform.get<RuleSetVersion[]>("/rule-sets", signal);
+
+export const createRuleSet = (input: RuleSetDraftInput, signal?: AbortSignal) =>
+  platform.request<RuleSetVersion>("/rule-sets", {
+    method: "POST",
+    body: JSON.stringify(input),
+    signal,
+  });
+
+export const publishRuleSet = (
+  id: string,
+  version: string,
+  signal?: AbortSignal,
+) =>
+  platform.request<RuleSetVersion>(
+    `/rule-sets/${encodeURIComponent(id)}/publish`,
+    {
+      method: "POST",
+      body: JSON.stringify({ version }),
+      signal,
+    },
+  );
 
 export interface Execution {
   id: string;

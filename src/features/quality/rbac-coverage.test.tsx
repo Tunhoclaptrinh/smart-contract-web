@@ -57,6 +57,20 @@ const MENU = [
   ["/execution/contracts", "contracts:read", "common:nav.execution"],
   ["/tasks", "tasks:read", "common:nav.tasks"],
   ["/approvals", "payments:transfer", "approvals:nav"],
+  ...(registeredPaths(router.routes).includes("/decisions/evaluations")
+    ? [
+        [
+          "/decisions/evaluations",
+          "engine:read",
+          "common:nav.decisionEvaluations",
+        ] as const,
+        [
+          "/decisions/rule-sets",
+          "engine:read",
+          "common:nav.decisionRuleSets",
+        ] as const,
+      ]
+    : []),
   ["/guide", null, "common:nav.guide"],
   // The profile ships on a separate feature branch; cover its menu when the route is present.
   ...(registeredPaths(router.routes).includes("/platform/organization-profile")

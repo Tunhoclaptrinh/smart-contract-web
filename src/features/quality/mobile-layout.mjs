@@ -46,6 +46,7 @@ const FIXTURE_USER = {
   permissions: [
     "organizations:read",
     "contracts:read",
+    "engine:read",
     "payments:transfer",
     "contracts:draft-write",
     "contracts:digitize",
@@ -522,6 +523,38 @@ function apiStub(urlPath, user) {
         totalPages: 1,
       },
     };
+  if (path === "/rule-sets")
+    return {
+      success: true,
+      data: [
+        {
+          id: "R_SERVICE_STD",
+          version: "1",
+          status: "PUBLISHED",
+          sha256: "f".repeat(64),
+          createdAt: "2026-12-01T00:00:00.000Z",
+          publishedAt: "2026-12-01T00:05:00.000Z",
+          scopes: {
+            "R_SERVICE_STD:SERVICE_COMPLETED": {
+              milestoneType: "SERVICE_COMPLETED",
+              rules: [
+                {
+                  rule_id: "R1",
+                  priority: "10",
+                  condition_expression: "all_required_conditions_met == True",
+                  decision: "RELEASE",
+                  reason_code: "ALL_CONDITIONS_MET",
+                  penalty_amount_formula: "0",
+                  payable_amount_formula: "planned_vnd",
+                  release_rule_code: "REL",
+                  active: "TRUE",
+                },
+              ],
+            },
+          },
+        },
+      ],
+    };
   if (path === "/workflow/tasks/getTaskInbox")
     return { success: true, data: [] };
   if (path === "/workflow/tasks/getPendingTaskCount")
@@ -753,6 +786,18 @@ try {
       auth: true,
       auditor: true,
       ready: "[data-testid='audit-inbox']",
+    },
+    {
+      path: "/decisions/evaluations",
+      file: "decisions-evaluations-390.png",
+      auth: true,
+      ready: "[data-testid='backend-list-notice']",
+    },
+    {
+      path: "/decisions/rule-sets",
+      file: "decisions-rule-sets-390.png",
+      auth: true,
+      ready: "[data-testid='rule-sets-table']",
     },
     { path: "/account", file: "account-390.png", auth: true },
   ];

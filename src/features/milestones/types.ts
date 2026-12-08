@@ -129,3 +129,36 @@ export interface RuleSetVersion {
   createdAt: string;
   publishedAt: string | null;
 }
+
+export interface RuleDraftInput {
+  ruleId: string;
+  priority: number;
+  conditionExpression: string;
+  decision: Decision;
+  reasonCode: string;
+  penaltyAmountFormula: string;
+  payableAmountFormula: string;
+}
+
+export interface RuleScopeDraftInput {
+  milestoneType: string;
+  rules: RuleDraftInput[];
+}
+
+export interface RuleSetDraftInput {
+  id: string;
+  version: string;
+  scopes: Record<string, RuleScopeDraftInput>;
+}
+
+export interface EvaluationRequestInput {
+  schema: "SCW_MILESTONE_FACTS_V1";
+  dryRun: boolean;
+  ruleSet: { id: string; version: string };
+  contract: Record<string, unknown>;
+  milestone: Record<string, unknown>;
+  events: Record<string, unknown>[];
+  referencedEvents?: Record<string, unknown>[];
+  parties: Record<string, unknown>[];
+  voidedEventIds?: string[];
+}

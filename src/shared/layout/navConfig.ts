@@ -30,6 +30,7 @@ export type NavKey =
   | "execution"
   | "executionTasks"
   | "approvals"
+  | "decisions"
   | "guide";
 
 export interface NavChild {
@@ -199,6 +200,24 @@ const approvals: NavItem = {
   labelKey: "approvals:nav",
 };
 
+/** Decision evaluations and rule sets (TV5, decision service). */
+const decisions: NavItem = {
+  key: "decisions",
+  to: "/decisions/evaluations",
+  icon: AuditOutlined,
+  labelKey: "nav.decisions",
+  children: [
+    {
+      to: "/decisions/evaluations",
+      labelKey: "nav.decisionEvaluations",
+    },
+    {
+      to: "/decisions/rule-sets",
+      labelKey: "nav.decisionRuleSets",
+    },
+  ],
+};
+
 const base: NavSection[] = [
   {
     labelKey: "nav.groups.workflow",
@@ -211,6 +230,7 @@ const base: NavSection[] = [
       execution,
       executionTasks,
       approvals,
+      decisions,
     ],
   },
   { labelKey: "nav.groups.data", items: [platform, guide] },
@@ -249,6 +269,9 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/tasks", "tasks:read"],
   ["/approvals/:contractId/:milestoneNo", "approvals:read"],
   ["/approvals", "payments:transfer"],
+  ["/decisions/evaluations/:evaluationId", "engine:read"],
+  ["/decisions/evaluations", "engine:read"],
+  ["/decisions/rule-sets", "engine:read"],
   ["/activity-log", "audit-entries:read"],
   ["/platform/organization-profile", "organizations:read"],
   ["/platform/permissions", "administration:update"],
