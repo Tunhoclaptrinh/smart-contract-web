@@ -22,6 +22,7 @@ import {
   HistoryOutlined,
   DeleteOutlined,
   CopyOutlined,
+  EyeInvisibleOutlined,
 } from "@ant-design/icons";
 import {
   DataTable,
@@ -47,6 +48,7 @@ import {
   createTemplate,
   listTemplatesForAdmin,
   setTemplateActive,
+  setTemplateHidden,
   updateTemplate,
   type TemplateInput,
 } from "../api";
@@ -147,6 +149,21 @@ function ContractTemplatesPage() {
     onError: (error) => void message.error(errorText(problemOf(error).code)),
   });
 
+  // A company hides a shared template from its drafters (others keep it), or shows it again.
+  const hide = useMutation({
+    mutationFn: (row: ContractTemplate) =>
+      setTemplateHidden(row.id, !row.hidden),
+    onSuccess: (_, row) => {
+      void queryClient.invalidateQueries({ queryKey: ["contract-templates"] });
+      void message.success(
+        t(row.hidden ? "templates.shownDone" : "templates.hiddenDone"),
+      );
+    },
+    onError: (error) => void message.error(errorText(problemOf(error).code)),
+  });
+  // Only a company hides: the platform's staff retire the shared templates instead.
+  const canHide = canEdit && !ownership.platform;
+
   const rows = useMemo(() => {
     const words = search.trim().toLowerCase();
     const matches = (value: unknown, field: unknown) => {
@@ -222,6 +239,14 @@ function ContractTemplatesPage() {
         <>
           {name}
           {ownership.tag(row)}
+          {row.hidden ? (
+            <span
+              style={{ marginLeft: 8 }}
+              data-testid={`hidden-tag-${row.id}`}
+            >
+              <ToneTag tone="warning">{t("templates.hiddenTag")}</ToneTag>
+            </span>
+          ) : null}
         </>
       ),
     },
@@ -443,6 +468,23 @@ function ContractTemplatesPage() {
                             setCopyOf(row);
                             setEditor(null);
                           },
+                        },
+                      ]
+                    : []),
+                  ...(canHide && !ownership.mine(row)
+                    ? [
+                        {
+                          key: "hide",
+                          icon: row.hidden ? (
+                            <EyeOutlined />
+                          ) : (
+                            <EyeInvisibleOutlined />
+                          ),
+                          label: t(
+                            row.hidden ? "templates.show" : "templates.hide",
+                          ),
+                          disabled: hide.isPending,
+                          onClick: () => hide.mutate(row),
                         },
                       ]
                     : []),
@@ -1010,4 +1052,8 @@ function WorkflowSelect({
   );
 }
 
-export default withPermission(ContractTemplatesPage, "contract-templates:read");
+// The company's settings are its administrators': drafters only read them while drafting.
+export default withPermission(
+  ContractTemplatesPage,
+  "contract-templates:update",
+);

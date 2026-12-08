@@ -16,7 +16,11 @@ export function WorkflowJourney({
     (row) => row.sequence === sequence,
   );
   return milestone ? (
-    <MilestoneJourney milestone={milestone} current={current} />
+    <MilestoneJourney
+      milestone={milestone}
+      contract={view.data?.contract}
+      current={current}
+    />
   ) : (
     <UnavailablePanel featureKey="service" />
   );

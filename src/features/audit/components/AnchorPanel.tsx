@@ -5,7 +5,8 @@ import { useTranslation } from "react-i18next";
 import { formatDateTime } from "@/shared/lib/format";
 import { PageState } from "@/shared/ui/PageState";
 import { auditApi, type Anchor } from "../api";
-import { AuditTable, CodeValue } from "../audit-ui";
+import { AuditTable } from "../audit-ui";
+import { AuditHash } from "./AuditHash";
 
 /** Recorded chain heads from the audit service. */
 export function AnchorPanel() {
@@ -49,7 +50,15 @@ export function AnchorPanel() {
             {
               title: t("tv6.head"),
               dataIndex: "hash",
-              render: (hash: string) => <CodeValue value={hash} compact />,
+              render: (hash: string, head) => (
+                <AuditHash
+                  value={hash}
+                  kind="anchor"
+                  source={head.source}
+                  sequence={head.seq}
+                  compact
+                />
+              ),
             },
             {
               title: t("tv6.time"),

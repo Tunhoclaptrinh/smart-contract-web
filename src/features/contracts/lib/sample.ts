@@ -91,7 +91,8 @@ export const contractSample = (
     type: contract.type,
     workflowId: contract.workflowTemplate,
     buyer: contract.buyerName ?? undefined,
-    supplier: contract.supplierName ?? supplierName ?? contract.supplierId,
+    supplier:
+      contract.supplierName ?? supplierName ?? contract.supplierId ?? undefined,
     valueVnd: contract.valueVnd,
     startDate: contract.startDate,
     endDate: contract.endDate,

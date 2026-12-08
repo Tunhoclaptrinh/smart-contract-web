@@ -92,7 +92,7 @@ const MENU = [
     ? [
         [
           "/platform/contract-templates",
-          "contract-templates:read",
+          "contract-templates:update",
           "platform:resources.contract-templates",
         ] as const,
       ]
@@ -102,7 +102,7 @@ const MENU = [
     ? [
         [
           "/platform/contract-types",
-          "contract-templates:read",
+          "contract-templates:update",
           "platform:resources.contract-types",
         ] as const,
       ]
@@ -122,7 +122,7 @@ const MENU = [
     ? [
         [
           "/platform/term-standards",
-          "contract-templates:read",
+          "contract-templates:update",
           "platform:resources.term-standards",
         ] as const,
       ]

@@ -722,6 +722,12 @@ try {
       auth: true,
       ready: '[role="region"] article',
     },
+    {
+      path: "/guide/integrity",
+      file: "guide-integrity-390.png",
+      auth: true,
+      ready: '[role="region"] article',
+    },
     { path: "/contracts", file: "contracts-390.png", auth: true },
     { path: "/contracts/new", file: "contract-new-390.png", auth: true },
     { path: "/contracts/c-1", file: "contract-review-390.png", auth: true },

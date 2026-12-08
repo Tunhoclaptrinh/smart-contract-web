@@ -42,7 +42,6 @@ import { TechnicalDetails } from "@/shared/ui/TechnicalInfo";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { getContract, transitionContract } from "../api";
-import { AgreementStrip } from "../components/AgreementStrip";
 import { TermWarnings } from "../components/TermWarnings";
 import { CommentDock } from "../components/CommentDock";
 import { ContractDocuments } from "../components/ContractDocuments";
@@ -397,10 +396,6 @@ function ContractReviewPage() {
                       : t("review.cancelled")
                   }
                 />
-              ) : hadReview(data) ? (
-                // Only a contract still in the old review round has confirmations to show; a
-                // draft now goes straight to signing (as CodeCash, which had no such strip).
-                <AgreementStrip contract={data} />
               ) : null}
             </div>
 

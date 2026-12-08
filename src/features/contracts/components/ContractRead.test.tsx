@@ -3,7 +3,7 @@ import { App as AntApp } from "antd";
 import dayjs from "dayjs";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderWithApp } from "@/test/render";
+import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import type { MilestoneSuggestions } from "../types";
 import { matchSupplier, nameKey } from "../lib/suggestions";
@@ -147,7 +147,7 @@ describe("ContractRead", () => {
     expect(file.name).toBe("hop-dong.pdf");
   });
 
-  it("reads before a contract type is picked, and leaves an unknown supplier to the drafter", async () => {
+  it("reads before a contract type is picked, and keeps an unknown supplier as one awaiting sign-up", async () => {
     server.use(
       http.post("*/contracts/milestone-suggestions", () =>
         ok({
@@ -174,9 +174,46 @@ describe("ContractRead", () => {
     expect(
       within(table).getByText(/Chưa có nhà cung cấp này trong hệ thống/),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("contract-read-take-supplier")).toBeDisabled();
+    expect(screen.getByTestId("contract-read-take-supplier")).toBeChecked();
     await user.click(screen.getByTestId("contract-read-apply"));
-    expect(onApply.mock.calls[0][0]).not.toHaveProperty("supplierId");
+    expect(onApply.mock.calls[0][0]).toMatchObject({
+      supplierId: "",
+      pendingSupplier: {
+        name: "Công ty CP Lạ Hoắc",
+        taxCode: "0101234567",
+      },
+    });
+  });
+
+  it("finds the supplier by its tax code before its name", async () => {
+    server.use(
+      http.post("*/contracts/milestone-suggestions", () =>
+        ok({
+          ...RESULT,
+          terms: { ...RESULT.terms, supplierName: "Tên viết khác hẳn" },
+        }),
+      ),
+    );
+    const onApply = vi.fn();
+    const user = userEvent.setup();
+    renderWithApp(
+      <AntApp>
+        <ContractRead
+          current={{}}
+          typeName={(code) => code}
+          suppliers={[
+            ...SUPPLIERS,
+            { id: "S099", name: "S099 · An Phát", taxCode: "0101234567" },
+          ]}
+          onApply={onApply}
+        />
+      </AntApp>,
+    );
+    await user.upload(screen.getByTestId("contract-read-file"), pdf());
+    await screen.findByTestId("contract-read-table");
+    await user.click(screen.getByTestId("contract-read-apply"));
+    expect(onApply.mock.calls[0][0]).toMatchObject({ supplierId: "S099" });
+    expect(onApply.mock.calls[0][0].pendingSupplier).toBeUndefined();
   });
 
   it("flags the supplier's terms that miss the company's standard terms before taking them", async () => {
@@ -249,5 +286,111 @@ describe("matchSupplier", () => {
         { id: "org-2", name: "An Phát Logistics" },
       ]),
     ).toBeNull();
+  });
+});
+
+describe("ContractRead when no contract type fits", () => {
+  const noType = {
+    ...RESULT,
+    terms: {
+      ...RESULT.terms,
+      contractType: null,
+      contractTypeQuote: "Bên A thuê Bên B xe đưa đón nhân viên hằng ngày.",
+    },
+  };
+  const open = async (permissions: string[]) => {
+    server.use(
+      http.post("*/contracts/milestone-suggestions", () => ok(noType)),
+    );
+    const user = userEvent.setup();
+    renderWithApp(
+      <AntApp>
+        <ContractRead
+          current={{}}
+          typeName={(code) => code}
+          suppliers={SUPPLIERS}
+          onApply={vi.fn()}
+        />
+      </AntApp>,
+      { user: testUser({ permissions }) },
+    );
+    await user.upload(screen.getByTestId("contract-read-file"), pdf());
+    return screen.findByTestId("contract-read-table");
+  };
+
+  it("tells the drafter no type fits and to ask the administrator, with the sentence read", async () => {
+    const table = await open(["contracts:create"]);
+    expect(
+      within(table).getByTestId("contract-read-type-missing"),
+    ).toHaveTextContent("Chưa có loại hợp đồng phù hợp");
+    expect(
+      within(table).getByText(
+        "“Bên A thuê Bên B xe đưa đón nhân viên hằng ngày.”",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(table).getByText(/nhờ quản trị công ty thêm loại này/),
+    ).toBeInTheDocument();
+    expect(
+      within(table).queryByTestId("contract-read-add-type"),
+    ).not.toBeInTheDocument();
+    // Nothing to take for the type: the drafter picks it in the form.
+    expect(
+      screen.getByTestId("contract-read-take-contractType"),
+    ).toBeDisabled();
+  });
+
+  it("offers an administrator to add the type in a new tab", async () => {
+    const table = await open(["contracts:create", "contract-templates:create"]);
+    const add = within(table).getByTestId("contract-read-add-type");
+    expect(add).toHaveAttribute("href", "/platform/contract-types");
+    expect(add).toHaveAttribute("target", "_blank");
+    expect(within(table).getByText(/thêm loại mới/)).toBeInTheDocument();
+  });
+});
+
+describe("ContractRead with terms the reader had to guess", () => {
+  it("flags them and leaves them unticked until the drafter takes them", async () => {
+    server.use(
+      http.post("*/contracts/milestone-suggestions", () =>
+        ok({
+          ...RESULT,
+          terms: {
+            ...RESULT.terms,
+            paymentTermDays: null,
+            latePaymentRatePct: null,
+            unsure: ["value", "payment"],
+          },
+        }),
+      ),
+    );
+    const onApply = vi.fn();
+    const user = userEvent.setup();
+    renderWithApp(
+      <AntApp>
+        <ContractRead
+          current={{}}
+          typeName={(code) => code}
+          suppliers={SUPPLIERS}
+          onApply={onApply}
+        />
+      </AntApp>,
+    );
+    await user.upload(screen.getByTestId("contract-read-file"), pdf());
+    await screen.findByTestId("contract-read-table");
+
+    expect(
+      screen.getByTestId("contract-read-unsure-valueVnd"),
+    ).toHaveTextContent("Máy chưa chắc");
+    // The payment terms were not read: nothing to flag there.
+    expect(screen.queryByTestId("contract-read-unsure-payment")).toBeNull();
+    expect(screen.queryByTestId("contract-read-unsure-supplier")).toBeNull();
+    expect(screen.getByTestId("contract-read-take-valueVnd")).not.toBeChecked();
+    expect(screen.getByTestId("contract-read-take-supplier")).toBeChecked();
+
+    // Taken anyway once checked.
+    await user.click(screen.getByTestId("contract-read-take-valueVnd"));
+    await user.click(screen.getByTestId("contract-read-apply"));
+    expect(onApply.mock.calls[0][0]).toMatchObject({ valueVnd: "800000000" });
   });
 });

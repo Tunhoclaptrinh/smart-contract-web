@@ -1,0 +1,63 @@
+{
+  "name": "contracts-pending-supplier",
+  "login": "owner@novaan.vn",
+  "steps": [
+    {
+      "goto": "/contracts/new"
+    },
+    {
+      "waitFor": "css=[data-testid=terms-supplier-pending]"
+    },
+    {
+      "click": "css=[data-testid=terms-supplier-pending]"
+    },
+    {
+      "type": {
+        "into": "css=[data-testid=terms-pending-name]",
+        "text": "Công ty TNHH Nội thất Minh Khang"
+      }
+    },
+    {
+      "type": {
+        "into": "css=[data-testid=terms-pending-tax-code]",
+        "text": "12345"
+      }
+    },
+    {
+      "expectText": "Sao chép lời mời"
+    },
+    {
+      "screenshot": "step1-pending"
+    },
+    {
+      "goto": "/contracts/new?draft=B010-2026-0097&step=1"
+    },
+    {
+      "waitFor": "css=[data-testid=draft-pending-supplier]"
+    },
+    {
+      "expectText": "chưa có tài khoản, nên chưa gửi ký được"
+    },
+    {
+      "screenshot": "draft-warning"
+    },
+    {
+      "goto": "/contracts"
+    },
+    {
+      "type": {
+        "into": "placeholder=Tìm theo mã",
+        "text": "B010-2026-0097"
+      }
+    },
+    {
+      "press": "Enter"
+    },
+    {
+      "waitFor": "text=Chờ đăng ký"
+    },
+    {
+      "screenshot": "list-tag"
+    }
+  ]
+}
