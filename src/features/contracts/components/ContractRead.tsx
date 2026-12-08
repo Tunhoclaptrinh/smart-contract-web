@@ -451,17 +451,6 @@ function rowsOf(
   const supplierId =
     (readTax && suppliers.find((row) => taxKey(row.taxCode) === readTax)?.id) ||
     matchSupplier(terms.supplierName ?? null, suppliers);
-  // A supplier with no account: kept by name and tax code until it registers.
-  const pendingFill: Partial<TermsForm> | null =
-    !supplierId && terms.supplierName
-      ? {
-          supplierId: "",
-          pendingSupplier: {
-            name: terms.supplierName,
-            taxCode: terms.supplierTaxCode ?? "",
-          },
-        }
-      : null;
   const supplierOf = (id?: string) =>
     suppliers.find((row) => row.id === id)?.name ?? null;
   const penalty = (
@@ -530,15 +519,14 @@ function rowsOf(
               t("draft.read.values.taxCode", { code: terms.supplierTaxCode }),
           )
         : null,
-      typed:
-        supplierOf(current.supplierId) ??
-        (current.pendingSupplier?.name.trim() || null),
+      typed: supplierOf(current.supplierId),
       quote: terms.supplierQuote ?? null,
       problems: problems("supplier"),
-      fills: supplierId
-        ? { supplierId, pendingSupplier: undefined }
-        : pendingFill,
-      note: pendingFill ? t("draft.read.supplierUnknown") : undefined,
+      fills: supplierId ? { supplierId } : null,
+      note:
+        terms.supplierName && !supplierId
+          ? t("draft.read.supplierUnknown")
+          : undefined,
     },
     {
       key: "valueVnd",

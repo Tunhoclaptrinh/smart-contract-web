@@ -111,16 +111,6 @@ export interface RuleSetOption {
 /** A party of the contract: the buyer's company or the supplier's. */
 export type Party = Side;
 
-/**
- * A supplier with no account yet, as the contract names it: the draft keeps it until a company
- * with the same tax code registers (the contract service links it) or the drafter picks one.
- */
-export interface PendingSupplier {
-  name: string;
-  /** Mã số thuế: 10 digits, or 10 and a 3-digit branch. */
-  taxCode: string;
-}
-
 /** One row of `GET /contracts`. */
 export interface ContractSummary {
   id: string;
@@ -130,9 +120,8 @@ export interface ContractSummary {
   type: ContractType;
   /** The buyer organization. */
   organizationId: string;
-  /** Null while the supplier has no account (`pendingSupplier`). */
+  /** Null only on a draft saved through the API without a supplier company. */
   supplierId: string | null;
-  pendingSupplier?: PendingSupplier | null;
   /** Whole VND, e.g. "1250500000" (money-vnd.v1). */
   valueVnd: string;
   startDate: string;
@@ -389,9 +378,7 @@ export interface Confirmation {
 export interface ContractTerms {
   title: string;
   type: ContractType;
-  /** The supplier company, or `pendingSupplier` while it has no account. */
-  supplierId?: string;
-  pendingSupplier?: PendingSupplier;
+  supplierId: string;
   /** Whole VND (money-vnd.v1). */
   valueVnd: string;
   startDate: string;

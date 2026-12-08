@@ -259,7 +259,7 @@
       "applyCount": "Điền {{count}} mục vào biểu mẫu",
       "take": "Lấy {{field}}",
       "takeShort": "Lấy",
-      "supplierUnknown": "Chưa có nhà cung cấp này trong hệ thống: lấy sẽ lưu là nhà cung cấp chờ đăng ký.",
+      "supplierUnknown": "Chưa có nhà cung cấp này trong hệ thống, chọn tay trong biểu mẫu.",
       "values": {
         "grace": "ân hạn {{count}} ngày",
         "rate": "{{rate}}/ngày",
@@ -267,26 +267,6 @@
         "days": "trong {{count}} ngày",
         "interest": "lãi chậm trả {{rate}}/năm",
         "taxCode": "MST {{code}}"
-      }
-    },
-    "pendingSupplier": {
-      "start": "Nhà cung cấp chưa có tài khoản?",
-      "pick": "Chọn công ty đã có tài khoản",
-      "name": "Nhà cung cấp (chưa có tài khoản)",
-      "namePlaceholder": "Tên công ty như trong hợp đồng",
-      "taxCode": "Mã số thuế",
-      "registered": "{{name}} đã đăng ký với mã số thuế này.",
-      "link": "Liên kết",
-      "hint": "Nhà cung cấp chưa có tài khoản: sao chép lời mời (link đăng ký và mã số thuế) gửi cho họ qua email hoặc Zalo. Họ đăng ký xong, hợp đồng tự liên kết; trước đó vẫn lưu nháp được nhưng chưa gửi ký.",
-      "tag": "Chờ đăng ký",
-      "waiting": "{{name}} (MST {{taxCode}}) chưa có tài khoản, nên chưa gửi ký được.",
-      "waitingHint": "Gửi họ lời mời đăng ký với đúng mã số thuế; đăng ký xong hợp đồng tự liên kết. Đã có công ty trên hệ thống thì chọn ở bước 1.",
-      "invite": {
-        "copy": "Sao chép lời mời",
-        "copied": "Đã sao chép lời mời, dán vào email hoặc Zalo để gửi.",
-        "copyFailed": "Trình duyệt không cho sao chép; hãy chọn và sao chép link bằng tay.",
-        "untitled": "hợp đồng giữa hai bên",
-        "body": "Kính gửi {{name}},\n\nĐể xem và ký \"{{title}}\", quý công ty vui lòng đăng ký tài khoản tại:\n{{link}}\n\nKhi đăng ký, chọn loại công ty \"Nhà cung cấp\" và ghi mã số thuế {{taxCode}} để hệ thống tự liên kết hợp đồng.\n\nTrân trọng."
       }
     },
     "sendReview": {

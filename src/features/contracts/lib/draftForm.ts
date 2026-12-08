@@ -7,7 +7,6 @@ import type {
   ContractTemplate,
   ContractTerms,
   ContractType,
-  PendingSupplier,
 } from "../types";
 
 /** What the terms form holds: dates as a picked period, payment terms behind a switch. */
@@ -18,11 +17,6 @@ export interface TermsForm {
   /** The milestone template of the type; left empty, the type's default one. */
   workflowId?: string;
   supplierId: string;
-  /**
-   * A supplier with no account yet (name, tax code, email typed or read from the file); set, it
-   * takes the place of `supplierId` until the supplier registers.
-   */
-  pendingSupplier?: PendingSupplier;
   /** Whole VND, digits only. */
   valueVnd: string;
   period: [Dayjs, Dayjs];
@@ -79,9 +73,6 @@ export function fromContract(contract: Contract): TermsForm {
     type: contract.type,
     workflowId: contract.workflowTemplate,
     supplierId: contract.supplierId ?? "",
-    ...(contract.pendingSupplier && {
-      pendingSupplier: contract.pendingSupplier,
-    }),
     valueVnd: contract.valueVnd,
     period: [dayjs(contract.startDate), dayjs(contract.endDate)],
     approvalPolicy: contract.approvalPolicy,
@@ -99,24 +90,13 @@ export function fromContract(contract: Contract): TermsForm {
 export function toTerms(
   form: TermsForm,
 ): Required<
-  Omit<
-    ContractTerms,
-    | "signers"
-    | "ruleSetId"
-    | "documentBody"
-    | "reviewerId"
-    | "supplierId"
-    | "pendingSupplier"
-  >
+  Omit<ContractTerms, "signers" | "ruleSetId" | "documentBody" | "reviewerId">
 > &
-  Pick<ContractTerms, "reviewerId" | "supplierId" | "pendingSupplier"> {
+  Pick<ContractTerms, "reviewerId"> {
   return {
     title: form.title.trim(),
     type: form.type,
-    // A supplier with no account is sent instead of a company; picking one drops it.
-    ...(form.pendingSupplier
-      ? { pendingSupplier: pendingSupplierBody(form.pendingSupplier) }
-      : { supplierId: form.supplierId.trim() }),
+    supplierId: form.supplierId.trim(),
     valueVnd: String(form.valueVnd ?? "").trim(),
     startDate: form.period[0].format(DAY),
     endDate: form.period[1].format(DAY),
@@ -132,37 +112,8 @@ export function toTerms(
   };
 }
 
-/** A Vietnamese tax code (mã số thuế), as the contract service takes it. */
-export const TAX_CODE = /^\d{10}(-\d{3})?$/;
-
-/** The pending supplier as sent: trimmed, the tax code without spaces. */
-export function pendingSupplierBody(pending: PendingSupplier): PendingSupplier {
-  return {
-    name: pending.name.trim(),
-    taxCode: pending.taxCode.replace(/\s/g, ""),
-  };
-}
-
-/** Tax codes compared by their digits, as the contract service links them. */
+/** Tax codes compared by their digits: "0312345678-001" and "0312345678001" are one company. */
 export const taxKey = (code?: string | null) => (code ?? "").replace(/\D/g, "");
-
-/** Form fields of the pending supplier, as the service names them (`pendingSupplier.taxCode`). */
-const PENDING_FIELDS: Record<string, string> = {
-  "pendingSupplier.name": "pendingName",
-  "pendingSupplier.taxCode": "pendingTaxCode",
-};
-
-/** The pending supplier's problems by form field; none when there is no pending supplier. */
-function pendingProblems(pending?: PendingSupplier): Record<string, string> {
-  if (!pending) return {};
-  const problems: Record<string, string> = {};
-  if (!pending.name.trim()) problems.pendingName = "REQUIRED";
-  const taxCode = pending.taxCode.replace(/\s/g, "");
-  if (!taxCode) problems.pendingTaxCode = "REQUIRED";
-  else if (!TAX_CODE.test(taxCode))
-    problems.pendingTaxCode = "INVALID_TAX_CODE";
-  return problems;
-}
 
 /** The largest contract value the service takes, whole VND (1,000 billion). */
 export const MAX_CONTRACT_VND = 1_000_000_000_000n;
@@ -226,10 +177,9 @@ export function termProblems(
   const terms = toTerms(form);
   // The shared rules still read the value in millions: any valid one stands in for it.
   const shared = draftProblems({ ...terms, valueMillion: "1" });
-  const problems: Record<string, string> = {
-    ...(validVnd(terms.valueVnd) ? {} : { valueVnd: "INVALID_VALUE" }),
-    ...pendingProblems(form.pendingSupplier),
-  };
+  const problems: Record<string, string> = validVnd(terms.valueVnd)
+    ? {}
+    : { valueVnd: "INVALID_VALUE" };
   for (const [field, code] of Object.entries(shared))
     problems[formField(field)] ??= code;
   const tier = problems.valueVnd ? undefined : tierOf(terms.valueVnd, tiers);
@@ -244,7 +194,6 @@ export function termProblems(
 
 /** Form field of a service field: the two dates are one period picker. */
 export function formField(field: string): string {
-  if (PENDING_FIELDS[field]) return PENDING_FIELDS[field];
   return field === "startDate" || field === "endDate" ? "period" : field;
 }
 

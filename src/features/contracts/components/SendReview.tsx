@@ -1,5 +1,5 @@
 import "../registerLocales";
-import { Checkbox, Descriptions, Tag } from "antd";
+import { Checkbox, Descriptions } from "antd";
 import { useTranslation } from "react-i18next";
 import { formatDecimalString, formatMoney } from "@/shared/lib/format";
 import { useContractTypes } from "../hooks/useCatalog";
@@ -72,16 +72,7 @@ export function SendReview({
             {
               key: "supplier",
               label: t("draft.sendReview.supplier"),
-              children: (
-                <>
-                  {supplier}
-                  {contract.pendingSupplier ? (
-                    <Tag color="gold" style={{ marginInlineStart: 8 }}>
-                      {t("draft.pendingSupplier.tag")}
-                    </Tag>
-                  ) : null}
-                </>
-              ),
+              children: supplier,
             },
             {
               key: "type",

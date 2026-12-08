@@ -209,58 +209,6 @@ describe("drafting a contract", () => {
     expect(String(body.startDate)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it("saves a supplier with no account by name and tax code, checked before sending", async () => {
-    serveTemplates();
-    let body: Record<string, unknown> = {};
-    server.use(
-      http.post("*/api/v1/contracts", async ({ request }) => {
-        body = (await request.json()) as Record<string, unknown>;
-        const saved = contract({
-          supplierId: null,
-          pendingSupplier: { name: "Nội thất An Phát", taxCode: "0312345678" },
-        });
-        serveContract(saved);
-        return ok(saved, { status: 201 });
-      }),
-    );
-    renderDraft();
-    const user = userEvent.setup();
-    await enter(
-      user,
-      await screen.findByTestId("terms-title"),
-      "Thiết kế nội thất",
-    );
-    await user.click(screen.getByTestId("terms-supplier-pending"));
-    await enter(
-      user,
-      screen.getByTestId("terms-pending-name"),
-      "Nội thất An Phát",
-    );
-    await enter(user, screen.getByTestId("terms-pending-tax-code"), "12345");
-    await user.click(saveTerms());
-    expect(
-      await screen.findByText(/Mã số thuế gồm 10 chữ số/),
-    ).toBeInTheDocument();
-    expect(body).toEqual({});
-    expect(screen.getByTestId("terms-pending-hint")).toBeInTheDocument();
-
-    await user.clear(screen.getByTestId("terms-pending-tax-code"));
-    await enter(
-      user,
-      screen.getByTestId("terms-pending-tax-code"),
-      "0312345678",
-    );
-    await user.click(saveTerms());
-    expect(await screen.findByTestId("milestones-submit")).toBeInTheDocument();
-    expect(body).toMatchObject({
-      pendingSupplier: { name: "Nội thất An Phát", taxCode: "0312345678" },
-    });
-    expect(body).not.toHaveProperty("supplierId");
-    expect(screen.getByTestId("draft-pending-supplier")).toHaveTextContent(
-      "Nội thất An Phát (MST 0312345678) chưa có tài khoản",
-    );
-  });
-
   it("the sample button fills the empty fields only, and the PDF beside the form follows", async () => {
     serveTemplates();
     const bodies: Record<string, unknown>[] = [];

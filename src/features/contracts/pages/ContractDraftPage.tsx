@@ -27,7 +27,6 @@ import {
 import { ContractJourney } from "../components/ContractJourney";
 import { MembersStep } from "../components/MembersStep";
 import { SendReview } from "../components/SendReview";
-import { SupplierInvite } from "../components/SupplierInvite";
 import { ContractPreview } from "../components/ContractPreview";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
 import { MilestoneSuggest } from "../components/MilestoneSuggest";
@@ -363,26 +362,6 @@ function ContractDraftPage() {
                     ))}
                   </ul>
                 ) : undefined
-              }
-            />
-          ) : null}
-          {contract.data?.pendingSupplier && !locked ? (
-            <Alert
-              type="warning"
-              showIcon
-              data-testid="draft-pending-supplier"
-              title={t("draft.pendingSupplier.waiting", {
-                name: contract.data.pendingSupplier.name,
-                taxCode: contract.data.pendingSupplier.taxCode,
-              })}
-              description={
-                <Space orientation="vertical" size="small">
-                  {t("draft.pendingSupplier.waitingHint")}
-                  <SupplierInvite
-                    supplier={contract.data.pendingSupplier}
-                    contractTitle={contract.data.title}
-                  />
-                </Space>
               }
             />
           ) : null}
