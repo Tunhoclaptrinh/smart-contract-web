@@ -1,7 +1,17 @@
 import "../i18n";
 import { DemoFillButton } from "@/shared/ui/DemoFillButton";
 import { useId, useRef, useState } from "react";
-import { Alert, App as AntApp, Button, Input, Modal } from "antd";
+import {
+  Alert,
+  App as AntApp,
+  Button,
+  Descriptions,
+  Input,
+  Modal,
+  Pagination,
+  Select,
+  Space,
+} from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -16,6 +26,7 @@ import { DecisionTag, MilestoneStatusTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
 import { KeyFigures, SideCard, SideSection } from "@/shared/ui/SidePanel";
+import { TrackingCode } from "@/shared/ui/TechnicalInfo";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import {
   approveMilestone,
@@ -31,6 +42,7 @@ import { ContractSideLayout } from "../components/ContractSideLayout";
 import { JourneyUnavailable } from "../components/JourneyUnavailable";
 import { MilestoneJourney } from "../components/MilestoneJourney";
 import { PaymentOrderPanel } from "../components/PaymentOrderPanel";
+import { BankTransferPanel } from "../components/BankTransferPanel";
 import {
   EvidenceViewerButton,
   type EvidenceEvent,
@@ -47,6 +59,7 @@ import {
   MILESTONE_ID_VERIFIED,
   newIdempotencyKey,
   type PaymentOrder,
+  type PaymentOrderStatus,
 } from "../paymentOrders";
 import styles from "./PaymentApprovalPage.module.css";
 
@@ -167,9 +180,35 @@ function LoadError({
 function PaymentOrderList() {
   const { t } = useTranslation("milestones");
   const { t: td } = useTranslation("domain");
+  const [milestoneFilter, setMilestoneFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<
+    PaymentOrderStatus | undefined
+  >(undefined);
+  const [page, setPage] = useState(1);
+  const limit = 10;
+
   const orders = useQuery({
-    queryKey: ["payment-orders", "list"],
-    queryFn: ({ signal }) => listPaymentOrders({}, signal),
+    queryKey: [
+      "payment-orders",
+      "list",
+      milestoneFilter.trim(),
+      statusFilter ?? "ALL",
+      page,
+      limit,
+    ],
+    queryFn: ({ signal }) =>
+      listPaymentOrders(
+        {
+          ...(milestoneFilter.trim()
+            ? { milestoneId: milestoneFilter.trim() }
+            : {}),
+          ...(statusFilter ? { status: statusFilter } : {}),
+          page,
+          limit,
+        },
+        signal,
+      ),
+    placeholderData: (prev) => prev,
   });
   if (orders.isPending) return <PageState kind="loading" />;
   if (orders.isError)
@@ -179,41 +218,106 @@ function PaymentOrderList() {
   const items = orders.data.items;
   return (
     <SideCard>
-      <SideSection title={t("payment.list.title")}>
+      <SideSection
+        title={t("payment.list.title")}
+        extra={
+          <span>
+            {t("payment.list.totalCount", { total: orders.data.total })}
+          </span>
+        }
+      >
         <Alert
           type="info"
           showIcon
           title={t("payment.list.hint")}
           style={{ marginBottom: 12 }}
         />
+        <Space wrap size={8} style={{ marginBottom: 12, width: "100%" }}>
+          <Input.Search
+            allowClear
+            value={milestoneFilter}
+            placeholder={t("payment.list.searchPlaceholder")}
+            onChange={(event) => {
+              setMilestoneFilter(event.target.value);
+              setPage(1);
+            }}
+            style={{ width: 260, maxWidth: "100%" }}
+            data-testid="payment-list-search"
+          />
+          <Select<PaymentOrderStatus | "ALL">
+            value={statusFilter ?? "ALL"}
+            onChange={(value) => {
+              setStatusFilter(value === "ALL" ? undefined : value);
+              setPage(1);
+            }}
+            style={{ width: 180 }}
+            data-testid="payment-list-status"
+            options={[
+              { value: "ALL", label: t("payment.list.allStatuses") },
+              { value: "APPROVED", label: t("payment.order.status.APPROVED") },
+              { value: "SENT", label: t("payment.order.status.SENT") },
+              { value: "PENDING", label: t("payment.order.status.PENDING") },
+              { value: "FAILED", label: t("payment.order.status.FAILED") },
+            ]}
+          />
+          {milestoneFilter || statusFilter ? (
+            <Button
+              size="small"
+              onClick={() => {
+                setMilestoneFilter("");
+                setStatusFilter(undefined);
+                setPage(1);
+              }}
+              data-testid="payment-list-clear"
+            >
+              {t("payment.list.clearFilters")}
+            </Button>
+          ) : null}
+        </Space>
         {items.length ? (
-          <ul className={styles.documents} data-testid="payment-order-list">
-            {items.map((order) => {
-              return (
-                <li key={order.id} className={styles.document}>
-                  <PdfTile variant="plain" />
-                  <div className={styles.documentInfo}>
-                    <b>{order.milestoneId}</b>
-                    <span className={styles.documentMeta}>
-                      <Money value={order.amountVnd} context="full" /> ·{" "}
-                      {td(`decision.${order.decision.decision}`)} ·{" "}
-                      {formatDateTime(order.createdAt)}
-                    </span>
-                  </div>
-                  <ToneTag
-                    tone={order.status === "FAILED" ? "danger" : "primary"}
-                  >
-                    {t(`payment.order.status.${order.status}`, {
-                      defaultValue: order.status,
-                    })}
-                  </ToneTag>
-                  <Link to={`/approvals?order=${encodeURIComponent(order.id)}`}>
-                    {t("payment.list.open")}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <ul className={styles.documents} data-testid="payment-order-list">
+              {items.map((order) => {
+                return (
+                  <li key={order.id} className={styles.document}>
+                    <PdfTile variant="plain" />
+                    <div className={styles.documentInfo}>
+                      <b>{order.milestoneId}</b>
+                      <span className={styles.documentMeta}>
+                        <Money value={order.amountVnd} context="full" /> ·{" "}
+                        {order.contractId} ·{" "}
+                        {td(`decision.${order.decision.decision}`)} ·{" "}
+                        {formatDateTime(order.createdAt)}
+                      </span>
+                    </div>
+                    <ToneTag
+                      tone={order.status === "FAILED" ? "danger" : "primary"}
+                    >
+                      {t(`payment.order.status.${order.status}`, {
+                        defaultValue: order.status,
+                      })}
+                    </ToneTag>
+                    <Link
+                      to={`/approvals?order=${encodeURIComponent(order.id)}`}
+                    >
+                      {t("payment.list.open")}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            {orders.data.total > limit ? (
+              <div style={{ marginTop: 12 }}>
+                <Pagination
+                  current={orders.data.page}
+                  pageSize={orders.data.limit}
+                  total={orders.data.total}
+                  onChange={(nextPage) => setPage(nextPage)}
+                  showSizeChanger={false}
+                />
+              </div>
+            ) : null}
+          </>
         ) : (
           <PageState kind="empty" title={t("payment.list.empty")} />
         )}
@@ -278,8 +382,36 @@ function PaymentOrderDetail({ orderId }: { orderId: string }) {
           </p>
         </SideSection>
         <SideSection>
+          <Descriptions
+            size="small"
+            column={1}
+            style={{ marginBottom: 12 }}
+            items={[
+              {
+                key: "orderId",
+                label: t("payment.order.idLabel"),
+                children: <TrackingCode code={data.id} />,
+              },
+              {
+                key: "contractId",
+                label: t("payment.order.contractLabel"),
+                children: data.contractId,
+              },
+              {
+                key: "milestoneId",
+                label: t("payment.order.milestoneLabel"),
+                children: data.milestoneId,
+              },
+              {
+                key: "evaluationId",
+                label: t("payment.order.evaluationLabel"),
+                children: <TrackingCode code={data.decision.evaluationId} />,
+              },
+            ]}
+          />
           <PaymentOrderPanel order={data} />
         </SideSection>
+        <BankTransferPanel order={data} />
       </SideCard>
     </ContractSideLayout>
   );
