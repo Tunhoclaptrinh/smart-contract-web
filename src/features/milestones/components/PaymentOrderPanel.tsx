@@ -1,10 +1,11 @@
 import "../i18n";
-import { Alert, Button, Descriptions, Space, Tag, Tooltip } from "antd";
+import { Alert, Descriptions, Space, Tag } from "antd";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "@/shared/lib/format";
 import { DecisionTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { TechnicalDetails, TrackingCode } from "@/shared/ui/TechnicalInfo";
+import { BankTransferActions } from "./BankTransferActions";
 import type { PaymentOrder } from "../paymentOrders";
 
 /** A part of the old instruction that payment cannot give yet. */
@@ -13,11 +14,7 @@ function Unsupported() {
   return <Tag color="default">{t("payment.unsupported")}</Tag>;
 }
 
-/**
- * The payment order of a paying decision: drawn up by payment from the decision, then (in a later
- * revision) sent to the bank. Sending, retrying and late-payment interest have no API yet, so
- * their rows stay on screen and say so; nothing here changes a status by itself.
- */
+/** The confirmed order and the bank instruction, whose settlement is tracked separately. */
 export function PaymentOrderPanel({
   order,
   buyerName,
@@ -92,20 +89,7 @@ export function PaymentOrderPanel({
             ]}
           />
           <span>{t("payment.order.lateUnsupported")}</span>
-          <Space wrap size={8}>
-            <Tooltip title={t("payment.order.retryUnsupported")}>
-              <span>
-                <Button
-                  size="small"
-                  disabled
-                  data-testid="retry-payment-delivery"
-                >
-                  {t("payment.order.retry")}
-                </Button>
-              </span>
-            </Tooltip>
-            <span>{t("payment.order.retryUnsupported")}</span>
-          </Space>
+          <BankTransferActions orderId={order.id} />
           {/* The digest proves which decision the order carries; it is for tracing, not reading. */}
           <TechnicalDetails
             items={[

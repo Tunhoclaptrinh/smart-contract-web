@@ -878,8 +878,8 @@
         "cancel": "Quay lại"
       },
       "idUnverified": {
-        "title": "Chưa xác định được mã mốc tương thích",
-        "body": "Execution chưa có API để xác nhận mã mốc, và payment, execution, dữ liệu mẫu đang dùng ba dạng mã khác nhau (<hợp đồng>:<số mốc> và MS0412). Chưa gửi mã nào cho payment cho tới khi hai bên chốt."
+        "title": "Chưa đọc được mã mốc",
+        "body": "Tải lại để đọc mốc từ phần thực hiện trước khi lập lệnh chi."
       }
     },
     "order": {
@@ -921,7 +921,30 @@
       "RECORD_NOT_FOUND": "Không tìm thấy lệnh chi.",
       "VALIDATION_ERROR": "Mã mốc không hợp lệ.",
       "NETWORK": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
-      "UNKNOWN": "Không thực hiện được. Thử lại sau."
+      "UNKNOWN": "Không thực hiện được. Thử lại sau.",
+      "UPSTREAM_TIMEOUT": "Ngân hàng chưa trả lời kịp. Lệnh có thể đã được nhận; hãy đối soát trước khi thử lại.",
+      "CIRCUIT_OPEN": "Kết nối ngân hàng đang tạm ngắt. Chờ một lát rồi đối soát.",
+      "TRANSFER_IN_PROGRESS": "Lệnh đang xử lý. Hãy tải lại trạng thái.",
+      "TRANSFER_EXISTS": "Đã có lệnh gửi ngân hàng. Hãy đối soát.",
+      "TRANSFER_FINAL": "Giao dịch đã kết thúc; không gửi lại.",
+      "ORDER_NOT_CONFIRMED": "Lệnh chi chưa được xác nhận."
+    },
+    "bank": {
+      "title": "Chuyển tiền ngân hàng",
+      "send": "Chuyển tiền",
+      "confirm": "Xác nhận chuyển tiền theo số tiền trên lệnh chi?",
+      "reconcile": "Đối soát",
+      "retry": "Thử lại cùng lệnh",
+      "refresh": "Tải lại trạng thái ngân hàng",
+      "reference": "Mã giao dịch",
+      "history": "Lịch sử xử lý",
+      "unavailable": "Chưa đọc được trạng thái ngân hàng. Tải lại trước khi gửi.",
+      "status": {
+        "PENDING": "Đang chờ ngân hàng",
+        "PROCESSING": "Ngân hàng đang xử lý",
+        "SETTLED": "Đã tất toán",
+        "FAILED": "Chuyển tiền thất bại"
+      }
     }
   },
   "liveDecision": {

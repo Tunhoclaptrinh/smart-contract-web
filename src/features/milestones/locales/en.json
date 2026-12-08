@@ -878,8 +878,8 @@
         "cancel": "Back"
       },
       "idUnverified": {
-        "title": "No compatible milestone id yet",
-        "body": "Execution has no API to confirm the milestone id, and payment, execution and the sample data use different id forms (<contract>:<sequence> and MS0412). No id is sent to payment until both sides agree."
+        "title": "Milestone could not be read",
+        "body": "Reload to read the milestone from execution before creating an order."
       }
     },
     "order": {
@@ -921,7 +921,30 @@
       "RECORD_NOT_FOUND": "Payment order not found.",
       "VALIDATION_ERROR": "The milestone id is not valid.",
       "NETWORK": "The server cannot be reached. Check the network and try again.",
-      "UNKNOWN": "That did not work. Try again later."
+      "UNKNOWN": "That did not work. Try again later.",
+      "UPSTREAM_TIMEOUT": "The bank timed out. It may have accepted the instruction; reconcile before retrying.",
+      "CIRCUIT_OPEN": "Bank connection is temporarily open. Wait, then reconcile.",
+      "TRANSFER_IN_PROGRESS": "The instruction is being processed. Reload its status.",
+      "TRANSFER_EXISTS": "A bank instruction already exists. Reconcile it.",
+      "TRANSFER_FINAL": "The transfer is final and cannot be sent again.",
+      "ORDER_NOT_CONFIRMED": "The payment order has not been confirmed."
+    },
+    "bank": {
+      "title": "Bank transfer",
+      "send": "Send transfer",
+      "confirm": "Send the amount confirmed on this payment order?",
+      "reconcile": "Reconcile",
+      "retry": "Retry the same instruction",
+      "refresh": "Reload bank status",
+      "reference": "Bank reference",
+      "history": "Processing history",
+      "unavailable": "Bank state could not be read. Reload before sending.",
+      "status": {
+        "PENDING": "Awaiting bank",
+        "PROCESSING": "Bank processing",
+        "SETTLED": "Settled",
+        "FAILED": "Transfer failed"
+      }
     }
   },
   "liveDecision": {
