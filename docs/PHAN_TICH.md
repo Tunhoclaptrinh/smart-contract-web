@@ -1,6 +1,8 @@
 # Phân tích phần nền frontend
 
-Viết một lần trước khi dựng; tiến độ từng bước ghi ở `CHANGELOG.md`.
+Tài liệu khởi tạo phần nền, giữ để truy vết quyết định thiết kế. Các mục “việc sau phần nền”
+phản ánh kế hoạch ban đầu. Hiện thực và kiểm thử được đối chiếu tại
+[MINH_CHUNG_WEB_NANG_CAO.md](MINH_CHUNG_WEB_NANG_CAO.md); tiến độ ghi ở `CHANGELOG.md`.
 
 ## Mục tiêu
 
@@ -10,12 +12,12 @@ Dựng **phần nền** của web app trước khi có nghiệp vụ: bộ thàn
 
 Lấy từ CodeCash (`apps/web`, `packages/ui`, `packages/contracts`, `packages/api-client`, `packages/config`) bản `c667ec4`, đã chạy ổn định và qua kiểm thử. Đi theo đúng thứ tự CodeCash đã lớn lên: cấu hình → gói dùng chung → giao diện nền → tầng dữ liệu → vỏ ứng dụng → CRUD → kiểm thử.
 
-| Lấy | Không lấy ở phần nền |
-| --- | --- |
+| Lấy                                                                                  | Không lấy ở phần nền                                                    |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
 | `packages/ui` (bộ UniFlow: DataTable, FormModal, DetailModal, hook danh sách, theme) | Màn nghiệp vụ trong `apps/web/src/features` (trừ CRUD và ma trận quyền) |
-| `src/shared` (api, auth, layout, lib, ui chung), `src/i18n`, `src/styles` | Thành phần riêng của hợp đồng và ký (xem trước hợp đồng, vị trí ký…) |
-| Locale `common`, `platform`, `domain`, `audit`, `contracts`, `dashboard` | Hướng dẫn sử dụng theo nghiệp vụ, thiết bị ký |
-| `ResourcePage` (CRUD + lọc + nhập/xuất), `PermissionMatrixPage` | |
+| `src/shared` (api, auth, layout, lib, ui chung), `src/i18n`, `src/styles`            | Thành phần riêng của hợp đồng và ký (xem trước hợp đồng, vị trí ký…)    |
+| Locale `common`, `platform`, `domain`, `audit`, `contracts`, `dashboard`             | Hướng dẫn sử dụng theo nghiệp vụ, thiết bị ký                           |
+| `ResourcePage` (CRUD + lọc + nhập/xuất), `PermissionMatrixPage`                      |                                                                         |
 
 ## Thứ tự dựng
 
@@ -35,4 +37,7 @@ Lấy từ CodeCash (`apps/web`, `packages/ui`, `packages/contracts`, `packages/
 
 ## Việc sau phần nền (theo đề LTWNC)
 
-State toàn cục bằng Redux Toolkit (RTK Query), trang đăng ký, HOC `withPermission` và Render Props `<Can>`, MSW theo OpenAPI của backend, ngưỡng độ phủ 50%, CI.
+Kế hoạch ban đầu gồm state toàn cục bằng Redux Toolkit, trang đăng ký, HOC `withPermission`,
+Render Props `<Can>`, MSW theo OpenAPI, cổng độ phủ và CI. Hiện thực dùng `createSlice` và
+`createAsyncThunk` cho phiên; TanStack Query quản lý dữ liệu máy chủ. Các thành phần và
+kiểm thử tương ứng được liên kết trong bảng minh chứng hiện tại.

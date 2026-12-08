@@ -1,5 +1,5 @@
 /**
- * Statistic pill palette (UniFlow pastel: rgba wash + solid value colour), shared by every list page.
+ * Statistic pill palette: rgba wash and solid value colour, shared by every list page.
  * The value colours are CSS tokens (styles/global.css) so each theme gets a shade that keeps the
  * 22px bold figure at WCAG AA contrast (3:1 for large text) on its wash.
  */
