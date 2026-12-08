@@ -235,15 +235,12 @@ describe("contract templates", () => {
     await waitFor(() => expect(body.workflowId).toBe("WF_GOODS_2STAGE"));
   });
 
-  it("a drafter only reads: no add, no edit, no retired templates", async () => {
-    const asked = serve([template()]);
-    renderPage(["contract-templates:read"]);
-    await screen.findAllByText("BUYER_FIRST");
-    expect(screen.queryByRole("button", { name: /Thêm mới/ })).toBeNull();
-    expect(asked[0]).toBe("");
+  it("is the administrators' screen: a drafter, who picks templates while drafting, gets the forbidden page", () => {
+    renderPage(["contract-templates:read", "contract-templates:export"]);
+    expect(screen.getByTestId("forbidden")).toBeInTheDocument();
   });
 
-  it("a user without contract-templates:read gets the forbidden page", () => {
+  it("a user without contract-templates:update gets the forbidden page", () => {
     renderPage([]);
     expect(screen.getByTestId("forbidden")).toBeInTheDocument();
   });
@@ -420,13 +417,22 @@ describe("CodeCash's list tools on the templates", () => {
 });
 
 describe("what a reader of the templates sees", () => {
-  it("a contract owner opens a template read-only, and has no add, import or edit", async () => {
-    serve([template()]);
-    renderPage(["contract-templates:read", "contract-templates:export"]);
+  it("a company administrator opens a shared template read-only", async () => {
+    serve([template({ organizationId: "OPS" })]);
+    renderWithApp(
+      <App>
+        <ContractTemplatesPage />
+      </App>,
+      {
+        path: "/platform/contract-templates",
+        user: testUser({
+          role: "ORG_ADMIN",
+          permissions: ADMIN,
+          organizationId: "B010",
+        }),
+      },
+    );
     await screen.findAllByText("BUYER_FIRST");
-    expect(screen.getByRole("button", { name: /Xuất/ })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Nhập/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: /Thêm mới/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Chỉnh sửa" })).toBeNull();
     const user = userEvent.setup();
     await user.click(

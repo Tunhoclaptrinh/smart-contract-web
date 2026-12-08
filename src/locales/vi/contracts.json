@@ -257,7 +257,9 @@
     "DEVIATION_APPROVAL_REQUIRED": "Có điều khoản vượt mức chấp nhận được của công ty: cần pháp chế hoặc kiểm soát viên duyệt ngoại lệ trước khi chuyển sang ký.",
     "NO_DEVIATION": "Không có điều khoản nào vượt mức chấp nhận được, không cần duyệt.",
     "DEVIATION_SELF_APPROVAL": "Người soạn hợp đồng không tự duyệt ngoại lệ của mình.",
-    "TEMPLATE_NOT_SHARED": "Mẫu của công ty thì ngừng dùng, không ẩn."
+    "TEMPLATE_NOT_SHARED": "Mẫu của công ty thì ngừng dùng, không ẩn.",
+    "SUPPLIER_NOT_REGISTERED": "Nhà cung cấp chưa có tài khoản: chờ họ đăng ký với đúng mã số thuế, hoặc chọn công ty đã có ở bước 1.",
+    "INVALID_TAX_CODE": "Mã số thuế gồm 10 chữ số, chi nhánh thêm 3 số (0312345678-001)."
   },
   "prepLite": {
     "digitize": {

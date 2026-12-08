@@ -5,11 +5,16 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import type { TFunction } from "i18next";
 import { Alert, Button, Checkbox, Flex, Modal, Space, Typography } from "antd";
-import { FileSearchOutlined, WarningOutlined } from "@ant-design/icons";
+import {
+  FileSearchOutlined,
+  PlusOutlined,
+  WarningOutlined,
+} from "@ant-design/icons";
+import { usePermission } from "@/shared/auth/Can";
 import { formatDecimalString, formatMoney } from "@/shared/lib/format";
 import { formatDay } from "../lib/dates";
 import type { TermsForm } from "../lib/draftForm";
-import { problemOf } from "../lib/draftForm";
+import { problemOf, taxKey } from "../lib/draftForm";
 import {
   matchSupplier,
   NoText,
@@ -25,7 +30,7 @@ import {
   type StandardField,
 } from "../lib/standards";
 import styles from "./ReadReview.module.css";
-import type { MilestoneSuggestions, ReadTerms } from "../types";
+import type { MilestoneSuggestions, ReadTermGroup, ReadTerms } from "../types";
 
 const DAY = "YYYY-MM-DD";
 
@@ -49,6 +54,22 @@ interface Row {
   /** Why a row read cannot be taken as it is (a supplier the platform does not know). */
   note?: string;
 }
+
+/** The group of terms the reader rates for each row (the title is not rated). */
+const GROUP_OF: Partial<Record<Key, ReadTermGroup>> = {
+  contractType: "contractType",
+  valueVnd: "value",
+  period: "period",
+  supplier: "supplier",
+  penalty: "penalty",
+  payment: "payment",
+};
+
+/** The rows the reader had to guess: left unticked until the drafter has checked them. */
+const unsureKeys = (terms: ReadTerms): Key[] =>
+  (Object.keys(GROUP_OF) as Key[]).filter((key) =>
+    terms.unsure?.includes(GROUP_OF[key]!),
+  );
 
 const PROBLEM_PREFIX: Partial<Record<Key, string>> = {
   contractType: "TYPE",
@@ -78,7 +99,7 @@ export function ContractRead({
   /** The name of a contract type code. */
   typeName: (code: string) => string;
   /** The organisations the drafter may pick as supplier: the name read is matched to them. */
-  suppliers: { id: string; name: string }[];
+  suppliers: { id: string; name: string; taxCode?: string }[];
   onApply: (
     terms: Partial<TermsForm>,
     file: File,
@@ -86,6 +107,8 @@ export function ContractRead({
   ) => void;
 }) {
   const { t, i18n } = useTranslation("contracts");
+  // A contract no type fits: the administrator can add the type (in a new tab, so the draft stays).
+  const canAddType = usePermission("contract-templates:create");
   const input = useRef<HTMLInputElement>(null);
   const [read, setRead] = useState<ContractReading | null>(null);
   // The term whose sentence the file beside the table shows, and the terms left out.
@@ -99,7 +122,7 @@ export function ContractRead({
     }),
     onSuccess: (data) => {
       setSelected(data.result.terms.contractType ? "contractType" : "valueVnd");
-      setLeft([]);
+      setLeft(unsureKeys(data.result.terms));
       setRead(data);
     },
   });
@@ -158,6 +181,7 @@ export function ContractRead({
     ? rowsOf(terms, current, { t, typeName, suppliers, playbook })
     : [];
   const shown = rows.find((row) => row.key === selected);
+  const unsure = terms ? unsureKeys(terms) : [];
   const count = read?.result.milestones.length ?? 0;
   const taken = rows.filter((row) => row.fills && !left.includes(row.key));
   const close = () => setRead(null);
@@ -313,11 +337,26 @@ export function ContractRead({
                         ) : null}
                         <span className={styles.new}>{row.read}</span>
                       </span>
+                    ) : row.key === "contractType" ? (
+                      <span
+                        className={styles.warn}
+                        data-testid="contract-read-type-missing"
+                      >
+                        <WarningOutlined /> {t("draft.read.typeMissing.title")}
+                      </span>
                     ) : (
                       <span className={styles.warn}>
                         <WarningOutlined /> {t("draft.read.notFound")}
                       </span>
                     )}
+                    {row.read && unsure.includes(row.key) ? (
+                      <span
+                        className={styles.warn}
+                        data-testid={`contract-read-unsure-${row.key}`}
+                      >
+                        <WarningOutlined /> {t("draft.read.unsure")}
+                      </span>
+                    ) : null}
                     {row.note ? (
                       <span className={styles.warn}>
                         <WarningOutlined /> {row.note}
@@ -333,6 +372,32 @@ export function ContractRead({
                           .map((problem) => t(`draft.read.problems.${problem}`))
                           .join("; ")}
                       </span>
+                    ) : null}
+                    {row.key === "contractType" && !row.read ? (
+                      <>
+                        <Typography.Text type="secondary">
+                          {t(
+                            canAddType
+                              ? "draft.read.typeMissing.admin"
+                              : "draft.read.typeMissing.drafter",
+                          )}
+                        </Typography.Text>
+                        {canAddType ? (
+                          <span>
+                            <Button
+                              size="small"
+                              icon={<PlusOutlined />}
+                              href="/platform/contract-types"
+                              target="_blank"
+                              rel="noopener"
+                              onClick={(event) => event.stopPropagation()}
+                              data-testid="contract-read-add-type"
+                            >
+                              {t("draft.read.typeMissing.add")}
+                            </Button>
+                          </span>
+                        ) : null}
+                      </>
                     ) : null}
                   </div>
                 </div>
@@ -360,7 +425,7 @@ function rowsOf(
   }: {
     t: TFunction<"contracts">;
     typeName: (code: string) => string;
-    suppliers: { id: string; name: string }[];
+    suppliers: { id: string; name: string; taxCode?: string }[];
     /** Where the terms read miss the company's standard terms, as a sentence. */
     playbook?: (fields: StandardField[]) => string | undefined;
   },
@@ -381,7 +446,22 @@ function rowsOf(
     from && to ? `${formatDay(from)} – ${formatDay(to)}` : null;
   const [start, end] = current.period ?? [];
 
-  const supplierId = matchSupplier(terms.supplierName ?? null, suppliers);
+  // The tax code names one company for sure; the name is matched only when it gives none.
+  const readTax = taxKey(terms.supplierTaxCode);
+  const supplierId =
+    (readTax && suppliers.find((row) => taxKey(row.taxCode) === readTax)?.id) ||
+    matchSupplier(terms.supplierName ?? null, suppliers);
+  // A supplier with no account: kept by name and tax code until it registers.
+  const pendingFill: Partial<TermsForm> | null =
+    !supplierId && terms.supplierName
+      ? {
+          supplierId: "",
+          pendingSupplier: {
+            name: terms.supplierName,
+            taxCode: terms.supplierTaxCode ?? "",
+          },
+        }
+      : null;
   const supplierOf = (id?: string) =>
     suppliers.find((row) => row.id === id)?.name ?? null;
   const penalty = (
@@ -450,14 +530,15 @@ function rowsOf(
               t("draft.read.values.taxCode", { code: terms.supplierTaxCode }),
           )
         : null,
-      typed: supplierOf(current.supplierId),
+      typed:
+        supplierOf(current.supplierId) ??
+        (current.pendingSupplier?.name.trim() || null),
       quote: terms.supplierQuote ?? null,
       problems: problems("supplier"),
-      fills: supplierId ? { supplierId } : null,
-      note:
-        terms.supplierName && !supplierId
-          ? t("draft.read.supplierUnknown")
-          : undefined,
+      fills: supplierId
+        ? { supplierId, pendingSupplier: undefined }
+        : pendingFill,
+      note: pendingFill ? t("draft.read.supplierUnknown") : undefined,
     },
     {
       key: "valueVnd",

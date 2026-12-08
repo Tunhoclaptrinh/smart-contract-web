@@ -220,6 +220,13 @@
       "apply": "Điền vào biểu mẫu",
       "replaces": "Biểu mẫu đang ghi: {{typed}}",
       "notFound": "Không đọc được, nhập tay",
+      "unsure": "Máy chưa chắc: xem kỹ câu gốc rồi mới tick lấy",
+      "typeMissing": {
+        "title": "Chưa có loại hợp đồng phù hợp",
+        "drafter": "Chọn loại gần nhất trong biểu mẫu, hoặc nhờ quản trị công ty thêm loại này.",
+        "admin": "Chọn loại gần nhất, hoặc thêm loại mới (mô tả bằng câu trên) rồi đọc lại file.",
+        "add": "Thêm loại hợp đồng"
+      },
       "milestones": "Đọc được {{count}} đợt thanh toán. Lưu bước này, sang bước 2 bạn xác nhận từng mốc.",
       "noMilestones": "Không thấy đợt thanh toán nào trong file. Nhập mốc ở bước 2.",
       "fields": {
@@ -250,7 +257,7 @@
       "applyCount": "Điền {{count}} mục vào biểu mẫu",
       "take": "Lấy {{field}}",
       "takeShort": "Lấy",
-      "supplierUnknown": "Chưa có nhà cung cấp này trong hệ thống, chọn tay trong biểu mẫu.",
+      "supplierUnknown": "Chưa có nhà cung cấp này trong hệ thống: lấy sẽ lưu là nhà cung cấp chờ đăng ký.",
       "values": {
         "grace": "ân hạn {{count}} ngày",
         "rate": "{{rate}}/ngày",
@@ -259,20 +266,29 @@
         "interest": "lãi chậm trả {{rate}}/năm",
         "taxCode": "MST {{code}}"
       }
+    },
+    "pendingSupplier": {
+      "start": "Nhà cung cấp chưa có tài khoản?",
+      "pick": "Chọn công ty đã có tài khoản",
+      "name": "Nhà cung cấp (chưa có tài khoản)",
+      "namePlaceholder": "Tên công ty như trong hợp đồng",
+      "taxCode": "Mã số thuế",
+      "registered": "{{name}} đã đăng ký với mã số thuế này.",
+      "link": "Liên kết",
+      "hint": "Nhà cung cấp chưa có tài khoản: sao chép lời mời (link đăng ký và mã số thuế) gửi cho họ qua email hoặc Zalo. Họ đăng ký xong, hợp đồng tự liên kết; trước đó vẫn lưu nháp được nhưng chưa gửi ký.",
+      "tag": "Chờ đăng ký",
+      "waiting": "{{name}} (MST {{taxCode}}) chưa có tài khoản, nên chưa gửi ký được.",
+      "waitingHint": "Gửi họ lời mời đăng ký với đúng mã số thuế; đăng ký xong hợp đồng tự liên kết. Đã có công ty trên hệ thống thì chọn ở bước 1.",
+      "invite": {
+        "copy": "Sao chép lời mời",
+        "copied": "Đã sao chép lời mời, dán vào email hoặc Zalo để gửi.",
+        "copyFailed": "Trình duyệt không cho sao chép; hãy chọn và sao chép link bằng tay.",
+        "untitled": "hợp đồng giữa hai bên",
+        "body": "Kính gửi {{name}},\n\nĐể xem và ký \"{{title}}\", quý công ty vui lòng đăng ký tài khoản tại:\n{{link}}\n\nKhi đăng ký, chọn loại công ty \"Nhà cung cấp\" và ghi mã số thuế {{taxCode}} để hệ thống tự liên kết hợp đồng.\n\nTrân trọng."
+      }
     }
   },
   "review": {
-    "agreement": {
-      "title": "Hai bên đồng thuận",
-      "BUYER": "Bên mua",
-      "SUPPLIER": "Bên bán",
-      "confirmed": "Đã xác nhận bản {{version}}",
-      "waiting": "Chưa xác nhận",
-      "notSent": "Chưa gửi rà soát",
-      "agreed": "Hai bên đã thống nhất điều khoản bản {{version}}.",
-      "hint": "Mỗi lần sửa điều khoản, các xác nhận cũ bị huỷ và hai bên xác nhận lại.",
-      "draftHint": "Bản nháp chưa chuyển sang ký: kiểm tra xong thì chuyển sang ký, nhà cung cấp ký hoặc từ chối khi tới lượt."
-    },
     "actions": {
       "REQUEST_CHANGES": "Yêu cầu sửa",
       "CONFIRM": "Xác nhận điều khoản",
@@ -561,7 +577,7 @@
       "ruleSetHint": "Bộ luật của bên xét chi (TV5) dùng để chấm các mốc của loại này. Đã có mẫu lịch thanh toán thì không đổi được.",
       "nextStep": "Lưu xong, hệ thống mở phần Mẫu lịch thanh toán của loại này để bạn tích các mốc từ danh mục; có mẫu lịch thì người soạn mới dùng được loại.",
       "workflowsOf": "{{count}} mẫu lịch thanh toán",
-      "descriptionHint": "Loại này dùng cho hợp đồng nào: mua bán, thuê, thi công… Máy đọc hợp đồng dựa vào câu này để nhận loại khi tải file lên.",
+      "descriptionHint": "Máy đọc hợp đồng dựa vào câu này để nhận loại khi tải file lên. Nên viết 3 ý: hợp đồng mua, thuê hay làm gì; cụm từ hợp đồng hay ghi (ví dụ \"thuê thiết bị\", \"bên cho thuê\"); và khi nào KHÔNG dùng loại này mà dùng loại khác.",
       "advanced": "Nâng cao: bộ luật chấm mốc ({{ruleSet}})",
       "advancedNone": "chưa chọn",
       "flow": "Cách dựng: (1) Danh mục mốc: các mốc bên xét chi chấm được (Ký, Giao hàng, Nghiệm thu…), dùng chung cho các loại cùng bộ luật. (2) Mẫu lịch thanh toán: tích mốc từ danh mục, đặt tỷ lệ và hạn. (3) Mẫu hợp đồng: chọn một mẫu lịch. Mở (1) và (2) ở \"Mẫu lịch thanh toán\" trong menu của từng loại."
@@ -601,7 +617,7 @@
       "codeHint": "Mã mốc trong bộ luật của bên xét chi, không đổi được sau khi tạo.",
       "offsetHint": "Hạn gợi ý tính từ ngày bắt đầu hợp đồng; cũng dùng để xếp thứ tự các mốc.",
       "decisionHint": "Bộ luật {{ruleSetId}} của bên xét chi (TV5) phải có luật cho mã mốc này, nếu không mốc sẽ không được chấm khi thanh toán.",
-      "descriptionHint": "Khi nào là mốc này, bằng lời hợp đồng hay dùng (ví dụ \"Bên mua kiểm tra hàng đạt yêu cầu và ký biên bản nghiệm thu\"). Gợi ý mốc từ file hợp đồng dựa vào mô tả này để chọn đúng mốc."
+      "descriptionHint": "Gợi ý mốc từ file hợp đồng dựa vào mô tả này để chọn đúng mốc. Nên viết 3 ý: khi nào thì trả đợt này; cụm từ hợp đồng hay ghi (ví dụ \"sau khi ký biên bản nghiệm thu\"); và mốc này khác mốc gần giống ở đâu (ví dụ giao hàng là mới nhận hàng, nghiệm thu là đã kiểm tra đạt)."
     },
     "evidenceTypes": {
       "title": "Loại chứng từ",

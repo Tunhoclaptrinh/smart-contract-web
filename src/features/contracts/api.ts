@@ -178,7 +178,9 @@ export const postComment = (id: string, text: string) =>
  */
 export const listOrganizations = () =>
   platform
-    .resource<Entity & { name?: string; kind?: string }>("organizations")
+    .resource<Entity & { name?: string; kind?: string; taxCode?: string }>(
+      "organizations",
+    )
     .list({ page: 1, limit: MAX_PAGE_SIZE });
 
 /** What an administrator sets on a template (POST and PATCH /templates). */

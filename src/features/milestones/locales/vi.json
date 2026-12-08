@@ -586,7 +586,13 @@
       "deadline": "Hạn",
       "done": "Đã làm",
       "progress": "Tiến độ phê duyệt",
-      "grace": "Hết ân hạn"
+      "grace": "Hết ân hạn",
+      "order": "Mã lệnh",
+      "created": "Lập lúc",
+      "opened": "Mở lúc",
+      "reason": "Lý do",
+      "payable": "Số tiền được chi",
+      "evaluated": "Đánh giá lúc"
     },
     "noPeople": "Chưa có tài khoản nào giữ vai trò này",
     "ruleValue": "Luật {{priority}} · {{reason}}",
@@ -622,7 +628,17 @@
     "disputeOpen_other": "{{count}} đang mở",
     "disputeNone": "Không có tranh chấp mở",
     "paymentDone": "Đã chi",
-    "paymentWaiting": "Chờ duyệt chi"
+    "paymentWaiting": "Chờ duyệt chi",
+    "details": {
+      "unavailable": "Chưa có dữ liệu",
+      "paymentHint": "Bước xử lý lệnh chi của mốc.",
+      "approvalsRecorded_one": "{{count}} vai trò đã duyệt",
+      "approvalsRecorded_other": "{{count}} vai trò đã duyệt",
+      "dispute": {
+        "OPEN": "Tranh chấp đang mở",
+        "RESOLVED": "Tranh chấp đã xử lý"
+      }
+    }
   },
   "invoice": {
     "form": {

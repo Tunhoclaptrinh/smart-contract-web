@@ -388,4 +388,5 @@ function TermStandardsPage() {
   );
 }
 
-export default withPermission(TermStandardsPage, "contract-templates:read");
+// The company's settings are its administrators': drafters only read them while drafting.
+export default withPermission(TermStandardsPage, "contract-templates:update");

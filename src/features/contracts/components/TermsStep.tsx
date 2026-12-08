@@ -102,7 +102,11 @@ export function TermsStep({
   const { items: organizations, nameOf } = useOrganizations();
   const suppliers = organizations
     .filter((org) => org.kind === "SUPPLIER" && org.id !== user.organizationId)
-    .map((org) => ({ id: org.id, name: nameOf(org.id) }));
+    .map((org) => ({
+      id: org.id,
+      name: nameOf(org.id),
+      ...(org.taxCode && { taxCode: org.taxCode }),
+    }));
   const form = useTermsForm({
     initial,
     templates,

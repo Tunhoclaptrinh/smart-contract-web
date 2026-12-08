@@ -19,9 +19,10 @@ const usePeopleOf = (organizationId: string | undefined, enabled: boolean) =>
  * signers (`getUploadFormOptions`): the caller's own company and the contract's supplier.
  * `listFor(party)` is null while a list cannot be read, so the step falls back to typing the id.
  */
-export function usePeople(supplierId?: string) {
+export function usePeople(supplierId?: string | null) {
   const buyer = usePeopleOf(undefined, true);
-  const supplier = usePeopleOf(supplierId, !!supplierId);
+  // No supplier company yet (one with no account): no supplier people to offer.
+  const supplier = usePeopleOf(supplierId ?? undefined, !!supplierId);
   const listFor = (party: Party): DirectoryPerson[] | null => {
     const query = party === "BUYER" ? buyer : supplier;
     return query.isSuccess ? query.data.items : null;

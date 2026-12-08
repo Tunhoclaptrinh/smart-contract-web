@@ -1052,4 +1052,8 @@ function WorkflowSelect({
   );
 }
 
-export default withPermission(ContractTemplatesPage, "contract-templates:read");
+// The company's settings are its administrators': drafters only read them while drafting.
+export default withPermission(
+  ContractTemplatesPage,
+  "contract-templates:update",
+);

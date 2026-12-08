@@ -79,7 +79,7 @@ interface Props {
   /** The approval policy: the roles that approve each milestone, which buyer members must hold. */
   approvalPolicy?: ApprovalPolicy;
   /** The contract's supplier company, whose people are offered for supplier rows. */
-  supplierId?: string;
+  supplierId?: string | null;
   /**
    * Some term is beyond the company's playbook fallback: a legal reviewer (or the controller)
    * must approve it before signing, and sees the draft only as a member.

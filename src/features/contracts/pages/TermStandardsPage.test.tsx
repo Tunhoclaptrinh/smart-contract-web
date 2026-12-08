@@ -215,13 +215,8 @@ describe("standard terms page", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows a reader the terms without editing", async () => {
-    server.use(
-      http.get("*/api/v1/templates/term-standards", () => ok(company())),
-    );
+  it("is the administrators' screen: a drafter, who only reads the terms, gets the forbidden page", () => {
     renderPage(["contract-templates:read"]);
-    await screen.findAllByTestId("term-standard");
-    expect(screen.queryByTestId("standards-save")).toBeNull();
-    expect(screen.queryByTestId("setting-history")).toBeNull();
+    expect(screen.getByTestId("forbidden")).toBeInTheDocument();
   });
 });

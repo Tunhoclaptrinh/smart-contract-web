@@ -20,7 +20,7 @@ import {
   type TermWarning,
 } from "../lib/standards";
 import { Button } from "antd";
-import type { ContractTemplate } from "../types";
+import type { ContractTemplate, PendingSupplier } from "../types";
 
 /** The fields a drafter must fill before the terms are checked (CodeCash `required`). */
 const REQUIRED: (keyof TermsForm)[] = [
@@ -101,7 +101,11 @@ export function useTermsForm({
     });
   };
 
-  const missing = REQUIRED.filter((key) => {
+  // A supplier with no account takes the place of the company (its own fields are checked).
+  const required = value.pendingSupplier
+    ? REQUIRED.filter((key) => key !== "supplierId")
+    : REQUIRED;
+  const missing = required.filter((key) => {
     const field = value[key];
     return key === "period"
       ? !value.period?.[0] || !value.period?.[1]
@@ -190,6 +194,31 @@ export function useTermsForm({
 
   const changeSupplier = (supplierId: string) => set("supplierId", supplierId);
   /**
+   * A supplier with no account yet: typed by hand, or what the contract file named. Picking a
+   * company again (`pickCompany`) drops it.
+   */
+  const changePending = (patch: Partial<PendingSupplier>) => {
+    setDirty((current) => ({
+      ...current,
+      ...Object.fromEntries(
+        Object.keys(patch).map((key) => [
+          `pending${key.charAt(0).toUpperCase()}${key.slice(1)}`,
+          true,
+        ]),
+      ),
+    }));
+    update({
+      ...value,
+      supplierId: "",
+      pendingSupplier: {
+        ...(value.pendingSupplier ?? { name: "", taxCode: "" }),
+        ...patch,
+      },
+    });
+  };
+  const pickCompany = (supplierId = "") =>
+    update({ ...value, supplierId, pendingSupplier: undefined });
+  /**
    * A template sets the type, the default terms (CodeCash `applyPreset`) and, when it names one,
    * the milestone schedule.
    */
@@ -255,6 +284,8 @@ export function useTermsForm({
     titleError,
     setTitleError,
     changeSupplier,
+    changePending,
+    pickCompany,
     pickTemplate,
     fillAll,
     fillFrom,

@@ -467,6 +467,8 @@ function ApprovalWorkspace({
           <MilestoneJourney
             milestone={detail}
             current="approval"
+            contract={info}
+            order={order}
             // The approval stage belongs to this screen, not to the execution one.
             links={{
               approval: `/approvals/${encodeURIComponent(contractId)}/${sequence}`,
