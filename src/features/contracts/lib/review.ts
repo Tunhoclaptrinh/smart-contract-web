@@ -12,14 +12,14 @@ import { REVIEW_ACTIONS } from "../types";
  * them (`service/src/contracts/transitions.ts`): from which states, and whose step it is. The
  * buttons follow it; the service refuses the same moves with 409 INVALID_TRANSITION or 403.
  *
- * As CodeCash, a finished draft goes straight to signing (SEND_TO_SIGN) and the supplier signs or
- * refuses at their turn; REOPEN takes it back to a draft. The review round (SUBMIT_REVIEW) is no
- * longer offered; REQUEST_CHANGES and CONFIRM stay for contracts already in review.
+ * A drafter can request both parties' review before signing or send a finished draft straight
+ * to signing. REOPEN takes agreed terms back to a draft.
  */
 export const REVIEW_TRANSITIONS: Record<
   ReviewAction,
   { from: readonly ContractState[]; by: Party | "MEMBER" }
 > = {
+  SUBMIT_REVIEW: { from: ["DRAFT", "CHANGES_REQUESTED"], by: "BUYER" },
   SEND_TO_SIGN: { from: ["DRAFT", "CHANGES_REQUESTED"], by: "BUYER" },
   REOPEN: { from: ["AGREED"], by: "BUYER" },
   REQUEST_CHANGES: { from: ["IN_REVIEW"], by: "SUPPLIER" },

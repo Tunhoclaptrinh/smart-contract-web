@@ -15,13 +15,14 @@ const contract = (
 ) => ({ state, confirmations, version: 3 });
 
 describe("reviewActions (BR-A02)", () => {
-  it("the buyer drafter sends a draft straight to signing and may cancel it", () => {
+  it("the buyer drafter can request review, send to signing or cancel", () => {
     expect(reviewActions(contract("DRAFT"), "BUYER", true)).toEqual([
+      "SUBMIT_REVIEW",
       "SEND_TO_SIGN",
       "CANCEL",
     ]);
     expect(reviewActions(contract("CHANGES_REQUESTED"), "BUYER", true)).toEqual(
-      ["SEND_TO_SIGN", "CANCEL"],
+      ["SUBMIT_REVIEW", "SEND_TO_SIGN", "CANCEL"],
     );
     expect(reviewActions(contract("DRAFT"), "SUPPLIER", false)).toEqual([]);
   });

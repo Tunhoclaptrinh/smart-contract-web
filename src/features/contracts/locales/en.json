@@ -279,6 +279,7 @@
       "CANCEL": "Cancel the contract",
       "edit": "Edit the draft",
       "signPositions": "Signature positions",
+      "SUBMIT_REVIEW": "Request review",
       "SEND_TO_SIGN": "Send to signing",
       "REOPEN": "Reopen to edit"
     },
@@ -286,6 +287,7 @@
       "CONFIRM": "Confirm that you agree with the terms of version {{version}}?",
       "ok": "Yes",
       "cancel": "No",
+      "SUBMIT_REVIEW": "Ask both parties to review and confirm the same terms version before signing?",
       "SEND_TO_SIGN": "Send the contract to signing? The terms lock, and the supplier sees the contract and signs or refuses at their turn.",
       "REOPEN": "Take the contract back to a draft to edit it? The supplier will not see it until it is sent to signing again."
     },
@@ -300,6 +302,7 @@
       "REQUEST_CHANGES": "Change request sent to the buyer.",
       "CONFIRM": "Terms confirmed.",
       "CANCEL": "Contract cancelled.",
+      "SUBMIT_REVIEW": "The contract was sent for review.",
       "SEND_TO_SIGN": "The contract went to signing.",
       "REOPEN": "The contract is a draft again."
     },

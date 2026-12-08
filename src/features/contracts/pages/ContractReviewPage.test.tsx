@@ -140,6 +140,21 @@ function renderReview(user = buyer, query = "") {
 }
 
 describe("the steps of each party (BR-A02)", () => {
+  it("the buyer submits a draft for two-party review with the version shown", async () => {
+    serve(contract({ state: "DRAFT", version: 2 }));
+    const sent = serveTransitions(() =>
+      ok(contract({ state: "IN_REVIEW", version: 2 })),
+    );
+    renderReview();
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("review-SUBMIT_REVIEW"));
+    await user.click(await screen.findByRole("button", { name: "Đồng ý" }));
+    await waitFor(() =>
+      expect(sent).toEqual([{ action: "SUBMIT_REVIEW", version: 2 }]),
+    );
+    expect(await screen.findByTestId("review-CONFIRM")).toBeInTheDocument();
+  });
+
   it("the buyer drafter sends a ready draft straight to signing", async () => {
     serve(contract({ state: "DRAFT", version: 2 }));
     const sent = serveTransitions(() =>

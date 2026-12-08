@@ -279,6 +279,7 @@
       "CANCEL": "Huỷ hợp đồng",
       "edit": "Sửa bản nháp",
       "signPositions": "Vị trí ký",
+      "SUBMIT_REVIEW": "Gửi rà soát",
       "SEND_TO_SIGN": "Chuyển sang ký",
       "REOPEN": "Mở lại để sửa"
     },
@@ -286,6 +287,7 @@
       "CONFIRM": "Xác nhận đồng ý với điều khoản bản {{version}}?",
       "ok": "Đồng ý",
       "cancel": "Thôi",
+      "SUBMIT_REVIEW": "Gửi hợp đồng để hai bên rà soát và xác nhận cùng phiên bản điều khoản trước khi ký?",
       "SEND_TO_SIGN": "Chuyển hợp đồng sang ký? Điều khoản khoá lại, nhà cung cấp thấy hợp đồng và ký hoặc từ chối khi tới lượt.",
       "REOPEN": "Đưa hợp đồng về bản nháp để sửa? Nhà cung cấp tạm không thấy cho tới khi chuyển sang ký lần nữa."
     },
@@ -300,6 +302,7 @@
       "REQUEST_CHANGES": "Đã gửi yêu cầu sửa cho bên mua.",
       "CONFIRM": "Đã xác nhận điều khoản.",
       "CANCEL": "Đã huỷ hợp đồng.",
+      "SUBMIT_REVIEW": "Đã gửi hợp đồng để hai bên rà soát.",
       "SEND_TO_SIGN": "Đã chuyển hợp đồng sang ký.",
       "REOPEN": "Hợp đồng đã về bản nháp."
     },

@@ -2,6 +2,8 @@
 
 Mỗi bước dựng phần nền ghi một mục; mới nhất ở trên.
 
+- **fix(contracts): restore the review entry action** — chủ hợp đồng chọn Gửi rà soát trên bản nháp hoặc bản cần sửa để hai bên xác nhận trước khi ký; giữ lựa chọn chuyển thẳng sang ký, kiểm quyền và version hiện có.
+
 - **style(contracts): show only the name in the person box** — ô "Người" ở bước 3 chỉ hiện tên (rê chuột thấy email), danh sách thả xuống hiện tên đậm và dòng email · chức danh, rộng hơn cột để đọc đủ; tìm không phân biệt dấu và hoa thường, gõ nhiều từ ("vu ha" ra "Vũ Thanh Hà"), như `search` của danh bạ; người đã ở hàng khác bị làm mờ để không trùng (`INVALID_MEMBER`)
 - **feat(contracts): pick members and signers from the company directory** — bước 3 của `/contracts/new` bỏ ô gõ mã người dùng: cột "Người" là ô chọn người của đúng công ty (bên mua: công ty mình; nhà cung cấp: nhà cung cấp của hợp đồng), tìm theo tên hoặc email, hiện "Tên · email"; chọn người thì vai trò tự điền theo tài khoản; các lượt ký hiện tên thay cho mã (như `getUploadFormOptions` của CodeCash); vẫn lưu `userId` nên contract và signing không đổi; danh bạ không đọc được thì quay về ô gõ mã (`GET /directory/people` của identity, `usePeople`)
 - **fix(contracts): read the sign and verify buttons from the list texts** — nút "Ký ngay" và "Kiểm tra chữ ký" trên trang hợp đồng đọc `contractList.actions.*` (trước gọi `list.actions.*` không có nên hiện mã thô); ảnh cũ/mới 1280 px của danh sách, trang hợp đồng, số hoá và bước 1 chụp lại sau khi gộp `main`

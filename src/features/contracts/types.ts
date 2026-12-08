@@ -446,6 +446,7 @@ export interface Contract extends ContractSummary {
 
 /** A step of the contract's life a member takes (`POST /contracts/{id}/transitions`). */
 export const REVIEW_ACTIONS = [
+  "SUBMIT_REVIEW",
   "SEND_TO_SIGN",
   "REOPEN",
   "REQUEST_CHANGES",
