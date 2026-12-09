@@ -1,0 +1,13 @@
+{
+  "name": "execution-live-permission",
+  "login": "supplier@phuminh.vn",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/contracts/B010-2026-0002/milestones/2/decision" },
+    { "expectText": "Bạn không có quyền thực hiện thao tác này." },
+    { "expectNoText": "Chế độ kiểm thử TV4" },
+    { "expectNoText": "Quyết định mô phỏng" },
+    { "expectNoText": "Duyệt lệnh mẫu" },
+    { "screenshot": "chan-quyen-doc-quyet-dinh" }
+  ]
+}
