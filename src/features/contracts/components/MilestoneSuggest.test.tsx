@@ -109,6 +109,7 @@ const RESULT: MilestoneSuggestions = {
     }),
   ],
   totalPercent: "100",
+  missingPercent: "0",
   problems: [],
   model: "claude-opus-5-5",
 };

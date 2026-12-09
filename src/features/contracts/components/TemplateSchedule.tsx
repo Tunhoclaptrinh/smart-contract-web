@@ -33,10 +33,6 @@ export function TemplateSchedule({
         {t("templates.schedule.none")}
       </Typography.Text>
     );
-  const total = workflow.stages.reduce(
-    (sum, stage) => sum + Math.round(Number(stage.paymentPercent) * 100),
-    0,
-  );
   return (
     <div className={styles.schedule} data-testid="template-schedule">
       <div className={styles.head}>
@@ -46,9 +42,9 @@ export function TemplateSchedule({
             : workflow.name}
         </Typography.Text>
         <span>
-          {t("templates.schedule.total", {
-            total: percent(String(total / 100)),
-          })}
+          {/* The service refuses a schedule whose shares do not total 100.00
+              (PAYMENT_PERCENT_TOTAL), so a stored one always does: nothing to add up here. */}
+          {t("templates.schedule.total", { total: percent("100") })}
         </span>
       </div>
       <ol className={styles.stages}>
