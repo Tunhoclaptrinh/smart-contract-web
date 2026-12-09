@@ -202,6 +202,25 @@ describe("term warnings on review", () => {
     );
   });
 
+  it("drops the rejection once the terms changed since", () => {
+    renderBox(
+      contract({
+        deviationReview: {
+          decision: "REJECTED",
+          userId: "u-legal",
+          name: "Lê Thu Hà",
+          role: "LEGAL_REVIEWER",
+          at: "2026-12-07T03:00:00.000Z",
+          note: "Hạn quá ngắn",
+          terms: [{ field: "graceDays", actual: "12" }],
+          current: false,
+        },
+      }),
+    );
+    expect(screen.getByTestId("term-warnings")).toBeInTheDocument();
+    expect(screen.queryByTestId("deviation-rejected")).toBeNull();
+  });
+
   it("shows nothing when every term meets the standard", () => {
     renderBox(contract({ termWarnings: [], deviationRequired: false }));
     expect(screen.queryByTestId("term-warnings")).toBeNull();

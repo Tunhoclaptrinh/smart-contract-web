@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { App as AntApp } from "antd";
 import { renderWithApp } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import { MembersStep, matchesPerson } from "./MembersStep";
@@ -136,6 +137,10 @@ describe("members step: approval policy", () => {
     expect(screen.getByTestId("approval-role-gap")).toHaveTextContent(
       "Phê duyệt tài chính",
     );
+    // The milestone says what it lacks: nobody could approve it yet.
+    expect(screen.getByTestId("milestone-team-card")).toHaveTextContent(
+      "Còn thiếu người làm và người duyệt",
+    );
     const [, finRole] = screen.getAllByTestId("member-role");
     await user.click(within(finRole).getByRole("combobox"));
     const option = (await screen.findAllByText("Phê duyệt tài chính")).find(
@@ -143,6 +148,58 @@ describe("members step: approval policy", () => {
     );
     await user.click(option!);
     expect(screen.queryByTestId("approval-role-gap")).toBeNull();
+    expect(screen.getByTestId("milestone-team-card")).toHaveTextContent(
+      "Thiếu người làm",
+    );
+  });
+});
+
+describe("members step: approving one's own milestone", () => {
+  it("flags a milestone whose only approver carries it out, and clears once someone else does", async () => {
+    const user = userEvent.setup();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={
+          [
+            { sequence: 1, approval: "CONTRACT", eventTypes: [] },
+          ] as unknown as Parameters<typeof MembersStep>[0]["milestones"]
+        }
+        approvalPolicy="SINGLE_BUYER_APPROVAL"
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [{ sequence: 1, duty: "EXECUTOR" }],
+          },
+          { userId: "u-fin", party: "BUYER", duties: [] },
+        ]}
+      />,
+    );
+    const card = screen.getByTestId("milestone-team-card");
+    expect(card).toHaveTextContent("Người làm tự duyệt");
+    expect(screen.getByTestId("self-approval")).toBeInTheDocument();
+    // A buyer colleague who does not approve takes the milestone over from the owner.
+    await user.click(within(card).getByLabelText("Thêm người làm mốc 1"));
+    await user.click(
+      screen
+        .getAllByText(/u-fin/)
+        .find((node) => node.closest(".ant-select-item-option"))!,
+    );
+    const tagOf = (name: RegExp) =>
+      within(card)
+        .queryAllByText(name)
+        .map((node) => node.closest(".ant-tag"))
+        .find(Boolean) as HTMLElement | undefined;
+    await user.click(
+      tagOf(/Nguyễn Văn An/)!.querySelector(".ant-tag-close-icon")!,
+    );
+    expect(tagOf(/Nguyễn Văn An/)).toBeUndefined();
+    expect(tagOf(/u-fin/)).toBeDefined();
+    expect(screen.queryByTestId("self-approval")).toBeNull();
+    expect(card).toHaveTextContent("Đủ người");
+    expect(card).not.toHaveTextContent("Người làm tự duyệt");
   });
 });
 
@@ -387,8 +444,8 @@ describe("members step: by milestone", () => {
   });
 });
 
-describe("members step: CodeCash's signing setup", () => {
-  it("an older draft orders its signers as CodeCash did: side, person, up and down, count", async () => {
+describe("members step: the signing setup", () => {
+  it("an older draft orders its signers freely: counts them and moves one down", async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();
     renderWithApp(
@@ -603,5 +660,198 @@ describe("members step: deviation reviewer", () => {
   it("says nothing when every term is within the playbook", () => {
     renderWithApp(<MembersStep {...props} />);
     expect(screen.queryByTestId("deviation-reviewer-gap")).toBeNull();
+  });
+});
+
+describe("members step: the sample fill", () => {
+  const supplierDirectory = (items: unknown[]) =>
+    server.use(
+      http.get("*/api/v1/directory/people", ({ request }) => {
+        const org = new URL(request.url).searchParams.get("organizationId");
+        return org
+          ? ok({
+              organization: { id: org, name: "Minh Thư", kind: "SUPPLIER" },
+              items,
+              total: items.length,
+            })
+          : ok({
+              organization: { id: "B010", name: "Nova An", kind: "BUYER" },
+              items: [
+                {
+                  userId: "u-owner",
+                  name: "Nguyễn Văn An",
+                  email: "owner@novaan.vn",
+                  role: "CONTRACT_OWNER",
+                  title: "",
+                },
+              ],
+              total: 1,
+            });
+      }),
+    );
+  const milestones = [
+    {
+      sequence: 1,
+      type: "DELIVERY",
+      name: "Giao hàng",
+      paymentPercent: "100.00",
+      dueDate: "2027-03-01",
+      plannedVnd: "100000000",
+      eventTypes: ["DELIVERY"],
+      approval: "CONTRACT",
+    },
+  ] as never;
+
+  it("proposes this supplier's own representative, not the demo account", async () => {
+    supplierDirectory([
+      {
+        userId: "u-admin",
+        name: "Quản trị Minh Thư",
+        email: "admin@minhthu.vn",
+        role: "ORG_ADMIN",
+        title: "",
+      },
+      {
+        userId: "u-minhthu-rep",
+        name: "Trần Minh Thư",
+        email: "kyhd@minhthu.vn",
+        role: "SUPPLIER",
+        title: "",
+      },
+    ]);
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderWithApp(
+      <AntApp>
+        <MembersStep
+          {...props}
+          milestones={milestones}
+          supplierId="ORG-MINHTHU"
+          onSubmit={onSubmit}
+        />
+      </AntApp>,
+    );
+    await screen.findAllByTestId("member-card");
+    await waitFor(() =>
+      expect(screen.getByTestId("members-demo-fill")).toBeEnabled(),
+    );
+    await user.click(screen.getByTestId("members-demo-fill"));
+    await user.click(screen.getByTestId("members-submit"));
+    const [rows, signers] = onSubmit.mock.calls[0];
+    expect(rows.map((row: { userId: string }) => row.userId)).toContain(
+      "u-minhthu-rep",
+    );
+    expect(rows.map((row: { userId: string }) => row.userId)).not.toContain(
+      "u-supplier",
+    );
+    expect(signers.map((s: { userId: string }) => s.userId)).toContain(
+      "u-minhthu-rep",
+    );
+  });
+
+  it("says how to get a representative when the supplier has only its administrator", async () => {
+    supplierDirectory([
+      {
+        userId: "u-admin",
+        name: "Quản trị Minh Thư",
+        email: "admin@minhthu.vn",
+        role: "ORG_ADMIN",
+        title: "",
+      },
+    ]);
+    const user = userEvent.setup();
+    renderWithApp(
+      <AntApp>
+        <MembersStep
+          {...props}
+          milestones={milestones}
+          supplierId="ORG-MINHTHU"
+        />
+      </AntApp>,
+    );
+    await screen.findAllByTestId("member-card");
+    await waitFor(() =>
+      expect(screen.getByTestId("members-demo-fill")).toBeEnabled(),
+    );
+    await user.click(screen.getByTestId("members-demo-fill"));
+    expect(
+      await screen.findByText(/chưa có người đại diện để ký/),
+    ).toBeInTheDocument();
+  });
+
+  it("hands a buyer milestone the owner alone would approve to a finance colleague", async () => {
+    server.use(
+      http.get("*/api/v1/directory/people", ({ request }) => {
+        const org = new URL(request.url).searchParams.get("organizationId");
+        return org
+          ? ok({
+              organization: { id: org, name: "Minh Thư", kind: "SUPPLIER" },
+              items: [
+                {
+                  userId: "u-minhthu-rep",
+                  name: "Trần Minh Thư",
+                  email: "kyhd@minhthu.vn",
+                  role: "SUPPLIER",
+                  title: "",
+                },
+              ],
+              total: 1,
+            })
+          : ok({
+              organization: { id: "B010", name: "Nova An", kind: "BUYER" },
+              items: [
+                {
+                  userId: "u-owner",
+                  name: "Nguyễn Văn An",
+                  email: "owner@novaan.vn",
+                  role: "CONTRACT_OWNER",
+                  title: "",
+                },
+                {
+                  userId: "u-novaan-finance",
+                  name: "Lê Thu Trang",
+                  email: "finance@novaan.vn",
+                  role: "FINANCE_APPROVER",
+                  title: "Kế toán trưởng",
+                },
+              ],
+              total: 2,
+            });
+      }),
+    );
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderWithApp(
+      <AntApp>
+        <MembersStep
+          {...props}
+          milestones={
+            [
+              {
+                sequence: 1,
+                type: "SIGNING",
+                name: "Ký",
+                eventTypes: ["CONTRACT_SIGNED"],
+                approval: "CONTRACT",
+              },
+            ] as never
+          }
+          approvalPolicy="SINGLE_BUYER_APPROVAL"
+          supplierId="ORG-MINHTHU"
+          onSubmit={onSubmit}
+        />
+      </AntApp>,
+    );
+    await screen.findAllByTestId("member-card");
+    await waitFor(() =>
+      expect(screen.getByTestId("members-demo-fill")).toBeEnabled(),
+    );
+    await user.click(screen.getByTestId("members-demo-fill"));
+    await user.click(screen.getByTestId("members-submit"));
+    const [rows] = onSubmit.mock.calls[0];
+    const executes = (userId: string) =>
+      rows.find((row: { userId: string }) => row.userId === userId)?.executes;
+    expect(executes("u-novaan-finance")).toEqual([1]);
+    expect(executes("u-owner")).toEqual([]);
   });
 });

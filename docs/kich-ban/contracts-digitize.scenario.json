@@ -2,10 +2,7 @@
   "name": "contracts-digitize",
   "login": "owner@novaan.vn",
   "lang": "vi",
-  "viewports": [
-    "1280x800",
-    "390x844"
-  ],
+  "viewports": ["1280x800", "390x844"],
   "steps": [
     {
       "goto": "/contracts/new"
@@ -33,6 +30,15 @@
     },
     {
       "click": "css=[data-testid=\"draft-to-review\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"review-actions\"]"
+    },
+    {
+      "click": "css=[data-testid=\"review-actions\"] .ant-dropdown-trigger"
+    },
+    {
+      "wait": 300
     },
     {
       "waitFor": "css=[data-testid=\"review-digitize\"]"

@@ -24,9 +24,11 @@ import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { useErrorText } from "../lib/errorText";
 import {
   deviationOf,
+  isPriced,
   milestoneLabel,
   newMilestone,
   splitTotal,
+  UNPRICED,
 } from "../lib/milestones";
 import { formatDay } from "../lib/dates";
 import { FieldError } from "./FieldError";
@@ -88,6 +90,11 @@ export function MilestoneBuilder({
           ? {
               ...row,
               ...change,
+              // A new share leaves the old amount behind: the service prices it on save.
+              ...(change.paymentPercent !== undefined &&
+              change.paymentPercent !== row.paymentPercent
+                ? { plannedVnd: UNPRICED }
+                : {}),
               source: row.source === "ADDED" ? "ADDED" : "EDITED",
             }
           : row,
@@ -216,8 +223,15 @@ function MilestoneTable() {
           title: t("draft.milestones.plannedVnd"),
           align: "right",
           width: 130,
-          // The service's amount for the saved share; it recomputes on save.
-          render: (_, row) => formatDecimalString(row.plannedVnd),
+          // The service's amount for the saved share; a changed share waits for the save.
+          render: (_, row) =>
+            isPriced(row) ? (
+              formatDecimalString(row.plannedVnd)
+            ) : (
+              <Typography.Text type="secondary" data-testid="amount-on-save">
+                {t("draft.milestones.amountOnSave")}
+              </Typography.Text>
+            ),
         },
         {
           key: "dueDate",
@@ -492,7 +506,7 @@ function MilestoneTotal() {
 }
 
 /**
- * Two cards under the table, as the CodeCash digitising screen had: who approves a milestone that
+ * Two cards under the table: who approves a milestone that
  * needs the contract's approval (the policy), and the milestones added up against the contract
  * value. The amounts are the service's (recomputed on save); the screen only adds them up to show.
  */
@@ -507,11 +521,14 @@ function MilestoneSummary({
   const { t: td } = useTranslation("domain");
   const errorText = useErrorText();
   const { rows, problems } = useBuilder();
-  const planned = addVnd(...rows.map((row) => row.plannedVnd));
+  // Until every share is priced by the service, the sum is not known either.
+  const priced = rows.every(isPriced);
+  const planned = priced ? addVnd(...rows.map((row) => row.plannedVnd)) : null;
   const total = splitTotal(rows);
   const complete = total === "100.00";
   const listProblem = problems[-1]?.row;
-  const matches = complete && compareVnd(planned, valueVnd) === 0;
+  const matches =
+    complete && planned !== null && compareVnd(planned, valueVnd) === 0;
   return (
     <Row gutter={[16, 16]} data-testid="milestone-summary">
       <Col xs={24} md={12}>
@@ -533,7 +550,11 @@ function MilestoneSummary({
           </Typography.Text>
           <div>
             <Typography.Text strong>
-              <Money value={planned} context="full" />
+              {planned === null ? (
+                t("draft.milestones.amountOnSave")
+              ) : (
+                <Money value={planned} context="full" />
+              )}
             </Typography.Text>
             <Typography.Text type="secondary" data-testid="milestone-total">
               {" · "}

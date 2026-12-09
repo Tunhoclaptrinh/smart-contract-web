@@ -4,12 +4,17 @@ import { ApiError } from "@scw/api-client";
 import type { Contract, ContractTemplate } from "../types";
 import {
   fieldProblems,
+  fillEmpty,
+  isCompleteTerms,
+  isStoredTerms,
+  missingTerms,
   fromContract,
   fromTemplate,
   problemOf,
   termProblems,
   tierOf,
   toTerms,
+  type TermsDraft,
   type TermsForm,
 } from "./draftForm";
 
@@ -41,44 +46,6 @@ const form = (overrides: Partial<TermsForm> = {}): TermsForm => ({
   paymentTermDays: 30,
   latePaymentRatePct: "10.00",
   ...overrides,
-});
-
-describe("a supplier with no account yet", () => {
-  const pendingForm = (taxCode: string) =>
-    form({
-      supplierId: "",
-      pendingSupplier: { name: " An Phát ", taxCode },
-    });
-
-  it("is sent instead of the company: trimmed, the tax code without spaces", () => {
-    const terms = toTerms(pendingForm(" 0312345678 "));
-    expect(terms).not.toHaveProperty("supplierId");
-    expect(terms.pendingSupplier).toEqual({
-      name: "An Phát",
-      taxCode: "0312345678",
-    });
-  });
-
-  it("needs a name and a 10-digit tax code (a branch adds 3)", () => {
-    expect(termProblems(pendingForm("12345"))).toMatchObject({
-      pendingTaxCode: "INVALID_TAX_CODE",
-    });
-    expect(termProblems(pendingForm("0312345678-001"))).not.toHaveProperty(
-      "pendingTaxCode",
-    );
-  });
-
-  it("the service's refusal marks the field it names", () => {
-    expect(
-      fieldProblems([
-        { field: "pendingSupplier.taxCode", code: "INVALID_MATCHES" },
-        { field: "supplierId", code: "SUPPLIER_NOT_REGISTERED" },
-      ]),
-    ).toEqual({
-      pendingTaxCode: "INVALID_MATCHES",
-      supplierId: "SUPPLIER_NOT_REGISTERED",
-    });
-  });
 });
 
 describe("the terms form", () => {
@@ -260,5 +227,70 @@ describe("problemOf", () => {
       fields: {},
       issues: [],
     });
+  });
+});
+
+describe("a draft becomes whole terms (isCompleteTerms)", () => {
+  const whole = { ...form(), templateId: "BUYER_FIRST" };
+
+  it("lists the empty required fields in the form's order; half a period is missing", () => {
+    expect(
+      missingTerms({
+        ...whole,
+        title: "  ",
+        supplierId: undefined,
+        period: [dayjs("2027-01-01"), undefined],
+      }),
+    ).toEqual(["title", "supplierId", "period"]);
+  });
+
+  it("narrows a draft to TermsForm only when nothing required is missing", () => {
+    const draft: TermsDraft = { ...whole };
+    expect(isCompleteTerms(draft)).toBe(true);
+    if (isCompleteTerms(draft)) {
+      // The guard lets the whole terms go to the shared rules without a cast.
+      expect(toTerms(draft).startDate).toBe("2026-12-01");
+    }
+    expect(isCompleteTerms({ ...whole, period: undefined })).toBe(false);
+  });
+});
+
+describe("fillEmpty", () => {
+  it("fills only the empty fields and keeps what the drafter typed", () => {
+    const typed: { title: string; valueVnd: string; graceDays?: number } = {
+      title: "Hợp đồng của tôi",
+      valueVnd: "",
+    };
+    expect(
+      fillEmpty(typed, { title: "Mẫu", valueVnd: "1000000", graceDays: 5 }),
+    ).toEqual({ title: "Hợp đồng của tôi", valueVnd: "1000000", graceDays: 5 });
+  });
+
+  it("leaves the original object untouched", () => {
+    const typed = { title: "" };
+    fillEmpty(typed, { title: "Mẫu" });
+    expect(typed.title).toBe("");
+  });
+});
+
+describe("isStoredTerms", () => {
+  it("accepts what the page stored: known fields with their types, the period as dates", () => {
+    expect(
+      isStoredTerms({
+        title: "Cung cấp máy chủ",
+        graceDays: 5,
+        paymentTerms: true,
+        period: ["2027-01-01", null],
+      }),
+    ).toBe(true);
+    expect(isStoredTerms({})).toBe(true);
+  });
+
+  it("refuses anything else, so a stale or edited value opens a fresh form", () => {
+    expect(isStoredTerms(null)).toBe(false);
+    expect(isStoredTerms("draft")).toBe(false);
+    expect(isStoredTerms([1, 2])).toBe(false);
+    expect(isStoredTerms({ graceDays: "5" })).toBe(false);
+    expect(isStoredTerms({ period: [20270101] })).toBe(false);
   });
 });

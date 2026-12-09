@@ -1,11 +1,7 @@
 import "../registerLocales";
 import { useTranslation } from "react-i18next";
 import { Select, Tag, Typography } from "antd";
-import {
-  ArrowRightOutlined,
-  CheckCircleOutlined,
-  WarningOutlined,
-} from "@ant-design/icons";
+import { CheckCircleOutlined, WarningOutlined } from "@ant-design/icons";
 import { formatDecimalString } from "@/shared/lib/format";
 import { formatDay } from "../lib/dates";
 import {
@@ -118,7 +114,16 @@ export function MilestoneTeam({
                   </>
                 ) : (
                   <>
-                    <WarningOutlined /> {t("draft.members.incomplete")}
+                    <WarningOutlined />{" "}
+                    {t(
+                      cover.needsExecutor && cover.needsApprover
+                        ? "draft.members.incomplete"
+                        : cover.needsExecutor
+                          ? "draft.members.needsExecutor"
+                          : cover.needsApprover
+                            ? "draft.members.needsApprover"
+                            : "draft.members.selfApproved",
+                    )}
                   </>
                 )}
               </span>
@@ -175,7 +180,6 @@ export function MilestoneTeam({
                   />
                 </div>
               </div>
-              <ArrowRightOutlined className={styles.arrow} />
               <div className={styles.lane}>
                 <span className={styles.laneLabel}>
                   {t("draft.members.approves")}
@@ -231,6 +235,26 @@ export function MilestoneTeam({
                                   }),
                             )
                             .join("; "),
+                        })}
+                      </Typography.Text>
+                    ) : null}
+                    {cover.selfApproved ? (
+                      <Typography.Text
+                        type="danger"
+                        data-testid="self-approval"
+                      >
+                        {t("draft.members.selfApprovedHint")}
+                      </Typography.Text>
+                    ) : cover.executingApprovers.length &&
+                      !cover.needsApprover ? (
+                      <Typography.Text
+                        type="secondary"
+                        data-testid="second-approver-note"
+                      >
+                        {t("draft.members.secondApproverNote", {
+                          names: cover.executingApprovers
+                            .map((i) => who(rows[i].userId.trim()))
+                            .join(", "),
                         })}
                       </Typography.Text>
                     ) : null}

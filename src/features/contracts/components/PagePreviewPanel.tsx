@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -27,7 +28,7 @@ const DEBOUNCE_MS = 800;
  * changes) or the file chosen for signing. Unsaved form content never replaces the chosen file.
  * The tabs are the header; the PDF download sits at their right, next to the viewer's own tools.
  *
- * BTL (ported from CodeCash `PagePreviewPanel`): the draft is rendered by the contract service
+ * The draft is rendered by the contract service
  * (`POST /contracts/samples`, a PDF directly instead of `/contract-samples` + conversion);
  * `fallback`, the illustrative text of the terms, shows when that rendering fails. "Selected
  * document" shows the chosen file or the one stored by signing (`documentId`).
@@ -63,10 +64,15 @@ export function PagePreviewPanel({
     [],
   );
   const language = i18n.language.startsWith("vi") ? "vi" : "en";
-  const key = useMemo(
-    () => (sample ? JSON.stringify({ ...sample, language }) : ""),
+  const input = useMemo<ContractSample | undefined>(
+    () => (sample ? { ...sample, language } : undefined),
     [sample, language],
   );
+  // The sample's content as a string: the render below runs again only when it really changed,
+  // not on every new object with the same terms.
+  const key = useMemo(() => (input ? JSON.stringify(input) : ""), [input]);
+  const latest = useRef(input);
+  latest.current = input;
   useEffect(() => {
     if (file || documentId) setActive("file");
   }, [file, documentId]);
@@ -74,7 +80,8 @@ export function PagePreviewPanel({
     if (!key || active !== "draft") return;
     let current = true;
     const timer = setTimeout(() => {
-      const input = JSON.parse(key) as ContractSample;
+      const input = latest.current;
+      if (!input) return;
       renderContractSample(input)
         .then((pdf) => {
           if (!current) return;

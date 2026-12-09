@@ -93,27 +93,7 @@ const tile = (title: string) =>
     .map((node) => node.closest("[class*='stat']") ?? node.parentElement)
     .find((node) => /\d/.test(node?.textContent ?? ""));
 
-describe("contract list (ported from CodeCash)", () => {
-  it("marks a contract whose supplier has no account yet", async () => {
-    serve([
-      row(),
-      row({
-        id: "B010-2026-0002",
-        code: "B010-2026-0002",
-        supplierId: null,
-        supplierName: "Nội thất An Phát",
-        pendingSupplier: { name: "Nội thất An Phát", taxCode: "0312345678" },
-      }),
-    ]);
-    renderList();
-    expect(
-      await screen.findByTestId("contract-pending-supplier-B010-2026-0002"),
-    ).toHaveTextContent("Chờ đăng ký");
-    expect(
-      screen.queryByTestId("contract-pending-supplier-B010-2026-0001"),
-    ).toBeNull();
-  });
-
+describe("contract list", () => {
   it("shows the contract, the other company by name, the full VND value and the state", async () => {
     serve([row()]);
     renderList();
@@ -251,19 +231,32 @@ describe("contract list (ported from CodeCash)", () => {
   });
 
   it("a rejected query shows the error, not stale rows", async () => {
-    server.use(
-      http.get("*/api/v1/contracts", () => fail(400, "INVALID_FILTER")),
-    );
-    renderList();
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
-    expect(screen.queryByText("B010-2026-0001")).toBeNull();
-  });
-
-  it("a reader without drafting rights has no new-contract link", async () => {
     serve([row()]);
     renderList();
     await screen.findAllByText("B010-2026-0001");
+    server.use(
+      http.get("*/api/v1/contracts", () => fail(400, "INVALID_FILTER")),
+    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("tab", { name: "Bản nháp" }));
+    // A sentence the drafter can read, never the service's raw code.
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Không tải được danh sách hợp đồng.");
+    expect(alert).not.toHaveTextContent("INVALID_FILTER");
+    expect(screen.queryByText("B010-2026-0001")).toBeNull();
+  });
+
+  it("only a drafter has the new-contract link", async () => {
+    serve([row()]);
+    const { unmount } = renderList();
+    await screen.findAllByText("B010-2026-0001");
     expect(screen.queryByTestId("upload-contract-link")).toBeNull();
+    unmount();
+    renderList([...READ, "contracts:draft-write"]);
+    expect(
+      await screen.findByTestId("upload-contract-link"),
+    ).toBeInTheDocument();
   });
 
   it("a user without contracts:read gets the forbidden page", () => {

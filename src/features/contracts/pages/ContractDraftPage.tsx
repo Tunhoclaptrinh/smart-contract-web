@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Alert, App, Button, Flex, Space, Steps } from "antd";
+import { Alert, App, Button, Flex, Space } from "antd";
 import { PageContainer } from "@scw/ui";
 import { ApiError } from "@scw/api-client";
 import { withPermission } from "@/shared/auth/Can";
@@ -24,8 +24,9 @@ import {
   listPeople,
   transitionContract,
 } from "../api";
+import { ContractJourney } from "../components/ContractJourney";
 import { MembersStep } from "../components/MembersStep";
-import { SupplierInvite } from "../components/SupplierInvite";
+import { SendReview } from "../components/SendReview";
 import { ContractPreview } from "../components/ContractPreview";
 import { MilestoneBuilder } from "../components/MilestoneBuilder";
 import { MilestoneSuggest } from "../components/MilestoneSuggest";
@@ -38,9 +39,11 @@ import { usePersistentDraft } from "../hooks/usePersistentDraft";
 import {
   fromContract,
   fromTemplate,
+  isStoredTerms,
   listProblems,
   problemOf,
   toTerms,
+  type TermsDraft,
   type TermsForm,
 } from "../lib/draftForm";
 import { toMembers, toSigners, type MemberRow } from "../lib/members";
@@ -52,21 +55,22 @@ import type { ContractReading } from "../lib/suggestions";
 import type { Contract, Milestone, Signer } from "../types";
 
 const STEPS = ["terms", "milestones", "members"] as const;
+/** A calendar day as the service takes it. */
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 type Problem = ReturnType<typeof problemOf>;
 
 /** The terms form as stored in the browser: the period as two calendar dates. */
 const termsCodec = {
-  write: (form: Partial<TermsForm>) => ({
+  write: (form: TermsDraft) => ({
     ...form,
-    period: form.period?.map((day) => day.format("YYYY-MM-DD")),
+    period: form.period?.map((day) => day?.format("YYYY-MM-DD") ?? null),
   }),
-  read: (stored: unknown): Partial<TermsForm> | undefined => {
-    if (!stored || typeof stored !== "object") return undefined;
-    const { period, ...rest } = stored as Partial<TermsForm> & {
-      period?: string[] | null;
-    };
+  read: (stored: unknown): TermsDraft | undefined => {
+    // What this page wrote itself (`write` above); anything else opens a fresh form.
+    if (!isStoredTerms(stored)) return undefined;
+    const { period, ...rest } = stored;
     // Without a valid period the template's default dates stay.
-    return period?.length === 2
+    return period?.length === 2 && period[0] && period[1]
       ? { ...rest, period: [dayjs(period[0]), dayjs(period[1])] }
       : rest;
   },
@@ -106,6 +110,8 @@ function ContractDraftPage() {
   const [formRound, setFormRound] = useState(0);
   // Milestones read from the contract file on step 1, confirmed on step 2 without reading it again.
   const [preread, setPreread] = useState<ContractReading | null>(null);
+  // The drafter checked the saved terms against the contract text (step 3, before sending).
+  const [reviewed, setReviewed] = useState(false);
   const discard = () => {
     unsaved.clear();
     setRestored(false);
@@ -123,7 +129,7 @@ function ContractDraftPage() {
     queryFn: () => getContract(draftId ?? ""),
     enabled: !!draftId,
   });
-  // CodeCash's document section: the own text, the contract file and its appendices.
+  // The document section: the own text, the contract file and its appendices.
   const documents = useContractDocuments(contract.data);
   // Names of the draft's signers on the document beside step 1.
   const people = usePeople(contract.data?.supplierId);
@@ -155,7 +161,7 @@ function ContractDraftPage() {
         (item) => item.active && item.id === form.templateId,
       );
       if (contract.data) {
-        // Another template, as CodeCash let the drafter switch it; the service copies it again.
+        // Another template picked by the drafter; the service copies it again.
         const switched =
           !!form.templateId && form.templateId !== contract.data.templateId;
         if (switched && !template)
@@ -177,7 +183,7 @@ function ContractDraftPage() {
       // A restored draft may name a template retired since: never guess its version.
       if (!template)
         throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
-      // Then the files, once the draft has a code (CodeCash uploaded them after saving).
+      // Then the files, once the draft has a code.
       return documents.upload(
         await createContract({
           ...toTerms(form),
@@ -215,6 +221,21 @@ function ContractDraftPage() {
       accept(saved);
       void message.success(t("draft.saved"));
       goTo(2);
+    },
+    onError: fail,
+  });
+  // Milestones taken from the contract file are saved at once, so the service prices their new
+  // shares and the table shows the amounts that follow them; the drafter stays on step 2.
+  const applyMilestones = useMutation({
+    mutationFn: (rows: Milestone[]) =>
+      putMilestones(
+        contract.data!.id,
+        contract.data!.version,
+        toMilestoneInputs(rows),
+      ),
+    onSuccess: (saved) => {
+      accept(saved);
+      void message.success(t("draft.milestones.appliedSaved"));
     },
     onError: fail,
   });
@@ -275,7 +296,7 @@ function ContractDraftPage() {
         throw error;
       }
     },
-    // The last step. As CodeCash, a finished draft goes on to its signature positions; saved
+    // The last step. A finished draft goes on to its signature positions; saved
     // only, the drafter goes on to the contract.
     onSuccess: ({ saved, sent }) => {
       accept(saved);
@@ -314,13 +335,10 @@ function ContractDraftPage() {
     >
       <PageContainer>
         <Space orientation="vertical" size={20} style={{ width: "100%" }}>
-          <Steps
+          {/* One bar for the whole way into force: drafting here, then signing's pages. */}
+          <ContractJourney
             current={step}
             onChange={draftId ? goTo : undefined}
-            items={STEPS.map((key) => ({
-              title: t(`draft.steps.${key}`),
-              disabled: !draftId && key !== "terms",
-            }))}
           />
           {failure ? (
             <PageState
@@ -362,26 +380,6 @@ function ContractDraftPage() {
                     ))}
                   </ul>
                 ) : undefined
-              }
-            />
-          ) : null}
-          {contract.data?.pendingSupplier && !locked ? (
-            <Alert
-              type="warning"
-              showIcon
-              data-testid="draft-pending-supplier"
-              title={t("draft.pendingSupplier.waiting", {
-                name: contract.data.pendingSupplier.name,
-                taxCode: contract.data.pendingSupplier.taxCode,
-              })}
-              description={
-                <Space orientation="vertical" size="small">
-                  {t("draft.pendingSupplier.waitingHint")}
-                  <SupplierInvite
-                    supplier={contract.data.pendingSupplier}
-                    contractTitle={contract.data.title}
-                  />
-                </Space>
               }
             />
           ) : null}
@@ -436,8 +434,9 @@ function ContractDraftPage() {
               key={contract.data.version}
               contract={contract.data}
               problems={listProblems(issues, "milestones")}
-              busy={saveMilestones.isPending}
+              busy={saveMilestones.isPending || applyMilestones.isPending}
               onSubmit={(rows) => saveMilestones.mutate(rows)}
+              onApplied={(rows) => applyMilestones.mutate(rows)}
               preread={preread}
               onPrereadShown={() => setPreread(null)}
             />
@@ -465,6 +464,14 @@ function ContractDraftPage() {
                 saveMembers.mutate({ rows, signers, send })
               }
               onReview={() => openReview(contract.data!.id)}
+              review={
+                <SendReview
+                  contract={contract.data}
+                  confirmed={reviewed}
+                  onConfirm={setReviewed}
+                />
+              }
+              sendReady={reviewed}
             />
           ) : null}
         </Space>
@@ -479,6 +486,7 @@ function MilestonesPanel({
   problems,
   busy,
   onSubmit,
+  onApplied,
   preread = null,
   onPrereadShown,
 }: {
@@ -486,6 +494,8 @@ function MilestonesPanel({
   problems: Record<number, Record<string, string>>;
   busy: boolean;
   onSubmit: (rows: Milestone[]) => void;
+  /** Milestones taken from the contract file, saved at once so the service prices them. */
+  onApplied?: (rows: Milestone[]) => void;
   /** Read on step 1 from the contract file: its milestones open for confirming at once. */
   preread?: ContractReading | null;
   onPrereadShown?: () => void;
@@ -543,7 +553,13 @@ function MilestonesPanel({
         contract={contract}
         types={addable.data?.milestoneTypes ?? []}
         current={rows}
-        onApply={setRows}
+        onApply={(applied) => {
+          setRows(applied);
+          // Saved at once only when every milestone has its date; a deadline the file gave as
+          // "within N days of signing" waits for the drafter to pick the day, then saves as usual.
+          if (applied.every((row) => ISO_DAY.test(row.dueDate)))
+            onApplied?.(applied);
+        }}
         opened={preread}
         onClosed={onPrereadShown}
       />

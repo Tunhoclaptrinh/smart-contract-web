@@ -51,7 +51,8 @@ export function newMilestone(
     // A "Mốc khác" starts unnamed: the drafter names it.
     name: type.type === CUSTOM_MILESTONE ? "" : type.name,
     paymentPercent: "0",
-    plannedVnd: "0",
+    // Priced by the service when the draft is saved.
+    plannedVnd: UNPRICED,
     dueDate: rows[rows.length - 1]?.dueDate ?? "",
     eventTypes: [...type.eventTypes],
     latePenalty: type.latePenalty,
@@ -60,6 +61,16 @@ export function newMilestone(
     source: "ADDED",
   };
 }
+
+/**
+ * The amount of a milestone whose share changed on screen: unknown until the service prices it on
+ * save (the browser never computes money), so the table says so instead of showing the old amount.
+ */
+export const UNPRICED = "";
+
+/** Whether a milestone's amount is the service's for its share as shown. */
+export const isPriced = (row: { plannedVnd: string }) =>
+  row.plannedVnd !== UNPRICED;
 
 /** The name a milestone shows: the drafter's for a "Mốc khác", else its type's label. */
 export const milestoneLabel = (

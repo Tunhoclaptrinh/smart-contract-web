@@ -7,7 +7,6 @@ import type {
   ContractTemplate,
   ContractTerms,
   ContractType,
-  PendingSupplier,
 } from "../types";
 
 /** What the terms form holds: dates as a picked period, payment terms behind a switch. */
@@ -18,11 +17,6 @@ export interface TermsForm {
   /** The milestone template of the type; left empty, the type's default one. */
   workflowId?: string;
   supplierId: string;
-  /**
-   * A supplier with no account yet (name, tax code, email typed or read from the file); set, it
-   * takes the place of `supplierId` until the supplier registers.
-   */
-  pendingSupplier?: PendingSupplier;
   /** Whole VND, digits only. */
   valueVnd: string;
   period: [Dayjs, Dayjs];
@@ -30,11 +24,109 @@ export interface TermsForm {
   graceDays: number;
   penaltyRatePct: string;
   maxPenaltyPct: string;
-  paymentTerms: boolean;
+  /** Late payment terms switched on; left out, none. */
+  paymentTerms?: boolean;
   paymentTermDays?: number;
   latePaymentRatePct?: string;
-  /** Who reviews the digitised terms on the buyer's side (CodeCash "Người rà soát bản số hóa"). */
+  /** Who reviews the digitised terms on the buyer's side ("Người rà soát bản số hóa"). */
   reviewerId?: string;
+}
+
+/**
+ * The form while the drafter types: any field may still be empty, and the period may have only one
+ * of its dates. `isCompleteTerms` tells when it has become a whole `TermsForm`.
+ */
+export type TermsDraft = Omit<Partial<TermsForm>, "period"> & {
+  period?: [Dayjs | undefined, Dayjs | undefined];
+};
+
+/** The fields a drafter must fill before the terms are checked. */
+export const REQUIRED_TERMS = [
+  "templateId",
+  "type",
+  "title",
+  "supplierId",
+  "valueVnd",
+  "period",
+  "approvalPolicy",
+  "graceDays",
+  "penaltyRatePct",
+  "maxPenaltyPct",
+] as const satisfies readonly (keyof TermsForm)[];
+
+const filled = (value: unknown) =>
+  value !== undefined && value !== null && String(value).trim() !== "";
+
+/** The required fields still empty, in the form's order (a period needs both of its dates). */
+export function missingTerms(draft: TermsDraft): (keyof TermsForm)[] {
+  return REQUIRED_TERMS.filter((key) =>
+    key === "period"
+      ? !draft.period?.[0] || !draft.period?.[1]
+      : !filled(draft[key]),
+  );
+}
+
+/**
+ * A copy of `target` with its empty fields taken from `filler`; filled ones are kept. TypeScript
+ * types `Object.keys` as `string[]` on purpose (an object may carry more keys than its type), so
+ * the keys are narrowed to the filler's own keys here, the one place that needs it.
+ */
+export function fillEmpty<T extends object>(target: T, filler: Partial<T>): T {
+  const next = { ...target };
+  for (const key of Object.keys(filler) as (keyof T)[]) {
+    const value = filler[key];
+    if (!filled(next[key]) && value !== undefined) next[key] = value;
+  }
+  return next;
+}
+
+/** The terms form as the page keeps it in the browser: the period as two calendar dates. */
+export type StoredTerms = Omit<TermsDraft, "period"> & {
+  period?: (string | null)[] | null;
+};
+
+const STRING_FIELDS = [
+  "templateId",
+  "title",
+  "type",
+  "workflowId",
+  "supplierId",
+  "valueVnd",
+  "approvalPolicy",
+  "penaltyRatePct",
+  "maxPenaltyPct",
+  "latePaymentRatePct",
+  "reviewerId",
+] as const;
+const NUMBER_FIELDS = ["graceDays", "paymentTermDays"] as const;
+
+/**
+ * Whether a value read back from the browser has the stored form's shape: an object whose known
+ * fields, when present, have their types. Anything else (another version of the app, a hand edit)
+ * is ignored and the form opens fresh.
+ */
+export function isStoredTerms(value: unknown): value is StoredTerms {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value as Record<string, unknown>;
+  const optional = (key: string, type: "string" | "number" | "boolean") =>
+    record[key] === undefined ||
+    record[key] === null ||
+    typeof record[key] === type;
+  const period = record.period;
+  return (
+    STRING_FIELDS.every((key) => optional(key, "string")) &&
+    NUMBER_FIELDS.every((key) => optional(key, "number")) &&
+    optional("paymentTerms", "boolean") &&
+    (period === undefined ||
+      period === null ||
+      (Array.isArray(period) &&
+        period.every((day) => day === null || typeof day === "string")))
+  );
+}
+
+/** Whether the drafter filled every required field, so the terms can be checked and sent. */
+export function isCompleteTerms(draft: TermsDraft): draft is TermsForm {
+  return missingTerms(draft).length === 0;
 }
 
 /**
@@ -79,9 +171,6 @@ export function fromContract(contract: Contract): TermsForm {
     type: contract.type,
     workflowId: contract.workflowTemplate,
     supplierId: contract.supplierId ?? "",
-    ...(contract.pendingSupplier && {
-      pendingSupplier: contract.pendingSupplier,
-    }),
     valueVnd: contract.valueVnd,
     period: [dayjs(contract.startDate), dayjs(contract.endDate)],
     approvalPolicy: contract.approvalPolicy,
@@ -99,24 +188,13 @@ export function fromContract(contract: Contract): TermsForm {
 export function toTerms(
   form: TermsForm,
 ): Required<
-  Omit<
-    ContractTerms,
-    | "signers"
-    | "ruleSetId"
-    | "documentBody"
-    | "reviewerId"
-    | "supplierId"
-    | "pendingSupplier"
-  >
+  Omit<ContractTerms, "signers" | "ruleSetId" | "documentBody" | "reviewerId">
 > &
-  Pick<ContractTerms, "reviewerId" | "supplierId" | "pendingSupplier"> {
+  Pick<ContractTerms, "reviewerId"> {
   return {
     title: form.title.trim(),
     type: form.type,
-    // A supplier with no account is sent instead of a company; picking one drops it.
-    ...(form.pendingSupplier
-      ? { pendingSupplier: pendingSupplierBody(form.pendingSupplier) }
-      : { supplierId: form.supplierId.trim() }),
+    supplierId: form.supplierId.trim(),
     valueVnd: String(form.valueVnd ?? "").trim(),
     startDate: form.period[0].format(DAY),
     endDate: form.period[1].format(DAY),
@@ -132,37 +210,8 @@ export function toTerms(
   };
 }
 
-/** A Vietnamese tax code (mã số thuế), as the contract service takes it. */
-export const TAX_CODE = /^\d{10}(-\d{3})?$/;
-
-/** The pending supplier as sent: trimmed, the tax code without spaces. */
-export function pendingSupplierBody(pending: PendingSupplier): PendingSupplier {
-  return {
-    name: pending.name.trim(),
-    taxCode: pending.taxCode.replace(/\s/g, ""),
-  };
-}
-
-/** Tax codes compared by their digits, as the contract service links them. */
+/** Tax codes compared by their digits: "0312345678-001" and "0312345678001" are one company. */
 export const taxKey = (code?: string | null) => (code ?? "").replace(/\D/g, "");
-
-/** Form fields of the pending supplier, as the service names them (`pendingSupplier.taxCode`). */
-const PENDING_FIELDS: Record<string, string> = {
-  "pendingSupplier.name": "pendingName",
-  "pendingSupplier.taxCode": "pendingTaxCode",
-};
-
-/** The pending supplier's problems by form field; none when there is no pending supplier. */
-function pendingProblems(pending?: PendingSupplier): Record<string, string> {
-  if (!pending) return {};
-  const problems: Record<string, string> = {};
-  if (!pending.name.trim()) problems.pendingName = "REQUIRED";
-  const taxCode = pending.taxCode.replace(/\s/g, "");
-  if (!taxCode) problems.pendingTaxCode = "REQUIRED";
-  else if (!TAX_CODE.test(taxCode))
-    problems.pendingTaxCode = "INVALID_TAX_CODE";
-  return problems;
-}
 
 /** The largest contract value the service takes, whole VND (1,000 billion). */
 export const MAX_CONTRACT_VND = 1_000_000_000_000n;
@@ -226,10 +275,9 @@ export function termProblems(
   const terms = toTerms(form);
   // The shared rules still read the value in millions: any valid one stands in for it.
   const shared = draftProblems({ ...terms, valueMillion: "1" });
-  const problems: Record<string, string> = {
-    ...(validVnd(terms.valueVnd) ? {} : { valueVnd: "INVALID_VALUE" }),
-    ...pendingProblems(form.pendingSupplier),
-  };
+  const problems: Record<string, string> = validVnd(terms.valueVnd)
+    ? {}
+    : { valueVnd: "INVALID_VALUE" };
   for (const [field, code] of Object.entries(shared))
     problems[formField(field)] ??= code;
   const tier = problems.valueVnd ? undefined : tierOf(terms.valueVnd, tiers);
@@ -244,7 +292,6 @@ export function termProblems(
 
 /** Form field of a service field: the two dates are one period picker. */
 export function formField(field: string): string {
-  if (PENDING_FIELDS[field]) return PENDING_FIELDS[field];
   return field === "startDate" || field === "endDate" ? "period" : field;
 }
 
@@ -300,7 +347,7 @@ export function problemOf(error: unknown): {
 }
 
 /**
- * Sample terms for a demo (the CodeCash "fill sample" button): a goods contract of one billion
+ * Sample terms for a demo (the "fill sample" button): a goods contract of one billion
  * đồng over six months from tomorrow, at the template's usual penalty. Fills only empty fields.
  */
 export const DEMO_TERMS = (title: string): Partial<TermsForm> => {

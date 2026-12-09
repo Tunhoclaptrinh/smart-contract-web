@@ -232,6 +232,7 @@
     "SIGNER_ORDER_MISMATCH": "The signers do not follow the template's signing order.",
     "ROLE_WRONG_SIDE": "This role belongs to the other party: a supplier member only holds the Supplier role, the other signing and approval roles are the buyer's.",
     "APPROVAL_ROLE_MISSING": "The approval policy needs a milestone approval role that no buyer member holds.",
+    "SELF_APPROVAL": "A milestone is approved only by the person carrying it out. Let another buyer member carry it out, or pick a policy with a second approver.",
     "EXECUTOR_WRONG_SIDE": "A milestone needs documents of a party nobody of that party carries it out for (a delivery, or a milestone with an invoice, needs someone of the supplier).",
     "PAYMENT_PERCENT_TOTAL": "The stage shares must total exactly 100%.",
     "MILESTONE_TYPE_NOT_IN_RULE_SET": "The type's rule set has no rules for this milestone type, so payment could not be decided.",
@@ -257,9 +258,7 @@
     "DEVIATION_APPROVAL_REQUIRED": "A term is beyond your company's fallback: a legal reviewer or the controller must approve the deviation before sending to sign.",
     "NO_DEVIATION": "No term is beyond the fallback; there is nothing to approve.",
     "DEVIATION_SELF_APPROVAL": "The drafter of a contract cannot approve its own deviations.",
-    "TEMPLATE_NOT_SHARED": "Retire your company's own template instead of hiding it.",
-    "SUPPLIER_NOT_REGISTERED": "The supplier has no account yet: wait for them to sign up with the same tax code, or pick a company in step 1.",
-    "INVALID_TAX_CODE": "A tax code has 10 digits, plus 3 for a branch (0312345678-001)."
+    "TEMPLATE_NOT_SHARED": "Retire your company's own template instead of hiding it."
   },
   "prepLite": {
     "digitize": {

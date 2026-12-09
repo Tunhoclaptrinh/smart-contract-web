@@ -1,0 +1,39 @@
+{
+  "name": "contracts-one-journey",
+  "login": "owner@novaan.vn",
+  "steps": [
+    {
+      "goto": "/contracts/new?draft=B010-2026-0100&step=2"
+    },
+    {
+      "waitFor": "css=[data-testid=journey-steps]"
+    },
+    {
+      "wait": 800
+    },
+    {
+      "screenshot": "members-step"
+    },
+    {
+      "waitFor": "css=[data-testid=send-review]"
+    },
+    {
+      "screenshot": "send-review"
+    },
+    {
+      "goto": "/contracts/B010-2026-0098/sign-positions"
+    },
+    {
+      "waitFor": "css=[data-testid=wizard-steps]"
+    },
+    {
+      "expectNoText": "Rà soát điều khoản"
+    },
+    {
+      "wait": 800
+    },
+    {
+      "screenshot": "sign-positions"
+    }
+  ]
+}

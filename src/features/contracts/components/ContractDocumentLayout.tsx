@@ -7,8 +7,7 @@ import { SplitView } from "@/shared/ui/SplitView";
 import styles from "./ContractDocumentLayout.module.css";
 
 /**
- * The contract document beside the page, as CodeCash's contract detail lays it out
- * (`ContractSideLayout`): on wide screens the document on the left, kept in view while scrolling,
+ * The contract document beside the page: on wide screens the document on the left, kept in view while scrolling,
  * and the information on the right, split by a bar that resizes or collapses the document; a
  * "View contract" drawer on narrow ones. Before signing there is no signed file yet, so the
  * document is the text the terms make (`document`), not the signing service's pages.

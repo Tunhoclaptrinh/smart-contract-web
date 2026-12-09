@@ -1,8 +1,9 @@
 import "../registerLocales";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
+  App,
   Button,
   Flex,
   Input,
@@ -89,12 +90,16 @@ interface Props {
   busy: boolean;
   /** Saves the members and the signers; the page then opens the contract for review. */
   /**
-   * Saves the step; with `send`, the draft then goes straight to signing (SEND_TO_SIGN, as
-   * CodeCash went on to the signature positions once the form was saved).
+   * Saves the step; with `send`, the draft then goes straight to signing (SEND_TO_SIGN) and
+   * on to its signature positions.
    */
   onSubmit: (rows: MemberRow[], signers: Signer[], send: boolean) => void;
   /** Opens the contract without saving: nothing on this step was changed. */
   onReview?: () => void;
+  /** The last look before sending (`SendReview`), shown above the buttons. */
+  review?: ReactNode;
+  /** Whether the drafter confirmed that look; sending waits for it. */
+  sendReady?: boolean;
 }
 
 const PARTIES: Party[] = ["BUYER", "SUPPLIER"];
@@ -116,7 +121,7 @@ export const matchesPerson = (text: string, input: string) => {
     .filter(Boolean)
     .every((word) => haystack.includes(word));
 };
-/** The supplier account of the demo data, proposed by the sample button. */
+/** The supplier account of the demo data, when the supplier's people cannot be read. */
 const DEMO_SUPPLIER_ID = "u-supplier";
 const emptyMember = (): MemberRow => ({
   userId: "",
@@ -146,6 +151,8 @@ export function MembersStep({
   busy,
   onSubmit,
   onReview,
+  review,
+  sendReady = true,
 }: Props) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
@@ -153,11 +160,12 @@ export function MembersStep({
   const { t: tc } = useTranslation("common");
   const errorText = useErrorText();
   const user = useCurrentUser();
+  const { message } = App.useApp();
   const people = usePeople(supplierId);
   const [rows, setRows] = useState(() => toMemberRows(members));
-  // By milestone (who carries out and approves each one) or by person (CodeCash's table): the same rows.
+  // By milestone (who carries out and approves each one) or by person (one table): the same rows.
   const [view, setView] = useState<View>("milestones");
-  // The template fixes the turns (CodeCash): one per role, in its order; only the people are picked.
+  // The template fixes the turns: one per role, in its order; only the people are picked.
   const roles = signerRoles ? signerRoles.split(";") : [];
   const fixed = roles.length > 0;
   const [order, setOrder] = useState<Signer[]>(() =>
@@ -182,6 +190,7 @@ export function MembersStep({
       ? dutiesFor(role, row.party, milestones, approvalPolicy, evidence.sideOf)
       : undefined),
   });
+  const addMember = () => setRows((current) => [...current, emptyMember()]);
   /** Every member with a role gets that role's milestones and documents again. */
   const fillDuties = () =>
     setRows((current) =>
@@ -226,13 +235,52 @@ export function MembersStep({
           !chosen.includes(m.sequence)),
     }));
   /** Fills a team that passes BR-A06 and BR-A07; the people already listed stay. */
+  /**
+   * The supplier's person the sample proposes: a representative of this contract's supplier (the
+   * role that signs and submits its documents), the demo account only when the list cannot be
+   * read. None yet (a company that just signed up has only its administrator): say how to get one.
+   */
+  const sampleSupplier = () => {
+    if (!supplierId) return undefined;
+    const list = people.listFor("SUPPLIER");
+    if (list === null) return DEMO_SUPPLIER_ID;
+    return list.find((person) => person.role === "SUPPLIER")?.userId;
+  };
   const fillSample = () => {
+    const supplierPerson = sampleSupplier();
+    if (!supplierPerson) {
+      void message.warning(
+        t(
+          supplierId
+            ? "draft.members.noSupplierRep"
+            : "draft.members.noSupplierAccount",
+        ),
+      );
+      return;
+    }
+    // Another buyer person whose role does not approve: they take the buyer's work the owner
+    // alone would approve (BR-A07 by role), e.g. under "Chủ hợp đồng duyệt".
+    const approving = approvalPolicy ? APPROVAL_ROLES[approvalPolicy] : [];
+    const colleague = (people.listFor("BUYER") ?? []).find(
+      (person) =>
+        person.userId !== user.id &&
+        MEMBER_ROLES.BUYER.includes(person.role) &&
+        person.role !== "CONTRACT_OWNER" &&
+        !approving.includes(person.role),
+    );
     const sample = suggestTeam(
       milestones,
       user.id,
-      DEMO_SUPPLIER_ID,
+      supplierPerson,
       fixed ? roles : undefined,
       evidence.sideOf,
+      {
+        policy: approvalPolicy,
+        colleague: colleague && {
+          userId: colleague.userId,
+          role: colleague.role,
+        },
+      },
     );
     const ids = new Set(sample.rows.map((row) => row.userId));
     setRows((current) => [
@@ -251,7 +299,7 @@ export function MembersStep({
       current.some((signer) => signer.userId) ? current : sample.signers,
     );
   };
-  // A name instead of the id once the directory knows the person, as CodeCash showed signers.
+  // A name instead of the id once the directory knows the person.
   const who = (userId: string) =>
     userId === user.id
       ? t("draft.members.you", { name: user.displayName })
@@ -517,7 +565,25 @@ export function MembersStep({
             ]}
             data-testid="members-view"
           />
-          <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
+          {/* What changes the members sits next to them, in both views. */}
+          <Flex gap={8} wrap align="center">
+            <Button
+              icon={<PlusOutlined />}
+              onClick={addMember}
+              data-testid="member-add"
+            >
+              {t("draft.members.add")}
+            </Button>
+            <Button
+              icon={<CheckSquareOutlined />}
+              disabled={!rows.some((row) => row.role)}
+              onClick={fillDuties}
+              data-testid="member-fill-duties"
+            >
+              {t("draft.members.fillDuties")}
+            </Button>
+            <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
+          </Flex>
         </Flex>
         {roleGap}
         {deviationGap}
@@ -562,6 +628,15 @@ export function MembersStep({
                   </div>
                 );
               })}
+              {/* The next member's place in the grid, so the team never looks half empty. */}
+              <button
+                type="button"
+                className={styles.addTile}
+                onClick={addMember}
+                data-testid="member-add-tile"
+              >
+                <PlusOutlined /> {t("draft.members.add")}
+              </button>
             </div>
             <MilestoneTeam
               milestones={milestones}
@@ -676,23 +751,6 @@ export function MembersStep({
             ]}
           />
         )}
-        <Flex gap={8} wrap style={{ marginTop: 12 }}>
-          <Button
-            icon={<PlusOutlined />}
-            onClick={() => setRows((current) => [...current, emptyMember()])}
-            data-testid="member-add"
-          >
-            {t("draft.members.add")}
-          </Button>
-          <Button
-            icon={<CheckSquareOutlined />}
-            disabled={!rows.some((row) => row.role)}
-            onClick={fillDuties}
-            data-testid="member-fill-duties"
-          >
-            {t("draft.members.fillDuties")}
-          </Button>
-        </Flex>
       </StepSection>
 
       <UploadSigningSection
@@ -709,6 +767,8 @@ export function MembersStep({
         listProblem={listAlert(problems.signers)}
       />
 
+      {review}
+
       <Flex justify="flex-end" gap={8} wrap>
         {onReview ? (
           <Button
@@ -724,6 +784,8 @@ export function MembersStep({
         <Button
           type="primary"
           loading={busy}
+          disabled={!sendReady}
+          title={sendReady ? undefined : t("draft.sendReview.confirmFirst")}
           onClick={() => onSubmit(rows, order, true)}
           data-testid="members-submit"
         >

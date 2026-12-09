@@ -16,7 +16,6 @@ import { MilestoneEditor } from "../components/MilestoneEditor";
 import { ContractRulesPanel } from "../components/ContractRulesPanel";
 import { RuleSetPanel } from "../components/RuleSetPanel";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
-import { WizardStepper } from "../components/WizardStepper";
 import { getContract } from "../api";
 import { PageState } from "@/shared/ui/PageState";
 import {
@@ -43,7 +42,7 @@ import styles from "./DigitizeReviewPage.module.css";
  * Step 3 of the wizard: the terms read from the contract, cut into the milestones of the Data Pack
  * workflow of its type. Confirming locks them, creates the milestones and starts the signing order.
  *
- * BTL (ported from CodeCash): the milestones are the contract service's (`GET /contracts/{id}`,
+ * The milestones are the contract service's (`GET /contracts/{id}`,
  * edited with `PUT /contracts/{id}/milestones`); there is no text extraction (OCR is out of the
  * BTL), so nothing waits on it; the terms lock when the draft is sent for review, so confirming
  * returns to the contract. Digitising is done on the draft, before review, so the page is not a
@@ -60,7 +59,7 @@ function DigitizeReviewPage() {
   return (
     <AppPage
       active="contracts"
-      // As on CodeCash: the guide beside the title, the steps of the contract's way into force.
+      // The guide beside the title, the steps of the contract's way into force.
       extra={<GuideButton topic="contracts" />}
       breadcrumb={[
         {
@@ -133,8 +132,6 @@ function Review({
 
   return (
     <>
-      {/* CodeCash's bar of the contract's way into force, at the clause review step. */}
-      <WizardStepper current="REVIEW" />
       <div className={styles.layout} data-testid="digitization-milestones">
         <section className={cx(shared.card, styles.panel)}>
           <div className={styles.panelHeader}>
@@ -421,7 +418,7 @@ function Review({
         </section>
       </div>
       <div className={cx(shared.card, styles.panel)} style={{ marginTop: 16 }}>
-        {/* BTL: the rule set the contract follows, above CodeCash's own rules of the contract. */}
+        {/* The rule set the contract follows, above the contract's own rules. */}
         <div style={{ marginBottom: 24 }}>
           <RuleSetPanel contract={contract} locked={data.locked} />
         </div>

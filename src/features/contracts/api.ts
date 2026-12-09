@@ -1,3 +1,16 @@
+/**
+ * The contract service's endpoints, one typed function each, on the shared `platform` client.
+ *
+ * Where the contract screens keep their state, and why:
+ * - Server data (contracts, templates, settings) goes through TanStack Query: it caches each answer
+ *   by key, refreshes it after a write (`invalidateQueries`) and retries; copying it into a store
+ *   would make two sources of truth.
+ * - What a screen shows (the open tab, list filters and page) lives in the URL (`useUrlChoice`,
+ *   `useListQuery`), so a link or a reload opens the same view.
+ * - Who is signed in comes from the app's Redux Toolkit session (`useCurrentUser`), the one piece
+ *   of global state every screen reads.
+ * - An unsaved draft stays in the browser (`usePersistentDraft`) until it is created.
+ */
 import {
   MAX_PAGE_SIZE,
   type Entity,
@@ -78,7 +91,7 @@ export const patchContract = (
   terms: Partial<ContractTerms> & {
     document?: DocumentRef | null;
     appendices?: DocumentRef[];
-    /** Another active template for the draft, and the version read (CodeCash let it switch). */
+    /** Another active template for the draft, and the version read. */
     templateId?: string;
     templateVersion?: number;
     /** Another milestone template of the type: the milestones are cut again. */
@@ -178,9 +191,9 @@ export const postComment = (id: string, text: string) =>
  */
 export const listOrganizations = () =>
   platform
-    .resource<Entity & { name?: string; kind?: string; taxCode?: string }>(
-      "organizations",
-    )
+    .resource<
+      Entity & { name?: string; code?: string; kind?: string; taxCode?: string }
+    >("organizations")
     .list({ page: 1, limit: MAX_PAGE_SIZE });
 
 /** What an administrator sets on a template (POST and PATCH /templates). */
@@ -457,7 +470,7 @@ export interface ContractSample {
   }[];
 }
 
-/** The sample as a PDF, as CodeCash's `/contract-samples` (here PDF directly, no conversion). */
+/** The sample as a PDF, rendered directly by the contract service (no conversion step). */
 export const renderContractSample = (input: ContractSample) =>
   platform.download("/contracts/samples", {
     method: "POST",

@@ -68,8 +68,7 @@ function rowsOf(saved: TermStandard[]): TermStandard[] {
  * it still accepts after a look. A draft that misses them is flagged to the buyer on the review
  * page and while drafting; nothing is refused (the legal cap stays the hard check). Each contract
  * type may keep its own (Ironclad keeps a playbook per contract type), else the general one
- * applies: the type picked at the top says which is edited. New in the
- * BTL: CodeCash had no playbook, so there is no old screen to port.
+ * applies: the type picked at the top says which is edited.
  */
 function TermStandardsPage() {
   const { t, i18n } = useTranslation("contracts");
@@ -146,8 +145,9 @@ function TermStandardsPage() {
     positionText(t, i18n.language, field, value);
   /** The three zones of a term, as the buyer will see a draft's value fall in them. */
   const scale = (field: StandardField, typed?: Partial<TermStandard>) => {
-    const row = { ...typed, field } as TermStandard;
-    if (!typed || !POSITION.test(row.standard ?? "")) return null;
+    // Only a standard the administrator typed in full has zones to show.
+    if (!typed?.standard || !POSITION.test(typed.standard)) return null;
+    const row: TermStandard = { ...typed, field, standard: typed.standard };
     const op = STANDARD_FIELDS[row.field].op;
     const fallback =
       row.fallback && POSITION.test(row.fallback) && !fallbackStricter(row)
@@ -319,10 +319,12 @@ function TermStandardsPage() {
                               ...positionRules(false),
                               {
                                 validator: async (_, fallback?: string) => {
-                                  const current = form.getFieldValue([
-                                    "standards",
-                                    field.name,
-                                  ]) as TermStandard;
+                                  // Ant Design returns `any`; the row is this form's own.
+                                  const current: TermStandard =
+                                    form.getFieldValue([
+                                      "standards",
+                                      field.name,
+                                    ]);
                                   if (
                                     fallback &&
                                     fallbackStricter({

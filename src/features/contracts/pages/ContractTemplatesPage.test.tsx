@@ -59,7 +59,7 @@ function renderPage(permissions = ADMIN) {
 }
 
 describe("contract templates", () => {
-  it("lists the templates like CodeCash: code, name, type, policy, full VND value, signing order", async () => {
+  it("lists the templates: code, name, type, policy, full VND value, signing order", async () => {
     const asked = serve([
       template(),
       template({
@@ -138,9 +138,7 @@ describe("contract templates", () => {
     renderPage();
     const user = userEvent.setup();
     await screen.findAllByText("BUYER_FIRST");
-    await user.click(
-      screen.getAllByRole("button", { name: /Chỉnh sửa|Sửa/ })[0],
-    );
+    await user.click(screen.getAllByRole("button", { name: /Chỉnh sửa/ })[0]);
     const cap = await screen.findByTestId("template-cap");
     expect(screen.getByTestId("template-code")).toBeDisabled();
     // One rule set for goods: shown with its pinned version, nothing to choose.
@@ -219,9 +217,7 @@ describe("contract templates", () => {
     renderPage();
     const user = userEvent.setup();
     await screen.findAllByText("BUYER_FIRST");
-    await user.click(
-      screen.getAllByRole("button", { name: /Chỉnh sửa|Sửa/ })[0],
-    );
+    await user.click(screen.getAllByRole("button", { name: /Chỉnh sửa/ })[0]);
     await user.click(
       await screen.findByRole("combobox", { name: "Mẫu lịch thanh toán" }),
     );
@@ -240,11 +236,6 @@ describe("contract templates", () => {
     expect(screen.getByTestId("forbidden")).toBeInTheDocument();
   });
 
-  it("a user without contract-templates:update gets the forbidden page", () => {
-    renderPage([]);
-    expect(screen.getByTestId("forbidden")).toBeInTheDocument();
-  });
-
   it("offers the type's standard rule set first, then those in use for that type", () => {
     expect(
       ruleSetChoices(
@@ -260,7 +251,7 @@ describe("contract templates", () => {
   });
 });
 
-describe("CodeCash's list tools on the templates", () => {
+describe("list tools on the templates", () => {
   it("retires a template from the row menu at the version read", async () => {
     serve([template()]);
     let body: Record<string, unknown> = {};
@@ -405,7 +396,7 @@ describe("CodeCash's list tools on the templates", () => {
     ).toBeInTheDocument();
   });
 
-  it("offers export, import and filters as CodeCash did", async () => {
+  it("offers export, import and filters", async () => {
     serve([template()]);
     renderPage();
     await screen.findAllByText("BUYER_FIRST");
@@ -490,7 +481,7 @@ describe("what a reader of the templates sees", () => {
     );
     await screen.findAllByText("BUYER_FIRST");
     const user = userEvent.setup();
-    const menus = screen.getAllByRole("button", { name: /Thao tác khác|More/ });
+    const menus = screen.getAllByRole("button", { name: "Thao tác khác" });
     await user.click(menus[0]);
     await user.click(await screen.findByText("Xem chi tiết"));
     const schedule = await screen.findByTestId("template-schedule");
@@ -623,6 +614,7 @@ describe("a company's own templates (ORG_ADMIN)", () => {
     expect(
       await screen.findByRole("menuitem", { name: /Xoá/ }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Ngừng dùng")).toBeInTheDocument();
     expect(screen.queryByText("Ẩn với công ty")).toBeNull();
   });
 });

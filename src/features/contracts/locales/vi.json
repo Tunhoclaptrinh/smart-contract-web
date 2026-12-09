@@ -74,6 +74,8 @@
       "sumTitle": "Tổng các mốc",
       "matches": "Khớp giá trị hợp đồng",
       "recomputed": "Số tiền tính lại khi lưu",
+      "amountOnSave": "Tính lại khi lưu",
+      "appliedSaved": "Đã áp dụng và lưu các mốc từ file; số tiền đã tính lại.",
       "document": "Tài liệu hợp đồng",
       "add": "Thêm mốc",
       "addPlaceholder": "Chọn mốc trong danh mục",
@@ -129,7 +131,12 @@
       "byMilestone": "Ai làm, ai duyệt từng mốc",
       "staffed": "{{done}}/{{count}} mốc đủ người",
       "complete": "Đủ người",
-      "incomplete": "Còn thiếu",
+      "incomplete": "Còn thiếu người làm và người duyệt",
+      "needsExecutor": "Thiếu người làm",
+      "needsApprover": "Thiếu người duyệt",
+      "selfApproved": "Người làm tự duyệt",
+      "selfApprovedHint": "Người làm mốc này cũng là người duyệt duy nhất, tức là tự duyệt việc của mình. Để người khác bên mua làm mốc, hoặc ở bước 1 chọn kiểu duyệt có người duyệt thứ hai.",
+      "secondApproverNote": "{{names}} làm mốc này nên không tự duyệt một mình: mốc cần cả người duyệt còn lại đồng ý.",
       "noExecutor": "Chưa có người làm",
       "addPerson": "+ Chọn người",
       "addExecutor": "Thêm người làm mốc {{no}}",
@@ -141,7 +148,9 @@
       "byRole": "Duyệt theo vai trò: {{roles}}",
       "roleNobody": "{{role}} (chưa ai giữ vai trò này)",
       "deviationReviewerMissing": "Hợp đồng có điều khoản \"Không chấp nhận\" so với chuẩn của công ty: cần {{roles}} duyệt ngoại lệ trước khi ký. Thêm một người như vậy vào thành viên để họ thấy và duyệt được hợp đồng.",
-      "or": " hoặc "
+      "or": " hoặc ",
+      "noSupplierRep": "Nhà cung cấp chưa có người đại diện để ký. Quản trị của nhà cung cấp vào Quản trị hệ thống → Người dùng, mời một người với vai trò \"Đại diện nhà cung cấp\", rồi bấm lại.",
+      "noSupplierAccount": "Nhà cung cấp chưa có tài khoản: chờ họ đăng ký rồi mới điền được người ký."
     },
     "toReview": "Xem hợp đồng",
     "sentToSign": "Đã lưu. Hợp đồng chuyển sang ký: đặt vị trí ký cho từng người.",
@@ -257,7 +266,7 @@
       "applyCount": "Điền {{count}} mục vào biểu mẫu",
       "take": "Lấy {{field}}",
       "takeShort": "Lấy",
-      "supplierUnknown": "Chưa có nhà cung cấp này trong hệ thống: lấy sẽ lưu là nhà cung cấp chờ đăng ký.",
+      "supplierUnknown": "Chưa có nhà cung cấp này trong hệ thống, chọn tay trong biểu mẫu.",
       "values": {
         "grace": "ân hạn {{count}} ngày",
         "rate": "{{rate}}/ngày",
@@ -267,25 +276,29 @@
         "taxCode": "MST {{code}}"
       }
     },
-    "pendingSupplier": {
-      "start": "Nhà cung cấp chưa có tài khoản?",
-      "pick": "Chọn công ty đã có tài khoản",
-      "name": "Nhà cung cấp (chưa có tài khoản)",
-      "namePlaceholder": "Tên công ty như trong hợp đồng",
-      "taxCode": "Mã số thuế",
-      "registered": "{{name}} đã đăng ký với mã số thuế này.",
-      "link": "Liên kết",
-      "hint": "Nhà cung cấp chưa có tài khoản: sao chép lời mời (link đăng ký và mã số thuế) gửi cho họ qua email hoặc Zalo. Họ đăng ký xong, hợp đồng tự liên kết; trước đó vẫn lưu nháp được nhưng chưa gửi ký.",
-      "tag": "Chờ đăng ký",
-      "waiting": "{{name}} (MST {{taxCode}}) chưa có tài khoản, nên chưa gửi ký được.",
-      "waitingHint": "Gửi họ lời mời đăng ký với đúng mã số thuế; đăng ký xong hợp đồng tự liên kết. Đã có công ty trên hệ thống thì chọn ở bước 1.",
-      "invite": {
-        "copy": "Sao chép lời mời",
-        "copied": "Đã sao chép lời mời, dán vào email hoặc Zalo để gửi.",
-        "copyFailed": "Trình duyệt không cho sao chép; hãy chọn và sao chép link bằng tay.",
-        "untitled": "hợp đồng giữa hai bên",
-        "body": "Kính gửi {{name}},\n\nĐể xem và ký \"{{title}}\", quý công ty vui lòng đăng ký tài khoản tại:\n{{link}}\n\nKhi đăng ký, chọn loại công ty \"Nhà cung cấp\" và ghi mã số thuế {{taxCode}} để hệ thống tự liên kết hợp đồng.\n\nTrân trọng."
-      }
+    "sendReview": {
+      "title": "Xem lại trước khi gửi ký",
+      "supplier": "Nhà cung cấp",
+      "type": "Loại hợp đồng",
+      "value": "Giá trị",
+      "period": "Thời hạn",
+      "policy": "Duyệt chi",
+      "late": "Phạt chậm",
+      "payment": "Thanh toán",
+      "document": "Văn bản hợp đồng",
+      "noDocument": "Chưa đính kèm tệp",
+      "milestones_one": "{{count}} mốc thanh toán",
+      "milestones_other": "{{count}} mốc thanh toán",
+      "grace_one": "ân hạn {{count}} ngày",
+      "grace_other": "ân hạn {{count}} ngày",
+      "rate": "{{rate}}/ngày",
+      "cap": "tối đa {{cap}}",
+      "days_one": "trong {{count}} ngày",
+      "days_other": "trong {{count}} ngày",
+      "interest": "lãi chậm trả {{rate}}/năm",
+      "noPaymentTerms": "Không đặt điều khoản thanh toán",
+      "confirm": "Tôi đã đối chiếu các điều khoản và mốc trên với văn bản hợp đồng.",
+      "confirmFirst": "Tick xác nhận đã đối chiếu điều khoản trước khi gửi ký"
     }
   },
   "review": {
@@ -646,7 +659,10 @@
     "save": "Lưu",
     "saved": "Đã lưu mức duyệt",
     "history": "Lịch sử",
-    "historyName": "mức duyệt theo giá trị"
+    "historyName": "mức duyệt theo giá trị",
+    "tier": "Mức {{n}}",
+    "addHint": "Tối đa {{max}} mức; mức sau phải cao hơn mức trước.",
+    "everyHint": "Áp dụng khi giá trị chưa vượt mức nào phía dưới."
   },
   "contractList": {
     "upload": "Tải hợp đồng lên",
@@ -758,7 +774,8 @@
       "cancelUnavailable": "Chưa hỗ trợ hủy luồng ký: dịch vụ ký chưa có thao tác này."
     },
     "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát.",
-    "newDraft": "Soạn hợp đồng"
+    "newDraft": "Soạn hợp đồng",
+    "loadError": "Không tải được danh sách hợp đồng."
   },
   "companySetting": {
     "platform": "Mặc định của nền tảng",
@@ -876,5 +893,16 @@
     "reasonRequired": "Nhập lý do từ chối",
     "rejected": "Đã từ chối ngoại lệ",
     "rejectedBy": "{{name}} đã từ chối lúc {{at}}: “{{note}}”. Sửa điều khoản rồi xin duyệt lại."
+  },
+  "journey": {
+    "label": "Các bước đưa hợp đồng vào hiệu lực",
+    "steps": {
+      "terms": "Thông tin & điều khoản",
+      "milestones": "Mốc thanh toán",
+      "members": "Thành viên & người ký",
+      "signPositions": "Vị trí ký",
+      "sign": "Ký số",
+      "effective": "Có hiệu lực"
+    }
   }
 }

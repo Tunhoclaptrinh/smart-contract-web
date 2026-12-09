@@ -30,7 +30,7 @@ interface UploadSigningSectionProps {
 }
 
 /**
- * The template's signing rule and the ordered signer list (ported from CodeCash `UploadSigningSection`).
+ * The template's signing rule and the ordered signer list.
  *
  * BTL: the template is picked in step 1 and fixes the signing order, so this step names it (no
  * picker asking again); a template's turn keeps its party and names its role, and its

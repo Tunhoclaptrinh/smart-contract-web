@@ -15,8 +15,7 @@ const usePeopleOf = (organizationId: string | undefined, enabled: boolean) =>
   });
 
 /**
- * The people of both parties of a draft, as CodeCash's upload form listed buyer and supplier
- * signers (`getUploadFormOptions`): the caller's own company and the contract's supplier.
+ * The people of both parties of a draft, to pick signers and members from: the caller's own company and the contract's supplier.
  * `listFor(party)` is null while a list cannot be read, so the step falls back to typing the id.
  */
 export function usePeople(supplierId?: string | null) {

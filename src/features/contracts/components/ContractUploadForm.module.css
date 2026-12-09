@@ -42,7 +42,7 @@
 
 .signerRow {
   display: grid;
-  grid-template-columns: 24px 140px minmax(0, 1fr) auto;
+  grid-template-columns: 24px 160px minmax(0, 480px) auto;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;

@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
-import { Typography } from "antd";
+import { Divider } from "antd";
+import styles from "./ContractUploadForm.module.css";
 
 /**
- * A titled group of fields inside a drafting step. The title sits on the same left edge as the
- * fields below it, so a long form reads as one column.
+ * A titled group of fields inside a drafting step, headed like the other sections of the steps
+ * (a divider with the title at its start), so every step reads the same way.
  */
 export function StepSection({
   title,
@@ -13,10 +14,10 @@ export function StepSection({
   children: ReactNode;
 }) {
   return (
-    <section style={{ marginBottom: 24 }}>
-      <Typography.Title level={5} style={{ marginTop: 0, marginBottom: 12 }}>
+    <section>
+      <Divider className={styles.divider} titlePlacement="start">
         {title}
-      </Typography.Title>
+      </Divider>
       {children}
     </section>
   );

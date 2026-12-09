@@ -20,8 +20,8 @@ import type { Contract } from "../types";
 import styles from "./RuleSetPanel.module.css";
 
 /**
- * The rule set the contract follows when it runs (decision, TV5). It replaces CodeCash's own
- * per-contract rules: the BTL pins one rule set of a template of the same type, its version chosen
+ * The rule set the contract follows when it runs (decision, TV5). Instead of
+ * per-contract rules, the contract pins one rule set of a template of the same type, its version chosen
  * by the service (`PATCH /contracts/{id}` with `ruleSetId`, 422 INVALID_OPTION otherwise).
  */
 export function RuleSetPanel({
