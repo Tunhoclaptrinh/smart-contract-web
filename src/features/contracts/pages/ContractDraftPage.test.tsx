@@ -7,6 +7,7 @@ import { Route, Routes } from "react-router-dom";
 import { renderWithApp, testUser } from "@/test/render";
 import { fail, http, ok, server } from "@/test/server";
 import type { Contract, ContractTemplate } from "../types";
+import { ApiError } from "@scw/api-client";
 import ContractDraftPage from "./ContractDraftPage";
 
 // The document beside the form is rendered by the service (POST /contracts/samples).
@@ -796,10 +797,15 @@ describe("editing a saved draft", () => {
     expect(screen.getByTestId("journey-steps")).toHaveTextContent("Vị trí ký");
   });
 
-  it("saves the members, then the signers, then goes straight to signing", async () => {
+  it("saves the members, then the signers (version also in If-Match), then goes straight to signing", async () => {
     serveTemplates();
     serveContract(contract());
-    const calls: { method: string; version: number; action?: string }[] = [];
+    const calls: {
+      method: string;
+      version: number;
+      action?: string;
+      ifMatch?: string | null;
+    }[] = [];
     server.use(
       http.put("*/api/v1/contracts/:id/members", async ({ request }) => {
         const body = (await request.json()) as { version: number };
@@ -808,7 +814,11 @@ describe("editing a saved draft", () => {
       }),
       http.patch("*/api/v1/contracts/:id", async ({ request }) => {
         const body = (await request.json()) as { version: number };
-        calls.push({ method: "PATCH", version: body.version });
+        calls.push({
+          method: "PATCH",
+          version: body.version,
+          ifMatch: request.headers.get("if-match"),
+        });
         return ok(contract({ version: 4 }));
       }),
       http.post("*/api/v1/contracts/:id/transitions", async ({ request }) => {
@@ -825,7 +835,8 @@ describe("editing a saved draft", () => {
     await waitFor(() => expect(calls).toHaveLength(3));
     expect(calls).toEqual([
       { method: "PUT", version: 2 },
-      { method: "PATCH", version: 3 },
+      // The version read travels in the body and in If-Match, as the service's ETag writes it.
+      { method: "PATCH", version: 3, ifMatch: 'W/"B010-2026-0001:3"' },
       { method: "POST", version: 4, action: "SEND_TO_SIGN" },
     ]);
     // The finished draft goes on to its signature positions.
@@ -1232,6 +1243,31 @@ describe("the contract's documents", () => {
       document: { id: "doc-1", name: "hop-dong.pdf", kind: "PDF" },
       appendices: [],
     });
+  });
+
+  it("keeps the saved draft when the file upload after it fails: the next save edits it, not a stale version", async () => {
+    serveTemplates();
+    serveContract(contract());
+    upload.mockClear();
+    upload.mockRejectedValueOnce(new ApiError(413, "FILE_TOO_LARGE", ""));
+    const versions: number[] = [];
+    server.use(
+      http.patch("*/api/v1/contracts/:id", async ({ request }) => {
+        const body = (await request.json()) as { version: number };
+        versions.push(body.version);
+        return ok(contract({ version: body.version + 1 }));
+      }),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=0");
+    const user = userEvent.setup();
+    await user.upload(await screen.findByTestId("contract-file-input"), pdf());
+    await user.click(saveTerms());
+    // The terms went through; the upload's error is shown and the terms step stays open.
+    expect(await screen.findByTestId("draft-error")).toBeInTheDocument();
+    expect(saveTerms()).toBeInTheDocument();
+    // Saving again sends the version the service answered (3), not the one read first (2).
+    await user.click(saveTerms());
+    await waitFor(() => expect(versions).toEqual([2, 3, 4]));
   });
 });
 
