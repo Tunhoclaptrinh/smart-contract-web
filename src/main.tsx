@@ -1,14 +1,18 @@
-import "@scw/ui/tokens.css";
-import "@scw/ui/styles.css";
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import "@fontsource-variable/plus-jakarta-sans";
-import "./i18n";
-import "./styles/global.css";
-import { App } from "./App";
+import { ACCESS_TOKEN_KEY } from "@/shared/api/platform";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function start() {
+  if (
+    location.pathname === "/audit/overview" &&
+    !location.search &&
+    matchMedia("(max-width: 991px)").matches &&
+    localStorage.getItem(ACCESS_TOKEN_KEY)
+  ) {
+    const opened = await import("@/features/audit/overview-entry")
+      .then(({ openAuditOverview }) => openAuditOverview())
+      .catch(() => false);
+    if (opened) return;
+  }
+  await import("./bootstrap");
+}
+
+void start();

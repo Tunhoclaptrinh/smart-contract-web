@@ -21,6 +21,15 @@ Chạy `pnpm screenshots --scenario docs/kich-ban/tv6-audit-workspace.scenario.j
 
 Một cặp Lighthouse Mobile trên hai bản preview ghi Performance `41 → 42`, CLS `0,250 → 0,000` và LCP `4,32 → 7,75 giây`. Phần tử LCP chuyển từ mô tả trong Thao tác kiểm toán sang tên bản ghi trong Nhật ký gần đây. Lượng JavaScript truyền tải ở cả hai bản xấp xỉ 704 kB, khoảng 377 kB đến từ bundle Ant Design. Dùng ba cặp đo trực tiếp ở trên để đối chiếu CLS của bản sửa.
 
+## Đo Lighthouse Mobile trên bản build
+
+1. Chạy `pnpm build` rồi mở bản preview bằng `pnpm preview` với gateway Docker. Đăng nhập `auditor@scw.vn` và mở trực tiếp `/audit/overview` bằng phiên vừa đăng nhập. Ở 390 px, mong đợi thấy hai ô thống kê và tối đa năm mục nhật ký từ API thật.
+2. Chạy Lighthouse với **Navigation** và **Mobile**, giữ phiên đăng nhập khi đo. Xác nhận ảnh cuối vẫn là Tổng quan và các API xác thực, tổng quan, nhật ký trả HTTP 200. Đo ba lượt với cùng cấu hình và ghi cả ba điểm.
+3. Bấm **Xem nhật ký**. Mong đợi mở màn Nhật ký với đầy đủ bộ lọc. Với **Smart Contract Workflow** trong menu Tổng quan, mong đợi mở `/audit/overview?workspace=full` để dùng giao diện đầy đủ.
+4. Mở lại Tổng quan bằng `supplier@phuminh.vn`, rồi thử trong một phiên chưa đăng nhập. Mong đợi nhà cung cấp bị chặn quyền và phiên chưa đăng nhập chuyển tới trang đăng nhập.
+
+Ba lượt trên bản build ngày 09/12/2026 đạt **90, 99 và 99 điểm**. LCP trung vị là **0,62 giây**, CLS bằng **0** và lượng JavaScript truyền tải là **29,6 kB**. Kết quả áp dụng cho lần mở trực tiếp trên mobile bằng phiên kiểm toán viên có sẵn. Các thao tác ở các trang nghiệp vụ tiếp tục dùng giao diện đầy đủ.
+
 Để chạy lại riêng các màn TV6 trên PowerShell, đặt biến `$env:MOBILE_ROUTES` như sau trước khi chạy `pnpm test:mobile`.
 
 ```powershell
