@@ -473,7 +473,7 @@ function ContractDraftPage() {
           ) : null}
           {contract.data && !locked && step === 2 ? (
             <MembersStep
-              key={contract.data.id}
+              key={`${contract.data.id}:${contract.data.version}`}
               milestones={contract.data.milestones}
               members={contract.data.members}
               signers={contract.data.signers}
