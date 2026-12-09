@@ -238,9 +238,9 @@ function ContractDetailPage() {
 
   return (
     <AppPage
-      active="execution"
+      active="contracts"
       breadcrumb={[
-        { label: t("execution:contracts"), to: "/execution/contracts" },
+        { label: t("common:nav.contracts"), to: "/contracts" },
         {
           label: contract
             ? `${contract.code} · ${contract.title}`

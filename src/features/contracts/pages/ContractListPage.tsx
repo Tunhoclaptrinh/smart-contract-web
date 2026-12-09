@@ -40,6 +40,7 @@ import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { listSigningSessions, signingKeys } from "@/features/signing/api";
 import { ContractModal } from "../components/ContractModal";
 import { useOrganizationNames } from "../hooks/useOrganizationNames";
+import { contractOpenPath } from "../lib/contractPaths";
 import { STATE_TONE, WAITING_ON, isEditableDraft } from "../lib/states";
 import {
   CONTRACT_STATES,
@@ -205,10 +206,16 @@ function ContractListPage() {
       key: "open",
       icon: <FileSearchOutlined />,
       label: t("contractList.actions.open"),
-      onClick: () => navigate(`/contracts/${c.id}`),
+      onClick: () => navigate(contractOpenPath(c)),
     },
     ...(c.state === "ACTIVE"
       ? [
+          {
+            key: "record",
+            icon: <FileSearchOutlined />,
+            label: t("contractList.modal.openPage"),
+            onClick: () => navigate(`/contracts/${encodeURIComponent(c.id)}`),
+          },
           {
             key: "verify",
             icon: <SafetyCertificateOutlined />,
@@ -229,6 +236,7 @@ function ContractListPage() {
         ]),
   ];
   const primaryAction = (c: ContractSummary) => {
+    if (c.state === "ACTIVE") return null;
     if (isEditableDraft(c.state) && c.yourTurn)
       return {
         label: t("contractList.actions.completeDraft"),
@@ -454,7 +462,7 @@ function ContractListPage() {
                   label: action?.label ?? t("contractList.actions.open"),
                   icon: action ? <EditOutlined /> : <FileSearchOutlined />,
                   tone: action?.tone ?? "neutral",
-                  onClick: () => navigate(action?.to ?? `/contracts/${c.id}`),
+                  onClick: () => navigate(action?.to ?? contractOpenPath(c)),
                 }}
                 menu={menuFor(c)}
                 moreLabel={t("contractList.actions.more")}

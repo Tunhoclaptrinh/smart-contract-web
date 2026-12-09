@@ -37,13 +37,13 @@ export function UnavailableWorkflow({
   return (
     <AppPage
       extra={<GuideButton topic="tasks" />}
-      active="execution"
+      active="contracts"
       breadcrumb={[
         {
           label: contractId || t("execution:contract"),
           to: contractId
             ? `/execution/contracts/${encodeURIComponent(contractId)}`
-            : "/execution/contracts",
+            : "/contracts",
         },
         {
           label: t(

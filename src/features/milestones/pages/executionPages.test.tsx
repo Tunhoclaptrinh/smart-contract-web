@@ -174,15 +174,13 @@ describe("contract execution detail", () => {
           element={<ContractDetailPage />}
         />
         <Route
-          path="/execution/contracts"
+          path="/contracts"
           element={<div>Contract list destination</div>}
         />
       </Routes>,
       { path: executionPath(contract.id), user: buyer },
     );
-    await userEvent.click(
-      screen.getByRole("link", { name: "Hợp đồng đang thực hiện" }),
-    );
+    await userEvent.click(screen.getByRole("link", { name: "Hợp đồng" }));
     expect(await screen.findByText("Contract list destination")).toBeVisible();
   });
 });

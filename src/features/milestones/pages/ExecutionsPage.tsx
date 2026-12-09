@@ -61,7 +61,7 @@ function ExecutionsPage() {
   const items = result.data?.items ?? [];
 
   return (
-    <AppPage active="execution" breadcrumb={[{ label: t("contracts") }]}>
+    <AppPage active="contracts" breadcrumb={[{ label: t("contracts") }]}>
       <div className={styles.page}>
         <Input.Search
           aria-label={t("search")}
