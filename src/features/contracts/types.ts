@@ -425,7 +425,7 @@ export interface Contract extends ContractSummary {
   maxPenaltyPct: string;
   paymentTermDays: number | null;
   latePaymentRatePct: string | null;
-  /** The contract's own text (CodeCash "Nội dung riêng"); empty uses the template's. */
+  /** The contract's own text ("Nội dung riêng"); empty uses the template's. */
   documentBody?: string;
   /** The contract file and appendices uploaded to signing; signing signs `documentId`. */
   document?: DocumentRef | null;

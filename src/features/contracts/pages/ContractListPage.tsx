@@ -44,7 +44,7 @@ import {
 } from "../types";
 
 /**
- * The tiles of the CodeCash list, on the states of the contract service: the caller's turn first,
+ * The tiles above the list, on the states of the contract service: the caller's turn first,
  * then drafts, review, changes asked, agreed and running. Each counts from the service's facets.
  */
 type Tile = "YOUR_TURN" | ContractState;
@@ -70,8 +70,7 @@ const sameSet = (a: readonly unknown[] = [], b: readonly unknown[] = []) =>
   a.length === b.length && a.every((x) => b.includes(x));
 
 /**
- * Contracts in the user's scope, read page by page from the API (ported from CodeCash
- * `ContractListPage`). Search, the filter builder, the column filters, the tiles, the tabs and
+ * Contracts in the user's scope, read page by page from the API. Search, the filter builder, the column filters, the tiles, the tabs and
  * the sort are one query (the chassis list engine on the contract service), so the rows, the
  * total and the export always match what is on screen. A supplier sees a contract only once it
  * was sent for review (BR-A01).

@@ -112,8 +112,8 @@ function renderPage(permissions = DIGITIZER) {
   );
 }
 
-describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
-  it("lists the milestones as in CodeCash: code, value with share, approval, penalty and source", async () => {
+describe("digitising milestones", () => {
+  it("lists the milestones: code, value with share, approval, penalty and source", async () => {
     serve(contract());
     renderPage();
     const table = await screen.findByTestId("digitization-milestones");
@@ -217,7 +217,7 @@ describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
     );
   });
 
-  it("keeps CodeCash's contract rules panel; with no API yet, it cannot save", async () => {
+  it("keeps the contract rules panel; with no API yet, it cannot save", async () => {
     serve(contract());
     renderPage();
     const panel = await screen.findByTestId("contract-rules");
@@ -259,7 +259,7 @@ describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
     ).toBeNull();
   });
 
-  it("keeps CodeCash's guide button; the terms review is no longer a step of the bar", async () => {
+  it("keeps the guide button; the terms review is no longer a step of the bar", async () => {
     serve(contract());
     renderPage();
     expect(

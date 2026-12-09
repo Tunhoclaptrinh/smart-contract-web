@@ -9,7 +9,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const text = (value?: string | null) => value?.trim() || undefined;
 
 /**
- * What the sample shows of a draft. Like CodeCash's partial preview, a field the drafter has not
+ * What the sample shows of a draft. As a partial preview, a field the drafter has not
  * finished (or not written in its shape yet) is left out, and the document shows its placeholder
  * instead of the request being refused.
  */

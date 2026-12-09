@@ -23,13 +23,13 @@ export interface PreviewTerms {
   maxPenaltyPct?: string;
   paymentTermDays?: number | null;
   latePaymentRatePct?: string | null;
-  /** The contract's own text (CodeCash "Nội dung riêng"), its variables filled in. */
+  /** The contract's own text ("Nội dung riêng"), its variables filled in. */
   documentBody?: string;
 }
 
 /**
- * The contract as a page of paper, filled as the drafter types (as the CodeCash upload screen
- * showed the generated document beside the form). Illustrative only: the binding document is the
+ * The contract as a page of paper, filled as the drafter types, beside the
+ * form. Illustrative only: the binding document is the
  * one signing seals; a blank field shows as dots, the way a printed form leaves it open.
  */
 export function ContractPreview({ terms }: { terms: PreviewTerms }) {

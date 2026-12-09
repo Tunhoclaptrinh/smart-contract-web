@@ -24,7 +24,7 @@ export const isState = (value: unknown): value is ContractState =>
 
 /**
  * The query string of `GET /contracts` for a table query: the shared list query of the chassis
- * (page, search, `filters` as JSON, sort), as the CodeCash list sent it.
+ * (page, search, `filters` as JSON, sort).
  */
 export function listParams(query: ListQuery): URLSearchParams {
   const params = new URLSearchParams();

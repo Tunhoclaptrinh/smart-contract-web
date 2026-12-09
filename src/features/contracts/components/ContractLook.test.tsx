@@ -1,4 +1,4 @@
-// The CodeCash look of the contract screens: the paper preview and the milestone summary, each
+// The look of the contract screens: the paper preview and the milestone summary, each
 // rendered on its own.
 import { describe, expect, it } from "vitest";
 import { screen, within } from "@testing-library/react";

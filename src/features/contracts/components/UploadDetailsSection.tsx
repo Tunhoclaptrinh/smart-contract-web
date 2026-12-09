@@ -7,7 +7,7 @@ import { TITLE_MAX_LENGTH } from "../lib/uploadDraft";
 import type { TermsFormState } from "../hooks/useTermsForm";
 import type { ContractTemplate, ContractType, Workflow } from "../types";
 
-/** What the drafter may pick (CodeCash `UploadFormOptions`, the parts the BTL has). */
+/** What the drafter may pick: types, templates, rule sets and the parties' people. */
 export interface UploadFormOptions {
   /** The active contract types, named (`GET /templates/contract-types`). */
   types: { value: ContractType; label: string }[];
@@ -24,7 +24,7 @@ export interface UploadFormOptions {
 const DAY = "YYYY-MM-DD";
 
 /**
- * Type, code, title, parties, value and dates (ported from CodeCash `UploadDetailsSection`).
+ * Type, code, title, parties, value and dates.
  *
  * BTL: the contract template takes the place of the workflow picker (a template sets the type,
  * its milestone workflow and rule set, and is fixed once the draft exists); the code is given on

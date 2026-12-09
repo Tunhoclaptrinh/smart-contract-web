@@ -56,7 +56,7 @@ interface Props {
   busy: boolean;
   onChange?: (values: TermsDraft) => void;
   onSubmit: (values: TermsForm) => void;
-  /** CodeCash's document section: the contract's own text, its file and appendices. */
+  /** The document section: the contract's own text, its file and appendices. */
   documents?: ContractDocumentsState;
   /** The file signing keeps for the draft, shown in the "Selected document" tab. */
   documentId?: string;
@@ -75,7 +75,7 @@ interface Props {
 const DEMO_SUPPLIER = "S015";
 
 /**
- * Step 1, laid out as CodeCash's `ContractUploadForm`: the details, the payment terms and the
+ * Step 1: the details, the payment terms and the
  * contract document as one form, with the sample fill on top and continue or cancel below. The
  * signing setup is step 3 here, after the milestones and members the BTL asks for (BR-A03, BR-A06).
  * The document beside the form fills in as the drafter types; the service checks every rule again.
@@ -250,7 +250,7 @@ export function TermsStep({
       }}
     />
   );
-  // As on CodeCash's upload page: the document and what is missing on the left, the form right.
+  // The document and what is missing on the left, the form right.
   const side = (
     <div className={pageStyles.side}>
       <PagePreviewPanel

@@ -127,7 +127,7 @@ function ContractDraftPage() {
     queryFn: () => getContract(draftId ?? ""),
     enabled: !!draftId,
   });
-  // CodeCash's document section: the own text, the contract file and its appendices.
+  // The document section: the own text, the contract file and its appendices.
   const documents = useContractDocuments(contract.data);
   // Names of the draft's signers on the document beside step 1.
   const people = usePeople(contract.data?.supplierId);
@@ -159,7 +159,7 @@ function ContractDraftPage() {
         (item) => item.active && item.id === form.templateId,
       );
       if (contract.data) {
-        // Another template, as CodeCash let the drafter switch it; the service copies it again.
+        // Another template picked by the drafter; the service copies it again.
         const switched =
           !!form.templateId && form.templateId !== contract.data.templateId;
         if (switched && !template)
@@ -181,7 +181,7 @@ function ContractDraftPage() {
       // A restored draft may name a template retired since: never guess its version.
       if (!template)
         throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
-      // Then the files, once the draft has a code (CodeCash uploaded them after saving).
+      // Then the files, once the draft has a code.
       return documents.upload(
         await createContract({
           ...toTerms(form),
@@ -279,7 +279,7 @@ function ContractDraftPage() {
         throw error;
       }
     },
-    // The last step. As CodeCash, a finished draft goes on to its signature positions; saved
+    // The last step. A finished draft goes on to its signature positions; saved
     // only, the drafter goes on to the contract.
     onSuccess: ({ saved, sent }) => {
       accept(saved);

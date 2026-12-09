@@ -18,7 +18,7 @@ import styles from "../../pages/ContractReviewPage.module.css";
 import { RUNNING, type Names } from "./types";
 
 /**
- * A part of CodeCash's contract that runs on execution's data (TV4): kept in its place, it says
+ * A part of the contract that runs on execution's data (TV4): kept in its place, it says
  * what will be there and, once the contract is active, links to execution's page for it.
  */
 export function RunningOnly({
@@ -59,7 +59,7 @@ const stepStatus: Record<StageState, "finish" | "process" | "wait"> = {
   PENDING: "wait",
 };
 
-/** CodeCash's state history: the lifecycle as steps, then what happened, newest first. */
+/** The state history: the lifecycle as steps, then what happened, newest first. */
 export function HistoryPanel({
   contract,
   names,
@@ -146,7 +146,7 @@ export function HistoryPanel({
 }
 
 /**
- * Who signs and in which order (CodeCash's signing tab): one row per turn, with the role the
+ * Who signs and in which order (the signing tab): one row per turn, with the role the
  * template gives it and its party. Signing itself, and each turn's progress, is the signing
  * service's (TV3); here a turn is ahead, waiting, or signed once the contract is active.
  */

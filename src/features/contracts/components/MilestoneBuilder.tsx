@@ -492,7 +492,7 @@ function MilestoneTotal() {
 }
 
 /**
- * Two cards under the table, as the CodeCash digitising screen had: who approves a milestone that
+ * Two cards under the table: who approves a milestone that
  * needs the contract's approval (the policy), and the milestones added up against the contract
  * value. The amounts are the service's (recomputed on save); the screen only adds them up to show.
  */

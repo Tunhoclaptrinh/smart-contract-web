@@ -88,7 +88,7 @@ const tile = (title: string) =>
     .map((node) => node.closest("[class*='stat']") ?? node.parentElement)
     .find((node) => /\d/.test(node?.textContent ?? ""));
 
-describe("contract list (ported from CodeCash)", () => {
+describe("contract list", () => {
   it("shows the contract, the other company by name, the full VND value and the state", async () => {
     serve([row()]);
     renderList();

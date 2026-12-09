@@ -32,7 +32,7 @@ export function ruleSetOptions(
   return [...new Set(ids)];
 }
 
-/** The clauses of the sample contract text each digitised value comes from (CodeCash's source box). */
+/** The clauses of the sample contract text each digitised value comes from. */
 export type SourceClauseKind =
   "TOTAL_VALUE" | "LATE_PENALTY" | "DELIVERY" | "APPROVALS";
 
@@ -55,7 +55,7 @@ export function clauseOf(
 }
 
 /**
- * Where a digitised value stands (CodeCash `SourceStatus`): the BTL cuts milestones from the
+ * Where a digitised value stands: the service cuts milestones from the
  * workflow of the contract type (MATCH) or the drafter corrected them (EDITED); it reads no text,
  * so no milestone waits for a date to be confirmed.
  */
@@ -69,7 +69,7 @@ export interface SourceClause {
   quote: string | null;
 }
 
-/** One milestone as the digitising page shows it (CodeCash `DigitizedMilestone`, whole VND). */
+/** One milestone as the digitising page shows it (whole VND). */
 export interface DigitizedMilestone {
   sequence: number;
   type: string;
@@ -86,7 +86,7 @@ export interface DigitizedMilestone {
   relativeTermMonths: number | null;
 }
 
-/** The digitised contract (CodeCash `Digitization`), built from the contract service's record. */
+/** The digitised contract, built from the contract service's record. */
 export interface Digitization {
   contractCode: string;
   contractValueVnd: string;
@@ -104,7 +104,7 @@ export interface Digitization {
 }
 
 /**
- * The contract in the shape CodeCash's digitising page reads: the same milestones, documents with
+ * The contract in the shape the digitising page reads: the same milestones, documents with
  * their side (BR-A06), the policy's approvers, the penalty of the contract on each penalised
  * milestone, and the clauses of the illustrative text. Locked from review on (BR-A02).
  */

@@ -34,7 +34,7 @@ const STALE = new Set([
   "INVALID_TRANSITION",
 ]);
 
-/** CodeCash's contract tabs, in its order; amendments and liquidation once the contract is signed. */
+/** The contract's tabs, in order; amendments and liquidation once the contract is signed. */
 export const TABS = [
   "documents",
   "milestones",
@@ -92,7 +92,7 @@ export function useContractReview(id: string) {
       queryClient.setQueryData(key, saved);
       void queryClient.invalidateQueries({ queryKey: ["contracts"] });
       void message.success(t(`review.done.${action}`));
-      // As CodeCash, a draft sent to signing goes on to its signature positions.
+      // A draft sent to signing goes on to its signature positions.
       if (action === "SEND_TO_SIGN" && canSignSlots)
         void navigate(
           `/contracts/${encodeURIComponent(saved.id)}/sign-positions`,

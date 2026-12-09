@@ -59,7 +59,7 @@ function renderPage(permissions = ADMIN) {
 }
 
 describe("contract templates", () => {
-  it("lists the templates like CodeCash: code, name, type, policy, full VND value, signing order", async () => {
+  it("lists the templates: code, name, type, policy, full VND value, signing order", async () => {
     const asked = serve([
       template(),
       template({
@@ -260,7 +260,7 @@ describe("contract templates", () => {
   });
 });
 
-describe("CodeCash's list tools on the templates", () => {
+describe("list tools on the templates", () => {
   it("retires a template from the row menu at the version read", async () => {
     serve([template()]);
     let body: Record<string, unknown> = {};
@@ -405,7 +405,7 @@ describe("CodeCash's list tools on the templates", () => {
     ).toBeInTheDocument();
   });
 
-  it("offers export, import and filters as CodeCash did", async () => {
+  it("offers export, import and filters", async () => {
     serve([template()]);
     renderPage();
     await screen.findAllByText("BUYER_FIRST");

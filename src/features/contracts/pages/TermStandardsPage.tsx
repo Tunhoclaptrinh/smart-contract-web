@@ -68,8 +68,7 @@ function rowsOf(saved: TermStandard[]): TermStandard[] {
  * it still accepts after a look. A draft that misses them is flagged to the buyer on the review
  * page and while drafting; nothing is refused (the legal cap stays the hard check). Each contract
  * type may keep its own (Ironclad keeps a playbook per contract type), else the general one
- * applies: the type picked at the top says which is edited. New in the
- * BTL: CodeCash had no playbook, so there is no old screen to port.
+ * applies: the type picked at the top says which is edited.
  */
 function TermStandardsPage() {
   const { t, i18n } = useTranslation("contracts");

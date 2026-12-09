@@ -9,8 +9,8 @@ import { documentContentPath } from "../api";
 import type { Contract, DocumentRef } from "../types";
 
 /**
- * CodeCash's "Original documents" tab (`shared/ui/ContractDocuments`): pick the contract file or
- * an appendix, download the original and read it. BTL: the files are the ones the draft stored
+ * The "Original documents" tab: pick the contract file or
+ * an appendix, download the original and read it. The files are the ones the draft stored
  * in signing (`document`, `appendices`), read through `/documents/{id}/content`; a contract
  * without a stored file shows the text its terms make (`fallback`) under the notice.
  */

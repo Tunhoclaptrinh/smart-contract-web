@@ -75,8 +75,7 @@ const POLICIES: ApprovalPolicy[] = [
 type FormValues = TemplateInput;
 
 /**
- * Contract templates (ported from CodeCash `/platform/contract-templates`, `admin-contract-templates`
- * and `admin-template-editor`): the signing order and default terms every company drafts from. The
+ * Contract templates: the signing order and default terms every company drafts from. The
  * system administrator adds and edits them (`POST`, `PATCH /templates`); drafters may read them.
  * A draft copies its template when created, so an edit never changes existing contracts.
  */
@@ -106,14 +105,14 @@ function ContractTemplatesPage() {
   const canImport = usePermission("contract-templates:import");
   const canExport = usePermission("contract-templates:export");
   const [search, setSearch] = useState("");
-  // The filter builder's values, applied to the rows read (CodeCash ResourcePage filters).
+  // The filter builder's values, applied to the rows read.
   const [filterValues, setFilterValues] = useState<Record<string, unknown>>({});
   // undefined: closed; null: a new template; a template: editing it.
   const [editor, setEditor] = useState<ContractTemplate | null>();
   // A new template that starts as a copy of a shared one (a company's own version).
   const [copyOf, setCopyOf] = useState<ContractTemplate>();
   const ownership = useOwnership();
-  // The template opened read-only (CodeCash ResourcePage `viewing`, its DetailModal).
+  // The template opened read-only, in its detail modal.
   const [viewing, setViewing] = useState<ContractTemplate>();
   const [history, setHistory] = useState<HistoryTarget>();
   const key = ["contract-templates", "admin", canEdit];
@@ -439,7 +438,7 @@ function ContractTemplatesPage() {
             }
             showActions
             actionsWidth={104}
-            // As on CodeCash's ResourcePage: one primary icon (edit for an administrator, detail
+            // One primary icon (edit for an administrator, detail
             // for a reader), the rest in the menu, detail first.
             customActions={(row: ContractTemplate) => (
               <TableRowActions
@@ -548,8 +547,8 @@ function ContractTemplatesPage() {
             pagination={{ pageSize: 20 }}
             exportable={canExport}
             exportFilename="contract-templates"
-            // The contract service takes no bulk import of templates yet: the button stays, as on
-            // CodeCash, and says so instead of reading the file.
+            // The contract service takes no bulk import of templates yet: the button stays
+            // and says so instead of reading the file.
             importable={canImport}
             onImport={
               canImport

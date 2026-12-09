@@ -41,7 +41,7 @@ import {
 import { RUNNING, type Names } from "../components/review/types";
 
 /**
- * One contract (`contracts:read`, members only, BR-A01), laid out as CodeCash's contract detail:
+ * One contract (`contracts:read`, members only, BR-A01):
  * the code and name with the state in the header, its actions beside them, and the tabs of the old
  * page. Before it runs the contract is drafted, reviewed (both parties confirm the version shown,
  * BR-A08) and signed here; the milestones tab puts the document beside the payment overview, the
@@ -108,7 +108,7 @@ function ContractReviewPage() {
               }
             />
             <GuideButton topic="contracts" />
-            {/* As on CodeCash, the guide sits beside the bar, so two tools already fold. */}
+            {/* The guide sits beside the bar, so two tools already fold. */}
             <ActionBar testId="review-actions" foldFrom={2} actions={tools} />
           </Space>
         ) : null
@@ -128,7 +128,7 @@ function ContractReviewPage() {
           <PageState kind="loading" />
         ) : (
           <>
-            {/* What needs attention before the tabs, where CodeCash put its contract notices. */}
+            {/* What needs attention, above the tabs. */}
             <div className={styles.notices}>
               {problem ? (
                 <Alert
@@ -192,7 +192,7 @@ function ContractReviewPage() {
                 if (isOneOf(TABS, next)) setTab(next);
               }}
               items={TABS.filter(
-                // CodeCash shows amendments and liquidation once the contract is signed.
+                // Amendments and liquidation show once the contract is signed.
                 (item) =>
                   (item !== "amendments" && item !== "liquidation") ||
                   RUNNING.has(data.state),
@@ -282,8 +282,8 @@ function ContractReviewPage() {
                 </div>
               </Panel>
             ) : null}
-            {/* BTL: the parties' thread of a contract still in the old review round. CodeCash had
-                none, and a draft now goes straight to signing without one. */}
+            {/* The parties' thread of a contract still in the old review round; a draft now goes
+                straight to signing without one. */}
             {hadReview(data) ? (
               <CommentDock
                 key={data.id}
@@ -337,7 +337,7 @@ function ContractDocument({
 }
 
 /**
- * The money of the contract (CodeCash's payment overview): the value, and how much is eligible,
+ * The money of the contract (payment overview): the value, and how much is eligible,
  * held and paid. Those three come from execution once the contract runs; until then they read "—"
  * with a line saying so, and the bar stays empty. Never computed in the browser.
  */

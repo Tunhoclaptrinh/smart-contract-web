@@ -56,7 +56,7 @@ async function enter(
 
 const DRAFTER = ["contracts:read", "contracts:draft-write"];
 
-/** The save button of step 1: the last of CodeCash's form footer (cancel, then save). */
+/** The save button of step 1: the last of the form footer (cancel, then save). */
 const saveTerms = () =>
   within(screen.getByTestId("terms-footer")).getAllByRole("button").at(-1)!;
 
@@ -691,7 +691,7 @@ describe("editing a saved draft", () => {
       { method: "PATCH", version: 3 },
       { method: "POST", version: 4, action: "SEND_TO_SIGN" },
     ]);
-    // As CodeCash, the finished draft goes on to its signature positions.
+    // The finished draft goes on to its signature positions.
     expect(await screen.findByTestId("positions-page")).toBeInTheDocument();
   });
 
@@ -814,7 +814,7 @@ describe("editing a saved draft", () => {
   });
 });
 
-describe("the contract's documents (CodeCash UploadDocumentSection)", () => {
+describe("the contract's documents", () => {
   const pdf = (name = "hop-dong.pdf", size = 1024) =>
     new File([new Uint8Array(size)], name, { type: "application/pdf" });
 
@@ -998,7 +998,7 @@ describe("the contract's documents (CodeCash UploadDocumentSection)", () => {
     );
   });
 
-  it("a saved draft switches its template, as CodeCash let the drafter", async () => {
+  it("a saved draft switches its template", async () => {
     const other: ContractTemplate = {
       ...template,
       id: "SUPPLIER_FIRST",

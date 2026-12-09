@@ -20,11 +20,11 @@ import styles from "../../pages/ContractReviewPage.module.css";
 import { RUNNING, type Names } from "./types";
 
 type MilestoneFilter = "all" | "open" | "done";
-/** The first milestone starts open, the rest folded to one line each, as on CodeCash. */
+/** The first milestone starts open, the rest folded to one line each. */
 const OPEN_AT_START = 1;
 
 /**
- * The milestones as CodeCash's timeline: a filter (all, to handle, eligible), open or fold all,
+ * The milestones as a timeline: a filter (all, to handle, eligible), open or fold all,
  * and a card per milestone on a rail. Before the contract runs none is eligible yet; each card
  * says who carries it out and who approves it (the members' duties), its documents and terms.
  */
@@ -169,7 +169,7 @@ const MilestoneItem = memo(function MilestoneItem({
   const due = m.dueDate
     ? t("detail.milestone.due", { date: formatDay(m.dueDate) })
     : t("detail.milestone.noDue");
-  // The share of the value sits with the terms, so the head keeps CodeCash's name, state, amount.
+  // The share of the value sits with the terms, so the head keeps the name, state and amount.
   const terms = [
     t("detail.milestone.share", { percent: m.paymentPercent }),
     t(`detail.milestone.approval.${m.approval ?? "CONTRACT"}`),

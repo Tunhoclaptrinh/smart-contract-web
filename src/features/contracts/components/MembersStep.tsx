@@ -90,8 +90,8 @@ interface Props {
   busy: boolean;
   /** Saves the members and the signers; the page then opens the contract for review. */
   /**
-   * Saves the step; with `send`, the draft then goes straight to signing (SEND_TO_SIGN, as
-   * CodeCash went on to the signature positions once the form was saved).
+   * Saves the step; with `send`, the draft then goes straight to signing (SEND_TO_SIGN) and
+   * on to its signature positions.
    */
   onSubmit: (rows: MemberRow[], signers: Signer[], send: boolean) => void;
   /** Opens the contract without saving: nothing on this step was changed. */
@@ -163,9 +163,9 @@ export function MembersStep({
   const { message } = App.useApp();
   const people = usePeople(supplierId);
   const [rows, setRows] = useState(() => toMemberRows(members));
-  // By milestone (who carries out and approves each one) or by person (CodeCash's table): the same rows.
+  // By milestone (who carries out and approves each one) or by person (one table): the same rows.
   const [view, setView] = useState<View>("milestones");
-  // The template fixes the turns (CodeCash): one per role, in its order; only the people are picked.
+  // The template fixes the turns: one per role, in its order; only the people are picked.
   const roles = signerRoles ? signerRoles.split(";") : [];
   const fixed = roles.length > 0;
   const [order, setOrder] = useState<Signer[]>(() =>
@@ -282,7 +282,7 @@ export function MembersStep({
       current.some((signer) => signer.userId) ? current : sample.signers,
     );
   };
-  // A name instead of the id once the directory knows the person, as CodeCash showed signers.
+  // A name instead of the id once the directory knows the person.
   const who = (userId: string) =>
     userId === user.id
       ? t("draft.members.you", { name: user.displayName })

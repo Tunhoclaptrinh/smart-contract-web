@@ -28,7 +28,7 @@ export interface TermsForm {
   paymentTerms?: boolean;
   paymentTermDays?: number;
   latePaymentRatePct?: string;
-  /** Who reviews the digitised terms on the buyer's side (CodeCash "Người rà soát bản số hóa"). */
+  /** Who reviews the digitised terms on the buyer's side ("Người rà soát bản số hóa"). */
   reviewerId?: string;
 }
 
@@ -40,7 +40,7 @@ export type TermsDraft = Omit<Partial<TermsForm>, "period"> & {
   period?: [Dayjs | undefined, Dayjs | undefined];
 };
 
-/** The fields a drafter must fill before the terms are checked (CodeCash `required`). */
+/** The fields a drafter must fill before the terms are checked. */
 export const REQUIRED_TERMS = [
   "templateId",
   "type",
@@ -347,7 +347,7 @@ export function problemOf(error: unknown): {
 }
 
 /**
- * Sample terms for a demo (the CodeCash "fill sample" button): a goods contract of one billion
+ * Sample terms for a demo (the "fill sample" button): a goods contract of one billion
  * đồng over six months from tomorrow, at the template's usual penalty. Fills only empty fields.
  */
 export const DEMO_TERMS = (title: string): Partial<TermsForm> => {

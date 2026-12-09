@@ -28,7 +28,7 @@ const DEBOUNCE_MS = 800;
  * changes) or the file chosen for signing. Unsaved form content never replaces the chosen file.
  * The tabs are the header; the PDF download sits at their right, next to the viewer's own tools.
  *
- * BTL (ported from CodeCash `PagePreviewPanel`): the draft is rendered by the contract service
+ * The draft is rendered by the contract service
  * (`POST /contracts/samples`, a PDF directly instead of `/contract-samples` + conversion);
  * `fallback`, the illustrative text of the terms, shows when that rendering fails. "Selected
  * document" shows the chosen file or the one stored by signing (`documentId`).

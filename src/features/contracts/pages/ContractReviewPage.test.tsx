@@ -153,7 +153,7 @@ describe("the steps of each party (BR-A02)", () => {
     await waitFor(() =>
       expect(sent).toEqual([{ action: "SEND_TO_SIGN", version: 2 }]),
     );
-    // As CodeCash, it goes on to the signature positions.
+    // It goes on to the signature positions.
     expect(await screen.findByTestId("positions-page")).toBeInTheDocument();
   });
 
@@ -444,7 +444,7 @@ describe("the parties' names", () => {
   });
 });
 
-describe("laid out as CodeCash's contract detail", () => {
+describe("laid out as a contract detail", () => {
   function renderAt(path: string, user = buyer) {
     return renderWithApp(
       <App>
@@ -643,7 +643,7 @@ describe("laid out as CodeCash's contract detail", () => {
 });
 
 describe("the original documents tab", () => {
-  it("lists the stored contract file and its appendices, as CodeCash did", async () => {
+  it("lists the stored contract file and its appendices", async () => {
     serve(
       contract({
         document: { id: "doc-1", name: "hop-dong.pdf", kind: "PDF", size: 10 },

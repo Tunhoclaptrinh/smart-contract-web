@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fileKindOf, fillDocumentBody } from "./uploadDraft";
 
-describe("contract files (CodeCash uploadDraft)", () => {
+describe("contract files", () => {
   it("takes PDF and DOCX only, by extension", () => {
     expect(fileKindOf("hop-dong.PDF")).toBe("PDF");
     expect(fileKindOf("phu-luc.docx")).toBe("DOCX");

@@ -14,9 +14,8 @@ interface UploadTermsSectionProps {
 }
 
 /**
- * Approval policy, late-delivery penalty terms and the buyer's payment term (ported from CodeCash
- * `UploadTermsSection`). BTL: the cap field names the legal cap of the commercial profile (P1); an
- * empty payment term means no late-payment terms (P2), as on CodeCash.
+ * Approval policy, late-delivery penalty terms and the buyer's payment term. The cap field names the legal cap of the commercial profile (P1); an
+ * empty payment term means no late-payment terms (P2).
  */
 export function UploadTermsSection({ form, options }: UploadTermsSectionProps) {
   const { t } = useTranslation("contracts");

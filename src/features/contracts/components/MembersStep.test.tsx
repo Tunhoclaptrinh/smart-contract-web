@@ -388,8 +388,8 @@ describe("members step: by milestone", () => {
   });
 });
 
-describe("members step: CodeCash's signing setup", () => {
-  it("an older draft orders its signers as CodeCash did: side, person, up and down, count", async () => {
+describe("members step: the signing setup", () => {
+  it("an older draft orders its signers freely: side, person, up and down, count", async () => {
     const onSubmit = vi.fn();
     const user = userEvent.setup();
     renderWithApp(

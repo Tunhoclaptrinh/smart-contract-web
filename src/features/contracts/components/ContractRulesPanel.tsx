@@ -32,7 +32,7 @@ const KINDS: RuleTemplateKind[] = ["TIGHTEN", "LOOSEN"];
  * safety proof rejects; both parties sign them with the contract.
  *
  * BTL: the decision service (TV5) takes no contract rules yet, so the contract follows its rule
- * set as chosen above. The panel stays as CodeCash had it; saving is disabled, with the reason.
+ * set as chosen above. The panel stays; saving is disabled, with the reason.
  */
 export function ContractRulesPanel({
   data,

@@ -91,7 +91,7 @@ export const patchContract = (
   terms: Partial<ContractTerms> & {
     document?: DocumentRef | null;
     appendices?: DocumentRef[];
-    /** Another active template for the draft, and the version read (CodeCash let it switch). */
+    /** Another active template for the draft, and the version read. */
     templateId?: string;
     templateVersion?: number;
     /** Another milestone template of the type: the milestones are cut again. */
@@ -470,7 +470,7 @@ export interface ContractSample {
   }[];
 }
 
-/** The sample as a PDF, as CodeCash's `/contract-samples` (here PDF directly, no conversion). */
+/** The sample as a PDF, rendered directly by the contract service (no conversion step). */
 export const renderContractSample = (input: ContractSample) =>
   platform.download("/contracts/samples", {
     method: "POST",

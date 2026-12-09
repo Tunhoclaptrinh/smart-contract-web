@@ -44,8 +44,8 @@ const MAX_TIERS = 6;
  * approval policies a contract above each amount may choose, as companies set approval by amount
  * (SAP, Coupa). Each company administrator sets its own (until then the platform's apply), the
  * system administrator the platform's; drafting reads them and the service
- * refuses a policy the value's tier leaves out. New in the BTL: CodeCash let any value choose any
- * policy, so there is no old screen to port.
+ * refuses a policy the value's tier leaves out. Without tiers any value could choose any
+ * policy.
  */
 function ApprovalTiersPage() {
   const { t } = useTranslation("contracts");

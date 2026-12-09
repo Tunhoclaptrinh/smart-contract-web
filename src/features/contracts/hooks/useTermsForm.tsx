@@ -27,7 +27,7 @@ import { Button } from "antd";
 import type { ContractTemplate } from "../types";
 
 /**
- * The terms part of CodeCash's `useContractUploadForm`: the form state as a value with `set`,
+ * The terms part of the drafting form: the form state as a value with `set`,
  * per-field `feedback` (the shared rules once the drafter tried to continue or touched the field,
  * the service's refusal always), the placeholders, the sample fill and continuing. The rules are
  * the BTL's (`termProblems`, the service checks them again, BR-A05, P1, P2).
@@ -83,7 +83,7 @@ export function useTermsForm({
     update({
       ...value,
       [key]: next,
-      // CodeCash had no switch: a payment term given is the late payment terms on (P2).
+      // No separate switch: a payment term given turns the late payment terms on (P2).
       ...(key === "paymentTermDays" ? { paymentTerms: next != null } : {}),
       // Milestone templates belong to a type: another type starts from its default.
       ...(key === "type" && next !== value.type
@@ -176,7 +176,7 @@ export function useTermsForm({
 
   const changeSupplier = (supplierId: string) => set("supplierId", supplierId);
   /**
-   * A template sets the type, the default terms (CodeCash `applyPreset`) and, when it names one,
+   * A template sets the type, the default terms and, when it names one,
    * the milestone schedule.
    */
   const pickTemplate = (id: string) => {
