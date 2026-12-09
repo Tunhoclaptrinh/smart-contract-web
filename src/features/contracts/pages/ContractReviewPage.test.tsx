@@ -147,8 +147,10 @@ describe("the steps of each party (BR-A02)", () => {
     );
     renderReview(buyerWithSlots);
     const user = userEvent.setup();
+    const send = await screen.findByTestId("review-SEND_TO_SIGN");
+    // A draft sent straight to signing has no review thread.
     expect(screen.queryByTestId("comment-dock")).not.toBeInTheDocument();
-    await user.click(await screen.findByTestId("review-SEND_TO_SIGN"));
+    await user.click(send);
     await user.click(await screen.findByRole("button", { name: "Đồng ý" }));
     await waitFor(() =>
       expect(sent).toEqual([{ action: "SEND_TO_SIGN", version: 2 }]),
@@ -213,10 +215,11 @@ describe("the steps of each party (BR-A02)", () => {
     );
     renderReview(supplier);
     const user = userEvent.setup();
-    expect(
-      screen.queryByTestId("review-SUBMIT_REVIEW"),
-    ).not.toBeInTheDocument();
-    await user.click(await screen.findByTestId("review-REQUEST_CHANGES"));
+    const requestChanges = await screen.findByTestId("review-REQUEST_CHANGES");
+    // The buyer's steps are not the supplier's to take.
+    for (const action of ["SEND_TO_SIGN", "REOPEN", "CANCEL"])
+      expect(screen.queryByTestId(`review-${action}`)).not.toBeInTheDocument();
+    await user.click(requestChanges);
     await user.click(await screen.findByTestId("reason-submit"));
     expect(
       await screen.findByText("Hãy ghi rõ cần sửa gì để bên mua biết."),

@@ -170,10 +170,12 @@ describe("digitising milestones", () => {
 
   it("a split off 100% cannot be saved; the service's refusal keeps the editor open", async () => {
     serve(contract());
+    const sent: { milestones?: { paymentPercent: string }[] }[] = [];
     server.use(
-      http.put("*/api/v1/contracts/:id/milestones", () =>
-        fail(422, "PAYMENT_SPLIT_INVALID"),
-      ),
+      http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+        sent.push((await request.json()) as (typeof sent)[number]);
+        return fail(422, "PAYMENT_SPLIT_INVALID");
+      }),
     );
     renderPage();
     const user = userEvent.setup();
@@ -184,9 +186,14 @@ describe("digitising milestones", () => {
     await user.clear(screen.getByTestId("edit-percent-1"));
     await user.type(screen.getByTestId("edit-percent-1"), "30.00");
     await user.click(screen.getByTestId("edit-save"));
-    await waitFor(() =>
-      expect(screen.getByTestId("milestone-editor")).toBeInTheDocument(),
-    );
+    expect(
+      await screen.findByText(
+        "Tỷ lệ các mốc phải dương và tổng đúng 100,00% (BR-A03).",
+      ),
+    ).toBeInTheDocument();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].milestones?.[0].paymentPercent).toBe("30.00");
+    expect(screen.getByTestId("milestone-editor")).toBeInTheDocument();
     expect(screen.getByTestId("edit-save")).toBeInTheDocument();
   });
 
@@ -206,10 +213,10 @@ describe("digitising milestones", () => {
     );
     await user.click(screen.getByRole("combobox", { name: "Chọn bộ luật" }));
     const options = await screen.findAllByRole("option");
+    const texts = options.map((o) => o.textContent ?? "");
     // Only the rule sets of goods templates are offered.
-    expect(options.map((o) => o.textContent)).not.toContain(
-      expect.stringContaining("R_SERVICE_STD"),
-    );
+    expect(texts.join("|")).toMatch(/R_GOODS_FAST/);
+    expect(texts.join("|")).not.toMatch(/R_SERVICE_STD/);
     await user.click(await screen.findByText("R_GOODS_FAST · R_GOODS_FAST"));
     await user.click(screen.getByTestId("rule-set-save"));
     await waitFor(() =>

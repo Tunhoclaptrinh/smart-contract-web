@@ -280,6 +280,23 @@ describe("matchSupplier", () => {
       ]),
     ).toBeNull();
   });
+
+  it("leaves the pick to the drafter when two suppliers have the very same name", () => {
+    expect(
+      matchSupplier("An Phát", [
+        { id: "org-1", name: "Công ty TNHH An Phát" },
+        { id: "org-2", name: "AN PHÁT JSC" },
+      ]),
+    ).toBeNull();
+  });
+
+  it("matches nothing on a name shorter than three letters", () => {
+    // "Á" is the whole name once the legal form is left out: too short to tell.
+    expect(
+      matchSupplier("Công ty TNHH Á", [{ id: "org-a", name: "Á" }]),
+    ).toBeNull();
+    expect(matchSupplier("", SUPPLIERS)).toBeNull();
+  });
 });
 
 describe("ContractRead when no contract type fits", () => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter, useLocation } from "react-router-dom";
@@ -33,12 +33,12 @@ describe("isOneOf", () => {
 
   it("narrows the value to the union of the choices", () => {
     const value: string = "history";
-    if (isOneOf(VIEWS, value)) {
-      const view: View = value;
-      expect(view).toBe("history");
-    } else {
-      throw new Error("expected a view");
-    }
+    expectTypeOf(value).toEqualTypeOf<string>();
+    expect(isOneOf(VIEWS, value)).toBe(true);
+    if (isOneOf(VIEWS, value)) expectTypeOf(value).toEqualTypeOf<View>();
+    expectTypeOf(isOneOf<View>)
+      .parameter(1)
+      .toEqualTypeOf<string | null | undefined>();
   });
 });
 

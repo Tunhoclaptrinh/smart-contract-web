@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import type { Milestone } from "../types";
+import type { Milestone, MilestoneTypeRow } from "../types";
 import { listProblems } from "./draftForm";
-import { deviationOf, splitTotal, toMilestoneInputs } from "./milestones";
+import {
+  deviationOf,
+  isPriced,
+  newMilestone,
+  splitTotal,
+  toMilestoneInputs,
+  UNPRICED,
+} from "./milestones";
 
 const milestone = (sequence: number, paymentPercent: string): Milestone => ({
   sequence,
@@ -105,6 +112,31 @@ describe("added and removed milestones", () => {
     expect(deviationOf([milestone(1, "100")])).toEqual({
       added: [],
       removed: [],
+    });
+  });
+
+  it("adds a row with no amount yet: the service prices it on save", () => {
+    const type: MilestoneTypeRow = {
+      id: "R_GOODS_STD:WARRANTY",
+      version: 1,
+      ruleSetId: "R_GOODS_STD",
+      type: "WARRANTY",
+      name: "Bảo hành",
+      description: "",
+      eventTypes: ["ACCEPTANCE"],
+      latePenalty: false,
+      offsetDays: 30,
+      active: true,
+      origin: "SEED",
+    };
+    const row = newMilestone(type, [milestone(1, "100")]);
+    expect(row.plannedVnd).toBe("");
+    expect(row.plannedVnd).toBe(UNPRICED);
+    expect(isPriced(row)).toBe(false);
+    expect(row).toMatchObject({
+      sequence: -1,
+      source: "ADDED",
+      dueDate: "2027-03-12",
     });
   });
 });

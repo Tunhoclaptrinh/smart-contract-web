@@ -190,19 +190,32 @@ describe("contract list", () => {
   });
 
   it("a rejected query shows the error, not stale rows", async () => {
-    server.use(
-      http.get("*/api/v1/contracts", () => fail(400, "INVALID_FILTER")),
-    );
-    renderList();
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
-    expect(screen.queryByText("B010-2026-0001")).toBeNull();
-  });
-
-  it("a reader without drafting rights has no new-contract link", async () => {
     serve([row()]);
     renderList();
     await screen.findAllByText("B010-2026-0001");
+    server.use(
+      http.get("*/api/v1/contracts", () => fail(400, "INVALID_FILTER")),
+    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("tab", { name: "Bản nháp" }));
+    // A sentence the drafter can read, never the service's raw code.
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Không tải được danh sách hợp đồng.");
+    expect(alert).not.toHaveTextContent("INVALID_FILTER");
+    expect(screen.queryByText("B010-2026-0001")).toBeNull();
+  });
+
+  it("only a drafter has the new-contract link", async () => {
+    serve([row()]);
+    const { unmount } = renderList();
+    await screen.findAllByText("B010-2026-0001");
     expect(screen.queryByTestId("upload-contract-link")).toBeNull();
+    unmount();
+    renderList([...READ, "contracts:draft-write"]);
+    expect(
+      await screen.findByTestId("upload-contract-link"),
+    ).toBeInTheDocument();
   });
 
   it("a user without contracts:read gets the forbidden page", () => {

@@ -69,9 +69,15 @@ describe("MilestoneTypesModal", () => {
     const own = await rowOf("Lắp đặt");
     expect(within(own).getByText("INSTALLATION")).toBeInTheDocument();
     expect(within(own).getByTestId("owner-tag")).toBeInTheDocument();
+    // Its own type opens for editing.
+    expect(
+      within(own).getByRole("button", { name: /Chỉnh sửa/ }),
+    ).toBeInTheDocument();
     const seed = await rowOf("Giao hàng");
     // A shared type can be read and traced, never edited by a company.
-    expect(within(seed).queryByRole("button", { name: /sửa/i })).toBeNull();
+    expect(
+      within(seed).queryByRole("button", { name: /Chỉnh sửa/ }),
+    ).toBeNull();
   });
 
   it("retires its own type at the version read and tells the page", async () => {
@@ -118,16 +124,16 @@ describe("MilestoneTypesModal", () => {
     open(["milestone-templates:delete"]);
     const own = await rowOf("Lắp đặt");
     expect(
-      within(own).getByRole("button", { name: /xoá|xóa/i }),
+      within(own).getByRole("button", { name: /Xoá/ }),
     ).toBeInTheDocument();
     const seed = await rowOf("Giao hàng");
-    expect(within(seed).queryByRole("button", { name: /xoá|xóa/i })).toBeNull();
+    expect(within(seed).queryByRole("button", { name: /Xoá/ })).toBeNull();
   });
 
   it("hides removal without the right", async () => {
     answer([row()]);
     open();
     const own = await rowOf("Lắp đặt");
-    expect(within(own).queryByRole("button", { name: /xoá|xóa/i })).toBeNull();
+    expect(within(own).queryByRole("button", { name: /Xoá/ })).toBeNull();
   });
 });

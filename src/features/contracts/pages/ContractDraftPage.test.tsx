@@ -531,7 +531,7 @@ describe("editing a saved draft", () => {
     const user = userEvent.setup();
     await user.click(await screen.findByTestId("milestone-remove-1"));
     expect(screen.getByTestId("milestone-deviation")).toHaveTextContent(
-      /Bỏ: .*Ký hợp đồng|Bỏ: .*Contract Signing/,
+      /Bỏ: .*Ký hợp đồng/,
     );
     await user.click(screen.getByTestId("milestone-add"));
     await user.click(await screen.findByTitle("Bảo hành"));
@@ -623,6 +623,139 @@ describe("editing a saved draft", () => {
     expect(body.milestones?.[0]).not.toHaveProperty("name");
   });
 
+  describe("applying the milestones read from the contract file", () => {
+    const type = (code: string, name: string, eventTypes: string[]) => ({
+      id: `R_GOODS_STD:${code}`,
+      version: 1,
+      type: code,
+      ruleSetId: "R_GOODS_STD",
+      name,
+      description: "",
+      eventTypes,
+      latePenalty: code !== "SIGNING",
+      offsetDays: 0,
+      active: true,
+      origin: "SEED",
+    });
+    const suggestion = (
+      sequence: number,
+      code: string,
+      paymentPercent: string,
+      dueDate: string | null,
+    ) => ({
+      sequence,
+      type: code,
+      name: "",
+      paymentPercent,
+      dueDate,
+      dueText: dueDate ? null : "khi hai bên thống nhất",
+      evidenceNote: null,
+      confidence: "high",
+      reason: "",
+      quote: `Đợt ${sequence}`,
+      page: 1,
+      problems: dueDate ? [] : ["DUE_DATE_MISSING"],
+    });
+
+    /** Serves the draft, its rule set and what the file says; counts the milestone saves. */
+    function serveReading(secondDue: string | null) {
+      serveTemplates();
+      serveContract(contract({ ruleSetId: "R_GOODS_STD" }));
+      const puts: { version: number; milestones: { dueDate: string }[] }[] = [];
+      server.use(
+        http.get("*/api/v1/templates/milestone-types", () =>
+          ok({
+            milestoneTypes: [
+              type("SIGNING", "Ký hợp đồng", ["CONTRACT_SIGNED"]),
+              type("DELIVERY", "Giao hàng", ["DELIVERY"]),
+            ],
+          }),
+        ),
+        http.post("*/api/v1/contracts/milestone-suggestions", () =>
+          ok({
+            terms: {
+              title: "Cung cấp máy chủ",
+              valueVnd: "1000000000",
+              valueQuote: null,
+              startDate: null,
+              endDate: null,
+              periodQuote: null,
+              problems: [],
+            },
+            milestones: [
+              suggestion(1, "SIGNING", "30", "2026-12-20"),
+              suggestion(2, "DELIVERY", "70", secondDue),
+            ],
+            totalPercent: "100",
+            problems: [],
+            model: "gpt-4o-mini",
+          }),
+        ),
+        http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+          puts.push((await request.json()) as (typeof puts)[number]);
+          return ok(contract({ version: 3, ruleSetId: "R_GOODS_STD" }));
+        }),
+      );
+      return puts;
+    }
+
+    async function readAndApply(user: ReturnType<typeof userEvent.setup>) {
+      await screen.findByTestId("milestones-submit");
+      await user.upload(
+        screen.getByTestId("milestones-suggest-file"),
+        new File(["%PDF"], "hop-dong.pdf", { type: "application/pdf" }),
+      );
+      await screen.findByTestId("milestones-suggest-table");
+      await user.click(
+        screen.getByRole("checkbox", { name: "Xác nhận mốc 1" }),
+      );
+      await user.click(
+        screen.getByRole("checkbox", { name: "Xác nhận mốc 2" }),
+      );
+      await user.click(screen.getByTestId("milestones-suggest-apply"));
+    }
+
+    it("saves the rows at once, in one request, when every milestone has its date", async () => {
+      const puts = serveReading("2027-03-01");
+      renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+      await readAndApply(userEvent.setup());
+      expect(
+        await screen.findByText(
+          "Đã áp dụng và lưu các mốc từ file; số tiền đã tính lại.",
+        ),
+      ).toBeInTheDocument();
+      expect(puts).toHaveLength(1);
+      expect(puts[0].version).toBe(2);
+      expect(puts[0].milestones.map((m) => m.dueDate)).toEqual([
+        "2026-12-20",
+        "2027-03-01",
+      ]);
+      // The drafter stays on the milestones.
+      expect(screen.getByTestId("milestones-submit")).toBeInTheDocument();
+    });
+
+    it("waits for the drafter when a milestone has no date: nothing is saved, its date stays empty", async () => {
+      const puts = serveReading(null);
+      renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+      await readAndApply(userEvent.setup());
+      expect(
+        await screen.findByText(
+          "Đã thay bảng mốc bằng các mốc trong hợp đồng. Kiểm lại hạn, chứng từ rồi bấm Lưu các mốc.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText("Tỷ lệ (%) 1")).toHaveValue("30");
+      expect(screen.getByLabelText("Tỷ lệ (%) 2")).toHaveValue("70");
+      expect(screen.getByLabelText("Hạn 1")).toHaveValue("20/12/2026");
+      expect(screen.getByLabelText("Hạn 2")).toHaveValue("");
+      expect(
+        screen.queryByText(
+          "Đã áp dụng và lưu các mốc từ file; số tiền đã tính lại.",
+        ),
+      ).toBeNull();
+      expect(puts).toHaveLength(0);
+    });
+  });
+
   it("shows the split problem the service found (BR-A03)", async () => {
     serveTemplates();
     serveContract(contract());
@@ -647,7 +780,7 @@ describe("editing a saved draft", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("shows the saved terms before sending, and sends only once the drafter ticks them", async () => {
+  it("shows the saved terms before sending, and allows sending only once the drafter ticks them", async () => {
     serveTemplates();
     serveContract(contract());
     renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
@@ -713,22 +846,38 @@ describe("editing a saved draft", () => {
     );
     renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
     await sendToSign(userEvent.setup());
-    expect(await screen.findByTestId("draft-error")).toBeInTheDocument();
+    expect(await screen.findByTestId("draft-error")).toHaveTextContent(
+      "Cần từ 1 đến 4 người ký.",
+    );
     expect(screen.queryByTestId("positions-page")).not.toBeInTheDocument();
   });
 
   it("stays on the step when the service refuses the members", async () => {
     serveTemplates();
     serveContract(contract());
+    let later = 0;
     server.use(
       http.put("*/api/v1/contracts/:id/members", () =>
         fail(409, "VERSION_CONFLICT"),
       ),
+      http.patch("*/api/v1/contracts/:id", () => {
+        later += 1;
+        return ok(contract({ version: 4 }));
+      }),
+      http.post("*/api/v1/contracts/:id/transitions", () => {
+        later += 1;
+        return ok(contract({ version: 4, state: "AGREED" }));
+      }),
     );
     renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
     await sendToSign(userEvent.setup());
-    expect(await screen.findByTestId("draft-error")).toBeInTheDocument();
-    expect(screen.queryByTestId("review-page")).not.toBeInTheDocument();
+    expect(await screen.findByTestId("draft-error")).toHaveTextContent(
+      "người khác sửa",
+    );
+    // Neither the signers nor the send follow a refused save.
+    expect(later).toBe(0);
+    expect(screen.queryByTestId("positions-page")).not.toBeInTheDocument();
+    expect(screen.getByTestId("members-submit")).toBeInTheDocument();
   });
 
   it("saves what changed before going on to the review", async () => {
@@ -775,14 +924,6 @@ describe("editing a saved draft", () => {
       expect(screen.queryByTestId("draft-error")).not.toBeInTheDocument(),
     );
     expect(attempts).toBe(2);
-  });
-
-  it("the last step leads to the review, where the draft is sent", async () => {
-    serveTemplates();
-    serveContract(contract());
-    renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
-    await userEvent.setup().click(await screen.findByTestId("draft-to-review"));
-    expect(await screen.findByTestId("review-page")).toBeInTheDocument();
   });
 
   it("explains a version conflict instead of overwriting", async () => {

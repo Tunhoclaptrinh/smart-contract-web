@@ -1,7 +1,9 @@
 // The look of the contract screens: the paper preview and the milestone summary, each
 // rendered on its own.
 import { describe, expect, it } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { useState } from "react";
+import { fireEvent, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderWithApp } from "@/test/render";
 import type { Contract, Milestone } from "../types";
 import { ContractPreview } from "./ContractPreview";
@@ -130,5 +132,65 @@ describe("milestone summary", () => {
     expect(screen.getByTestId("milestone-match")).toHaveTextContent(
       "Tổng phải đúng 100,00%",
     );
+  });
+
+  it("a share not priced yet waits for the save instead of matching", () => {
+    const rows = [
+      milestone(1, "40.00", "400000000"),
+      milestone(2, "60.00", ""),
+    ];
+    renderWithApp(
+      <MilestoneBuilder value={rows}>
+        <MilestoneBuilder.Summary
+          approvalPolicy="SINGLE_BUYER_APPROVAL"
+          valueVnd="1000000000"
+        />
+      </MilestoneBuilder>,
+    );
+    const summary = screen.getByTestId("milestone-summary");
+    expect(summary).toHaveTextContent("Tính lại khi lưu");
+    expect(summary).not.toHaveTextContent("Khớp");
+  });
+
+  it("typing the same share back keeps the service's amount", async () => {
+    const changes: Milestone[][] = [];
+    function Editable() {
+      const [rows, setRows] = useState([milestone(1, "100", "1000000000")]);
+      return (
+        <MilestoneBuilder
+          value={rows}
+          onChange={(next) => {
+            changes.push(next);
+            setRows(next);
+          }}
+        >
+          <MilestoneBuilder.Table />
+        </MilestoneBuilder>
+      );
+    }
+    renderWithApp(<Editable />);
+    const share = screen.getByRole("textbox", { name: "Tỷ lệ (%) 1" });
+    // React only reports a change it has not seen: make it see "100" typed in afresh.
+    (
+      share as HTMLInputElement & {
+        _valueTracker?: { setValue: (value: string) => void };
+      }
+    )._valueTracker?.setValue("");
+    fireEvent.change(share, { target: { value: "100" } });
+    expect(changes).toHaveLength(1);
+    expect(changes[0][0]).toMatchObject({
+      paymentPercent: "100",
+      plannedVnd: "1000000000",
+    });
+    expect(screen.queryByTestId("amount-on-save")).not.toBeInTheDocument();
+    expect(screen.getByTestId("milestone-table")).toHaveTextContent(
+      "1.000.000.000",
+    );
+    // A different share does leave the amount to the save.
+    await userEvent.setup().type(share, "{Backspace}");
+    expect(await screen.findByTestId("amount-on-save")).toHaveTextContent(
+      "Tính lại khi lưu",
+    );
+    expect(changes.at(-1)![0].plannedVnd).toBe("");
   });
 });

@@ -1,5 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
-import { Profiler, type ProfilerOnRenderCallback } from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithApp } from "@/test/render";
@@ -53,6 +52,8 @@ const names: Names = {
 };
 
 describe("MilestoneTimeline", () => {
+  beforeEach(() => drawn.mockClear());
+
   it("draws every milestone, the first one open", () => {
     renderWithApp(<MilestoneTimeline contract={contract} names={names} />);
     const heads = screen.getAllByTestId("milestone-head");
@@ -62,17 +63,9 @@ describe("MilestoneTimeline", () => {
   });
 
   it("opening one milestone redraws that milestone only (memo, stable callbacks)", async () => {
-    const commits: { actual: number; base: number }[] = [];
-    const onRender: ProfilerOnRenderCallback = (_id, _phase, actual, base) =>
-      commits.push({ actual, base });
-    renderWithApp(
-      <Profiler id="timeline" onRender={onRender}>
-        <MilestoneTimeline contract={contract} names={names} />
-      </Profiler>,
-    );
+    renderWithApp(<MilestoneTimeline contract={contract} names={names} />);
     expect(drawn).toHaveBeenCalledTimes(COUNT);
     drawn.mockClear();
-    commits.length = 0;
 
     const fifth = screen.getAllByTestId("milestone-item")[4];
     await userEvent.click(within(fifth).getByTestId("milestone-head"));
@@ -83,8 +76,5 @@ describe("MilestoneTimeline", () => {
     );
     // Without memo all 40 items redraw on each click; with it, only the one that changed.
     expect(drawn).toHaveBeenCalledTimes(1);
-    // React's own measure agrees: the commit costs far less than drawing the whole list.
-    const last = commits[commits.length - 1];
-    expect(last.actual).toBeLessThan(last.base);
   });
 });

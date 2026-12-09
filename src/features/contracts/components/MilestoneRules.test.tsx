@@ -130,8 +130,7 @@ describe("MilestoneRules", () => {
     const { container } = renderRules(
       testUser({ role: "SUPPLIER", permissions: ["contracts:read"] }),
     );
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(container).toBeEmptyDOMElement();
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
     expect(asked).toBe(false);
   });
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App as AntApp } from "antd";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -30,6 +30,9 @@ const pages = vi.hoisted(() => ({
 vi.mock("../lib/pdf-text", () => ({
   readPdfText: () => Promise.resolve(pages.value),
 }));
+beforeEach(() => {
+  pages.value = [{ page: 3, text: "Đợt 1: Tạm ứng 30%…" }];
+});
 
 const typeRow = (
   type: string,
@@ -304,6 +307,13 @@ describe("MilestoneSuggest", () => {
 
   it("says a scanned file has no text, without calling the server", async () => {
     pages.value = [];
+    let calls = 0;
+    server.use(
+      http.post("*/contracts/milestone-suggestions", () => {
+        calls += 1;
+        return ok(RESULT);
+      }),
+    );
     const user = userEvent.setup();
     renderWithApp(
       <AntApp>
@@ -319,10 +329,10 @@ describe("MilestoneSuggest", () => {
     expect(
       await screen.findByTestId("milestones-suggest-error"),
     ).toHaveTextContent("bản scan");
+    expect(calls).toBe(0);
   });
 
   it("offers to read again with the draft's type when step 1 read the file as another", async () => {
-    pages.value = [{ page: 3, text: "Đợt 1: Tạm ứng 30%…" }];
     let sent: { type?: string } = {};
     server.use(
       http.post("*/contracts/milestone-suggestions", async ({ request }) => {

@@ -129,17 +129,66 @@ describe("pageGeometry", () => {
     const [buyer, supplier] = page.anchors!;
     // Under the note, above the printed name, each in its own column.
     expect(buyer.y).toBeGreaterThan(140 * scale);
-    expect(buyer.y + (buyer.h ?? 0)).toBeLessThan(252 * scale);
+    expect(buyer.h).toBeGreaterThan(0);
+    expect(buyer.y + buyer.h!).toBeLessThan(252 * scale);
     expect(buyer.x).toBeLessThan(supplier.x);
     expect(supplier.x).toBeGreaterThan(300 * scale);
   });
 
-  it("keeps the printed anchors when a page has them, and needs a printed name under a heading", () => {
+  it("keeps the printed anchors when a page has them", () => {
+    // A Bên A heading block with a name under it, and a printed "VỊ TRÍ KÝ 02" block below.
+    const page = pageGeometry(2, A4.width, A4.height, [
+      run("ĐẠI DIỆN BÊN A", 125, 122, 90),
+      run("(Ký, ghi rõ họ tên và đóng dấu)", 95, 140, 150),
+      run("Nguyễn Văn An", 135, 252, 70),
+      run("ĐẠI DIỆN NHÀ CUNG CẤP", 125, 400, 120),
+      run("(Ký, ghi rõ họ tên và đóng dấu)", 95, 416, 150),
+      run("VỊ TRÍ KÝ 02", 95, 432, 60),
+      run("Vũ Thanh Hà", 135, 540, 70),
+    ]);
+    // Only the printed area: the heading block of Bên A does not add a turn of its own.
+    expect(
+      page.anchors?.map(({ stepNo, signerName, party }) => ({
+        stepNo,
+        signerName,
+        party,
+      })),
+    ).toEqual([{ stepNo: 2, signerName: "Vũ Thanh Hà", party: "SUPPLIER" }]);
+  });
+
+  it("makes no area under a heading that prints no name", () => {
     const lone = pageGeometry(2, A4.width, A4.height, [
       run("ĐẠI DIỆN BÊN A", 125, 122, 90),
       run("(Ký, ghi rõ họ tên và đóng dấu)", 95, 140, 150),
     ]);
     expect(lone.anchors).toEqual([]);
     expect(lone.hasSignatureBlock).toBe(false);
+  });
+
+  it("lets the upper block sign first when the blocks are stacked", () => {
+    // Bên B printed above Bên A: reading order, not the party, sets the turns.
+    const page = pageGeometry(2, A4.width, A4.height, [
+      run("ĐẠI DIỆN BÊN B", 125, 122, 90),
+      run("(Ký, ghi rõ họ tên và đóng dấu)", 95, 140, 150),
+      run("Trần Minh Thư", 135, 252, 70),
+      run("ĐẠI DIỆN BÊN A", 125, 320, 90),
+      run("(Ký, ghi rõ họ tên và đóng dấu)", 95, 338, 150),
+      run("Nguyễn Văn An", 135, 450, 70),
+    ]);
+    expect(
+      page.anchors?.map(({ stepNo, signerName, party }) => ({
+        stepNo,
+        signerName,
+        party,
+      })),
+    ).toEqual([
+      { stepNo: 1, signerName: "Trần Minh Thư", party: "SUPPLIER" },
+      { stepNo: 2, signerName: "Nguyễn Văn An", party: "BUYER" },
+    ]);
+    const [upper, lower] = page.anchors!;
+    expect(upper.h).toBeGreaterThan(0);
+    expect(lower.h).toBeGreaterThan(0);
+    // Each area stays in its own block: the upper one ends above the lower one.
+    expect(upper.y + upper.h!).toBeLessThan(lower.y);
   });
 });

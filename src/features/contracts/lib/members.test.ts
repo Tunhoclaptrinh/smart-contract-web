@@ -210,6 +210,54 @@ describe("suggestTeam", () => {
     expect(dual.rows.map((r) => r.userId)).toEqual(["u-owner", "u-supplier"]);
   });
 
+  it("keeps the owner approving the supplier's work when a colleague takes the buyer's", () => {
+    const { rows } = suggestTeam(
+      goods,
+      "u-owner",
+      "u-supplier",
+      undefined,
+      undefined,
+      {
+        policy: "SINGLE_BUYER_APPROVAL",
+        colleague: { userId: "u-fin", role: "FINANCE_APPROVER" },
+      },
+    );
+    expect(rows[0].approves).toEqual([2]);
+    expect(rows[1].approves).toEqual([]);
+  });
+
+  it("hands a custom milestone to the colleague even under AUTO: the owner approves it", () => {
+    const { rows } = suggestTeam(
+      [{ sequence: 1, type: "OTHER", eventTypes: [], approval: "CONTRACT" }],
+      "u-owner",
+      "u-supplier",
+      undefined,
+      undefined,
+      {
+        policy: "AUTO_IF_ALL_CONDITIONS",
+        colleague: { userId: "u-fin", role: "FINANCE_APPROVER" },
+      },
+    );
+    expect(rows.map((r) => [r.userId, r.executes])).toEqual([
+      ["u-owner", []],
+      ["u-fin", [1]],
+      ["u-supplier", []],
+    ]);
+  });
+
+  it("gives the colleague nothing when no policy is set", () => {
+    const { rows } = suggestTeam(
+      goods,
+      "u-owner",
+      "u-supplier",
+      undefined,
+      undefined,
+      { colleague: { userId: "u-fin", role: "FINANCE_APPROVER" } },
+    );
+    expect(rows.map((r) => r.userId)).toEqual(["u-owner", "u-supplier"]);
+    expect(rows[0].executes).toEqual([1, 3]);
+  });
+
   it("the buyer approves only what the supplier does, never their own work (BR-A07)", () => {
     const { rows } = suggestTeam(goods, "u-owner", "u-supplier");
     expect(rows[0].approves).toEqual([2]);
@@ -504,6 +552,7 @@ describe("step 3 by milestone", () => {
       executors: [0],
       needsExecutor: false,
       needsApprover: true,
+      selfApproved: false,
       complete: false,
     });
     // Approving by itself, the milestone only needs someone to carry it out.
@@ -518,6 +567,28 @@ describe("step 3 by milestone", () => {
       coverageOf({ ...acceptance, approval: "NONE" }, rows, "DUAL_APPROVAL")
         .complete,
     ).toBe(true);
+  });
+
+  it("does not count a row with a blank user as holding a role or carrying a milestone out", () => {
+    const blank = {
+      userId: " ",
+      party: "BUYER" as const,
+      role: "CONTRACT_OWNER",
+      executes: [3],
+      approves: [3],
+      eventTypes: [],
+    };
+    expect(
+      coverageOf(acceptance, [blank], "SINGLE_BUYER_APPROVAL"),
+    ).toMatchObject({
+      executors: [],
+      approvers: [],
+      approvingRoles: [{ role: "CONTRACT_OWNER", holders: [] }],
+      needsExecutor: true,
+      needsApprover: true,
+      selfApproved: false,
+      complete: false,
+    });
   });
 
   it("knows only the Data Pack documents as evaluated by execution and the engine", () => {

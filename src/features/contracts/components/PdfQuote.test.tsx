@@ -101,7 +101,7 @@ describe("PdfQuote on a readable file", () => {
       <PdfQuote file={file()} page={2} quote="phạt 0,05% mỗi ngày" />,
     );
     expect(await screen.findByText("Trong file · Trang 2")).toBeInTheDocument();
-    expect(screen.getAllByTestId("pdf-quote-mark").length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId("pdf-quote-mark")).toHaveLength(1);
     expect(fake.read).toEqual([2]);
   });
 
@@ -111,7 +111,7 @@ describe("PdfQuote on a readable file", () => {
     renderWithApp(<PdfQuote file={file()} quote="Điều 4. Phạt chậm" />);
     expect(await screen.findByText("Trong file · Trang 2")).toBeInTheDocument();
     expect(fake.read).toEqual([1, 2]);
-    expect(screen.getAllByTestId("pdf-quote-mark").length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId("pdf-quote-mark")).toHaveLength(1);
   });
 
   it("shows the first page unmarked, with a note, when no page holds the sentence", async () => {
