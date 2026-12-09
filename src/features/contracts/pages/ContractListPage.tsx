@@ -32,6 +32,8 @@ import { OriginTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { listContracts } from "../api";
+import { problemOf } from "../lib/draftForm";
+import { useErrorText } from "../lib/errorText";
 import { useContractTypes } from "../hooks/useCatalog";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { ContractModal } from "../components/ContractModal";
@@ -80,6 +82,7 @@ function ContractListPage() {
   useContractTypes();
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  const errorText = useErrorText();
   const user = useCurrentUser();
   const navigate = useNavigate();
   const [detail, setDetail] = useState<ContractSummary>();
@@ -343,7 +346,12 @@ function ContractListPage() {
           />
         ) : null}
         {list.result.isError ? (
-          <Alert type="error" showIcon title={String(list.result.error)} />
+          <Alert
+            type="error"
+            showIcon
+            title={t("contractList.loadError")}
+            description={errorText(problemOf(list.result.error).code)}
+          />
         ) : null}
         <DataTable<ContractSummary>
           mobileCards

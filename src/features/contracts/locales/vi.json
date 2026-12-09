@@ -768,7 +768,8 @@
       "cancelUnavailable": "Chưa hỗ trợ hủy luồng ký: dịch vụ ký chưa có thao tác này."
     },
     "supplierNotice": "Bạn chỉ thấy các hợp đồng bên mua đã gửi cho bạn rà soát.",
-    "newDraft": "Soạn hợp đồng"
+    "newDraft": "Soạn hợp đồng",
+    "loadError": "Không tải được danh sách hợp đồng."
   },
   "companySetting": {
     "platform": "Mặc định của nền tảng",

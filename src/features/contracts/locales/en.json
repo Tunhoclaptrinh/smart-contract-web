@@ -768,7 +768,8 @@
       "cancelUnavailable": "Cancelling the signing sequence is not supported yet: the signing service has no such action."
     },
     "supplierNotice": "You only see the contracts the buyer sent you for review.",
-    "newDraft": "Draft a contract"
+    "newDraft": "Draft a contract",
+    "loadError": "Could not load the contracts."
   },
   "companySetting": {
     "platform": "Platform default",
