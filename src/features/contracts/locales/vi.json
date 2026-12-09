@@ -659,7 +659,10 @@
     "save": "Lưu",
     "saved": "Đã lưu mức duyệt",
     "history": "Lịch sử",
-    "historyName": "mức duyệt theo giá trị"
+    "historyName": "mức duyệt theo giá trị",
+    "tier": "Mức {{n}}",
+    "addHint": "Tối đa {{max}} mức; mức sau phải cao hơn mức trước.",
+    "everyHint": "Áp dụng khi giá trị chưa vượt mức nào phía dưới."
   },
   "contractList": {
     "upload": "Tải hợp đồng lên",

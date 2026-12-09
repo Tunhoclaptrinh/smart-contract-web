@@ -7,9 +7,9 @@ import {
   App,
   Button,
   Card,
+  Checkbox,
   Form,
-  Select,
-  Space,
+  Tag,
   Typography,
 } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
@@ -145,6 +145,7 @@ function ApprovalTiersPage() {
                 disabled={!canEdit || save.isPending}
                 onFinish={() => save.mutate(form.getFieldValue("tiers"))}
                 data-testid="approval-tiers"
+                className={styles.ladder}
               >
                 <Form.List name="tiers">
                   {(fields, { add, remove }) => (
@@ -155,21 +156,31 @@ function ApprovalTiersPage() {
                           className={styles.tier}
                           data-testid="approval-tier"
                         >
-                          <Form.Item
-                            label={t("approvalTiers.above")}
-                            className={styles.amount}
-                          >
+                          <div className={styles.amount}>
+                            <Tag className={styles.step}>
+                              {t("approvalTiers.tier", { n: index + 1 })}
+                            </Tag>
                             {index === 0 ? (
-                              <Typography.Text
-                                className={styles.every}
-                                data-testid="tier-every"
-                              >
-                                {t("approvalTiers.every")}
-                              </Typography.Text>
+                              <>
+                                <Typography.Text
+                                  strong
+                                  className={styles.every}
+                                  data-testid="tier-every"
+                                >
+                                  {t("approvalTiers.every")}
+                                </Typography.Text>
+                                <Typography.Text
+                                  type="secondary"
+                                  className={styles.hint}
+                                >
+                                  {t("approvalTiers.everyHint")}
+                                </Typography.Text>
+                              </>
                             ) : (
                               <Form.Item
                                 name={[field.name, "aboveVnd"]}
-                                noStyle
+                                label={t("approvalTiers.above")}
+                                className={styles.above}
                                 rules={[
                                   {
                                     required: true,
@@ -184,7 +195,7 @@ function ApprovalTiersPage() {
                                 />
                               </Form.Item>
                             )}
-                          </Form.Item>
+                          </div>
                           <Form.Item
                             label={t("approvalTiers.policies")}
                             name={[field.name, "policies"]}
@@ -193,14 +204,26 @@ function ApprovalTiersPage() {
                               { required: true, message: t("errors.REQUIRED") },
                             ]}
                           >
-                            <Select<ApprovalPolicy[]>
-                              mode="multiple"
+                            {/* Every policy stays in sight, so what a tier leaves out shows too. */}
+                            <Checkbox.Group
+                              className={styles.choices}
                               data-testid="tier-policies"
-                              options={POLICIES.map((policy) => ({
-                                value: policy,
-                                label: td(`policy.${policy}`),
-                              }))}
-                            />
+                            >
+                              {POLICIES.map((policy) => (
+                                <Checkbox
+                                  key={policy}
+                                  value={policy}
+                                  className={styles.choice}
+                                >
+                                  <span className={styles.choiceName}>
+                                    {td(`policy.${policy}`)}
+                                  </span>
+                                  <span className={styles.choiceHint}>
+                                    {td(`policyHint.${policy}`)}
+                                  </span>
+                                </Checkbox>
+                              ))}
+                            </Checkbox.Group>
                           </Form.Item>
                           {index > 0 && canEdit && (
                             <Button
@@ -214,36 +237,48 @@ function ApprovalTiersPage() {
                           )}
                         </div>
                       ))}
-                      {canEdit && fields.length < MAX_TIERS && (
-                        <Button
-                          type="dashed"
-                          icon={<PlusOutlined />}
-                          onClick={() =>
-                            add({
-                              aboveVnd: "",
-                              policies: ["DUAL_APPROVAL", "FINANCE_PLUS_OWNER"],
-                            })
-                          }
-                          data-testid="tier-add"
-                        >
-                          {t("approvalTiers.add")}
-                        </Button>
-                      )}
+                      <div className={styles.actions}>
+                        {canEdit && fields.length < MAX_TIERS && (
+                          <Button
+                            type="dashed"
+                            icon={<PlusOutlined />}
+                            onClick={() =>
+                              add({
+                                aboveVnd: "",
+                                policies: [
+                                  "DUAL_APPROVAL",
+                                  "FINANCE_PLUS_OWNER",
+                                ],
+                              })
+                            }
+                            data-testid="tier-add"
+                          >
+                            {t("approvalTiers.add")}
+                          </Button>
+                        )}
+                        {canEdit && (
+                          <Typography.Text
+                            type="secondary"
+                            className={styles.hint}
+                          >
+                            {t("approvalTiers.addHint", { max: MAX_TIERS })}
+                          </Typography.Text>
+                        )}
+                        {canEdit && (
+                          <Button
+                            type="primary"
+                            htmlType="submit"
+                            loading={save.isPending}
+                            className={styles.save}
+                            data-testid="tiers-save"
+                          >
+                            {t("approvalTiers.save")}
+                          </Button>
+                        )}
+                      </div>
                     </>
                   )}
                 </Form.List>
-                <Space className={styles.actions}>
-                  {canEdit && (
-                    <Button
-                      type="primary"
-                      htmlType="submit"
-                      loading={save.isPending}
-                      data-testid="tiers-save"
-                    >
-                      {t("approvalTiers.save")}
-                    </Button>
-                  )}
-                </Space>
               </Form>
             </Card>
           </>

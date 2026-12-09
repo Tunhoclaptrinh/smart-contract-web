@@ -659,7 +659,10 @@
     "save": "Save",
     "saved": "Approval tiers saved",
     "history": "History",
-    "historyName": "approval tiers by value"
+    "historyName": "approval tiers by value",
+    "tier": "Tier {{n}}",
+    "addHint": "Up to {{max}} tiers; each above the one before.",
+    "everyHint": "Applies until the value passes a tier below."
   },
   "contractList": {
     "upload": "Upload a contract",
