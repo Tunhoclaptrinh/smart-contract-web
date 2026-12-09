@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import en from "@/locales/en/platform.json";
 import vi from "@/locales/vi/platform.json";
-import { navFor } from "./navConfig";
+import { navFor } from "@/shared/layout/navConfig";
 
 const platformLabel = (role: Parameters<typeof navFor>[0]) =>
   navFor(role, ["organizations:read", "users:read"])
