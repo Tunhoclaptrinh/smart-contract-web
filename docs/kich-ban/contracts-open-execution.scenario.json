@@ -1,0 +1,31 @@
+{
+  "name": "contracts-open-execution",
+  "login": "owner@novaan.vn",
+  "viewports": ["1280x800"],
+  "steps": [
+    { "goto": "/contracts?q=B010-2026-0003" },
+    { "expectText": "Triển khai phần mềm quản lý đào tạo" },
+    { "expectNoText": "Thực hiện hợp đồng" },
+    { "screenshot": "nut-mo-hop-dong" },
+    {
+      "click": "css=main [data-testid='table-row-primary'][aria-label='Mở hợp đồng']"
+    },
+    { "expectText": "Các mốc (5)" },
+    { "expectText": "Đạt kiểm thử UAT" },
+    {
+      "waitFor": "css=.base-sidebar-menu .ant-menu-item-selected[data-menu-id$='-contracts']"
+    },
+    { "wait": 1000 },
+    { "screenshot": "man-cac-moc" },
+    { "click": "css=main .ant-breadcrumb a[href='/contracts']" },
+    { "expectText": "Đến lượt tôi" },
+    { "goto": "/contracts?q=B010-2026-0003" },
+    { "click": "text=Triển khai phần mềm quản lý đào tạo" },
+    { "click": "css=[role='dialog'] [data-testid='modal-open-page']" },
+    { "expectText": "Đạt kiểm thử UAT" },
+    { "goto": "/contracts?q=B010-2026-0003" },
+    { "click": "css=main [data-testid='table-row-more']" },
+    { "click": "text=Mở trang chi tiết" },
+    { "expectText": "Người tham gia" }
+  ]
+}
