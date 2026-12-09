@@ -756,7 +756,9 @@ function ResourceView({ resource }: { resource: string }) {
             }))}
           exportable={can("export")}
           exportFilename={resource}
-          onExport={(options) => void exportFile(options)}
+          onExport={
+            can("export") ? (options) => void exportFile(options) : undefined
+          }
           importable={importable}
           importColumns={fields.map((f) => ({
             key: f.key,
