@@ -1,12 +1,13 @@
 import "../i18n";
 import { Alert, Descriptions, Space, Tag } from "antd";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "@/shared/lib/format";
 import { DecisionTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { TechnicalDetails, TrackingCode } from "@/shared/ui/TechnicalInfo";
 import { BankTransferActions } from "./BankTransferActions";
-import type { PaymentOrder } from "../paymentOrders";
+import { getBankTransfer, type PaymentOrder } from "../paymentOrders";
 
 /** A part of the old instruction that payment cannot give yet. */
 function Unsupported() {
@@ -19,28 +20,50 @@ export function PaymentOrderPanel({
   order,
   buyerName,
   hideBankActions = false,
+  trackTransfer = false,
 }: {
   order: PaymentOrder;
   /** Name of the buyer when execution gave it; the order itself carries only the organization id. */
   buyerName?: string;
   /** True when the parent screen renders `BankTransferPanel` separately to avoid duplicate actions. */
   hideBankActions?: boolean;
+  /**
+   * Display only: read the bank transfer (same query key as `BankTransferPanel`, so the
+   * request is shared) and describe the order by it. The order itself stays `APPROVED`;
+   * only the bank transfer knows whether the money has moved.
+   */
+  trackTransfer?: boolean;
 }) {
   const { t } = useTranslation("milestones");
-  const tone =
-    order.status === "FAILED"
+  const transferQuery = useQuery({
+    queryKey: ["payment-orders", "bank-transfer", order.id],
+    queryFn: ({ signal }) => getBankTransfer(order.id, signal),
+    enabled: trackTransfer,
+    retry: false,
+  });
+  const transferStatus = trackTransfer ? transferQuery.data?.status : undefined;
+  const tone = transferStatus
+    ? transferStatus === "SETTLED"
+      ? "success"
+      : transferStatus === "FAILED"
+        ? "error"
+        : "warning"
+    : order.status === "FAILED"
       ? "error"
       : order.status === "APPROVED"
         ? "info"
         : order.status === "SENT"
           ? "success"
           : "warning";
+  const title = transferStatus
+    ? t(`payment.order.transferState.${transferStatus}`)
+    : t(`payment.order.state.${order.status}`);
   return (
     <Alert
       type={tone}
       showIcon
       data-testid="payment-instruction"
-      title={t(`payment.order.state.${order.status}`)}
+      title={title}
       description={
         <Space orientation="vertical" size={8} style={{ width: "100%" }}>
           <Descriptions

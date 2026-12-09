@@ -408,7 +408,7 @@ function PaymentOrderDetail({ orderId }: { orderId: string }) {
               },
             ]}
           />
-          <PaymentOrderPanel order={data} hideBankActions />
+          <PaymentOrderPanel order={data} hideBankActions trackTransfer />
         </SideSection>
         <BankTransferPanel order={data} />
       </SideCard>
@@ -721,7 +721,11 @@ function ApprovalWorkspace({
 
         {order ? (
           <SideSection title={t("payment.order.title")}>
-            <PaymentOrderPanel order={order} buyerName={buyerName} />
+            <PaymentOrderPanel
+              order={order}
+              buyerName={buyerName}
+              trackTransfer
+            />
           </SideSection>
         ) : null}
 

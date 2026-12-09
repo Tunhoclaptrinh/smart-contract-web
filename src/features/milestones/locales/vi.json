@@ -918,6 +918,12 @@
         "PENDING": "Lệnh chi đang chờ ngân hàng.",
         "FAILED": "Lệnh chi gửi ngân hàng chưa thành công."
       },
+      "transferState": {
+        "PENDING": "Lệnh chi đang chờ gửi sang ngân hàng.",
+        "PROCESSING": "Lệnh chi đã gửi sang ngân hàng; ngân hàng đang xử lý.",
+        "SETTLED": "Lệnh chi đã được ngân hàng tất toán.",
+        "FAILED": "Lệnh chi gửi ngân hàng chưa thành công."
+      },
       "createdBy": "Lập bởi {{by}} lúc {{at}}",
       "retryUnsupported": "Gửi lại sang ngân hàng chưa có API.",
       "lateUnsupported": "Hạn thanh toán và lãi chậm trả chưa hỗ trợ: payment chưa tính lãi và chờ quyết định nghiệp vụ.",

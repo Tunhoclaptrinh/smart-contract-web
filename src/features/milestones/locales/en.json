@@ -918,6 +918,12 @@
         "PENDING": "Payment order waiting for the bank.",
         "FAILED": "Sending the payment order to the bank failed."
       },
+      "transferState": {
+        "PENDING": "Payment order is waiting to be sent to the bank.",
+        "PROCESSING": "Payment order sent to the bank; the bank is processing it.",
+        "SETTLED": "Payment order settled by the bank.",
+        "FAILED": "Sending the payment order to the bank failed."
+      },
       "createdBy": "Created by {{by}} at {{at}}",
       "retryUnsupported": "Resending to the bank has no API yet.",
       "lateUnsupported": "Due date and late-payment interest are not supported: payment does not compute interest and awaits a business decision.",
