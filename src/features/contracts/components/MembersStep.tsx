@@ -767,6 +767,7 @@ export function MembersStep({
         setSigners={setOrder}
         move={(index, by) => setOrder((current) => move(current, index, by))}
         peopleFor={membersOf}
+        emptyHint={t("draft.members.pickersEmpty")}
         roles={roles}
         templateId={templateId}
         templateName={templateName}

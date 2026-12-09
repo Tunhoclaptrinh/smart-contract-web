@@ -19,6 +19,8 @@ interface UploadSigningSectionProps {
     party: Party,
     role?: string,
   ) => { value: string; label: string }[];
+  /** Shown in a turn's list when it has nobody to pick (the members are the only source). */
+  emptyHint?: string;
   /** The template's signing order (`signerRoles`): one fixed turn per role; none on older drafts. */
   roles: string[];
   templateId?: string;
@@ -42,6 +44,7 @@ export function UploadSigningSection({
   setSigners,
   move,
   peopleFor,
+  emptyHint,
   roles,
   templateId,
   templateName,
@@ -177,6 +180,7 @@ export function UploadSigningSection({
                           ),
                         )
                       }
+                      notFoundContent={emptyHint}
                       options={peopleFor(
                         signer.party,
                         fixed ? roles[index] : undefined,
