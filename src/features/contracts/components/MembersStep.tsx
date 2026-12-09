@@ -397,7 +397,52 @@ export function MembersStep({
         label: row.role
           ? `${who(row.userId.trim())} · ${tc(`roles.${row.role}.name`, { defaultValue: row.role })}`
           : who(row.userId.trim()),
-      }));
+      }))
+      // The company's other people: picking one as a signer also adds them as a member.
+      .concat(
+        (people.listFor(party) ?? [])
+          .filter(
+            (person) =>
+              !rows.some((row) => row.userId.trim() === person.userId) &&
+              (!role || person.role === role),
+          )
+          .map((person) => ({
+            value: person.userId,
+            label: `${person.name || person.userId} · ${tc(`roles.${person.role}.name`, { defaultValue: person.role })} (${t("draft.members.addedOnPick")})`,
+          })),
+      );
+  /** Signers picked from the directory join the contract as members, with their role. */
+  const pickSigners = (next: Signer[]) => {
+    const missing = next.filter(
+      (signer) =>
+        signer.userId &&
+        !rows.some((row) => row.userId.trim() === signer.userId),
+    );
+    if (missing.length)
+      setRows((current) => [
+        ...current,
+        ...missing.flatMap((signer) => {
+          const person = (people.listFor(signer.party) ?? []).find(
+            (item) => item.userId === signer.userId,
+          );
+          return person
+            ? [
+                {
+                  userId: person.userId,
+                  party: signer.party,
+                  role: MEMBER_ROLES[signer.party].includes(person.role)
+                    ? person.role
+                    : undefined,
+                  executes: [],
+                  approves: [],
+                  eventTypes: [],
+                } satisfies MemberRow,
+              ]
+            : [];
+        }),
+      ]);
+    setOrder(next);
+  };
   const turnProblem = (signer: Signer, index: number) => {
     if (!signer.userId) return undefined;
     if (!isMemberSigner(signer, rows)) return "INVALID_SIGNER";
@@ -680,6 +725,7 @@ export function MembersStep({
               sideOf={evidence.sideOf}
               docName={evidence.nameOf}
               who={who}
+              directory={people.listFor}
             />
           </Space>
         ) : (
@@ -789,7 +835,7 @@ export function MembersStep({
 
       <UploadSigningSection
         signers={order}
-        setSigners={setOrder}
+        setSigners={pickSigners}
         move={(index, by) => setOrder((current) => move(current, index, by))}
         peopleFor={membersOf}
         emptyHint={t("draft.members.pickersEmpty")}
