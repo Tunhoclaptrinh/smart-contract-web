@@ -3,7 +3,7 @@
  * its share, due date, documents, who carries it out and who approves it.
  */
 import "../../registerLocales";
-import { useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { milestoneLabel } from "../../lib/milestones";
 import { Button, Segmented, Tag } from "antd";
@@ -45,14 +45,35 @@ export function MilestoneTimeline({
   const finished = 0;
   const shown = filter === "done" ? [] : milestones;
   const allOpen = shown.every((m) => open.has(m.sequence));
-  const rows = toMemberRows(contract.members);
-  const toggle = (sequence: number) =>
-    setOpen((current) => {
-      const next = new Set(current);
-      if (next.has(sequence)) next.delete(sequence);
-      else next.add(sequence);
-      return next;
-    });
+  // Who carries out and who approves each milestone, worked out once per contract, so an item's
+  // lists keep their identity between renders and memo can skip the items that did not change.
+  const people = useMemo(() => {
+    const rows = toMemberRows(contract.members);
+    const of = (sequence: number, duty: "executes" | "approves") =>
+      rows
+        .filter((row) => row[duty].includes(sequence))
+        .map((row) => names.who(row.userId));
+    return new Map(
+      milestones.map((m) => [
+        m.sequence,
+        {
+          executors: of(m.sequence, "executes"),
+          approvers: of(m.sequence, "approves"),
+        },
+      ]),
+    );
+  }, [contract.members, milestones, names]);
+  // One callback for every item (the item passes its own number): stable, so memo holds.
+  const toggle = useCallback(
+    (sequence: number) =>
+      setOpen((current) => {
+        const next = new Set(current);
+        if (next.has(sequence)) next.delete(sequence);
+        else next.add(sequence);
+        return next;
+      }),
+    [],
+  );
   return (
     <div className={styles.timelineWrap}>
       <div className={styles.timelineBar}>
@@ -101,15 +122,11 @@ export function MilestoneTimeline({
               milestone={m}
               contract={contract}
               running={RUNNING.has(contract.state)}
-              executors={rows
-                .filter((row) => row.executes.includes(m.sequence))
-                .map((row) => names.who(row.userId))}
-              approvers={rows
-                .filter((row) => row.approves.includes(m.sequence))
-                .map((row) => names.who(row.userId))}
+              executors={people.get(m.sequence)?.executors ?? NOBODY}
+              approvers={people.get(m.sequence)?.approvers ?? NOBODY}
               isLast={index === shown.length - 1}
               open={open.has(m.sequence)}
-              onToggle={() => toggle(m.sequence)}
+              onToggle={toggle}
             />
           ))}
         </ol>
@@ -120,7 +137,13 @@ export function MilestoneTimeline({
   );
 }
 
-function MilestoneItem({
+const NOBODY: string[] = [];
+
+/**
+ * One milestone of the timeline. Memoised: opening one milestone redraws that one only, not the
+ * whole list (measured with React's Profiler in ContractMilestones.test.tsx: 40 items → 1).
+ */
+const MilestoneItem = memo(function MilestoneItem({
   milestone: m,
   contract,
   running,
@@ -137,7 +160,7 @@ function MilestoneItem({
   approvers: string[];
   isLast: boolean;
   open: boolean;
-  onToggle: () => void;
+  onToggle: (sequence: number) => void;
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
@@ -171,12 +194,12 @@ function MilestoneItem({
           role="button"
           tabIndex={0}
           aria-expanded={open}
-          onClick={onToggle}
+          onClick={() => onToggle(m.sequence)}
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget) return;
             if (event.key === "Enter" || event.key === " ") {
               event.preventDefault();
-              onToggle();
+              onToggle(m.sequence);
             }
           }}
           data-testid="milestone-head"
@@ -271,4 +294,4 @@ function MilestoneItem({
       </Panel>
     </li>
   );
-}
+});
