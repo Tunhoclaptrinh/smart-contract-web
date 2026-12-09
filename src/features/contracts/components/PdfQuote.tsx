@@ -67,9 +67,10 @@ export function PdfQuote({
     setView({ state: "loading" });
     void (async () => {
       const pdfjs = await loadPdfjs();
-      const task = pdfjs.getDocument({
-        data: new Uint8Array(await file.arrayBuffer()),
-      });
+      const data = new Uint8Array(await file.arrayBuffer());
+      // Closed or given another file while loading: open nothing.
+      if (!active) return;
+      const task = pdfjs.getDocument({ data });
       destroy = () => task.destroy();
       const doc = await task.promise;
       if (active) setPdf({ pdfjs, doc });
@@ -85,6 +86,8 @@ export function PdfQuote({
     if (!pdf || !canvas.current || !frame.current) return;
     let active = true;
     let cancel: (() => void) | undefined;
+    // The last page's marks go with it: none over the next page while it draws.
+    setMarks([]);
     setView({ state: "loading" });
     void (async () => {
       const runsOf = async (number: number) =>

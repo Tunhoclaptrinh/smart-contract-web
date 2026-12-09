@@ -137,3 +137,24 @@ describe("MilestoneTypesModal", () => {
     expect(within(own).queryByRole("button", { name: /Xoá/ })).toBeNull();
   });
 });
+
+describe("milestone types that fail to load", () => {
+  it("says the read failed and reads again on retry, instead of an empty table", async () => {
+    let calls = 0;
+    server.use(
+      http.get("*/api/v1/templates/milestone-types", () =>
+        ++calls === 1
+          ? fail(500, "INTERNAL_ERROR")
+          : ok({ milestoneTypes: [shared] }),
+      ),
+      http.get("*/api/v1/templates/evidence-types", () =>
+        ok({ evidenceTypes: [] }),
+      ),
+    );
+    open();
+    const alert = await screen.findByRole("alert");
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    await userEvent.setup().click(within(alert).getByRole("button"));
+    expect(await screen.findByText("Giao hàng")).toBeInTheDocument();
+  });
+});
