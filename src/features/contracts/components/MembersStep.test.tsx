@@ -137,6 +137,10 @@ describe("members step: approval policy", () => {
     expect(screen.getByTestId("approval-role-gap")).toHaveTextContent(
       "Phê duyệt tài chính",
     );
+    // The milestone says what it lacks: nobody could approve it yet.
+    expect(screen.getByTestId("milestone-team-card")).toHaveTextContent(
+      "Còn thiếu người làm và người duyệt",
+    );
     const [, finRole] = screen.getAllByTestId("member-role");
     await user.click(within(finRole).getByRole("combobox"));
     const option = (await screen.findAllByText("Phê duyệt tài chính")).find(
@@ -144,6 +148,9 @@ describe("members step: approval policy", () => {
     );
     await user.click(option!);
     expect(screen.queryByTestId("approval-role-gap")).toBeNull();
+    expect(screen.getByTestId("milestone-team-card")).toHaveTextContent(
+      "Thiếu người làm",
+    );
   });
 });
 

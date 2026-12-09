@@ -335,10 +335,14 @@ export interface Coverage {
    * members holding it: they approve by their role even when nobody is picked on the milestone.
    */
   approvingRoles: { role: string; holders: number[] }[];
+  /** Nobody carries it out yet (BR-A06). */
+  needsExecutor: boolean;
   /**
-   * Someone carries it out (BR-A06). The approval roles are the contract's, not each milestone's:
-   * the service asks only that buyer members hold them (`missingApprovalRoles`).
+   * A role that approves it has no buyer member holding it: the milestone could never be approved
+   * (the service refuses the draft with APPROVAL_ROLE_MISSING).
    */
+  needsApprover: boolean;
+  /** Someone carries it out and every role that approves it is held: nothing is missing. */
   complete: boolean;
 }
 
@@ -375,12 +379,16 @@ export function coverageOf(
         : [],
     ),
   }));
+  const needsExecutor = executors.length === 0;
+  const needsApprover = approvingRoles.some((r) => r.holders.length === 0);
   return {
     executors,
     approvers,
     needsApproval,
     approvingRoles,
-    complete: executors.length > 0,
+    needsExecutor,
+    needsApprover,
+    complete: !needsExecutor && !needsApprover,
   };
 }
 

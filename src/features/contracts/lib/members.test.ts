@@ -446,7 +446,7 @@ describe("step 3 by milestone", () => {
     },
   ];
 
-  it("says who is on a milestone, and that it is staffed once someone carries it out", () => {
+  it("says who is on a milestone, and that it is staffed once someone carries it out and its approvers are held", () => {
     expect(coverageOf(delivery, rows, "FINANCE_PLUS_OWNER")).toEqual({
       executors: [],
       approvers: [1],
@@ -455,6 +455,15 @@ describe("step 3 by milestone", () => {
         { role: "CONTRACT_OWNER", holders: [0] },
         { role: "FINANCE_APPROVER", holders: [1] },
       ],
+      needsExecutor: true,
+      needsApprover: false,
+      complete: false,
+    });
+    // Carried out, but nobody holds the level-2 role: it could never be approved.
+    expect(coverageOf(acceptance, rows, "DUAL_APPROVAL")).toMatchObject({
+      executors: [0],
+      needsExecutor: false,
+      needsApprover: true,
       complete: false,
     });
     // Approving by itself, the milestone only needs someone to carry it out.

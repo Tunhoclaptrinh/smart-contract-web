@@ -114,7 +114,14 @@ export function MilestoneTeam({
                   </>
                 ) : (
                   <>
-                    <WarningOutlined /> {t("draft.members.incomplete")}
+                    <WarningOutlined />{" "}
+                    {t(
+                      cover.needsExecutor && cover.needsApprover
+                        ? "draft.members.incomplete"
+                        : cover.needsExecutor
+                          ? "draft.members.needsExecutor"
+                          : "draft.members.needsApprover",
+                    )}
                   </>
                 )}
               </span>
