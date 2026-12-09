@@ -1234,3 +1234,87 @@ describe("the contract's documents", () => {
     });
   });
 });
+
+describe("milestone penalty clarity", () => {
+  it("shows shared penalty terms and opens their editor", async () => {
+    serveTemplates();
+    serveContract(contract());
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+    const summary = await screen.findByTestId("milestone-penalty-summary");
+    expect(summary).toHaveTextContent("Ân hạn: 5 ngày");
+    expect(summary).toHaveTextContent("0,10% / ngày");
+    expect(summary).toHaveTextContent("Mức trần: 8,00%");
+    await userEvent.setup().click(screen.getByTestId("edit-milestone-penalty"));
+    expect(await screen.findByTestId("terms-max-penalty")).toBeVisible();
+  });
+  it("keeps unsaved milestones when the drafter cancels leaving for penalty terms", async () => {
+    serveTemplates();
+    serveContract(contract());
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+    const user = userEvent.setup();
+    const share = await screen.findByLabelText("Tỷ lệ (%) 1");
+    await user.clear(share);
+    await enter(user, share, "30");
+    await user.click(screen.getByTestId("edit-milestone-penalty"));
+    await user.click(
+      await screen.findByRole("button", { name: "Ở lại chỉnh mốc" }),
+    );
+    expect(screen.getByLabelText("Tỷ lệ (%) 1")).toHaveValue("30");
+  });
+  it("changing only penalty terms does not send schedule fields that would replace edited milestones", async () => {
+    let body: Record<string, unknown> = {};
+    serveTemplates();
+    serveContract(contract());
+    server.use(
+      http.patch("*/api/v1/contracts/:id", async ({ request }) => {
+        body = (await request.json()) as Record<string, unknown>;
+        return ok(contract({ version: 3, maxPenaltyPct: "7.00" }));
+      }),
+    );
+    renderDraft("/contracts/new?draft=B010-2026-0001&step=0");
+    const user = userEvent.setup();
+    const cap = await screen.findByTestId("terms-max-penalty");
+    await user.clear(cap);
+    await enter(user, cap, "7.00");
+    await user.click(saveTerms());
+    await waitFor(() => expect(body.maxPenaltyPct).toBe("7.00"));
+    for (const key of ["type", "valueVnd", "startDate", "endDate"])
+      expect(body).not.toHaveProperty(key);
+  });
+});
+
+it("opens optional evidence instructions on demand and saves them with the milestone", async () => {
+  let body: { milestones?: { evidenceNote?: string }[] } = {};
+  serveTemplates();
+  serveContract(contract());
+  server.use(
+    http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+      body = (await request.json()) as typeof body;
+      return ok(contract({ version: 3 }));
+    }),
+  );
+  renderDraft("/contracts/new?draft=B010-2026-0001&step=1");
+  const user = userEvent.setup();
+  await user.click(
+    await screen.findByRole("button", { name: "Yêu cầu chứng từ 1" }),
+  );
+  await user.type(
+    screen.getByRole("textbox", { name: "Yêu cầu chứng từ 1" }),
+    "Giữ tệp gốc và bản có chữ ký.",
+  );
+  await user.click(screen.getByTestId("milestones-submit"));
+  await screen.findByTestId("members-submit");
+  expect(body.milestones?.[0].evidenceNote).toBe(
+    "Giữ tệp gốc và bản có chữ ký.",
+  );
+});
+
+it("keeps the contract preview beside the members and signing controls", async () => {
+  serveTemplates();
+  serveContract(contract());
+  renderDraft("/contracts/new?draft=B010-2026-0001&step=2");
+  expect(await screen.findByTestId("members-split")).toBeVisible();
+  expect(screen.getByTestId("members-contract-preview")).toBeVisible();
+  expect(screen.getByTestId("members-submit")).toBeVisible();
+  expect(screen.getByTestId("signer-list")).toBeVisible();
+});

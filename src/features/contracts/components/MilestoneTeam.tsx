@@ -137,6 +137,7 @@ export function MilestoneTeam({
                   {cover.executors.map((index) => (
                     <Tag
                       key={index}
+                      title={label(index)}
                       closable
                       color={rows[index].party === "SUPPLIER" ? "gold" : "blue"}
                       onClose={() =>
@@ -152,7 +153,7 @@ export function MilestoneTeam({
                         )
                       }
                     >
-                      {label(index)}
+                      {who(rows[index].userId.trim())}
                     </Tag>
                   ))}
                   {!cover.executors.length ? (
@@ -189,13 +190,14 @@ export function MilestoneTeam({
                     {cover.approvers.map((index) => (
                       <Tag
                         key={index}
+                        title={label(index)}
                         closable
                         color="purple"
                         onClose={() =>
                           onChange(setApprover(rows, index, m.sequence, false))
                         }
                       >
-                        {label(index)}
+                        {who(rows[index].userId.trim())}
                       </Tag>
                     ))}
                     <Select<number>

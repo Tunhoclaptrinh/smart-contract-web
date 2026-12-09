@@ -91,7 +91,21 @@
       "evidenceNote": "Document requirement",
       "evidenceNotePlaceholder": "Extra requirement (optional)",
       "evidenceNoteCustom": "Say what the documents must show, who signs, whether photos are needed",
-      "evidenceNoteShown": "Requirement: {{note}}"
+      "evidenceNoteShown": "Requirement: {{note}}",
+      "addEvidenceNote": "Add evidence instructions",
+      "penalty": {
+        "title": "Contract late penalty terms",
+        "grace_one": "Grace: {{count}} day",
+        "grace_other": "Grace: {{count}} days",
+        "rate": "Daily rate: {{rate}}%",
+        "cap": "Cap: {{cap}}%",
+        "hint": "The daily rate and cap apply to the milestone value, after the grace period. Only milestones with late penalties enabled use these terms. Edit shared terms under Information & terms.",
+        "edit": "Edit penalty terms",
+        "unsavedTitle": "Unsaved milestone changes",
+        "unsavedBody": "Returning to penalty terms discards unsaved milestone changes. Stay here to save milestones first.",
+        "leave": "Edit penalty terms",
+        "stay": "Keep editing milestones"
+      }
     },
     "members": {
       "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone. Picking a role ticks that person's milestones and documents for the role; you can still change them.",

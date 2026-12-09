@@ -17,3 +17,11 @@
     scrollbar-gutter: stable;
   }
 }
+
+/* Keep the document tabs below the fixed app header while reviewing the team. */
+@media (min-width: 1200px) {
+  .membersPreview {
+    top: 72px;
+    max-height: calc(100dvh - 88px);
+  }
+}
