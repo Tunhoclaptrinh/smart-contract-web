@@ -187,7 +187,7 @@ export function SigningPanel({
                   icon={<HighlightOutlined />}
                   onClick={onSign}
                 >
-                  {t("contractList.actions.signNow")}
+                  {t("contractList.actions.viewSigning")}
                 </Button>
               ) : null}
             </Space>

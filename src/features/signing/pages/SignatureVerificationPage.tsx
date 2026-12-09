@@ -1,32 +1,19 @@
-import { useState, type DragEvent } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Select, Tag, Tooltip, Typography } from "antd";
+import { useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Alert, Button, Select, Tooltip, Typography } from "antd";
+import { SearchOutlined, UploadOutlined } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
-import { downloadBlob } from "@scw/ui";
+import { useNavigate, useParams } from "react-router-dom";
 import { withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
-import { formatDateTime } from "@/shared/lib/format";
 import { PageState } from "@/shared/ui/PageState";
 import { SideCard, SideSection } from "@/shared/ui/SidePanel";
-import { TechnicalDetails } from "@/shared/ui/TechnicalInfo";
-import {
-  checkFile,
-  getSigningSession,
-  getVerification,
-  listSigningSessions,
-  signingKeys,
-} from "../api";
+import { getVerification, listSigningSessions, signingKeys } from "../api";
 import { ContractSideLayout } from "../components/ContractSideLayout";
-import { cx, formatMonthYear, isCertificateExpired } from "../lib/helpers";
-import { toneClass } from "../lib/tone";
+import { SignatureVerificationResultPanel } from "../components/SignatureVerificationResultPanel";
+import { useSignatureVerification } from "../hooks/useSignatureVerification";
+import { cx } from "../lib/helpers";
 import { SigningError } from "../components/SigningError";
-import type {
-  FileCheckResult,
-  SigningVerificationResult,
-  VerifiedSignature,
-} from "../types";
-import shared from "../components/shared.module.css";
 import "../signingTokens.css";
 import styles from "./SignatureVerificationPage.module.css";
 
@@ -35,46 +22,56 @@ function SignatureVerificationScreen() {
   const navigate = useNavigate();
   const routeId = useParams().contractId;
   const contractId = routeId ?? "";
-  const client = useQueryClient();
-  const [verificationRound, setVerificationRound] = useState(0);
-  const verificationKey = [
-    ...signingKeys.verification(contractId),
-    verificationRound,
-  ];
-
+  const round = useRef(0);
+  const [file, setFile] = useState<File>();
+  const [request, setRequest] = useState<{
+    round: number;
+    contractId: string;
+    file?: File;
+  }>();
+  const activeRequest =
+    request?.file === file && request?.contractId === contractId
+      ? request
+      : undefined;
   const list = useQuery({
     queryKey: signingKeys.list(),
     queryFn: ({ signal }) => listSigningSessions(signal),
   });
-  const sessions = list.data ?? [];
-
-  const verification = useQuery({
-    queryKey: verificationKey,
+  const sessions =
+    list.data?.filter((session) => session.status === "COMPLETED") ?? [];
+  const contract = useQuery({
+    queryKey: [...signingKeys.verification(contractId), "overview"],
     queryFn: () =>
-      getVerification(
-        contractId,
-        client.getQueryData<SigningVerificationResult>(verificationKey)
-          ?.verificationId,
-        client.getQueryData<SigningVerificationResult>(verificationKey)
-          ?.documentSha256,
-      ),
-    enabled: !!routeId,
-    retry: false,
+      getVerification(contractId, undefined, undefined, { inspectOnly: true }),
+    enabled: !!routeId && !file,
     refetchInterval: (query) =>
-      query.state.data?.verificationStatus === "VERIFYING" ? 1000 : false,
+      query.state.data?.sessionStatus === "IN_PROGRESS" ? 3000 : false,
   });
-
-  if (!routeId && list.data) {
-    const first = sessions.find((s) => s.status === "COMPLETED") ?? sessions[0];
-    if (first) {
-      return (
-        <Navigate
-          to={`/verify/${encodeURIComponent(first.contractId)}`}
-          replace
-        />
-      );
-    }
-  }
+  const autoVerify = !file && contract.data?.sessionStatus === "COMPLETED";
+  const verification = useSignatureVerification({
+    contractId,
+    enabled: autoVerify || !!activeRequest,
+    completedHash: autoVerify ? contract.data?.documentSha256 : undefined,
+    file,
+    round: activeRequest?.round,
+  });
+  const { checkedFile, detail } = verification.data ?? {};
+  const checkedDocumentHash =
+    checkedFile?.documentSha256 ?? checkedFile?.sha256;
+  const fileMismatch = !!(
+    checkedDocumentHash &&
+    detail &&
+    checkedDocumentHash !== detail.documentSha256
+  );
+  const result = fileMismatch
+    ? undefined
+    : (detail ?? (file ? undefined : contract.data));
+  const checking =
+    (autoVerify || !!activeRequest) &&
+    (verification.isFetching || detail?.verificationStatus === "VERIFYING");
+  const retryAutoVerification =
+    autoVerify && !!(verification.error ?? detail?.verificationError);
+  const selectedContract = checkedFile?.contractId ?? contractId;
 
   return (
     <AppPage
@@ -82,354 +79,186 @@ function SignatureVerificationScreen() {
       breadcrumb={[
         { label: t("verify.breadcrumb.parent"), to: "/contracts" },
         {
-          label: t("verify.breadcrumb.current", {
-            code: verification.data?.contractCode ?? contractId,
-          }),
+          label:
+            result || (!file && routeId)
+              ? t("verify.breadcrumb.current", {
+                  code: result?.contractCode ?? contractId,
+                })
+              : t("verify.breadcrumb.index"),
         },
       ]}
     >
-      <div className={styles.picker}>
-        <Typography.Text strong>{t("verify.pick")}</Typography.Text>
-        <Select
-          showSearch
-          optionFilterProp="label"
-          className={styles.contractSelect}
-          value={routeId}
-          onChange={(id: string) =>
-            navigate(`/verify/${encodeURIComponent(id)}`)
-          }
-          options={sessions.map((s) => ({
-            value: s.contractId,
-            label: `${s.title} (${s.contractId})`,
-          }))}
-          data-testid="verify-contract"
+      <div className={styles.methods}>
+        <div className={styles.search}>
+          <Select
+            aria-label={t("verify.pick")}
+            size="large"
+            showSearch
+            optionFilterProp="label"
+            className={styles.contractSelect}
+            prefix={<SearchOutlined aria-hidden />}
+            placeholder={t("verify.searchPlaceholder")}
+            loading={list.isPending}
+            notFoundContent={t("verify.empty")}
+            value={file ? undefined : routeId}
+            onSelect={(id: string) => {
+              setRequest(undefined);
+              setFile(undefined);
+              navigate(`/verify/${encodeURIComponent(id)}`);
+            }}
+            options={sessions.map((s) => ({
+              value: s.contractId,
+              label: `${s.title} (${s.contractCode || s.contractId})`,
+            }))}
+            data-testid="verify-contract"
+          />
+          <SigningError error={list.error} />
+        </div>
+        <FilePicker
+          onFile={(selected) => {
+            setRequest(undefined);
+            setFile(selected);
+          }}
         />
       </div>
-      {routeId ? (
-        <Button
-          loading={verification.isFetching}
-          onClick={() => setVerificationRound((round) => round + 1)}
-          data-testid="verification-start"
-        >
-          {t("btl.runVerification")}
-        </Button>
-      ) : null}
-      {verification.data ? (
-        <ContractSideLayout contractId={contractId}>
-          <SigningError error={verification.data.verificationError} />
-          <Verification contractId={contractId} result={verification.data} />
-        </ContractSideLayout>
+      {file || result ? (
+        <>
+          <ContractSideLayout
+            contractId={selectedContract}
+            documentPreview={file && <SelectedPdfPreview file={file} />}
+          >
+            <SigningError
+              error={verification.error ?? result?.verificationError}
+            />
+            {fileMismatch && (
+              <Alert
+                type="warning"
+                showIcon
+                title={t("verify.check.versionMismatch")}
+              />
+            )}
+            {result ? (
+              <SignatureVerificationResultPanel
+                contractId={selectedContract}
+                result={result}
+                checked={!!detail && !checking}
+                checking={checking}
+              />
+            ) : (
+              <SideCard>
+                <SideSection title={t("verify.signatures.title")}>
+                  {checking ? (
+                    <span role="status">{t("verify.check.checking")}</span>
+                  ) : checkedFile && !fileMismatch ? (
+                    <Alert
+                      type={
+                        checkedFile.outcome === "INVALID" ? "error" : "warning"
+                      }
+                      showIcon
+                      title={t(
+                        checkedFile.outcome === "VALID"
+                          ? "verify.check.noContractMatch"
+                          : `verify.check.result.${checkedFile.outcome}`,
+                      )}
+                    />
+                  ) : !verification.isError && !fileMismatch ? (
+                    <Typography.Text type="secondary">
+                      {t("verify.check.awaiting")}
+                    </Typography.Text>
+                  ) : null}
+                </SideSection>
+              </SideCard>
+            )}
+          </ContractSideLayout>
+          {(!autoVerify || retryAutoVerification) && (
+            <div className={styles.verifyActions}>
+              <Button
+                type="primary"
+                loading={checking}
+                onClick={() =>
+                  setRequest({ round: ++round.current, contractId, file })
+                }
+              >
+                {retryAutoVerification
+                  ? t("common:common.retry")
+                  : t("btl.runVerification")}
+              </Button>
+            </div>
+          )}
+        </>
       ) : routeId ? (
         <PageState
-          kind={verification.isError ? "error" : "loading"}
-          onRetry={() => void verification.refetch()}
+          kind={contract.isError ? "error" : "loading"}
+          onRetry={() => void contract.refetch()}
         />
-      ) : (
-        <PageState
-          kind={list.isError ? "error" : list.data ? "empty" : "loading"}
-          title={t("verify.empty")}
-          onRetry={() => void list.refetch()}
-        />
-      )}
+      ) : null}
     </AppPage>
   );
 }
 
 export default withPermission(SignatureVerificationScreen, "signing:verify");
 
-function Verification({
-  contractId,
-  result,
-}: {
-  contractId: string;
-  result: SigningVerificationResult;
-}) {
-  const { t } = useTranslation("signing");
-  const navigate = useNavigate();
-
-  const download = useMutation({
-    mutationFn: async () => {
-      const session = await getSigningSession(contractId);
-      return {
-        contractId: session.contractId,
-        sessionId: session.id,
-        documentId: session.documentId,
-        documentSha256: session.documentSha256,
-        status: session.status,
-        steps: session.steps,
-        verification: result,
-      };
-    },
-    onSuccess: (data) =>
-      downloadBlob(
-        new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-        `signatures-${contractId}.json`,
-      ),
-  });
-
-  const validCount = result.signatures.filter(
-    (signature) => signature.status === "VALID",
-  ).length;
-  const effective = result.effectiveAt !== null;
-
-  return (
-    <SideCard>
-      <SideSection>
-        <div className={cx(styles.banner, !effective && styles.bannerOpen)}>
-          <span className={styles.bannerIcon} aria-hidden="true">
-            {effective ? "✓" : "!"}
-          </span>
-          <div>
-            {effective && result.effectiveAt ? (
-              <>
-                <b className={styles.bannerTitle}>
-                  {t("verify.banner.EFFECTIVE.title", {
-                    dateTime: formatDateTime(result.effectiveAt),
-                  })}
-                </b>
-                <div className={styles.bannerBody}>
-                  {t("verify.banner.EFFECTIVE.body", {
-                    count: result.milestonesOpened,
-                  })}
-                </div>
-              </>
-            ) : (
-              <>
-                <b className={styles.bannerTitle}>
-                  {t("verify.banner.INCOMPLETE.title")}
-                </b>
-                <div className={styles.bannerBody}>
-                  {t("verify.banner.INCOMPLETE.body", {
-                    signed: validCount,
-                    total: result.stepCount,
-                  })}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-        {result.certificateStatus === "NOT_CHECKED" ? (
-          <Alert
-            type="info"
-            showIcon
-            title={t("btl.certificateStates.NOT_CHECKED")}
-          />
-        ) : null}
-        {download.isError ? (
-          <Alert type="error" title={t("errors.UNKNOWN")} />
-        ) : null}
-        <div className={styles.actions}>
-          <Tooltip title={t("localProof.notice")}>
-            <Tag variant="filled" tabIndex={0} className={styles.proofTag}>
-              {t("lite.simulatedTag")}
-            </Tag>
-          </Tooltip>
-          <Button
-            onClick={() => download.mutate()}
-            loading={download.isPending}
-            data-testid="verify-export"
-          >
-            {t("localProof.export")}
-          </Button>
-          {effective ? (
-            <Button
-              color="green"
-              variant="solid"
-              onClick={() =>
-                navigate(`/contracts/${encodeURIComponent(contractId)}`)
-              }
-            >
-              {t("verify.banner.action")}
-            </Button>
-          ) : null}
-        </div>
-      </SideSection>
-
-      <SideSection title={t("verify.signatures.title")}>
-        <div className={styles.signatures} data-testid="verification-layout">
-          {result.signatures.map((signature) => (
-            <SignatureCard
-              key={signature.stepNo}
-              signature={signature}
-              certificateStatus={result.certificateStatus}
-            />
-          ))}
-        </div>
-      </SideSection>
-
-      <FileCheckSection />
-    </SideCard>
-  );
-}
-
-function SignatureCard({
-  signature,
-  certificateStatus,
-}: {
-  signature: VerifiedSignature;
-  certificateStatus?: SigningVerificationResult["certificateStatus"];
-}) {
-  const { t } = useTranslation("signing");
-  const hasExpiry =
-    signature.certExpiryMonth > 0 && signature.certExpiryYear > 0;
-  const expiry = formatMonthYear(
-    signature.certExpiryMonth,
-    signature.certExpiryYear,
-  );
-  const expired =
-    hasExpiry &&
-    isCertificateExpired(signature.certExpiryMonth, signature.certExpiryYear);
-  const valid = signature.status === "VALID";
-  const external = signature.status === "UNVERIFIED";
-  const problems = [
-    certificateStatus === "REVOKED" ? t("errors.CERTIFICATE_REVOKED") : null,
-    certificateStatus === "EXPIRED" ? t("errors.CERTIFICATE_EXPIRED") : null,
-    expired ? t("verify.signatures.certificateExpired", { expiry }) : null,
-    external || signature.contentIntact
-      ? null
-      : t("verify.signatures.contentChanged"),
-  ].filter(Boolean);
-  const status = (
-    <span
-      className={cx(
-        shared.pill,
-        styles.cardStatus,
-        valid
-          ? styles.statusValid
-          : external
-            ? styles.statusExternal
-            : styles.statusInvalid,
-      )}
-      tabIndex={signature.certificateTrusted === false ? 0 : undefined}
-    >
-      {t(`verify.signatures.status.${signature.status}`)}
-    </span>
-  );
-
-  return (
-    <div className={cx(toneClass(signature.stepNo), styles.card)}>
-      <div className={styles.cardHead}>
-        <span className={styles.cardNumber}>{signature.stepNo}</span>
-        <b>
-          {t("verify.signatures.signer", {
-            person: signature.signerName,
-            party: t(`party.${signature.party}`),
-          })}
-        </b>
-        {signature.certificateTrusted === false ? (
-          <Tooltip title={t("localProof.untrusted")}>{status}</Tooltip>
-        ) : (
-          status
-        )}
-      </div>
-      <div className={styles.cardMeta}>
-        {t("lite.verifyMeta", {
-          dateTime: formatDateTime(signature.signedAt),
-          method: t(`method.${signature.method}.name`),
-        })}
-      </div>
-      {problems.length ? (
-        <div className={styles.problem}>{problems.join(" · ")}</div>
-      ) : null}
-      {external ? (
-        <div className={styles.note}>{t("localProof.unverifiedContent")}</div>
-      ) : null}
-      <TechnicalDetails
-        items={[
-          {
-            key: "certificate",
-            label: t("parity.certificateTitle"),
-            value: certificateStatus
-              ? t(`btl.certificateStates.${certificateStatus}`)
-              : t("btl.certificateStates.NOT_CHECKED"),
-          },
-          {
-            key: "key",
-            label: t("localProof.key"),
-            value: signature.keyFingerprint ? (
-              <Typography.Text copyable style={{ overflowWrap: "anywhere" }}>
-                {signature.keyFingerprint}
-              </Typography.Text>
-            ) : null,
-          },
-          {
-            key: "basis",
-            label: t("localProof.basisLabel"),
-            value: signature.keyFingerprint
-              ? t(
-                  `localProof.basis.${signature.proofBasis ?? "TERMS_SNAPSHOT"}`,
-                )
-              : null,
-          },
-        ]}
-      />
-    </div>
-  );
-}
-
-export function FileCheckSection() {
+function FilePicker({ onFile }: { onFile: (file: File) => void }) {
   const { t } = useTranslation("signing");
   const [dragging, setDragging] = useState(false);
-  const check = useMutation<FileCheckResult, unknown, File>({
-    mutationFn: (file) => checkFile(file),
-  });
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept=".pdf,application/pdf"
+        hidden
+        aria-label={t("verify.check.aria")}
+        onChange={(event) => {
+          const [file] = event.target.files ?? [];
+          if (file) onFile(file);
+          event.target.value = "";
+        }}
+      />
+      <Tooltip title={t("verify.check.dropzone")} trigger={["hover", "focus"]}>
+        <Button
+          size="large"
+          color="primary"
+          variant="outlined"
+          icon={<UploadOutlined aria-hidden />}
+          className={cx(styles.dropzone, dragging && styles.dropzoneOn)}
+          onClick={() => input.current?.click()}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={(event) => {
+            event.preventDefault();
+            setDragging(false);
+            const [file] = event.dataTransfer.files;
+            if (file) onFile(file);
+          }}
+        >
+          {t("verify.check.chooseFile")}
+        </Button>
+      </Tooltip>
+    </>
+  );
+}
 
-  const run = (file: File | undefined) => {
-    if (file) check.mutate(file);
-  };
-  const onDrop = (event: DragEvent<HTMLLabelElement>) => {
-    event.preventDefault();
-    setDragging(false);
-    run(event.dataTransfer.files[0]);
-  };
-
-  const outcome = check.data?.outcome;
+function SelectedPdfPreview({ file }: { file: File }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const preview = frame.current;
+    if (!preview || typeof URL.createObjectURL !== "function") return;
+    const url = URL.createObjectURL(
+      new Blob([file], { type: "application/pdf" }),
+    );
+    preview.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   return (
-    <SideSection title={t("verify.check.title")}>
-      <div className={styles.checkDescription}>{t("lite.checkHint")}</div>
-      <SigningError error={check.error} />
-      <label
-        className={cx(styles.dropzone, dragging && styles.dropzoneOn)}
-        onDragOver={(event) => {
-          event.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={onDrop}
-      >
-        <input
-          type="file"
-          accept=".pdf,application/pdf"
-          className={styles.fileInput}
-          aria-label={t("verify.check.aria")}
-          onChange={(event) => {
-            run(event.target.files?.[0]);
-            event.target.value = "";
-          }}
-        />
-        {t("verify.check.dropzone")}
-      </label>
-      {check.isPending || outcome ? (
-        <div role="status">
-          {check.isPending ? (
-            <span className={styles.checkResult}>
-              {t("verify.check.checking")}
-            </span>
-          ) : outcome ? (
-            <span
-              className={cx(
-                styles.checkResult,
-                outcome === "VALID" ? styles.good : styles.bad,
-              )}
-            >
-              {outcome === "VALID"
-                ? t("btl.publicMatched")
-                : t(`verify.check.result.${outcome}`)}
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-    </SideSection>
+    <section>
+      <Typography.Text strong>{file.name}</Typography.Text>
+      <iframe ref={frame} title={file.name} className={styles.pdfFrame} />
+    </section>
   );
 }

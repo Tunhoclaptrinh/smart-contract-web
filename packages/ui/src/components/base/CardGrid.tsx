@@ -3,7 +3,7 @@ import { Row, Col } from "antd";
 import { EmptyState } from "./EmptyState";
 import { LoadingState } from "./LoadingState";
 import { CardGridProps } from "./types";
-export function CardGrid<T = any>({
+export function CardGrid<T = Record<string, unknown>>({
   data = [],
   loading = false,
   renderCard,
@@ -29,7 +29,11 @@ export function CardGrid<T = any>({
       {data.map((item, index) => {
         const key = keyExtractor
           ? keyExtractor(item, index)
-          : (item as any).id || (item as any)._id || index;
+          : String(
+              (item as Record<string, unknown>).id ||
+                (item as Record<string, unknown>)._id ||
+                index,
+            );
         return (
           <Col key={key} {...colProps}>
             {renderCard(item, index)}

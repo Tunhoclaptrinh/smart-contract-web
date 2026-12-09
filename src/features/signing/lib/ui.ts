@@ -18,5 +18,7 @@ export function canSignStep(
     )
   );
 }
-export const isDeviceCode = (value: string) => /^\d{4}$/.test(value);
+export const DEVICE_CODE_LENGTH = 4;
+export const isDeviceCode = (value: string) =>
+  value.length === DEVICE_CODE_LENGTH && /^\d+$/.test(value);
 export const isSha256 = (value: string) => /^[a-f0-9]{64}$/i.test(value);

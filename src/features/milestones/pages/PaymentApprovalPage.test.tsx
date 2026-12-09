@@ -193,7 +193,7 @@ describe("payment approval: one order by its id", () => {
     expect(within(panel).getByTestId("instruction-total")).toHaveTextContent(
       /9\.500\.000/,
     );
-    expect(panel).toHaveTextContent(/chưa gửi sang ngân hàng/);
+    expect(panel).toHaveTextContent(/Lệnh chi đã lập từ quyết định/);
   });
 
   it("shows a translated message when the order does not exist", async () => {

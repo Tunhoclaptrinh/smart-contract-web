@@ -41,14 +41,14 @@
     "VNPT_SMARTCA": {
       "name": "VNPT SmartCA",
       "app": "SmartCA",
-      "description": "Confirm in the phone app.",
-      "description_certified": "Confirm in the phone app. Certificate: {{holder}}, expires {{expiry}}."
+      "description": "Approve in the simulated device tab.",
+      "description_certified": "Approve in the device tab. Certificate: {{holder}}, expires {{expiry}}."
     },
     "VIETTEL_MYSIGN": {
       "name": "Viettel MySign",
       "app": "MySign",
-      "description": "Confirm in the phone app.",
-      "description_certified": "Confirm in the phone app. Certificate: {{holder}}, expires {{expiry}}."
+      "description": "Enter the OTP from the simulated inbox.",
+      "description_certified": "Enter the OTP in the device tab. Certificate: {{holder}}, expires {{expiry}}."
     },
     "IMAGE": {
       "name": "Signature image",
@@ -216,7 +216,8 @@
     "status": {
       "WAITING": "Awaiting signature",
       "SIGNED": "Fully signed",
-      "CHANGES_REQUIRED": "Document revision needed"
+      "CHANGES_REQUIRED": "Document revision needed",
+      "ACTIVATING": "Fully signed, awaiting activation"
     },
     "sequence": {
       "title": "Signing sequence",
@@ -235,7 +236,8 @@
       "correctDocument": "Regenerate PDF and reopen session",
       "later": "Later",
       "signNow": "Sign now",
-      "viewVerification": "View the signature check"
+      "viewVerification": "View the signature check",
+      "downloadSignedPdf": "Download signed PDF"
     }
   },
   "signMethod": {
@@ -260,6 +262,7 @@
   "verify": {
     "breadcrumb": {
       "parent": "Contracts",
+      "index": "Signature check",
       "current": "{{code}} · Signature check"
     },
     "banner": {
@@ -287,9 +290,13 @@
     },
     "check": {
       "title": "Check any file",
+      "chooseFile": "Choose a PDF",
+      "noContractMatch": "This file matches multiple signed copies. Select a contract to see its details.",
+      "versionMismatch": "The selected file matches a different version of this contract. The current version’s results do not apply to this file.",
       "dropzone": "Drop a PDF here or choose a file",
       "aria": "Choose a PDF file to check",
       "checking": "Checking…",
+      "awaiting": "Select Verify signatures to check whether the signatures are valid.",
       "result": {
         "VALID_one": "Found {{count}} signature in the file; the content has not changed since signing.",
         "VALID_other": "Found {{count}} signatures in the file; the content has not changed since signing.",
@@ -300,12 +307,13 @@
         "UNVERIFIED": "Signature structure detected; cryptographic signature and certificate have not been verified."
       }
     },
-    "pick": "Contract:",
-    "empty": "No signing sessions found to verify."
+    "pick": "Find a signed contract",
+    "searchPlaceholder": "Enter a contract name or number",
+    "empty": "No signed contracts found."
   },
   "publicVerify": {
     "title": "Public document integrity verification",
-    "subtitle": "Drop a signed PDF or enter its SHA-256 digest to verify its sealing and signature proofs without signing in.",
+    "subtitle": "Enter the PDF’s SHA-256 digest to check its seal and signature evidence without signing in.",
     "sha256Label": "SHA-256 digest (64 hex characters)",
     "sha256Placeholder": "Example: e3b0c44298fc1c149afbf4c8996fb924...",
     "checkButton": "Verify hash",
@@ -352,8 +360,8 @@
     "serviceTag": "Configured signing service",
     "methodHint": {
       "USB_TOKEN": "Plug in the token, enter the PIN.",
-      "VNPT_SMARTCA": "Confirm in the phone app.",
-      "VIETTEL_MYSIGN": "Confirm in the phone app.",
+      "VNPT_SMARTCA": "Approve in the simulated device tab.",
+      "VIETTEL_MYSIGN": "Enter the OTP from the simulated inbox.",
       "IMAGE": "Only draws an image on the page, no digital signature."
     },
     "verifyMeta": "{{dateTime}} · {{method}}",
@@ -397,6 +405,8 @@
       "code": "Confirmation code",
       "codeHint": "Must match the code on the platform screen",
       "hash": "SHA-256 hash",
+      "fingerprint": "File fingerprint (SHA-256)",
+      "fingerprintHint": "Use this code to check which PDF was signed. It changes when the file content changes.",
       "left": "Time left"
     },
     "token": {
@@ -442,6 +452,22 @@
       "body": "The platform gateway handles step challenges inline during step signing; a standalone mobile device session is not exposed through the gateway.",
       "back": "Back to the app"
     }
+  },
+  "mobileDevice": {
+    "title": "Signing device simulator",
+    "tabInstructions": "Review the contract before confirming. The contract tab will update when signing completes.",
+    "open": "Open simulated device",
+    "openHint": "Opens a new tab for confirmation. The contract tab continues waiting for the result.",
+    "sending": "Preparing the request for the simulated device.",
+    "waiting": "Confirm in the simulated device tab. This page will update automatically.",
+    "afterThisStep": "After this step",
+    "finishAfterStep": "Finish the signing sequence",
+    "nextSigner": "Next signer: {{name}}",
+    "currentSigner": "Current signer: {{name}}",
+    "wrongSigner": "This request belongs to another signer. Sign in with the assigned account.",
+    "inactive": "This signing step is still waiting or the signing session needs attention.",
+    "replaced": "The request has changed. Go back to the signing screen and open the device from the new request.",
+    "invalid": "This confirmation link is incomplete. Go back to the signing screen and reopen the simulated device."
   },
   "remote": {
     "send": "Send signing request",
@@ -498,7 +524,7 @@
     "deviceHint": "Device confirmation requires a simulator configured on the backend. Turn this off to test direct simulated signing.",
     "pendingProvider": "Request sent. Waiting for the provider or device to confirm.",
     "openDevice": "Open signing device",
-    "signedConfirmed": "The backend has confirmed signing is complete.",
+    "signedConfirmed": "Digitally signed successfully",
     "approvedWaiting": "Request approved. Waiting for the system to finish signing.",
     "approveAppRequest": "Approve signing request",
     "reviewAppRequest": "Review the contract and approve the request in the simulated app.",

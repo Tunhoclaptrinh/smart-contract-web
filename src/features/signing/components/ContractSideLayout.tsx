@@ -17,6 +17,7 @@ export function ContractSideLayout({
   contractId,
   context,
   nav,
+  documentPreview,
   children,
 }: {
   contractId: string;
@@ -24,12 +25,15 @@ export function ContractSideLayout({
   context?: ReactNode;
   /** Navigation between the screens that handle the same record, below the context line. */
   nav?: ReactNode;
+  documentPreview?: ReactNode;
   children: ReactNode;
 }) {
   const { t } = useTranslation("common");
   const wide = Grid.useBreakpoint().xl;
   const [open, setOpen] = useState(false);
-  const pane = <ContractPreviewPane contractId={contractId} />;
+  const pane = documentPreview ?? (
+    <ContractPreviewPane contractId={contractId} />
+  );
   const contextLine = (
     <>
       {context ? <WorkflowContext>{context}</WorkflowContext> : null}
@@ -40,7 +44,12 @@ export function ContractSideLayout({
   return (
     <>
       {contextLine}
-      {wide ? null : (
+      {!wide && documentPreview ? (
+        <Panel as="div" className={styles.previewInline}>
+          {pane}
+        </Panel>
+      ) : null}
+      {wide || documentPreview ? null : (
         <Button
           icon={<FileTextOutlined />}
           onClick={() => setOpen(true)}
@@ -68,7 +77,7 @@ export function ContractSideLayout({
         end={<div className={styles.main}>{children}</div>}
       />
       <Drawer
-        open={open && !wide}
+        open={open && !wide && !documentPreview}
         onClose={() => setOpen(false)}
         size="large"
         title={t("contractPane.title")}

@@ -20,7 +20,10 @@ import type { User } from "../api/types";
 
 export type SessionStatus = "idle" | "loading" | "succeeded" | "failed";
 
-/** Who is signed in. Server data stays in TanStack Query; this is client state shared app-wide. */
+/**
+ * Authentication is app-wide client state: thunks make restore/login/logout transitions explicit.
+ * Server resources stay in TanStack Query so API cache invalidation has one owner.
+ */
 export interface SessionState {
   user: User | null;
   /** True while a stored session is being restored on first load. */

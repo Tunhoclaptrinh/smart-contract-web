@@ -139,7 +139,7 @@ export function useContractReview(id: string) {
           ? [
               {
                 key: "signing",
-                label: t("contractList.actions.signNow"),
+                label: t("contractList.actions.viewSigning"),
                 icon: <HighlightOutlined />,
                 pinned: true,
                 button: { type: "primary" } as const,

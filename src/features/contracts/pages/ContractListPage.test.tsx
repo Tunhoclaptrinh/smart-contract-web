@@ -69,6 +69,10 @@ function ReviewStub() {
   return <div data-testid="review-page">{useParams().id}</div>;
 }
 
+function SigningStub() {
+  return <div data-testid="signing-page">{useParams().id}</div>;
+}
+
 function renderList(permissions = READ, user = {}) {
   return renderWithApp(
     <App>
@@ -76,6 +80,7 @@ function renderList(permissions = READ, user = {}) {
         <Route path="/contracts" element={<ContractListPage />} />
         <Route path="/contracts/new" element={<div data-testid="new-page" />} />
         <Route path="/contracts/:id" element={<ReviewStub />} />
+        <Route path="/contracts/:id/signing" element={<SigningStub />} />
       </Routes>
     </App>,
     { path: "/contracts", user: testUser({ permissions, ...user }) },
@@ -145,6 +150,42 @@ describe("contract list", () => {
       .setup()
       .click(screen.getAllByRole("button", { name: "Tiếp tục hồ sơ" })[0]);
     expect(await screen.findByTestId("new-page")).toBeInTheDocument();
+  });
+
+  it("checks the live signing step even when Contract lists both signers as their turn", async () => {
+    const currentId = "B010-2026-0002";
+    serve([
+      row({ state: "SIGNING", yourTurn: true }),
+      row({ id: currentId, code: currentId, state: "SIGNING", yourTurn: true }),
+    ]);
+    server.use(
+      http.get("*/api/v1/templates/evidence-types", () => ok([])),
+      http.get("*/api/v1/templates/contract-types", () => ok([])),
+      http.get("*/api/v1/signing-sessions", () =>
+        ok([
+          {
+            contractId: "B010-2026-0001",
+            status: "IN_PROGRESS",
+            userStepStatus: "WAITING",
+          },
+          {
+            contractId: currentId,
+            status: "IN_PROGRESS",
+            userStepStatus: "CURRENT",
+          },
+        ]),
+      ),
+    );
+    renderList([...READ, "signing:verify", "signing:sign"]);
+    const signNow = await screen.findByRole("button", { name: "Ký ngay" });
+    expect(
+      screen.getByRole("button", { name: "Xem trình tự ký" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Đang chờ ký")).toBeInTheDocument();
+    await userEvent.click(signNow);
+    expect(await screen.findByTestId("signing-page")).toHaveTextContent(
+      currentId,
+    );
   });
 
   it("clicking a contract opens the quick view with its terms, then its page", async () => {

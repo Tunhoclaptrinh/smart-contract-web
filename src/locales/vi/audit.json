@@ -433,6 +433,7 @@
       "MISMATCH": "Sai lệch",
       "NOT_FOUND": "Thiếu mục đối chiếu"
     },
+    "notificationUpdate": "Có cập nhật mới",
     "eventNames": {
       "signing_step_ready": "Đến lượt bạn ký",
       "contract_review_requested": "Hợp đồng chờ rà soát",

@@ -24,7 +24,10 @@ export function SignaturePlacementPreview({
   return (
     <>
       <Button
-        icon={<EyeOutlined />}
+        color="primary"
+        variant="filled"
+        icon={<EyeOutlined aria-hidden />}
+        aria-haspopup="dialog"
         onClick={() => setOpen(true)}
         data-testid="review-signature-placement"
       >

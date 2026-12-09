@@ -41,14 +41,14 @@
     "VNPT_SMARTCA": {
       "name": "VNPT SmartCA",
       "app": "SmartCA",
-      "description": "Xác nhận trên ứng dụng điện thoại.",
-      "description_certified": "Xác nhận trên ứng dụng điện thoại. Chứng thư: {{holder}}, hết hạn {{expiry}}."
+      "description": "Duyệt yêu cầu trong tab thiết bị mô phỏng.",
+      "description_certified": "Duyệt yêu cầu trong tab thiết bị. Chứng thư: {{holder}}, hết hạn {{expiry}}."
     },
     "VIETTEL_MYSIGN": {
       "name": "Viettel MySign",
       "app": "MySign",
-      "description": "Xác nhận trên ứng dụng điện thoại.",
-      "description_certified": "Xác nhận trên ứng dụng điện thoại. Chứng thư: {{holder}}, hết hạn {{expiry}}."
+      "description": "Nhập OTP từ hộp tin nhắn mô phỏng.",
+      "description_certified": "Nhập OTP trong tab thiết bị. Chứng thư: {{holder}}, hết hạn {{expiry}}."
     },
     "IMAGE": {
       "name": "Ảnh chữ ký",
@@ -216,6 +216,7 @@
     "status": {
       "WAITING": "Chờ ký",
       "SIGNED": "Đã ký đủ",
+      "ACTIVATING": "Đã ký đủ, đang kích hoạt",
       "CHANGES_REQUIRED": "Cần chỉnh sửa tài liệu"
     },
     "sequence": {
@@ -235,7 +236,8 @@
       "correctDocument": "Tạo lại PDF và mở phiên ký mới",
       "later": "Để sau",
       "signNow": "Ký ngay",
-      "viewVerification": "Xem kết quả kiểm tra chữ ký"
+      "viewVerification": "Xem kết quả kiểm tra chữ ký",
+      "downloadSignedPdf": "Tải tệp đã ký"
     }
   },
   "signMethod": {
@@ -260,6 +262,7 @@
   "verify": {
     "breadcrumb": {
       "parent": "Hợp đồng",
+      "index": "Kiểm tra chữ ký",
       "current": "{{code}} · Kiểm tra chữ ký"
     },
     "banner": {
@@ -287,9 +290,13 @@
     },
     "check": {
       "title": "Kiểm tra một tệp bất kỳ",
+      "chooseFile": "Chọn tệp PDF",
+      "noContractMatch": "Tệp khớp với nhiều bản đã ký. Hãy chọn hợp đồng để xem chi tiết.",
+      "versionMismatch": "Tệp đã chọn khớp một phiên bản khác của hợp đồng. Không thể hiển thị kết quả của phiên bản hiện tại cho tệp này.",
       "dropzone": "Kéo thả tệp PDF vào đây hoặc chọn tệp",
       "aria": "Chọn tệp PDF để kiểm tra",
       "checking": "Đang kiểm tra…",
+      "awaiting": "Bấm Xác minh chữ ký để kiểm tra tính hợp lệ.",
       "result": {
         "VALID_one": "Tìm thấy {{count}} chữ ký trong tệp, nội dung chưa bị thay đổi sau khi ký.",
         "VALID_other": "Tìm thấy {{count}} chữ ký trong tệp, nội dung chưa bị thay đổi sau khi ký.",
@@ -300,12 +307,13 @@
         "UNVERIFIED": "Phát hiện cấu trúc chữ ký; chưa xác minh mật mã hoặc chứng thư."
       }
     },
-    "pick": "Hợp đồng:",
-    "empty": "Chưa có phiên ký nào để kiểm tra."
+    "pick": "Tìm hợp đồng đã ký",
+    "searchPlaceholder": "Nhập tên hoặc mã hợp đồng",
+    "empty": "Không tìm thấy hợp đồng đã ký."
   },
   "publicVerify": {
     "title": "Kiểm tra tính toàn vẹn tài liệu ký số",
-    "subtitle": "Tải tệp PDF hoặc nhập mã băm SHA-256 để tra cứu bằng chứng chữ ký mà không cần đăng nhập.",
+    "subtitle": "Nhập mã băm SHA-256 để tra cứu bằng chứng chữ ký mà không cần đăng nhập.",
     "sha256Label": "Mã băm SHA-256 (64 ký tự hex)",
     "sha256Placeholder": "Ví dụ: e3b0c44298fc1c149afbf4c8996fb924...",
     "checkButton": "Kiểm tra mã băm",
@@ -352,8 +360,8 @@
     "serviceTag": "Dịch vụ ký đã cấu hình",
     "methodHint": {
       "USB_TOKEN": "Cắm token, nhập mã PIN.",
-      "VNPT_SMARTCA": "Xác nhận trên ứng dụng điện thoại.",
-      "VIETTEL_MYSIGN": "Xác nhận trên ứng dụng điện thoại.",
+      "VNPT_SMARTCA": "Duyệt yêu cầu trong tab thiết bị mô phỏng.",
+      "VIETTEL_MYSIGN": "Nhập OTP từ hộp tin nhắn mô phỏng.",
       "IMAGE": "Chỉ vẽ ảnh lên trang, không có chữ ký số."
     },
     "verifyMeta": "{{dateTime}} · {{method}}",
@@ -397,6 +405,8 @@
       "code": "Mã xác nhận",
       "codeHint": "Phải trùng với mã trên màn hình hệ thống",
       "hash": "Mã băm SHA-256",
+      "fingerprint": "Dấu vân tay của tệp (SHA-256)",
+      "fingerprintHint": "Dùng để đối chiếu đúng tệp PDF được ký. Khi nội dung tệp thay đổi, mã này cũng thay đổi.",
       "left": "Còn lại"
     },
     "token": {
@@ -442,6 +452,22 @@
       "body": "API cổng hệ thống hiện tại xác nhận thách thức ký trực tiếp trong luồng ký bước; dịch vụ thiết bị di động riêng chưa được mở trên cổng API.",
       "back": "Về trang chính"
     }
+  },
+  "mobileDevice": {
+    "title": "Thiết bị ký mô phỏng",
+    "tabInstructions": "Kiểm tra hợp đồng trước khi xác nhận. Tab hợp đồng sẽ tự cập nhật kết quả ký.",
+    "open": "Mở thiết bị mô phỏng",
+    "openHint": "Mở tab mới để xác nhận yêu cầu. Tab hợp đồng tiếp tục chờ kết quả.",
+    "sending": "Đang chuẩn bị yêu cầu cho thiết bị mô phỏng.",
+    "waiting": "Xác nhận trong tab thiết bị mô phỏng. Màn ký sẽ tự cập nhật.",
+    "afterThisStep": "Sau lượt này",
+    "finishAfterStep": "Hoàn tất trình tự ký",
+    "nextSigner": "Người ký tiếp theo: {{name}}",
+    "currentSigner": "Đến lượt ký: {{name}}",
+    "wrongSigner": "Yêu cầu này dành cho người ký khác. Đăng nhập bằng tài khoản được giao lượt ký.",
+    "inactive": "Lượt ký này chưa mở hoặc phiên ký cần được xử lý lại.",
+    "replaced": "Yêu cầu đã thay đổi. Quay lại màn ký và mở thiết bị từ yêu cầu mới.",
+    "invalid": "Liên kết xác nhận không đầy đủ. Quay lại màn ký và mở lại thiết bị mô phỏng."
   },
   "remote": {
     "send": "Gửi yêu cầu ký",
@@ -498,7 +524,7 @@
     "deviceHint": "Chế độ thiết bị cần bộ mô phỏng được cấu hình ở backend. Tắt lựa chọn này để thử ký mô phỏng trực tiếp.",
     "pendingProvider": "Đã gửi yêu cầu. Đang chờ nhà cung cấp hoặc thiết bị xác nhận.",
     "openDevice": "Mở thiết bị ký",
-    "signedConfirmed": "Backend đã xác nhận chữ ký hoàn tất.",
+    "signedConfirmed": "Đã ký số thành công",
     "approvedWaiting": "Đã duyệt yêu cầu. Đang chờ hệ thống hoàn tất chữ ký.",
     "approveAppRequest": "Duyệt yêu cầu ký",
     "reviewAppRequest": "Kiểm tra hợp đồng và duyệt yêu cầu trên ứng dụng mô phỏng.",

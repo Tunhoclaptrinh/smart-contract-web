@@ -35,6 +35,7 @@ export function WizardStepper({ current }: { current: WizardStep }) {
         title: compact && at !== index ? undefined : t(`wizard.steps.${step}`),
       }))}
       data-testid="wizard-steps"
+      data-current-step={current}
     />
   );
 }

@@ -5,8 +5,7 @@
   "viewports": ["1280x800", "390x844"],
   "steps": [
     { "goto": "/device" },
-    { "waitFor": "text=Mã phiên ký hoặc hợp đồng" },
-    { "click": "css=button[type='submit']" },
-    { "expectText": "Vui lòng nhập thông tin" }
+    { "waitFor": "text=Thiết bị ký mô phỏng" },
+    { "expectText": "Quay lại danh sách phiên ký" }
   ]
 }

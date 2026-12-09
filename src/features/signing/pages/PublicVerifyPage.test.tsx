@@ -22,6 +22,9 @@ describe("PublicVerifyPage (guest unauthenticated route)", () => {
     renderGuestVerify();
 
     const submit = screen.getByTestId("public-verify-submit");
+    expect(
+      screen.queryByText("Kiểm tra một tệp bất kỳ"),
+    ).not.toBeInTheDocument();
     expect(submit).toBeDisabled();
 
     await user.type(screen.getByTestId("public-verify-hash"), "abc");

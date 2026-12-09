@@ -712,7 +712,9 @@
       "you": "You:",
       "BUYER": "Buyer drafts the terms",
       "BOTH": "Both parties confirm the terms",
-      "SIGNERS": "The parties sign",
+      "SIGNERS": "Awaiting signatures",
+      "signingChanges": "Signing document needs changes",
+      "activation": "Fully signed, awaiting activation",
       "EXECUTION": "Milestones under way",
       "mine": {
         "BUYER": "finish the terms",
@@ -723,6 +725,7 @@
     },
     "actions": {
       "signNow": "Sign now",
+      "viewSigning": "View signing sequence",
       "completeDraft": "Continue the file",
       "act": "Act now",
       "open": "Open contract",

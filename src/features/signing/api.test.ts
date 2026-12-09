@@ -76,6 +76,32 @@ describe("integration with authoritative signing APIs", () => {
       window.removeEventListener("scw:forbidden", forbidden);
     }
   });
+  it("shows the recorded signer name and hides an ID when no name is available", async () => {
+    server.use(
+      http.get("*/api/v1/signing-sessions/:id", () =>
+        ok({
+          ...session,
+          steps: [
+            session.steps[0],
+            {
+              ...session.steps[0],
+              stepNo: 2,
+              signerUserId: "u-supplier",
+              signerName: "u-supplier",
+            },
+          ],
+        }),
+      ),
+      http.get("*/api/v1/verifications/:id", () =>
+        ok({ id: "V1", status: "VERIFYING" }),
+      ),
+    );
+    const result = await getVerification("C1");
+    expect(result.signatures.map((signature) => signature.signerName)).toEqual([
+      "An",
+      "Chưa có họ tên người ký",
+    ]);
+  });
   it("does not mark a stored proof valid while backend verification is still pending", async () => {
     server.use(
       http.get("*/api/v1/verifications/:id", () =>
@@ -311,7 +337,7 @@ describe("integration with authoritative signing APIs", () => {
       ),
       http.post("*/api/v1/contracts/samples", async ({ request }) => {
         sampled = (await request.json()) as typeof sampled;
-        return new Response(new Blob(["%PDF-1.3"]), {
+        return new Response("%PDF-1.3", {
           headers: { "Content-Type": "application/pdf" },
         });
       }),
@@ -333,7 +359,7 @@ describe("integration with authoritative signing APIs", () => {
         uploaded = init.body.get("purpose");
         return Promise.resolve({ id: "D2" } as never);
       });
-    const config = await getSigningConfig("C1");
+    const config = await getSigningConfig("C1", undefined, true, true);
     upload.mockRestore();
     expect(generated).toBe(0);
     expect(uploaded).toBe("PRIMARY");

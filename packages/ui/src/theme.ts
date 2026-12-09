@@ -2,8 +2,8 @@ import { theme, type ThemeConfig } from "antd";
 import type { ThemeMode } from "./context/AppConfigContext";
 
 /**
- * Ant Design theme in the UniFlow base layout (light/dark configs with the same token set),
- * branded for the product. `styles/tokens.css` mirrors these values as CSS variables.
+ * Shared Ant Design light/dark token set for the product. UI lineage: docs/NGUON_GOC.md.
+ * `styles/tokens.css` mirrors these values as CSS variables.
  */
 export const brand = {
   primary: "#315bea",

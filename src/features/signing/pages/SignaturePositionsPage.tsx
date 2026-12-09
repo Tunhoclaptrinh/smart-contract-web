@@ -5,7 +5,7 @@ import { signerDisplayName } from "../lib/signer-display-name";
 import { SigningError } from "../components/SigningError";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
-import { withPermission } from "@/shared/auth/Can";
+import { usePermission, withPermission } from "@/shared/auth/Can";
 import { AppPage } from "@/shared/layout/AppPage";
 import { PageState } from "@/shared/ui/PageState";
 import { SplitView } from "@/shared/ui/SplitView";
@@ -26,6 +26,7 @@ function SignaturePositionsPage() {
   const { t } = useTranslation("signing");
   const contractId = useParams().contractId ?? "";
   const client = useQueryClient();
+  const canReadDirectory = usePermission("contracts:draft-write");
   const config = useQuery({
     queryKey: signingKeys.config(contractId),
     queryFn: () =>
@@ -33,6 +34,8 @@ function SignaturePositionsPage() {
         contractId,
         client.getQueryData<SigningScreenConfig>(signingKeys.config(contractId))
           ?.documentId,
+        true,
+        canReadDirectory,
       ),
     staleTime: Infinity,
     retry: false,

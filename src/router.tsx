@@ -11,7 +11,16 @@ import RouteErrorPage from "@/shared/pages/RouteErrorPage";
 export const router = createBrowserRouter([
   {
     path: "/login",
-    lazy: () => import("@/shared/auth/LoginPage").then(asRoute),
+    lazy: async () => {
+      const { default: LoginPage } = await import("@/shared/auth/LoginPage");
+      return {
+        Component: () => (
+          <LoginPage
+            preferReturnTo={(path) => path.startsWith("/device/confirm/")}
+          />
+        ),
+      };
+    },
     HydrateFallback: () => null,
     errorElement: <RouteErrorPage />,
   },
@@ -46,14 +55,27 @@ export const router = createBrowserRouter([
     HydrateFallback: () => null,
     children: [
       {
+        path: "/device/confirm/:sessionId/:stepNo/:transactionId",
+        lazy: () =>
+          import("@/features/signing/pages/ContractDevicePage").then(asRoute),
+      },
+      {
         path: "/device",
         lazy: () => import("@/features/signing/pages/DevicePage").then(asRoute),
       },
       {
-        lazy: () =>
-          import("@/shared/layout/AppLayout").then((module) => ({
-            Component: module.AppLayout,
-          })),
+        lazy: async () => {
+          const [{ AppLayout }, { notificationPresentation }] =
+            await Promise.all([
+              import("@/shared/layout/AppLayout"),
+              import("@/features/audit/notification-target"),
+            ]);
+          return {
+            Component: () => (
+              <AppLayout notificationPresentation={notificationPresentation} />
+            ),
+          };
+        },
         children: [{ errorElement: <RouteErrorPage />, children: pages() }],
       },
     ],

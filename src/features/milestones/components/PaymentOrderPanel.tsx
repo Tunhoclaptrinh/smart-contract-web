@@ -18,10 +18,13 @@ function Unsupported() {
 export function PaymentOrderPanel({
   order,
   buyerName,
+  hideBankActions = false,
 }: {
   order: PaymentOrder;
   /** Name of the buyer when execution gave it; the order itself carries only the organization id. */
   buyerName?: string;
+  /** True when the parent screen renders `BankTransferPanel` separately to avoid duplicate actions. */
+  hideBankActions?: boolean;
 }) {
   const { t } = useTranslation("milestones");
   const tone =
@@ -89,7 +92,7 @@ export function PaymentOrderPanel({
             ]}
           />
           <span>{t("payment.order.lateUnsupported")}</span>
-          <BankTransferActions orderId={order.id} />
+          {hideBankActions ? null : <BankTransferActions orderId={order.id} />}
           {/* The digest proves which decision the order carries; it is for tracing, not reading. */}
           <TechnicalDetails
             items={[

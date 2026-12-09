@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Badge, Button, QRCode, Tooltip } from "antd";
+import { Badge, Button, Tooltip } from "antd";
 import {
   CloseOutlined,
+  ExportOutlined,
   MobileOutlined,
-  QrcodeOutlined,
 } from "@ant-design/icons";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
@@ -20,11 +20,9 @@ export function SigningDeviceDock({ userId }: { userId: string }) {
   const { pathname } = useLocation();
   const device = useSigningDevice(userId);
   const [open, setOpen] = useState(false);
-  const [qr, setQr] = useState(false);
   const count = device.pending.length;
 
   if (!device.enabled || pathname === "/device") return null;
-  const phoneUrl = `${window.location.origin}/device`;
 
   return (
     <div className={styles.dock} data-testid="signing-dock">
@@ -37,15 +35,15 @@ export function SigningDeviceDock({ userId }: { userId: string }) {
         >
           <div className={styles.panelHead}>
             <b>{t("device.dock.title")}</b>
-            <Tooltip title={t("device.dock.phone")}>
+            <Tooltip title={t("mobileDevice.openHint")}>
               <Button
                 type="text"
                 size="small"
-                icon={<QrcodeOutlined />}
-                aria-label={t("device.dock.phone")}
-                aria-pressed={qr}
-                onClick={() => setQr((v) => !v)}
-                data-testid="signing-dock-qr"
+                icon={<ExportOutlined />}
+                aria-label={t("mobileDevice.open")}
+                href="/device"
+                target="_blank"
+                rel="noopener noreferrer"
               />
             </Tooltip>
             <Button
@@ -56,13 +54,6 @@ export function SigningDeviceDock({ userId }: { userId: string }) {
               onClick={() => setOpen(false)}
             />
           </div>
-          {qr ? (
-            <div className={styles.qr}>
-              <QRCode value={phoneUrl} size={148} bordered={false} />
-              <p>{t("device.dock.phoneHint")}</p>
-              <code>{phoneUrl}</code>
-            </div>
-          ) : null}
           <DevicePanel device={device} variant="dock" />
         </div>
       ) : null}

@@ -5,6 +5,7 @@ import {
   CheckSquareOutlined,
   CloudUploadOutlined,
   DollarOutlined,
+  EditOutlined,
   FileTextOutlined,
   SafetyCertificateOutlined,
   ScheduleOutlined,
@@ -49,7 +50,7 @@ export interface NavItem {
   ns?: "common" | "platform";
   /** Shows the pending-task count; the header bell opens this inbox. */
   badge?: boolean;
-  /** Rendered as an always-open submenu, as in the UniFlow sidebar. */
+  /** Rendered as an always-open submenu so its permitted destinations remain visible. */
   children?: NavChild[];
 }
 
@@ -188,7 +189,7 @@ const verify: NavItem = {
 const signing: NavItem = {
   key: "signing",
   to: "/signing",
-  icon: SafetyCertificateOutlined,
+  icon: EditOutlined,
   labelKey: "signing:nav.signing",
 };
 
@@ -298,6 +299,7 @@ export const ROUTE_PERMISSIONS: [path: string, permission: string | null][] = [
   ["/signing/new", "signing:sign"],
   ["/signing", "signing:verify"],
   ["/device", "signing:sign"],
+  ["/device/confirm/:sessionId/:stepNo/:transactionId", "signing:sign"],
   ["/contracts/new", "contracts:draft-write"],
   ["/contracts/:contractId/sign-positions", "contracts:signature-slots"],
   ["/contracts/:contractId/signing/:stepNo", "signing:sign"],

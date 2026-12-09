@@ -1,17 +1,41 @@
-# btl-frontend
+# Smart Contract Workflow — Web
 
-Web app of the Smart Contract Workflow project (course: Lập trình Web nâng cao). React 19, Vite, TypeScript, Ant Design 6.
+Ứng dụng web quản lý vòng đời hợp đồng: soạn thảo, ký, thực hiện mốc, phê duyệt, chi tiền và
+kiểm toán. Đây là phần giao diện của BTL **Lập trình Web nâng cao**, kết nối hệ backend nhiều
+service qua API Gateway.
 
-The base (UI kit, layout, i18n, sign-in, generic CRUD screens) is ported from CodeCash (`github.com/Tunhoclaptrinh/Code-n-Cash`, commit `c667ec4`), built here step by step; see `docs/PHAN_TICH.md` and `CHANGELOG.md`.
+React 19 · Vite · TypeScript strict · Ant Design 6 · Redux Toolkit · TanStack Query · Vitest.
+
+- [Bảng yêu cầu và minh chứng kỹ thuật](docs/MINH_CHUNG_WEB_NANG_CAO.md).
+- [Bản đồ các repo và ranh giới service](https://github.com/Tunhoclaptrinh/smart-contract-services/blob/main/docs/HE_THONG.md).
+- [Nguồn gốc, phạm vi kế thừa và phát triển](docs/NGUON_GOC.md).
+
+## Mã nguồn và các nhánh
+
+`main` chứa ứng dụng có các màn nghiệp vụ. `base` chứa phần nền dùng chung; nhánh
+`core/…` được tích hợp vào `base` trước khi đồng bộ sang `main`. Bản nền có thể có ít màn và
+ít kiểm thử hơn bản ứng dụng đầy đủ. [Quy trình nhánh](docs/QUY_TRINH_NHANH.md).
+
+## Chạy và kiểm tra
+
+Dùng Node.js theo [`.nvmrc`](.nvmrc), pnpm theo `packageManager` trong [package.json](package.json).
 
 ```bash
-pnpm install
-pnpm dev          # http://127.0.0.1:5173, API proxied to http://127.0.0.1:3000
-pnpm check        # typecheck, lint, format, tests with the 50% coverage gate, build
-pnpm coverage     # tests and coverage report (coverage/)
+corepack enable
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-The API is `btl-backend` (`pnpm dev` there, port 3000). Tests never call it: they answer requests with MSW (`src/test/server.ts`).
+Vite mặc định ở `http://127.0.0.1:5173`; `/api` chuyển đến gateway tại
+`http://127.0.0.1:3000`. Có thể cấu hình `VITE_API_PROXY` theo [`.env.example`](.env.example).
+Gateway và các service chạy từ repo backend, nhánh `main`; xem
+[hướng dẫn hệ thống](https://github.com/Tunhoclaptrinh/smart-contract-services/blob/main/docs/HE_THONG.md).
+`pnpm dev` ở repo cha backend khởi động service mẫu, còn stack đầy đủ dùng cấu hình triển khai
+trên `main`.
+
+### Signing with the simulated device
+
+On the signing screen, select a digital signing method and send the request. Open **Open simulated device** to confirm in a separate browser tab with the same assigned signer account. The contract tab polls for the result and advances when Signing records the signature.
 
 ## State and access
 
@@ -33,15 +57,42 @@ packages/
   config/            shared TypeScript config
 ```
 
-## For people and AI tools
+```bash
+pnpm check       # typecheck, lint, định dạng, kiểm thử có cổng độ phủ, build
+pnpm coverage    # báo cáo coverage/ cho đúng bản mã đang checkout
+pnpm check:base  # kiểm tra phạm vi sửa phần nền
+```
 
-- `CLAUDE.md` (`AGENTS.md` for other tools): sibling folders, the old web app in `../codecash`, what a feature branch may change, how to port a screen.
-- `docs/DOI_CHIEU_CODECASH.md`: which CodeCash screen moves where, who owns it, which service it calls.
-- Who does what, day by day: `btl-backend/docs/KICH_BAN_VIBE_CODE.md`.
+Kiểm thử giao diện dùng React Testing Library và MSW để mô phỏng API, chạy độc lập với backend.
+Kiểm thử tích hợp và kịch bản trình duyệt có phạm vi riêng; chúng được ghi trong tài liệu minh chứng.
 
-## Branches
+## Các quyết định kỹ thuật
 
-`base` holds the shared base only; `main` holds the base plus the business features. Base changes go
-`core/<task>` → `base` → `main` (merge commit `sync: base → main`); features go `feat/<area>-<task>`
-→ `main`. Both branches are protected (pull request, one review, CI). Details:
-[docs/QUY_TRINH_NHANH.md](docs/QUY_TRINH_NHANH.md).
+| Phần                          | Cách thực hiện                                                                           | Mã nguồn                                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Phiên đăng nhập toàn ứng dụng | Redux Toolkit `createSlice`/`createAsyncThunk`; vòng đời đăng nhập, khôi phục, đăng xuất | [sessionSlice.ts](src/shared/state/sessionSlice.ts)                                             |
+| Dữ liệu từ API                | TanStack Query quản lý cache và invalidation; màn gọi client HTTP dùng chung             | [useListQuery.ts](src/shared/lib/useListQuery.ts)                                               |
+| Giao diện và ngôn ngữ         | Context cho cấu hình giao diện; i18next cho vi/en                                        | [AppConfigContext.tsx](packages/ui/src/context/AppConfigContext.tsx), [i18n](src/i18n/index.ts) |
+| Quyền                         | Guard tuyến, HOC và Render Props cho giao diện; API kiểm tra quyền và phạm vi bản ghi    | [Can.tsx](src/shared/auth/Can.tsx)                                                              |
+| Danh sách và form             | Generic theo kiểu bản ghi, hook dùng lại, phân trang và cột có kiểu                      | [UI](packages/ui/src), [contracts](packages/contracts/src)                                      |
+
+## Cấu trúc
+
+```text
+src/features/<area>/  màn nghiệp vụ, API, hook, logic và kiểm thử theo chức năng
+src/shared/          phiên, phân quyền, layout, tiện ích và UI của ứng dụng
+src/i18n/, locales/  bản dịch vi/en
+packages/ui/         bộ thành phần, hook, theme dùng chung
+packages/contracts/  kiểu dữ liệu, luật trường, tiền và định nghĩa tài nguyên
+packages/api-client/ tầng HTTP có kiểu
+packages/config/     cấu hình TypeScript dùng chung
+```
+
+[CLAUDE.md](CLAUDE.md) và [AGENTS.md](AGENTS.md) hướng dẫn đóng góp và phạm vi sửa mã.
+Tài liệu thiết kế khởi tạo và đối chiếu nguồn được giữ tại [docs/PHAN_TICH.md](docs/PHAN_TICH.md),
+[docs/DOI_CHIEU_CODECASH.md](docs/DOI_CHIEU_CODECASH.md); lịch sử thay đổi ở [CHANGELOG.md](CHANGELOG.md).
+
+## Triển khai Vercel Hobby
+
+Xem [hướng dẫn Vercel](docs/hosting/VERCEL.md). Cấu hình API cùng origin qua rewrite tới
+gateway HTTPS; không đặt database URL hoặc khóa riêng vào biến `VITE_*`.
