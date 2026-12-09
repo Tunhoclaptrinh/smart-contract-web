@@ -152,6 +152,7 @@
       "selfApprovedHint": "The person carrying out this milestone is also its only approver, signing off their own work. Let another buyer member carry it out, or pick a policy with a second approver in step 1.",
       "secondApproverNote": "{{names}} carries out this milestone, so cannot approve it alone: the other approver must agree too.",
       "noExecutor": "No one carries it out",
+      "pickersEmpty": "No member to pick yet. Use \"Add member\" or \"Fill whole sample\" in the Members section above.",
       "addPerson": "+ Pick someone",
       "addExecutor": "Add who carries out milestone {{no}}",
       "addApprover": "Add an approver for milestone {{no}}",

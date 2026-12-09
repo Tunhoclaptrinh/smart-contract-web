@@ -60,6 +60,11 @@ export function MilestoneTeam({
           {t("draft.members.staffed", { done, count: milestones.length })}
         </span>
       </div>
+      {!rows.some((row) => row.party === "SUPPLIER" && row.userId.trim()) ? (
+        <Typography.Text type="warning" data-testid="no-supplier-member">
+          {t("draft.members.pickersEmpty")}
+        </Typography.Text>
+      ) : null}
       {milestones.map((m, at) => {
         const cover = coverage[at];
         const named = (index: number) => !!rows[index].userId.trim();
