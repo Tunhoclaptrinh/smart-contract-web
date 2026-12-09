@@ -33,6 +33,7 @@ import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
 import { getContract } from "../api";
 import { useOrganizationNames } from "../hooks/useOrganizationNames";
+import { contractOpenPath } from "../lib/contractPaths";
 import { isEditableDraft, partyOf } from "../lib/states";
 import type { ContractSummary, Milestone } from "../types";
 
@@ -216,10 +217,14 @@ export function ContractModal({
                 type={canCompleteDraft ? "default" : "primary"}
                 icon={<ArrowRightOutlined />}
                 iconPlacement="end"
-                onClick={() => navigate(`/contracts/${contract.id}`)}
+                onClick={() => navigate(contractOpenPath(data ?? contract))}
                 data-testid="modal-open-page"
               >
-                {t("contractList.modal.openPage")}
+                {t(
+                  (data ?? contract).state === "ACTIVE"
+                    ? "contractList.actions.open"
+                    : "contractList.modal.openPage",
+                )}
               </Button>
             </Space>
           ) : null

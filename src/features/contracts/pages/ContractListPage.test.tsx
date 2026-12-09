@@ -73,6 +73,10 @@ function SigningStub() {
   return <div data-testid="signing-page">{useParams().id}</div>;
 }
 
+function ExecutionStub() {
+  return <div data-testid="execution-page">{useParams().contractId}</div>;
+}
+
 function renderList(permissions = READ, user = {}) {
   return renderWithApp(
     <App>
@@ -81,6 +85,10 @@ function renderList(permissions = READ, user = {}) {
         <Route path="/contracts/new" element={<div data-testid="new-page" />} />
         <Route path="/contracts/:id" element={<ReviewStub />} />
         <Route path="/contracts/:id/signing" element={<SigningStub />} />
+        <Route
+          path="/execution/contracts/:contractId"
+          element={<ExecutionStub />}
+        />
       </Routes>
     </App>,
     { path: "/contracts", user: testUser({ permissions, ...user }) },
@@ -188,38 +196,56 @@ describe("contract list", () => {
     );
   });
 
-  it("clicking a contract opens the quick view with its terms, then its page", async () => {
-    serve([row()]);
-    server.use(
-      http.get("*/api/v1/contracts/:id", () =>
-        ok({
-          ...row(),
-          approvalPolicy: "SINGLE_BUYER_APPROVAL",
-          graceDays: 5,
-          penaltyRatePct: "0.10",
-          maxPenaltyPct: "8.00",
-          paymentTermDays: 30,
-          latePaymentRatePct: "10.00",
-          milestones: [],
-          members: [{ userId: "u-owner", party: "BUYER", duties: [] }],
-          signers: [{ party: "BUYER", userId: "u-owner" }],
-          confirmations: [],
-        } as unknown as Contract),
-      ),
-    );
+  it("the primary action opens the execution workspace of an active contract", async () => {
+    serve([row({ state: "ACTIVE", yourTurn: true })]);
     renderList();
-    const user = userEvent.setup();
-    await user.click((await screen.findAllByText("Cung cấp máy chủ"))[0]);
-    const dialog = await screen.findByRole("dialog");
-    expect(
-      await within(dialog).findByText("Nova An Business JSC"),
-    ).toBeInTheDocument();
-    expect(within(dialog).getByText(/Ân hạn 5 ngày/)).toBeInTheDocument();
-    await user.click(within(dialog).getByTestId("modal-open-page"));
-    expect(await screen.findByTestId("review-page")).toHaveTextContent(
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Mở hợp đồng" }),
+    );
+    expect(await screen.findByTestId("execution-page")).toHaveTextContent(
       "B010-2026-0001",
     );
   });
+
+  it.each([
+    { state: "DRAFT", screenId: "review-page" },
+    { state: "ACTIVE", screenId: "execution-page" },
+  ] as const)(
+    "opens the $state contract from its quick view",
+    async ({ state, screenId }) => {
+      const contract = row({ state });
+      serve([contract]);
+      server.use(
+        http.get("*/api/v1/contracts/:id", () =>
+          ok({
+            ...contract,
+            approvalPolicy: "SINGLE_BUYER_APPROVAL",
+            graceDays: 5,
+            penaltyRatePct: "0.10",
+            maxPenaltyPct: "8.00",
+            paymentTermDays: 30,
+            latePaymentRatePct: "10.00",
+            milestones: [],
+            members: [{ userId: "u-owner", party: "BUYER", duties: [] }],
+            signers: [{ party: "BUYER", userId: "u-owner" }],
+            confirmations: [],
+          } as unknown as Contract),
+        ),
+      );
+      renderList();
+      const user = userEvent.setup();
+      await user.click((await screen.findAllByText("Cung cấp máy chủ"))[0]);
+      const dialog = await screen.findByRole("dialog");
+      expect(
+        await within(dialog).findByText("Nova An Business JSC"),
+      ).toBeInTheDocument();
+      expect(within(dialog).getByText(/Ân hạn 5 ngày/)).toBeInTheDocument();
+      await user.click(within(dialog).getByTestId("modal-open-page"));
+      expect(await screen.findByTestId(screenId)).toHaveTextContent(
+        "B010-2026-0001",
+      );
+    },
+  );
 
   it("a supplier sees the buyer as the other party and is told why", async () => {
     serve([row({ state: "IN_REVIEW" })]);

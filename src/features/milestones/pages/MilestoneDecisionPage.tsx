@@ -121,7 +121,7 @@ function MilestoneDecisionPage() {
   return (
     <AppPage
       extra={<GuideButton topic="tasks" />}
-      active="execution"
+      active="contracts"
       breadcrumb={[
         {
           label: contractId,
