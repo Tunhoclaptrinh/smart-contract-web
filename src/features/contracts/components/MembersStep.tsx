@@ -26,6 +26,7 @@ import { useEvidenceTypes } from "../hooks/useCatalog";
 import { useErrorText } from "../lib/errorText";
 import {
   dutiesFor,
+  runGaps,
   MEMBER_ROLES,
   fitsTurn,
   canExecute,
@@ -273,6 +274,11 @@ export function MembersStep({
         person.role !== "CONTRACT_OWNER" &&
         !approving.includes(person.role),
     );
+    // The buyer's contract officer submits the buyer's documents; finance orders the payments.
+    const buyers = people.listFor("BUYER") ?? [];
+    const withRole = (role: string) =>
+      buyers.find((person) => person.userId !== user.id && person.role === role)
+        ?.userId;
     const sample = suggestTeam(
       milestones,
       user.id,
@@ -281,6 +287,8 @@ export function MembersStep({
       evidence.sideOf,
       {
         policy: approvalPolicy,
+        officer: withRole("LEGAL_REVIEWER"),
+        finance: withRole("FINANCE_APPROVER"),
         colleague: colleague && {
           userId: colleague.userId,
           role: colleague.role,
@@ -472,6 +480,49 @@ export function MembersStep({
         })}
       />
     ) : null;
+  // What would leave the signed contract stuck (the service refuses to send it): said as it is
+  // being staffed, so the drafter is never left with a contract nobody can carry on.
+  const gaps = runGaps(rows, milestones, evidence.sideOf);
+  const gapLines = [
+    ...(gaps.payer ? [t("draft.members.runGapPayer")] : []),
+    ...(["BUYER", "SUPPLIER"] as const).flatMap((party) => {
+      const list = gaps.submitters
+        .filter((gap) => gap.party === party)
+        .map((gap) => gap.sequence);
+      return list.length
+        ? [
+            t(`draft.members.runGapSubmitter.${party}`, {
+              milestones: list.join(", "),
+            }),
+          ]
+        : [];
+    }),
+  ];
+  const runGap = gapLines.length ? (
+    <Alert
+      type={
+        ["PAYER_MISSING", "EVIDENCE_ROLE_MISSING"].includes(
+          problems.members[-1]?.row ?? "",
+        )
+          ? "error"
+          : "warning"
+      }
+      showIcon
+      style={{ marginBottom: 12 }}
+      data-testid="run-gap"
+      title={t("draft.members.runGapTitle")}
+      description={
+        <>
+          <ul style={{ margin: 0, paddingInlineStart: 18 }}>
+            {gapLines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          {t("draft.members.runGapHint")}
+        </>
+      }
+    />
+  ) : null;
   const deviationGap =
     deviationRequired &&
     !rows.some(
@@ -492,7 +543,14 @@ export function MembersStep({
     ) : null;
   const listAlert = (list: Problems) => {
     // The policy's missing roles are said by `roleGap`, which names them.
-    if (list[-1]?.row === "APPROVAL_ROLE_MISSING") return null;
+    if (
+      [
+        "APPROVAL_ROLE_MISSING",
+        "PAYER_MISSING",
+        "EVIDENCE_ROLE_MISSING",
+      ].includes(list[-1]?.row ?? "")
+    )
+      return null;
     const text = errorText(list[-1]?.row);
     return text ? (
       <Alert type="error" showIcon title={text} style={{ marginBottom: 12 }} />
@@ -674,6 +732,7 @@ export function MembersStep({
           </Flex>
         </Flex>
         {roleGap}
+        {runGap}
         {deviationGap}
         {listAlert(problems.members)}
         {view === "milestones" ? (

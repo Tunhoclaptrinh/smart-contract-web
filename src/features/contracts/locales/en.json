@@ -135,6 +135,13 @@
       "signerTurns": "{{count}} signing turns of the template \"{{name}}\"",
       "pickRole": "Pick a role",
       "approvalRolesMissing": "The approval policy \"{{policy}}\" needs buyer members holding: {{roles}}. Give the role in the Role column (add a person if needed), or the milestones will have nobody to approve them.",
+      "runGapTitle": "This contract would get stuck at execution if sent as it is",
+      "runGapPayer": "Nobody is a Finance approver: no one could order the payment of an eligible milestone.",
+      "runGapSubmitter": {
+        "BUYER": "Milestone {{milestones}}: the buyer's documents have no Contract officer carrying it out (only that role may submit them).",
+        "SUPPLIER": "Milestone {{milestones}}: the supplier's documents have no Supplier carrying it out."
+      },
+      "runGapHint": "Add a person with the right role below (or press \"Fill sample\"); sending is refused while anything is missing.",
       "person": "Person",
       "pickPerson": "Search by name or email",
       "sendToSign": "Save and go to signing",

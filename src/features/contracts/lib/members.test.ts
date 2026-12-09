@@ -12,6 +12,7 @@ import {
   toMemberRows,
   toMembers,
   toSigners,
+  runGaps,
   suggestTeam,
   fitsTurn,
   canExecute,
@@ -284,6 +285,32 @@ describe("suggestTeam", () => {
     ]);
   });
 
+  it("with a contract officer the owner only approves and finance pays (no stuck milestone)", () => {
+    const { rows, signers } = suggestTeam(
+      goods,
+      "u-owner",
+      "u-supplier",
+      ["CONTRACT_OWNER", "FINANCE_APPROVER", "SUPPLIER"],
+      undefined,
+      { policy: "FINANCE_PLUS_OWNER", officer: "u-legal", finance: "u-fin" },
+    );
+    expect(rows.map((r) => [r.userId, r.role, r.executes, r.approves])).toEqual(
+      [
+        ["u-owner", "CONTRACT_OWNER", [], [1, 2, 3]],
+        ["u-legal", "LEGAL_REVIEWER", [1, 3], []],
+        ["u-fin", "FINANCE_APPROVER", [], [1, 2, 3]],
+        ["u-supplier", "SUPPLIER", [2, 4], []],
+      ],
+    );
+    expect(signers.map((s) => s.userId)).toEqual([
+      "u-owner",
+      "u-fin",
+      "u-supplier",
+    ]);
+    expect(runGaps(rows, goods)).toEqual({ payer: false, submitters: [] });
+    expect(rows.flatMap(sodClash)).toEqual([]);
+  });
+
   it("both parties sign, buyer first", () => {
     expect(suggestTeam(goods, "u-owner", "u-supplier").signers).toEqual([
       { party: "BUYER", userId: "u-owner" },
@@ -433,7 +460,7 @@ describe("dutiesFor", () => {
     });
   });
 
-  it("the owner carries out the buyer's milestones and approves the rest, never their own", () => {
+  it("the owner only approves: execution lets no owner submit evidence", () => {
     expect(
       dutiesFor(
         "CONTRACT_OWNER",
@@ -442,9 +469,21 @@ describe("dutiesFor", () => {
         "SINGLE_BUYER_APPROVAL",
         sideOf,
       ),
+    ).toEqual({ executes: [], approves: [1, 2, 3], eventTypes: [] });
+  });
+
+  it("the contract officer carries out and documents the buyer's milestones", () => {
+    expect(
+      dutiesFor(
+        "LEGAL_REVIEWER",
+        "BUYER",
+        milestones,
+        "FINANCE_PLUS_OWNER",
+        sideOf,
+      ),
     ).toEqual({
       executes: [1, 3, 4],
-      approves: [2],
+      approves: [],
       eventTypes: ["CONTRACT_SIGNED", "ACCEPTANCE"],
     });
   });
@@ -480,16 +519,7 @@ describe("dutiesFor", () => {
     ).toEqual([]);
   });
 
-  it("leaves the legal reviewer nothing, and an unknown or missing role alone", () => {
-    expect(
-      dutiesFor(
-        "LEGAL_REVIEWER",
-        "BUYER",
-        milestones,
-        "FINANCE_PLUS_OWNER",
-        sideOf,
-      ),
-    ).toEqual({ executes: [], approves: [], eventTypes: [] });
+  it("leaves an unknown or missing role alone", () => {
     expect(
       dutiesFor(undefined, "BUYER", milestones, "FINANCE_PLUS_OWNER"),
     ).toBeUndefined();
@@ -678,5 +708,46 @@ describe("step 3 by milestone", () => {
   it("adds and removes an approver", () => {
     expect(setApprover(rows, 0, 2, true)[0].approves).toEqual([2]);
     expect(setApprover(rows, 1, 2, false)[1].approves).toEqual([]);
+  });
+});
+
+describe("runGaps", () => {
+  const milestones = [
+    { sequence: 1, eventTypes: ["CONTRACT_SIGNED" as const] },
+    { sequence: 2, eventTypes: ["DELIVERY" as const] },
+    { sequence: 3, eventTypes: ["ACCEPTANCE" as const] },
+  ];
+  const row = (
+    userId: string,
+    party: "BUYER" | "SUPPLIER",
+    role: string | undefined,
+    executes: number[],
+  ) => ({ userId, party, role, executes });
+
+  it("names what would leave the signed contract stuck", () => {
+    // The owner doing the buyer's acceptance cannot submit it; nobody pays.
+    expect(
+      runGaps(
+        [
+          row("u-owner", "BUYER", "CONTRACT_OWNER", [1, 3]),
+          row("u-sup", "SUPPLIER", "SUPPLIER", [2]),
+        ],
+        milestones,
+      ),
+    ).toEqual({ payer: true, submitters: [{ sequence: 3, party: "BUYER" }] });
+  });
+
+  it("is clear with a contract officer, a supplier and a finance approver", () => {
+    expect(
+      runGaps(
+        [
+          row("u-owner", "BUYER", "CONTRACT_OWNER", []),
+          row("u-legal", "BUYER", "LEGAL_REVIEWER", [1, 3]),
+          row("u-fin", "BUYER", "FINANCE_APPROVER", []),
+          row("u-sup", "SUPPLIER", undefined, [2]),
+        ],
+        milestones,
+      ),
+    ).toEqual({ payer: false, submitters: [] });
   });
 });
