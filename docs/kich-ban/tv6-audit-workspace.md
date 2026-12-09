@@ -13,6 +13,14 @@ Dùng web local và gateway Docker với dữ liệu demo. Tài khoản kiểm t
 
 Chạy `pnpm screenshots --scenario docs/kich-ban/tv6-audit-workspace.scenario.json` cho các bước kiểm toán. Chạy lần lượt kịch bản `tv6-audit-dlq`, `tv6-exceptions` và `tv6-access` cho các vai trò khác. Chạy `pnpm build` và `pnpm test:mobile` để kiểm tràn ngang 390 px bằng fixture, gồm trường hợp mã sự kiện dài.
 
+## Kiểm dịch chuyển bố cục khi mở Tổng quan
+
+1. Build hai phiên bản và chạy preview trên hai cổng với cùng gateway. Đăng nhập `auditor@scw.vn` và mở `/audit/overview` ở 390 px. Mong đợi thấy hai ô thống kê và thẻ Nhật ký gần đây.
+2. Làm chậm API tổng quan và nhật ký, rồi tải lại trang. Mong đợi các ô thống kê giữ chỗ cho số đếm và Nhật ký gần đây giữ chỗ cho các dòng đang tải. Thẻ Thao tác kiểm toán giữ vị trí khi trang có đủ năm hoạt động.
+3. Chạy ba lượt trên mỗi bản với cùng dữ liệu và cấu hình trình duyệt. Lượt kiểm ngày 09/12 đo CLS `0,249` trước sửa và `0,000` sau sửa ở cả ba cặp đo, với độ trễ bổ sung 450 ms cho hai API. Cả hai bản đo 0 px tràn ngang. Đây là số đo dịch chuyển bố cục từ trình duyệt, dùng để kiểm thay đổi của màn Tổng quan.
+
+Một cặp Lighthouse Mobile trên hai bản preview ghi Performance `41 → 42`, CLS `0,250 → 0,000` và LCP `4,32 → 7,75 giây`. Phần tử LCP chuyển từ mô tả trong Thao tác kiểm toán sang tên bản ghi trong Nhật ký gần đây. Lượng JavaScript truyền tải ở cả hai bản xấp xỉ 704 kB, khoảng 377 kB đến từ bundle Ant Design. Dùng ba cặp đo trực tiếp ở trên để đối chiếu CLS của bản sửa.
+
 Để chạy lại riêng các màn TV6 trên PowerShell, đặt biến `$env:MOBILE_ROUTES` như sau trước khi chạy `pnpm test:mobile`.
 
 ```powershell

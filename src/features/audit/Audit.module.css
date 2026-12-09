@@ -92,6 +92,40 @@
   border-top: 1px solid var(--color-border);
 }
 
+.placeholderValue,
+.placeholderLine,
+.placeholderTag,
+.placeholderTime {
+  display: inline-block;
+  border-radius: 4px;
+  background: var(--color-border);
+}
+
+.placeholderValue {
+  width: 2ch;
+  color: transparent;
+}
+
+.placeholderLine {
+  width: min(100%, 14ch);
+  height: 0.75em;
+  margin-block: 0.33em;
+}
+
+.placeholderLine + .placeholderLine {
+  width: min(100%, 9ch);
+}
+
+.placeholderTag {
+  width: 6ch;
+  height: 22px;
+}
+
+.placeholderTime {
+  width: 14ch;
+  height: 1em;
+}
+
 .overviewEntry,
 .actionLink {
   display: grid;

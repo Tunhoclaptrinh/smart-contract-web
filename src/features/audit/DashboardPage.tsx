@@ -18,6 +18,28 @@ import { auditApi } from "./api";
 import { Result, Screen } from "./audit-ui";
 import styles from "./Audit.module.css";
 
+const recentActivityLimit = 5;
+
+function RecentActivityPlaceholder() {
+  return (
+    <ul className={styles.overviewList} aria-hidden="true">
+      {Array.from({ length: recentActivityLimit }, (_, index) => (
+        <li className={styles.overviewEntry} key={index}>
+          <span className={styles.noticeIcon} />
+          <span className={styles.record}>
+            <span className={styles.placeholderLine} />
+            <small className={styles.placeholderLine} />
+          </span>
+          <span className={styles.entryMeta}>
+            <span className={styles.placeholderTag} />
+            <span className={styles.placeholderTime} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function DashboardPage() {
   const { t } = useTranslation("audit");
   const { user } = useSession();
@@ -31,7 +53,9 @@ export default function DashboardPage() {
     queryKey: ["audit", "overview", user?.id],
     queryFn: auditApi.overview,
   });
+  const overviewPending = stats.isPending;
   const showRecent = canReadJournal && stats.data?.auditEntries != null;
+  const showRecentCard = canReadJournal && (overviewPending || showRecent);
   const recent = useQuery({
     queryKey: ["audit", "recent", user?.id],
     queryFn: () => auditApi.list(1, undefined, 30),
@@ -39,23 +63,23 @@ export default function DashboardPage() {
   });
   const recentActivity = recent.data?.items
     .filter(({ action }) => action !== "SYSTEM_WRITE")
-    .slice(0, 5);
-  const counters = stats.data && [
+    .slice(0, recentActivityLimit);
+  const counters = [
     {
       key: "entries",
-      value: canReadJournal ? stats.data.auditEntries : null,
+      value: canReadJournal ? stats.data?.auditEntries : null,
       to: "/audit/entries",
       icon: <AuditOutlined />,
     },
     {
       key: "dlq",
-      value: canOpenDlq ? stats.data.deadLetters : null,
+      value: canOpenDlq ? stats.data?.deadLetters : null,
       to: "/audit/dlq",
       icon: <WarningOutlined />,
     },
     {
       key: "unread",
-      value: stats.data.unreadNotifications,
+      value: stats.data?.unreadNotifications,
       to: "/audit/notifications",
       icon: <BellOutlined />,
     },
@@ -96,42 +120,53 @@ export default function DashboardPage() {
       }
     >
       <Result
-        pending={stats.isPending}
+        pending={false}
         failed={stats.isError}
         retry={() => void stats.refetch()}
       >
-        {counters && (
-          <section
-            className={styles.overviewMetrics}
-            aria-label={t("tv6.overview")}
-          >
-            <StatisticsCard
-              hideCard
-              variant="stacked"
-              statShadow={false}
-              minItemWidth={140}
-              data={counters.flatMap(({ key, value, to, icon }) =>
-                value === null
-                  ? []
-                  : [
-                      {
-                        key,
-                        title: <Link to={to}>{t(`tv6.${key}`)}</Link>,
-                        value: formatNumber(value),
-                        icon,
-                        valueColor:
-                          key === "dlq" && value > 0
-                            ? "var(--stat-amber)"
-                            : undefined,
-                      },
-                    ],
-              )}
-            />
-          </section>
-        )}
+        <section
+          className={styles.overviewMetrics}
+          aria-label={t("tv6.overview")}
+          aria-busy={overviewPending}
+        >
+          <StatisticsCard
+            hideCard
+            variant="stacked"
+            statShadow={false}
+            minItemWidth={140}
+            data={counters.flatMap(({ key, value, to, icon }) =>
+              value === null
+                ? []
+                : [
+                    {
+                      key,
+                      title: <Link to={to}>{t(`tv6.${key}`)}</Link>,
+                      value:
+                        value === undefined ? (
+                          <span
+                            className={styles.placeholderValue}
+                            aria-hidden="true"
+                          >
+                            0
+                          </span>
+                        ) : (
+                          formatNumber(value)
+                        ),
+                      icon,
+                      valueColor:
+                        key === "dlq" && value !== undefined && value > 0
+                          ? "var(--stat-amber)"
+                          : undefined,
+                    },
+                  ],
+            )}
+          />
+        </section>
       </Result>
-      <div className={showRecent ? styles.overviewGrid : styles.overviewSingle}>
-        {showRecent && (
+      <div
+        className={showRecentCard ? styles.overviewGrid : styles.overviewSingle}
+      >
+        {showRecentCard && (
           <BaseCard
             title={t("tv6.workspace.recent")}
             extra={
@@ -142,11 +177,15 @@ export default function DashboardPage() {
             }
           >
             <Result
-              pending={recent.isPending}
+              pending={false}
               failed={recent.isError}
               retry={() => void recent.refetch()}
             >
-              {recentActivity?.length ? (
+              {recent.isPending ? (
+                <div aria-busy="true">
+                  <RecentActivityPlaceholder />
+                </div>
+              ) : recentActivity?.length ? (
                 <ul
                   className={styles.overviewList}
                   data-testid="audit-overview-recent"

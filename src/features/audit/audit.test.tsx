@@ -90,7 +90,11 @@ it("filters internal writes from the bounded journal preview and keeps a preview
       permissions: ["audit-entries:read"],
     }),
   });
-  expect(await screen.findByText("Recent audit activity")).toBeInTheDocument();
+  expect(screen.getByText("Recent audit activity")).toBeInTheDocument();
+  expect(screen.getByRole("region", { name: "Overview" })).toHaveAttribute(
+    "aria-busy",
+    "true",
+  );
   await userEvent.click(
     await screen.findByRole("button", { name: "Try again" }),
   );
