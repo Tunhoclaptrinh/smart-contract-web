@@ -1,5 +1,5 @@
 import "../registerLocales";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -250,9 +250,10 @@ export function MembersStep({
     if (list === null) return DEMO_SUPPLIER_ID;
     return list.find((person) => person.role === "SUPPLIER")?.userId;
   };
-  const fillSample = () => {
+  const fillSample = (quiet = false) => {
     const supplierPerson = sampleSupplier();
     if (!supplierPerson) {
+      if (quiet) return;
       void message.warning(
         t(
           supplierId
@@ -303,6 +304,27 @@ export function MembersStep({
       current.some((signer) => signer.userId) ? current : sample.signers,
     );
   };
+  // A draft that has only its creator opens with the sample team once both directories are read,
+  // so the pickers have people in them; one with any duty already set is never overwritten.
+  const sampled = useRef(false);
+  const directoriesRead =
+    people.listFor("BUYER") !== null &&
+    (!supplierId || people.listFor("SUPPLIER") !== null);
+  useEffect(() => {
+    if (sampled.current || !directoriesRead) return;
+    sampled.current = true;
+    const untouched =
+      rows.length === 1 &&
+      rows[0].userId.trim() === user.id &&
+      rows.every(
+        (row) =>
+          !row.executes.length &&
+          !row.approves.length &&
+          !row.eventTypes.length,
+      );
+    if (untouched) fillSample(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [directoriesRead]);
   // A name instead of the id once the directory knows the person.
   const who = (userId: string) =>
     userId === user.id
@@ -600,7 +622,10 @@ export function MembersStep({
             >
               {t("draft.members.fillDuties")}
             </Button>
-            <DemoFillButton onClick={fillSample} testId="members-demo-fill" />
+            <DemoFillButton
+              onClick={() => fillSample()}
+              testId="members-demo-fill"
+            />
           </Flex>
         </Flex>
         {roleGap}

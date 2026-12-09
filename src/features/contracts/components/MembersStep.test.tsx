@@ -524,6 +524,23 @@ describe("members step: people from the directory", () => {
       }),
     );
 
+  it("opens a draft that has only its creator with the sample team", async () => {
+    serveDirectory();
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderWithApp(
+      <MembersStep {...props} supplierId="S015" onSubmit={onSubmit} />,
+    );
+    await waitFor(() =>
+      expect(screen.getAllByTestId("member-person")).toHaveLength(2),
+    );
+    await user.click(screen.getByTestId("members-submit"));
+    const sent = onSubmit.mock.calls[0][0];
+    expect(sent.map((row: { userId: string }) => row.userId)).toEqual(
+      expect.arrayContaining(["u-owner", "u-supplier"]),
+    );
+  });
+
   it("picks a buyer member by email and fills their role", async () => {
     serveDirectory();
     const user = userEvent.setup();
