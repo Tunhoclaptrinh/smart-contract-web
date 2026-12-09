@@ -168,6 +168,36 @@ describe("digitising milestones", () => {
     ]);
   });
 
+  it("sends a share typed with a comma as the service reads it, and a negative share blocks the save", async () => {
+    serve(contract());
+    let body: { milestones?: { paymentPercent: string }[] } = {};
+    server.use(
+      http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return ok(contract({ version: 3 }));
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("digitize-edit"));
+    // 110 and -10 would add up to 100: still not a split the service takes.
+    await user.clear(screen.getByTestId("edit-percent-1"));
+    await user.type(screen.getByTestId("edit-percent-1"), "110");
+    await user.clear(screen.getByTestId("edit-percent-2"));
+    await user.type(screen.getByTestId("edit-percent-2"), "-10");
+    expect(screen.getByTestId("edit-save")).toBeDisabled();
+    await user.clear(screen.getByTestId("edit-percent-1"));
+    await user.type(screen.getByTestId("edit-percent-1"), "12,5");
+    await user.clear(screen.getByTestId("edit-percent-2"));
+    await user.type(screen.getByTestId("edit-percent-2"), "87.5");
+    await user.click(screen.getByTestId("edit-save"));
+    await screen.findByText("Đã lưu bản số hoá đã chỉnh.");
+    expect(body.milestones?.map((m) => m.paymentPercent)).toEqual([
+      "12.5",
+      "87.5",
+    ]);
+  });
+
   it("a split off 100% cannot be saved; the service's refusal keeps the editor open", async () => {
     serve(contract());
     const sent: { milestones?: { paymentPercent: string }[] }[] = [];

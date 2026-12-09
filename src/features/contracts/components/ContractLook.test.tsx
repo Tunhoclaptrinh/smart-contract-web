@@ -5,7 +5,7 @@ import { useState } from "react";
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithApp } from "@/test/render";
-import type { Contract, Milestone } from "../types";
+import type { Contract, Milestone, MilestoneTypeRow } from "../types";
 import { ContractPreview } from "./ContractPreview";
 import { MilestoneBuilder } from "./MilestoneBuilder";
 
@@ -149,6 +149,36 @@ describe("milestone summary", () => {
     );
     const summary = screen.getByTestId("milestone-summary");
     expect(summary).toHaveTextContent("Tính lại khi lưu");
+    expect(summary).not.toHaveTextContent("Khớp");
+  });
+
+  it("removing a milestone leaves every amount to the service, not a browser sum", async () => {
+    function Editable() {
+      const [rows, setRows] = useState([
+        milestone(1, "40.00", "400000000"),
+        milestone(2, "30.00", "300000000"),
+        milestone(3, "30.00", "300000000"),
+      ]);
+      return (
+        <MilestoneBuilder
+          value={rows}
+          onChange={setRows}
+          // Rows can be added, so they can be removed too (only the table is shown here).
+          addable={[{ id: "R:DELIVERY" } as MilestoneTypeRow]}
+        >
+          <MilestoneBuilder.Table />
+          <MilestoneBuilder.Summary
+            approvalPolicy="SINGLE_BUYER_APPROVAL"
+            valueVnd="1000000000"
+          />
+        </MilestoneBuilder>
+      );
+    }
+    renderWithApp(<Editable />);
+    expect(screen.getByTestId("milestone-match")).toHaveTextContent("Khớp");
+    await userEvent.setup().click(screen.getByTestId("milestone-remove-3"));
+    const summary = screen.getByTestId("milestone-summary");
+    expect(summary).not.toHaveTextContent("700.000.000");
     expect(summary).not.toHaveTextContent("Khớp");
   });
 

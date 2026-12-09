@@ -356,6 +356,8 @@ export interface MilestoneSuggestions {
   terms: ReadTerms;
   milestones: MilestoneSuggestion[];
   totalPercent: string;
+  /** What the shares lack of 100%, worked out by the service ("0" when they reach it). */
+  missingPercent: string;
   problems: ("NONE_FOUND" | "TOTAL_NOT_100" | "TOO_MANY")[];
   model: string;
 }

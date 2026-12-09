@@ -85,6 +85,19 @@ const termsCodec = {
  * edited on it. Each save sends the version the drafter read; a 409 reloads the latest one. Input
  * typed before the draft exists is kept in the browser (`usePersistentDraft`).
  */
+/**
+ * The terms were saved but a file upload after them failed: the draft as saved travels with the
+ * error, so the page still takes it (no second draft on the next click, no stale version).
+ */
+class SavedThenUploadFailed extends Error {
+  constructor(
+    readonly saved: Contract,
+    readonly reason: unknown,
+  ) {
+    super("UPLOAD_AFTER_SAVE_FAILED");
+  }
+}
+
 function ContractDraftPage() {
   // Names of the types the administrator added, registered before the page draws them.
   useContractTypes();
@@ -158,6 +171,32 @@ function ContractDraftPage() {
       void queryClient.invalidateQueries({ queryKey: contractKey });
   };
 
+  /** Uploads the files chosen since, keeping the saved draft if an upload fails. */
+  const uploadAfter = async (saved: Contract) => {
+    try {
+      return await documents.upload(saved);
+    } catch (reason) {
+      throw new SavedThenUploadFailed(saved, reason);
+    }
+  };
+  /**
+   * The page takes the draft as the service saved it and moves on to the milestones; with
+   * `stay`, it keeps the terms step open (a file still to go up) on the saved draft.
+   */
+  const settleTerms = (saved: Contract, stay = false) => {
+    // A template with another signing order leaves no signers: they are picked again in step 3.
+    const signersCleared =
+      !!contract.data?.signers.length && !saved.signers.length;
+    accept(saved);
+    if (signersCleared) void message.warning(t("draft.terms.signersCleared"));
+    if (!draftId) {
+      unsaved.clear();
+      setRestored(false);
+      void message.success(t("draft.created", { code: saved.code }));
+    } else void message.success(t("draft.saved"));
+    goTo(stay ? 0 : 1, saved.id);
+  };
+
   const saveTerms = useMutation({
     mutationFn: async (form: TermsForm) => {
       const body = documents.value.documentBody;
@@ -185,7 +224,7 @@ function ContractDraftPage() {
         ] as const) {
           if (changes[key] === contract.data[key]) delete changes[key];
         }
-        return documents.upload(
+        return uploadAfter(
           await patchContract(contract.data.id, contract.data.version, {
             ...changes,
             ...(workflowChanged ? { workflowId: form.workflowId } : {}),
@@ -199,7 +238,7 @@ function ContractDraftPage() {
       if (!template)
         throw new ApiError(409, "CONTRACT_TEMPLATE_UNAVAILABLE", "");
       // Then the files, once the draft has a code.
-      return documents.upload(
+      return uploadAfter(
         await createContract({
           ...toTerms(form),
           // Left empty, the draft takes the template's text.
@@ -210,20 +249,13 @@ function ContractDraftPage() {
         }),
       );
     },
-    onSuccess: (saved) => {
-      // A template with another signing order leaves no signers: they are picked again in step 3.
-      const signersCleared =
-        !!contract.data?.signers.length && !saved.signers.length;
-      accept(saved);
-      if (signersCleared) void message.warning(t("draft.terms.signersCleared"));
-      if (!draftId) {
-        unsaved.clear();
-        setRestored(false);
-        void message.success(t("draft.created", { code: saved.code }));
-      } else void message.success(t("draft.saved"));
-      goTo(1, saved.id);
+    onSuccess: (saved) => settleTerms(saved),
+    onError: (error) => {
+      if (!(error instanceof SavedThenUploadFailed)) return fail(error);
+      // The terms are saved: take that draft, stay on the terms, and say the file did not go up.
+      settleTerms(error.saved, true);
+      fail(error.reason);
     },
-    onError: fail,
   });
   const saveMilestones = useMutation({
     mutationFn: (rows: Milestone[]) =>

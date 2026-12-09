@@ -18,7 +18,6 @@ import {
   Tooltip,
   Typography,
 } from "antd";
-import { addVnd, compareVnd } from "@scw/contracts";
 import { formatDecimalString } from "@/shared/lib/format";
 import { Money } from "@/shared/ui/Money";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
@@ -104,8 +103,13 @@ export function MilestoneBuilder({
     );
   const add = (type: MilestoneTypeRow) =>
     onChange?.([...value, newMilestone(type, value)]);
+  // Without a row the service splits the value again: every amount waits for the save.
   const remove = (index: number) =>
-    onChange?.(value.filter((_, i) => i !== index));
+    onChange?.(
+      value
+        .filter((_, i) => i !== index)
+        .map((row) => ({ ...row, plannedVnd: UNPRICED })),
+    );
   return (
     <BuilderContext.Provider
       value={{
@@ -565,14 +569,14 @@ function MilestoneSummary({
   const { t: td } = useTranslation("domain");
   const errorText = useErrorText();
   const { rows, problems } = useBuilder();
-  // Until every share is priced by the service, the sum is not known either.
-  const priced = rows.every(isPriced);
-  const planned = priced ? addVnd(...rows.map((row) => row.plannedVnd)) : null;
+  // Every amount still the service's split: it splits the whole value (the last share takes the
+  // remainder), so the amounts add up to the contract's value and nothing is summed here.
+  const priced = rows.length > 0 && rows.every(isPriced);
+  const planned = priced ? valueVnd : null;
   const total = splitTotal(rows);
   const complete = total === "100.00";
   const listProblem = problems[-1]?.row;
-  const matches =
-    complete && planned !== null && compareVnd(planned, valueVnd) === 0;
+  const matches = complete && priced;
   return (
     <Row gutter={[16, 16]} data-testid="milestone-summary">
       <Col xs={24} md={12}>

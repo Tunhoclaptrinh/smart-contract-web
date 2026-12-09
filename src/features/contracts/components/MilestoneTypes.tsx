@@ -23,6 +23,7 @@ import {
   DeleteOutlined,
 } from "@ant-design/icons";
 import { FormModal } from "@scw/ui";
+import { PageState } from "@/shared/ui/PageState";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { HistoryDrawer, type HistoryTarget } from "./HistoryDrawer";
 import {
@@ -293,126 +294,131 @@ export function MilestoneTypesModal({
             {t("catalog.milestoneTypes.create")}
           </Button>
         ) : null}
-        <Table<MilestoneTypeRow>
-          size="small"
-          rowKey="id"
-          loading={rows.isPending}
-          dataSource={rows.data?.milestoneTypes ?? []}
-          pagination={false}
-          scroll={{ x: 760 }}
-          columns={[
-            {
-              key: "name",
-              dataIndex: "name",
-              title: tp("fields.name"),
-              render: (name: string, row: MilestoneTypeRow) => (
-                <>
-                  {name}
-                  {ownership.tag(row)}
-                </>
-              ),
-            },
-            { key: "type", dataIndex: "type", title: tp("fields.code") },
-            {
-              key: "events",
-              title: t("catalog.workflows.events"),
-              render: (_: unknown, row) =>
-                (row.eventTypes ?? [])
-                  .map((e) => td(`eventType.${e}`))
-                  .join(", "),
-            },
-            {
-              key: "penalty",
-              dataIndex: "latePenalty",
-              title: t("catalog.workflows.latePenalty"),
-              render: (on: boolean) => tp(on ? "yes" : "no"),
-            },
-            {
-              key: "active",
-              dataIndex: "active",
-              title: tp("fields.active"),
-              render: (on: boolean) => (
-                <ToneTag tone={on ? "success" : "neutral"}>
-                  {t(on ? "templates.active" : "templates.retired")}
-                </ToneTag>
-              ),
-            },
-            ...(canEdit
-              ? [
-                  {
-                    key: "actions",
-                    width: 340,
-                    render: (_: unknown, row: MilestoneTypeRow) => (
-                      <>
-                        <Button
-                          size="small"
-                          type="link"
-                          icon={<HistoryOutlined />}
-                          onClick={() =>
-                            setHistory({
-                              kind: "milestone-types",
-                              id: row.id,
-                              name: row.name,
-                            })
-                          }
-                        >
-                          {t("history.open")}
-                        </Button>
-                        {ownership.mine(row) ? (
-                          <>
-                            <Button
-                              size="small"
-                              type="link"
-                              icon={<EditOutlined />}
-                              onClick={() => setEditing(row)}
-                            >
-                              {tp("edit")}
-                            </Button>
-                            <Button
-                              size="small"
-                              type="link"
-                              disabled={toggle.isPending}
-                              onClick={() => toggle.mutate(row)}
-                            >
-                              {t(
-                                row.active
-                                  ? "templates.retire"
-                                  : "templates.restore",
-                              )}
-                            </Button>
-                          </>
-                        ) : null}
-                        {canDelete &&
-                        ownership.mine(row) &&
-                        row.origin === "APP" &&
-                        row.type !== CUSTOM_MILESTONE ? (
+        {rows.isError ? (
+          // A failed read is not an empty catalogue: say so and offer to read again.
+          <PageState kind="error" onRetry={() => void rows.refetch()} />
+        ) : (
+          <Table<MilestoneTypeRow>
+            size="small"
+            rowKey="id"
+            loading={rows.isPending}
+            dataSource={rows.data?.milestoneTypes ?? []}
+            pagination={false}
+            scroll={{ x: 760 }}
+            columns={[
+              {
+                key: "name",
+                dataIndex: "name",
+                title: tp("fields.name"),
+                render: (name: string, row: MilestoneTypeRow) => (
+                  <>
+                    {name}
+                    {ownership.tag(row)}
+                  </>
+                ),
+              },
+              { key: "type", dataIndex: "type", title: tp("fields.code") },
+              {
+                key: "events",
+                title: t("catalog.workflows.events"),
+                render: (_: unknown, row) =>
+                  (row.eventTypes ?? [])
+                    .map((e) => td(`eventType.${e}`))
+                    .join(", "),
+              },
+              {
+                key: "penalty",
+                dataIndex: "latePenalty",
+                title: t("catalog.workflows.latePenalty"),
+                render: (on: boolean) => tp(on ? "yes" : "no"),
+              },
+              {
+                key: "active",
+                dataIndex: "active",
+                title: tp("fields.active"),
+                render: (on: boolean) => (
+                  <ToneTag tone={on ? "success" : "neutral"}>
+                    {t(on ? "templates.active" : "templates.retired")}
+                  </ToneTag>
+                ),
+              },
+              ...(canEdit
+                ? [
+                    {
+                      key: "actions",
+                      width: 340,
+                      render: (_: unknown, row: MilestoneTypeRow) => (
+                        <>
                           <Button
                             size="small"
                             type="link"
-                            danger
-                            icon={<DeleteOutlined />}
+                            icon={<HistoryOutlined />}
                             onClick={() =>
-                              confirmDelete(
-                                "milestone-types",
-                                row.id,
-                                row.name,
-                                () => {
-                                  void rows.refetch();
-                                  onChanged();
-                                },
-                              )
+                              setHistory({
+                                kind: "milestone-types",
+                                id: row.id,
+                                name: row.name,
+                              })
                             }
                           >
-                            {t("remove.ok")}
+                            {t("history.open")}
                           </Button>
-                        ) : null}
-                      </>
-                    ),
-                  },
-                ]
-              : []),
-          ]}
-        />
+                          {ownership.mine(row) ? (
+                            <>
+                              <Button
+                                size="small"
+                                type="link"
+                                icon={<EditOutlined />}
+                                onClick={() => setEditing(row)}
+                              >
+                                {tp("edit")}
+                              </Button>
+                              <Button
+                                size="small"
+                                type="link"
+                                disabled={toggle.isPending}
+                                onClick={() => toggle.mutate(row)}
+                              >
+                                {t(
+                                  row.active
+                                    ? "templates.retire"
+                                    : "templates.restore",
+                                )}
+                              </Button>
+                            </>
+                          ) : null}
+                          {canDelete &&
+                          ownership.mine(row) &&
+                          row.origin === "APP" &&
+                          row.type !== CUSTOM_MILESTONE ? (
+                            <Button
+                              size="small"
+                              type="link"
+                              danger
+                              icon={<DeleteOutlined />}
+                              onClick={() =>
+                                confirmDelete(
+                                  "milestone-types",
+                                  row.id,
+                                  row.name,
+                                  () => {
+                                    void rows.refetch();
+                                    onChanged();
+                                  },
+                                )
+                              }
+                            >
+                              {t("remove.ok")}
+                            </Button>
+                          ) : null}
+                        </>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        )}
       </div>
       <MilestoneTypeForm
         key={editing === undefined ? "closed" : (editing?.id ?? "new")}

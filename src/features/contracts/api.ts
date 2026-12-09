@@ -84,7 +84,18 @@ export const createContract = (
   },
 ) => platform.post<Contract>("/contracts", input);
 
-/** Edits the terms of the version the drafter read (409 VERSION_CONFLICT otherwise). */
+/**
+ * The `If-Match` value for the version of a contract read, as the service writes its `ETag`
+ * (`W/"<id>:<version>"`).
+ */
+export const ifMatchOf = (id: string, version: number) =>
+  `W/"${id}:${version}"`;
+
+/**
+ * Edits the terms of the version the drafter read: the version goes in the body and in
+ * `If-Match`, so an edit of a version someone else has moved past is refused (409
+ * VERSION_CONFLICT) and a body that disagrees with its header too (412 IF_MATCH_MISMATCH).
+ */
 export const patchContract = (
   id: string,
   version: number,
@@ -97,7 +108,12 @@ export const patchContract = (
     /** Another milestone template of the type: the milestones are cut again. */
     workflowId?: string;
   },
-) => platform.patch<Contract>(contractPath(id), { ...terms, version });
+) =>
+  platform.request<Contract>(contractPath(id), {
+    method: "PATCH",
+    headers: { "If-Match": ifMatchOf(id, version) },
+    body: JSON.stringify({ ...terms, version }),
+  });
 
 /**
  * Uploads a contract file or appendix to signing (`POST /documents`, multipart, TV3), which checks

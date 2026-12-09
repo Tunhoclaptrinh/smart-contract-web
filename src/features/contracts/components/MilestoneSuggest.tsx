@@ -264,6 +264,7 @@ export function MilestoneSuggest({
             <Schedule
               rows={all}
               total={result.totalPercent}
+              missing={result.missingPercent}
               selected={shown?.sequence}
               confirmed={confirmed}
               onSelect={setSelected}
@@ -478,12 +479,15 @@ function SuggestionItem({
 function Schedule({
   rows,
   total,
+  missing,
   selected,
   confirmed,
   onSelect,
 }: {
   rows: MilestoneSuggestion[];
   total: string;
+  /** What the shares lack of 100%, as the service worked it out: no sums here. */
+  missing: string;
   selected?: number;
   confirmed: Set<number>;
   onSelect: (sequence: number) => void;
@@ -491,7 +495,8 @@ function Schedule({
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
   const share = (row: MilestoneSuggestion) => Number(row.paymentPercent || 0);
-  const missing = Math.max(0, 100 - Number(total));
+  // Widths only: each segment is as wide as its share (a CSS proportion, not an amount).
+  const gap = Number(missing);
   return (
     <div className={styles.schedule} data-testid="milestones-suggest-schedule">
       <div className={styles.scheduleHead}>
@@ -531,10 +536,10 @@ function Schedule({
             </button>
           </Tooltip>
         ))}
-        {missing > 0 ? (
-          <div className={styles.gap} style={{ flex: `${missing} 1 0` }}>
+        {gap > 0 ? (
+          <div className={styles.gap} style={{ flex: `${gap} 1 0` }}>
             {t("draft.suggest.missing", {
-              percent: formatDecimalString(String(missing)),
+              percent: formatDecimalString(missing),
             })}
           </div>
         ) : null}

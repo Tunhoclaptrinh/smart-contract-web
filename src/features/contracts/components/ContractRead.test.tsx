@@ -49,6 +49,7 @@ const RESULT: MilestoneSuggestions = {
   },
   milestones: [],
   totalPercent: "0",
+  missingPercent: "100",
   problems: ["NONE_FOUND"],
   model: "gpt-4o-mini",
 };
