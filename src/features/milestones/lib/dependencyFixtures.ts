@@ -2,11 +2,8 @@
 export const tv4DependencyFixtures =
   import.meta.env.DEV && import.meta.env.VITE_TV4_DEPENDENCY_FIXTURES === "1";
 
-// The live-stack demo is intentionally scoped to the local Vite server.
+// A development server uses the live workflow unless the demo is requested.
 export const tv4WorkflowDemo =
   import.meta.env.DEV &&
   !tv4DependencyFixtures &&
-  typeof window !== "undefined" &&
-  (window.location.hostname === "127.0.0.1" ||
-    window.location.hostname === "localhost") &&
-  window.location.port === "5183";
+  import.meta.env.VITE_TV4_WORKFLOW_DEMO === "1";
