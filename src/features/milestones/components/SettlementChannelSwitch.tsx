@@ -27,7 +27,9 @@ export function SettlementChannelSwitch({
         type={value === "QR" ? "warning" : "info"}
         showIcon
         title={t(
-          value === "QR" ? "payment.channel.qrHint" : "payment.channel.simulatorHint",
+          value === "QR"
+            ? "payment.channel.qrHint"
+            : "payment.channel.simulatorHint",
         )}
       />
     </Space>
