@@ -1,6 +1,7 @@
 {
   "organizationProfile": {
     "title": "Hồ sơ tổ chức",
+    "titleCompany": "Quản trị công ty",
     "noOrganization": "Tài khoản chưa thuộc tổ chức nào."
   },
   "definitionsError": "Không tải được mô tả cột của bảng. Vui lòng tải lại trang.",
