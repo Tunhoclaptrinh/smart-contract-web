@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "antd";
@@ -639,6 +639,48 @@ describe("laid out as a contract detail", () => {
     expect(await screen.findByTestId("review-rule-set")).toHaveTextContent(
       "Hàng hoá tiêu chuẩn · 1.0.0",
     );
+  });
+});
+
+describe("the document beside the milestones", () => {
+  beforeEach(() =>
+    server.use(
+      http.get("*/api/v1/templates/contract-types", () =>
+        ok({ contractTypes: [] }),
+      ),
+      http.get("*/api/v1/templates/evidence-types", () =>
+        ok({ evidenceTypes: [] }),
+      ),
+    ),
+  );
+
+  it("shows the contract's own file when the draft has one, not the sample text", async () => {
+    const read: string[] = [];
+    serve(
+      contract({
+        document: { id: "doc-1", name: "hop-dong.pdf", kind: "PDF", size: 10 },
+      }),
+    );
+    server.use(
+      http.get("*/api/v1/documents/:id/content", ({ params }) => {
+        read.push(String(params.id));
+        return HttpResponse.text("%PDF-1.4", {
+          headers: { "content-type": "application/pdf" },
+        });
+      }),
+    );
+    renderReview(buyer);
+    // On a narrow screen the document opens from its button.
+    await userEvent.click(await screen.findByTestId("open-contract-preview"));
+    await waitFor(() => expect(read).toContain("doc-1"));
+    expect(screen.queryByTestId("contract-preview")).toBeNull();
+  });
+
+  it("without a file, shows the sample text with the contract's terms", async () => {
+    serve(contract());
+    renderReview(buyer);
+    await userEvent.click(await screen.findByTestId("open-contract-preview"));
+    expect(await screen.findByTestId("contract-preview")).toBeInTheDocument();
   });
 });
 

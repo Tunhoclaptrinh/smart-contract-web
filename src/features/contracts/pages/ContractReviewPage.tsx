@@ -22,6 +22,8 @@ import { CommentDock } from "../components/CommentDock";
 import { ContractDocuments } from "../components/ContractDocuments";
 import { ContractDocumentLayout } from "../components/ContractDocumentLayout";
 import { ContractPreview } from "../components/ContractPreview";
+import { DocumentPreview } from "@/features/milestones/components/DocumentPreview";
+import { documentContentPath } from "../api";
 import { ReviewActions } from "../components/ReviewActions";
 import { isOneOf } from "../hooks/useUrlChoice";
 import { TABS, useContractReview } from "../hooks/useContractReview";
@@ -307,7 +309,7 @@ function ContractReviewPage() {
 
 export default withPermission(ContractReviewPage, "contracts:read");
 
-/** The contract as a document: the text its terms make, filled in as they stand. */
+/** The contract as a document: its stored file, else the sample text with its terms filled in. */
 function ContractDocument({
   contract,
   names,
@@ -315,6 +317,16 @@ function ContractDocument({
   contract: Contract;
   names: Names;
 }) {
+  // The file the parties work from, when the draft has one; else the terms set in the sample
+  // text, as an illustration until a file is attached.
+  if (contract.document)
+    return (
+      <DocumentPreview
+        key={contract.document.id}
+        previewPath={documentContentPath(contract.document.id)}
+        name={contract.document.name}
+      />
+    );
   return (
     <ContractPreview
       terms={{
