@@ -228,7 +228,9 @@
         "WAITING": "Waiting for step {{stepNo}}",
         "SIGNED": "Signed"
       },
-      "account": "Signing account: {{email}}"
+      "account": "Signing account: {{email}}",
+      "rejected": "Rejected",
+      "rejectedAt": "{{dateTime}} · Reason: {{reason}}"
     },
     "actions": {
       "cancelRequest": "Cancel signing request",
@@ -238,6 +240,10 @@
       "signNow": "Sign now",
       "viewVerification": "View the signature check",
       "downloadSignedPdf": "Download signed PDF"
+    },
+    "changesRequired": {
+      "yours": "Fix the terms per the reason on the rejected turn, then press “Regenerate PDF and open a new session”; everyone signs again from the start.",
+      "buyer": "The buyer is fixing the document per the reason on the rejected turn and will open a new session. Nothing to do for now."
     }
   },
   "signMethod": {

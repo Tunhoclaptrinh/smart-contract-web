@@ -25,6 +25,7 @@ import { useSignatureVerification } from "../hooks/useSignatureVerification";
 import { signerDisplayName } from "../lib/signer-display-name";
 import { cx } from "../lib/helpers";
 import { toneClass } from "../lib/tone";
+import type { FlowStepView } from "../api";
 import type { SigningScreenOverview, SignStepView } from "../types";
 import shared from "../components/shared.module.css";
 import "../signingTokens.css";
@@ -230,6 +231,13 @@ function Flow({
               showIcon
               style={{ marginTop: 10 }}
               title={t("errors.SIGNING_CHANGES_REQUIRED")}
+              // Who carries on: the buyer remakes the document; everyone else waits for it.
+              description={t(
+                canSign && canManageDocument
+                  ? "flow.changesRequired.yours"
+                  : "flow.changesRequired.buyer",
+              )}
+              data-testid="changes-required"
             />
           ) : null}
           {overview.sourceContractMissing ? (
@@ -328,6 +336,7 @@ function StepItem({
   const demoMode = useDemoMode();
   const state = stepState(step, overview);
   const active = state === "MINE" || state === "CURRENT";
+  const rejection = (step as FlowStepView).lastRejection;
   const role = step.signerRole
     ? tc(`roles.${step.signerRole}.name`)
     : t(`party.${step.party}`);
@@ -371,6 +380,17 @@ function StepItem({
             organization: step.organizationName,
           })}
         </div>
+        {rejection && overview.sessionStatus === "CHANGES_REQUIRED" ? (
+          <div className={styles.stepNote} data-testid="step-rejection">
+            <span className={cx(shared.pill, styles.stepBadge)}>
+              {t("flow.sequence.rejected")}
+            </span>{" "}
+            {t("flow.sequence.rejectedAt", {
+              dateTime: formatDateTime(rejection.at),
+              reason: rejection.reason,
+            })}
+          </div>
+        ) : null}
         {state === "SIGNED" ? (
           <div className={styles.stepNote}>
             {t("lite.stepSigned", {

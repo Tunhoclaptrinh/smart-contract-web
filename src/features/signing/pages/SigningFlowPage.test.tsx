@@ -367,4 +367,32 @@ describe("SigningFlowPage", () => {
 
     expect(await screen.findByTestId("flow-sign-now")).toBeTruthy();
   });
+
+  it("shows who sent the session back, why, and what happens next", async () => {
+    const payload = sessionPayload({
+      status: "CHANGES_REQUIRED",
+      step1Signed: true,
+    });
+    Object.assign(payload.steps[1], {
+      lastRejection: {
+        reason: "Sai số tiền đợt 2",
+        at: "2026-12-10T02:00:00Z",
+        revision: 1,
+      },
+    });
+    server.use(
+      http.get("*/api/v1/signing-sessions/:id", () => ok(payload)),
+      http.get("*/api/v1/contracts/:id", () =>
+        ok({ id: "c-1", state: "SIGNING", valueVnd: "1500000000" }),
+      ),
+      http.get("*/api/v1/documents/:id", () => fail(404, "NOT_FOUND")),
+    );
+    renderFlow();
+    expect(await screen.findByTestId("step-rejection")).toHaveTextContent(
+      "Sai số tiền đợt 2",
+    );
+    expect(screen.getByTestId("changes-required")).toHaveTextContent(
+      "Tạo lại PDF",
+    );
+  });
 });

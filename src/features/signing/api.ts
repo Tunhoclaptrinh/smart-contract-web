@@ -189,10 +189,15 @@ async function buildPreviewPages(
   }
 }
 
+/** A step as the signing flow shows it: with the reason its signer last gave to send it back. */
+export type FlowStepView = SignStepView & {
+  lastRejection?: { reason: string; at: string };
+};
+
 function mapSessionSteps(
   session: SigningSessionRecord,
   contract?: Contract | null,
-): SignStepView[] {
+): FlowStepView[] {
   const buyerName =
     session.contractSnapshot?.parties?.buyer?.name ??
     contract?.buyerName ??
@@ -217,6 +222,12 @@ function mapSessionSteps(
     method: step.method,
     proofSource: step.method ? "LOCAL_ED25519" : undefined,
     localProof: step.proof as SignStepView["localProof"],
+    ...(step.lastRejection && {
+      lastRejection: {
+        reason: step.lastRejection.reason,
+        at: step.lastRejection.at,
+      },
+    }),
   }));
 }
 

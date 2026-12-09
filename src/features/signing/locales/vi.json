@@ -228,7 +228,9 @@
         "WAITING": "Chờ bước {{stepNo}}",
         "SIGNED": "Đã ký"
       },
-      "account": "Tài khoản ký: {{email}}"
+      "account": "Tài khoản ký: {{email}}",
+      "rejected": "Đã từ chối",
+      "rejectedAt": "{{dateTime}} · Lý do: {{reason}}"
     },
     "actions": {
       "cancelRequest": "Hủy yêu cầu ký",
@@ -238,6 +240,10 @@
       "signNow": "Ký ngay",
       "viewVerification": "Xem kết quả kiểm tra chữ ký",
       "downloadSignedPdf": "Tải tệp đã ký"
+    },
+    "changesRequired": {
+      "yours": "Sửa điều khoản theo lý do ở lượt bị từ chối, rồi bấm “Tạo lại PDF và mở phiên ký mới”; mọi người ký lại từ đầu.",
+      "buyer": "Bên mua đang sửa tài liệu theo lý do ở lượt bị từ chối và sẽ mở phiên ký mới. Bạn chưa cần làm gì."
     }
   },
   "signMethod": {
