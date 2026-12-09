@@ -232,6 +232,7 @@
     "SIGNER_ORDER_MISMATCH": "Người ký chưa đúng thứ tự vai trò ký của mẫu hợp đồng.",
     "ROLE_WRONG_SIDE": "Vai trò này thuộc bên kia: nhà cung cấp chỉ giữ vai trò Nhà cung cấp, các vai trò ký, duyệt khác là của bên mua.",
     "APPROVAL_ROLE_MISSING": "Chính sách phê duyệt cần vai trò duyệt mốc mà chưa thành viên bên mua nào giữ.",
+    "SELF_APPROVAL": "Có mốc mà người làm cũng là người duyệt duy nhất (tự duyệt việc của mình). Để người khác bên mua làm mốc đó, hoặc chọn kiểu duyệt có người duyệt thứ hai.",
     "EXECUTOR_WRONG_SIDE": "Có mốc cần chứng từ của một bên mà chưa ai bên đó thực hiện mốc (mốc giao hàng cần người bên nhà cung cấp; mốc kèm hoá đơn cần cả người bên nhà cung cấp).",
     "PAYMENT_PERCENT_TOTAL": "Tổng tỷ lệ các giai đoạn phải đúng 100%.",
     "MILESTONE_TYPE_NOT_IN_RULE_SET": "Mốc này không có trong bộ luật của loại hợp đồng, bên xét chi không chấm được.",

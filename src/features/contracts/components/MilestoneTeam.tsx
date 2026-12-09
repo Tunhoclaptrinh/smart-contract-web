@@ -120,7 +120,9 @@ export function MilestoneTeam({
                         ? "draft.members.incomplete"
                         : cover.needsExecutor
                           ? "draft.members.needsExecutor"
-                          : "draft.members.needsApprover",
+                          : cover.needsApprover
+                            ? "draft.members.needsApprover"
+                            : "draft.members.selfApproved",
                     )}
                   </>
                 )}
@@ -233,6 +235,26 @@ export function MilestoneTeam({
                                   }),
                             )
                             .join("; "),
+                        })}
+                      </Typography.Text>
+                    ) : null}
+                    {cover.selfApproved ? (
+                      <Typography.Text
+                        type="danger"
+                        data-testid="self-approval"
+                      >
+                        {t("draft.members.selfApprovedHint")}
+                      </Typography.Text>
+                    ) : cover.executingApprovers.length &&
+                      !cover.needsApprover ? (
+                      <Typography.Text
+                        type="secondary"
+                        data-testid="second-approver-note"
+                      >
+                        {t("draft.members.secondApproverNote", {
+                          names: cover.executingApprovers
+                            .map((i) => who(rows[i].userId.trim()))
+                            .join(", "),
                         })}
                       </Typography.Text>
                     ) : null}

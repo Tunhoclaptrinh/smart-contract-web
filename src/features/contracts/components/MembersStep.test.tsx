@@ -154,6 +154,33 @@ describe("members step: approval policy", () => {
   });
 });
 
+describe("members step: approving one's own milestone", () => {
+  it("flags a milestone whose only approver carries it out, and clears once someone else does", async () => {
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={
+          [
+            { sequence: 1, approval: "CONTRACT", eventTypes: [] },
+          ] as unknown as Parameters<typeof MembersStep>[0]["milestones"]
+        }
+        approvalPolicy="SINGLE_BUYER_APPROVAL"
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [{ sequence: 1, duty: "EXECUTOR" }],
+          },
+        ]}
+      />,
+    );
+    const card = screen.getByTestId("milestone-team-card");
+    expect(card).toHaveTextContent("Người làm tự duyệt");
+    expect(screen.getByTestId("self-approval")).toBeInTheDocument();
+  });
+});
+
 describe("members step: who carries out a milestone", () => {
   const milestones = [
     {

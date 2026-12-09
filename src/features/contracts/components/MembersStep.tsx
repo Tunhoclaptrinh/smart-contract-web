@@ -258,12 +258,29 @@ export function MembersStep({
       );
       return;
     }
+    // Another buyer person whose role does not approve: they take the buyer's work the owner
+    // alone would approve (BR-A07 by role), e.g. under "Chủ hợp đồng duyệt".
+    const approving = approvalPolicy ? APPROVAL_ROLES[approvalPolicy] : [];
+    const colleague = (people.listFor("BUYER") ?? []).find(
+      (person) =>
+        person.userId !== user.id &&
+        MEMBER_ROLES.BUYER.includes(person.role) &&
+        person.role !== "CONTRACT_OWNER" &&
+        !approving.includes(person.role),
+    );
     const sample = suggestTeam(
       milestones,
       user.id,
       supplierPerson,
       fixed ? roles : undefined,
       evidence.sideOf,
+      {
+        policy: approvalPolicy,
+        colleague: colleague && {
+          userId: colleague.userId,
+          role: colleague.role,
+        },
+      },
     );
     const ids = new Set(sample.rows.map((row) => row.userId));
     setRows((current) => [

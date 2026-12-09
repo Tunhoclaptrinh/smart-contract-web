@@ -128,6 +128,7 @@ export const builtInSide: SideOf = (type) =>
 export function suggestTeam(
   milestones: {
     sequence: number;
+    type?: string;
     eventTypes?: EventType[];
     approval?: string;
   }[],
@@ -137,6 +138,15 @@ export function suggestTeam(
   signerRoles: string[] = ["CONTRACT_OWNER", "SUPPLIER"],
   /** The party of each document: the evidence catalogue's (`useEvidenceTypes`). */
   sideOf: SideOf = builtInSide,
+  /**
+   * BR-A07 by role: the approval policy and another buyer person (with their role, one that does
+   * not approve). A buyer milestone the contract owner alone would approve is carried out by that
+   * colleague, so the owner never signs off their own work.
+   */
+  approval: {
+    policy?: ApprovalPolicy;
+    colleague?: { userId: string; role?: string };
+  } = {},
 ): { rows: MemberRow[]; signers: Signer[] } {
   const sidesOf = (m: { eventTypes?: EventType[] }) =>
     new Set((m.eventTypes ?? []).map(sideOf));
@@ -145,25 +155,46 @@ export function suggestTeam(
       const sides = sidesOf(m);
       return sides.size ? sides.has(party) : party === "BUYER";
     });
-  const documents = (party: Party) => [
+  const documentsOf = (list: typeof milestones, party: Party) => [
     ...new Set(
-      by(party).flatMap((m) =>
+      list.flatMap((m) =>
         (m.eventTypes ?? []).filter((event) => sideOf(event) === party),
       ),
     ),
   ];
+  const documents = (party: Party) => documentsOf(by(party), party);
+  const { policy, colleague } = approval;
+  // Buyer work the owner alone would approve goes to the colleague (BR-A07 by role).
+  const ownerOnly = (m: (typeof milestones)[number]) => {
+    const roles = rolesApproving(m, policy);
+    return roles.length > 0 && roles.every((role) => role === "CONTRACT_OWNER");
+  };
+  const handedOver = colleague ? by("BUYER").filter(ownerOnly) : [];
+  const ownerWork = by("BUYER").filter((m) => !handedOver.includes(m));
   return {
     rows: [
       {
         userId: buyerId,
         party: "BUYER",
         role: "CONTRACT_OWNER",
-        executes: by("BUYER").map((m) => m.sequence),
+        executes: ownerWork.map((m) => m.sequence),
         approves: by("SUPPLIER")
           .filter((m) => m.approval !== "NONE" && !sidesOf(m).has("BUYER"))
           .map((m) => m.sequence),
-        eventTypes: documents("BUYER"),
+        eventTypes: documentsOf(ownerWork, "BUYER"),
       },
+      ...(colleague && handedOver.length
+        ? [
+            {
+              userId: colleague.userId,
+              party: "BUYER" as const,
+              role: colleague.role,
+              executes: handedOver.map((m) => m.sequence),
+              approves: [],
+              eventTypes: documentsOf(handedOver, "BUYER"),
+            },
+          ]
+        : []),
       {
         userId: supplierId,
         party: "SUPPLIER",
@@ -342,8 +373,33 @@ export interface Coverage {
    * (the service refuses the draft with APPROVAL_ROLE_MISSING).
    */
   needsApprover: boolean;
+  /**
+   * The rows approving it by role that also carry it out (BR-A07 by role): allowed while another
+   * role, held by someone else, approves it too.
+   */
+  executingApprovers: number[];
+  /**
+   * Everyone approving it by role also carries it out: they would sign off their own work alone
+   * (the service refuses the draft with SELF_APPROVAL).
+   */
+  selfApproved: boolean;
   /** Someone carries it out and every role that approves it is held: nothing is missing. */
   complete: boolean;
+}
+
+/**
+ * The roles that approve a milestone, as the service packs them (`approvalRolesOf`): the policy's,
+ * none when its approval is waived; a "Mốc khác" is always approved by a person, the contract owner
+ * when the policy names nobody.
+ */
+export function rolesApproving(
+  milestone: { type?: string; approval?: string },
+  policy: ApprovalPolicy | undefined,
+): string[] {
+  const policyRoles = policy ? APPROVAL_ROLES[policy] : [];
+  if (milestone.type === CUSTOM_MILESTONE)
+    return policyRoles.length ? [...policyRoles] : ["CONTRACT_OWNER"];
+  return milestone.approval === "NONE" ? [] : [...policyRoles];
 }
 
 /** Step 3 by milestone: the members on it, by row, and whether it is fully staffed. */
@@ -360,16 +416,7 @@ export function coverageOf(
     );
   const executors = on((row) => row.executes);
   const approvers = on((row) => row.approves);
-  const policyRoles = policy ? APPROVAL_ROLES[policy] : [];
-  // A "Mốc khác" is always approved by a person: the contract owner when the policy names nobody.
-  const roles =
-    milestone.type === CUSTOM_MILESTONE
-      ? policyRoles.length
-        ? policyRoles
-        : ["CONTRACT_OWNER"]
-      : milestone.approval === "NONE"
-        ? []
-        : policyRoles;
+  const roles = rolesApproving(milestone, policy);
   const needsApproval = roles.length > 0;
   const approvingRoles = roles.map((role) => ({
     role,
@@ -381,6 +428,13 @@ export function coverageOf(
   }));
   const needsExecutor = executors.length === 0;
   const needsApprover = approvingRoles.some((r) => r.holders.length === 0);
+  const holders = [...new Set(approvingRoles.flatMap((r) => r.holders))];
+  const executingApprovers = holders.filter((i) => executors.includes(i));
+  // As the service: a role nobody holds is said first; this waits until every role is held.
+  const selfApproved =
+    !needsApprover &&
+    executingApprovers.length > 0 &&
+    holders.every((i) => executors.includes(i));
   return {
     executors,
     approvers,
@@ -388,7 +442,9 @@ export function coverageOf(
     approvingRoles,
     needsExecutor,
     needsApprover,
-    complete: !needsExecutor && !needsApprover,
+    executingApprovers,
+    selfApproved,
+    complete: !needsExecutor && !needsApprover && !selfApproved,
   };
 }
 
