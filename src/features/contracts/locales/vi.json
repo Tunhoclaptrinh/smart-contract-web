@@ -135,6 +135,13 @@
       "signerTurns": "{{count}} lượt ký theo mẫu \"{{name}}\"",
       "pickRole": "Chọn vai trò",
       "approvalRolesMissing": "Chính sách phê duyệt \"{{policy}}\" cần người bên mua giữ vai trò: {{roles}}. Gán vai trò ở cột \"Vai trò\" (thêm người nếu cần), nếu không mốc sẽ không có ai duyệt.",
+      "runGapTitle": "Hợp đồng này sẽ kẹt khi thực hiện nếu gửi đi như hiện tại",
+      "runGapPayer": "Chưa có ai vai Phê duyệt tài chính: mốc đủ điều kiện sẽ không ai lập lệnh chi.",
+      "runGapSubmitter": {
+        "BUYER": "Mốc {{milestones}}: chứng từ bên mua chưa có Cán bộ hợp đồng thực hiện (chỉ vai này được nộp chứng từ bên mua).",
+        "SUPPLIER": "Mốc {{milestones}}: chứng từ nhà cung cấp chưa có người vai Nhà cung cấp thực hiện."
+      },
+      "runGapHint": "Thêm người đúng vai ở bảng dưới (hoặc bấm \"Điền mẫu\"); hệ thống sẽ không cho gửi khi còn thiếu.",
       "person": "Người",
       "pickPerson": "Tìm theo tên hoặc email",
       "sendToSign": "Lưu và chuyển sang ký",

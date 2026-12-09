@@ -283,9 +283,9 @@ describe("members step: duties from the role", () => {
       within(input.closest(".ant-select") as HTMLElement)
         .queryAllByText(/^MS\d/)
         .map((node) => node.textContent?.slice(0, 3));
-    // The owner carries out the buyer's own milestone and approves the supplier's delivery.
-    expect(tags(ownerExecutes)).toEqual(["MS1"]);
-    expect(tags(ownerApproves)).toEqual(["MS2"]);
+    // The owner only approves (execution lets no owner submit evidence): both milestones.
+    expect(tags(ownerExecutes)).toEqual([]);
+    expect(tags(ownerApproves)).toEqual(["MS1", "MS2"]);
     // Finance approves both and carries out neither.
     expect(tags(finExecutes)).toEqual([]);
     expect(tags(finApproves)).toEqual(["MS1", "MS2"]);
@@ -332,8 +332,40 @@ describe("members step: duties of the roles already given", () => {
       within(input.closest(".ant-select") as HTMLElement)
         .queryAllByText(/^MS\d/)
         .map((node) => node.textContent?.slice(0, 3));
-    expect(tags(ownerApproves)).toEqual(["MS2"]);
+    expect(tags(ownerApproves)).toEqual(["MS1", "MS2"]);
     expect(tags(finApproves)).toEqual([]);
+  });
+});
+
+describe("members step: a contract that would get stuck", () => {
+  it("warns while no finance approver or contract officer can carry it on", () => {
+    renderWithApp(
+      <MembersStep
+        {...props}
+        milestones={
+          [
+            {
+              sequence: 1,
+              type: "ACCEPTANCE",
+              name: "Nghiệm thu",
+              eventTypes: ["ACCEPTANCE"],
+            },
+          ] as unknown as Parameters<typeof MembersStep>[0]["milestones"]
+        }
+        approvalPolicy="SINGLE_BUYER_APPROVAL"
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [{ sequence: 1, duty: "EXECUTOR" }],
+          },
+        ]}
+      />,
+    );
+    const gap = screen.getByTestId("run-gap");
+    expect(gap).toHaveTextContent("Phê duyệt tài chính");
+    expect(gap).toHaveTextContent("Cán bộ hợp đồng");
   });
 });
 

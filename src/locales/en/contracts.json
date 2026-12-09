@@ -233,6 +233,8 @@
     "ROLE_WRONG_SIDE": "This role belongs to the other party: a supplier member only holds the Supplier role, the other signing and approval roles are the buyer's.",
     "APPROVAL_ROLE_MISSING": "The approval policy needs a milestone approval role that no buyer member holds.",
     "SELF_APPROVAL": "A milestone is approved only by the person carrying it out. Let another buyer member carry it out, or pick a policy with a second approver.",
+    "PAYER_MISSING": "No buyer finance approver on the contract: nobody could order the payment of an eligible milestone. Add a Finance approver.",
+    "EVIDENCE_ROLE_MISSING": "A milestone has documents nobody allowed to submit them carries out: the buyer's by a Contract officer, the supplier's by the Supplier.",
     "EXECUTOR_WRONG_SIDE": "A milestone needs documents of a party nobody of that party carries it out for (a delivery, or a milestone with an invoice, needs someone of the supplier).",
     "PAYMENT_PERCENT_TOTAL": "The stage shares must total exactly 100%.",
     "MILESTONE_TYPE_NOT_IN_RULE_SET": "The type's rule set has no rules for this milestone type, so payment could not be decided.",

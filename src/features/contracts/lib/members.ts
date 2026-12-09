@@ -146,6 +146,13 @@ export function suggestTeam(
   approval: {
     policy?: ApprovalPolicy;
     colleague?: { userId: string; role?: string };
+    /**
+     * The buyer's contract officer (LEGAL_REVIEWER): the only buyer role execution lets submit the
+     * buyer's documents, so with one the owner only approves.
+     */
+    officer?: string;
+    /** The buyer's finance approver: orders the payment of eligible milestones, always on the team. */
+    finance?: string;
   } = {},
 ): { rows: MemberRow[]; signers: Signer[] } {
   const sidesOf = (m: { eventTypes?: EventType[] }) =>
@@ -163,7 +170,75 @@ export function suggestTeam(
     ),
   ];
   const documents = (party: Party) => documentsOf(by(party), party);
-  const { policy, colleague } = approval;
+  const { policy, colleague, officer, finance } = approval;
+  const approving = (m: (typeof milestones)[number], role: string) =>
+    rolesApproving(m, policy).includes(role);
+  const supplierRow: MemberRow = {
+    userId: supplierId,
+    party: "SUPPLIER",
+    role: "SUPPLIER",
+    executes: by("SUPPLIER").map((m) => m.sequence),
+    approves: [],
+    eventTypes: documents("SUPPLIER"),
+  };
+  const financeRow = (executes: number[]): MemberRow[] =>
+    finance
+      ? [
+          {
+            userId: finance,
+            party: "BUYER",
+            role: "FINANCE_APPROVER",
+            executes: [],
+            approves: milestones
+              .filter(
+                (m) =>
+                  approving(m, "FINANCE_APPROVER") &&
+                  !executes.includes(m.sequence),
+              )
+              .map((m) => m.sequence),
+            eventTypes: [],
+          },
+        ]
+      : [];
+  const signers = signersForRoles(signerRoles, [], (role) =>
+    role === "SUPPLIER"
+      ? supplierId
+      : role === "CONTRACT_OWNER"
+        ? buyerId
+        : role === "FINANCE_APPROVER"
+          ? (finance ?? "")
+          : "",
+  );
+  // With a contract officer: they carry out and document the buyer's work, the owner and the
+  // policy's other roles approve it, finance pays. Nobody approves what they do (BR-A07).
+  if (officer) {
+    const buyerWork = by("BUYER");
+    return {
+      rows: [
+        {
+          userId: buyerId,
+          party: "BUYER",
+          role: "CONTRACT_OWNER",
+          executes: [],
+          approves: milestones
+            .filter((m) => approving(m, "CONTRACT_OWNER"))
+            .map((m) => m.sequence),
+          eventTypes: [],
+        },
+        {
+          userId: officer,
+          party: "BUYER",
+          role: "LEGAL_REVIEWER",
+          executes: buyerWork.map((m) => m.sequence),
+          approves: [],
+          eventTypes: documentsOf(buyerWork, "BUYER"),
+        },
+        ...financeRow([]),
+        supplierRow,
+      ],
+      signers,
+    };
+  }
   // Buyer work the owner alone would approve goes to the colleague (BR-A07 by role).
   const ownerOnly = (m: (typeof milestones)[number]) => {
     const roles = rolesApproving(m, policy);
@@ -195,24 +270,63 @@ export function suggestTeam(
             },
           ]
         : []),
-      {
-        userId: supplierId,
-        party: "SUPPLIER",
-        role: "SUPPLIER",
-        executes: by("SUPPLIER").map((m) => m.sequence),
-        approves: [],
-        eventTypes: documents("SUPPLIER"),
-      },
+      ...(colleague?.userId === finance ? [] : financeRow([])),
+      supplierRow,
     ],
-    // The template's turns: the supplier's by the supplier, the owner's by the buyer; other
-    // buyer roles (finance, second approver) are left for the drafter to pick.
-    signers: signersForRoles(signerRoles, [], (role) =>
-      role === "SUPPLIER"
-        ? supplierId
-        : role === "CONTRACT_OWNER"
-          ? buyerId
-          : "",
+    // The template's turns: the supplier's by the supplier, the owner's by the buyer, finance's
+    // by the finance approver when there is one; others are left for the drafter to pick.
+    signers,
+  };
+}
+
+/** Documents execution counts as done by the signing itself: nobody submits them. */
+const SIGNED_BY_SIGNING = new Set<string>(["CONTRACT_SIGNED"]);
+
+/**
+ * The role of each party allowed to submit its documents at execution (`evidence:submit` and
+ * execution's party check): the buyer's contract officer, the supplier.
+ */
+export const SUBMITTER_ROLE: Record<Party, string> = {
+  BUYER: "LEGAL_REVIEWER",
+  SUPPLIER: "SUPPLIER",
+};
+
+/**
+ * What would leave the contract stuck once signed, as the service checks it on SUBMIT_REVIEW and
+ * SEND_TO_SIGN: no finance approver to order the payment (PAYER_MISSING), and milestones whose
+ * documents of a party nobody holding that party's submitting role carries out
+ * (EVIDENCE_ROLE_MISSING).
+ */
+export function runGaps(
+  rows: Pick<MemberRow, "userId" | "party" | "role" | "executes">[],
+  milestones: { sequence: number; eventTypes?: EventType[] }[],
+  sideOf: SideOf = builtInSide,
+): { payer: boolean; submitters: { sequence: number; party: Party }[] } {
+  const staffed = rows.filter((row) => row.userId.trim());
+  const submitters = milestones.flatMap((m) => {
+    const sides = new Set(
+      (m.eventTypes ?? [])
+        .filter((event) => !SIGNED_BY_SIGNING.has(event))
+        .map(sideOf),
+    );
+    return [...sides].flatMap((party) =>
+      party &&
+      !staffed.some(
+        (row) =>
+          row.party === party &&
+          (row.role === SUBMITTER_ROLE[party] ||
+            (party === "SUPPLIER" && !row.role)) &&
+          row.executes.includes(m.sequence),
+      )
+        ? [{ sequence: m.sequence, party }]
+        : [],
+    );
+  });
+  return {
+    payer: !staffed.some(
+      (row) => row.party === "BUYER" && row.role === "FINANCE_APPROVER",
     ),
+    submitters,
   };
 }
 
@@ -301,12 +415,10 @@ export function canExecute(
  * What a member of a role does on the contract, worked out from the rules the step already
  * follows, so picking a role ticks their milestones and documents:
  * - the supplier carries out the milestones with the supplier's documents and submits them;
- * - the contract owner carries out the buyer's own milestones (the buyer's documents, or none),
- *   submits the buyer's documents, and approves the supplier's milestones when the approval policy
- *   asks the owner to;
- * - the finance and second approvers approve every milestone that needs approval when the policy
- *   asks for them, and carry out none;
- * - the legal reviewer only reads and comments.
+ * - the contract officer (LEGAL_REVIEWER) carries out the buyer's own milestones (the buyer's
+ *   documents, or none) and submits the buyer's documents: execution lets no other buyer role do so;
+ * - the contract owner, the finance and second approvers approve every milestone that needs
+ *   approval when the policy asks for them, and carry out none.
  * Never a milestone carried out and approved by the same member (BR-A07). Only a starting point:
  * the drafter edits it and the service checks it again.
  */
@@ -326,7 +438,7 @@ export function dutiesFor(
     new Set((m.eventTypes ?? []).map(sideOf));
   const carries = milestones.filter((m) => {
     if (role === "SUPPLIER") return sidesOf(m).has("SUPPLIER");
-    if (role !== "CONTRACT_OWNER") return false;
+    if (role !== "LEGAL_REVIEWER") return false;
     const sides = sidesOf(m);
     return sides.size === 0 || sides.has("BUYER");
   });
