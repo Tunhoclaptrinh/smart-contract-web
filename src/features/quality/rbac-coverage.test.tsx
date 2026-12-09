@@ -54,7 +54,6 @@ const MENU = [
   ["/contracts/new", "contracts:draft-write", "common:nav.upload"],
   ["/signing", "signing:verify", "signing:nav.signing"],
   ["/verify", "signing:verify", "common:nav.verify"],
-  ["/execution/contracts", "contracts:read", "common:nav.execution"],
   ["/tasks", "tasks:read", "common:nav.tasks"],
   ["/approvals", "payments:transfer", "approvals:nav"],
   ...(registeredPaths(router.routes).includes("/decisions/evaluations")
