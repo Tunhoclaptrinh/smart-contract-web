@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { Alert, Button, Progress, Space, Tag, Typography } from "antd";
+import { Alert, Button, Progress, Space, Typography } from "antd";
 import type { MenuProps } from "antd";
 import {
   ArrowRightOutlined,
@@ -33,11 +33,14 @@ import { OriginTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { listContracts } from "../api";
+import { problemOf } from "../lib/draftForm";
+import { useErrorText } from "../lib/errorText";
 import { useContractTypes } from "../hooks/useCatalog";
 import { GuideButton } from "@/features/milestones/components/GuideButton";
 import { listSigningSessions, signingKeys } from "@/features/signing/api";
 import { ContractModal } from "../components/ContractModal";
 import { useOrganizationNames } from "../hooks/useOrganizationNames";
+import { contractOpenPath } from "../lib/contractPaths";
 import { STATE_TONE, WAITING_ON, isEditableDraft } from "../lib/states";
 import {
   CONTRACT_STATES,
@@ -46,7 +49,7 @@ import {
 } from "../types";
 
 /**
- * The tiles of the CodeCash list, on the states of the contract service: the caller's turn first,
+ * The tiles above the list, on the states of the contract service: the caller's turn first,
  * then drafts, review, changes asked, agreed and running. Each counts from the service's facets.
  */
 type Tile = "YOUR_TURN" | ContractState;
@@ -75,8 +78,7 @@ const isSigning = (c: ContractSummary) =>
   c.state === "AGREED" || c.state === "SIGNING";
 
 /**
- * Contracts in the user's scope, read page by page from the API (ported from CodeCash
- * `ContractListPage`). Search, the filter builder, the column filters, the tiles, the tabs and
+ * Contracts in the user's scope, read page by page from the API. Search, the filter builder, the column filters, the tiles, the tabs and
  * the sort are one query (the chassis list engine on the contract service), so the rows, the
  * total and the export always match what is on screen. A supplier sees a contract only once it
  * was sent for review (BR-A01).
@@ -86,6 +88,7 @@ function ContractListPage() {
   useContractTypes();
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
+  const errorText = useErrorText();
   const user = useCurrentUser();
   const navigate = useNavigate();
   const [detail, setDetail] = useState<ContractSummary>();
@@ -203,10 +206,16 @@ function ContractListPage() {
       key: "open",
       icon: <FileSearchOutlined />,
       label: t("contractList.actions.open"),
-      onClick: () => navigate(`/contracts/${c.id}`),
+      onClick: () => navigate(contractOpenPath(c)),
     },
     ...(c.state === "ACTIVE"
       ? [
+          {
+            key: "record",
+            icon: <FileSearchOutlined />,
+            label: t("contractList.modal.openPage"),
+            onClick: () => navigate(`/contracts/${encodeURIComponent(c.id)}`),
+          },
           {
             key: "verify",
             icon: <SafetyCertificateOutlined />,
@@ -227,6 +236,7 @@ function ContractListPage() {
         ]),
   ];
   const primaryAction = (c: ContractSummary) => {
+    if (c.state === "ACTIVE") return null;
     if (isEditableDraft(c.state) && c.yourTurn)
       return {
         label: t("contractList.actions.completeDraft"),
@@ -286,20 +296,7 @@ function ContractListPage() {
       })),
       filterMultiple: false,
       filterSearch: true,
-      render: (_: unknown, c: ContractSummary) => (
-        <>
-          {partnerOf(c)}
-          {!supplierView && c.pendingSupplier ? (
-            <Tag
-              color="gold"
-              style={{ marginInlineStart: 8 }}
-              data-testid={`contract-pending-supplier-${c.id}`}
-            >
-              {t("draft.pendingSupplier.tag")}
-            </Tag>
-          ) : null}
-        </>
-      ),
+      render: (_: unknown, c: ContractSummary) => partnerOf(c),
     },
     {
       ...list.column("valueVnd"),
@@ -396,7 +393,12 @@ function ContractListPage() {
           />
         ) : null}
         {list.result.isError ? (
-          <Alert type="error" showIcon title={String(list.result.error)} />
+          <Alert
+            type="error"
+            showIcon
+            title={t("contractList.loadError")}
+            description={errorText(problemOf(list.result.error).code)}
+          />
         ) : null}
         <DataTable<ContractSummary>
           mobileCards
@@ -460,7 +462,7 @@ function ContractListPage() {
                   label: action?.label ?? t("contractList.actions.open"),
                   icon: action ? <EditOutlined /> : <FileSearchOutlined />,
                   tone: action?.tone ?? "neutral",
-                  onClick: () => navigate(action?.to ?? `/contracts/${c.id}`),
+                  onClick: () => navigate(action?.to ?? contractOpenPath(c)),
                 }}
                 menu={menuFor(c)}
                 moreLabel={t("contractList.actions.more")}

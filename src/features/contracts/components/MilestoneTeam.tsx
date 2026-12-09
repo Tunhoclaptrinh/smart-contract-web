@@ -1,11 +1,7 @@
 import "../registerLocales";
 import { useTranslation } from "react-i18next";
 import { Select, Tag, Typography } from "antd";
-import {
-  ArrowRightOutlined,
-  CheckCircleOutlined,
-  WarningOutlined,
-} from "@ant-design/icons";
+import { CheckCircleOutlined, WarningOutlined } from "@ant-design/icons";
 import { formatDecimalString } from "@/shared/lib/format";
 import { formatDay } from "../lib/dates";
 import {
@@ -15,8 +11,10 @@ import {
   setExecutor,
   type MemberRow,
   type SideOf,
+  MEMBER_ROLES,
 } from "../lib/members";
-import type { ApprovalPolicy, Milestone } from "../types";
+import type { DirectoryPerson } from "../api";
+import type { ApprovalPolicy, Milestone, Party } from "../types";
 import styles from "./MilestoneTeam.module.css";
 
 /**
@@ -33,6 +31,7 @@ export function MilestoneTeam({
   sideOf,
   docName,
   who,
+  directory,
 }: {
   milestones: Milestone[];
   rows: MemberRow[];
@@ -41,6 +40,11 @@ export function MilestoneTeam({
   sideOf: SideOf;
   docName: (code: string) => string;
   who: (userId: string) => string;
+  /**
+   * The people of a party's company the drafter may bring onto the contract from here (null: the
+   * directory cannot be read). Picking one adds them as a member, so no sample is needed first.
+   */
+  directory?: (party: Party) => DirectoryPerson[] | null;
 }) {
   const { t } = useTranslation("contracts");
   const { t: td } = useTranslation("domain");
@@ -51,6 +55,51 @@ export function MilestoneTeam({
     [who(rows[index].userId.trim()), roleName(rows[index].role)]
       .filter(Boolean)
       .join(" · ");
+  /** A directory person who is not a member yet becomes one, with their role when it fits. */
+  const joined = (person: DirectoryPerson, party: Party): MemberRow[] => [
+    ...rows,
+    {
+      userId: person.userId,
+      party,
+      role: MEMBER_ROLES[party].includes(person.role) ? person.role : undefined,
+      executes: [],
+      approves: [],
+      eventTypes: [],
+    },
+  ];
+  const newcomers = (party: Party) =>
+    (directory?.(party) ?? []).filter(
+      (person) => !rows.some((row) => row.userId.trim() === person.userId),
+    );
+  const personLabel = (person: DirectoryPerson) =>
+    [person.name || person.userId, roleName(person.role)]
+      .filter(Boolean)
+      .join(" · ");
+  /** The rows after picking an option, and the index of the person picked in them. */
+  const pick = (key: string): [MemberRow[], number] => {
+    if (key.startsWith("r")) return [rows, Number(key.slice(1))];
+    const [party, userId] = [
+      key.slice(1, key.indexOf(":")),
+      key.slice(key.indexOf(":") + 1),
+    ];
+    const person = (directory?.(party as Party) ?? []).find(
+      (item) => item.userId === userId,
+    )!;
+    const next = joined(person, party as Party);
+    return [next, next.length - 1];
+  };
+  /** Members first, then the company's other people under their own heading. */
+  const withNewcomers = (
+    members: { value: string; label: string }[],
+    others: { value: string; label: string }[],
+  ) => [
+    ...(members.length
+      ? [{ label: t("draft.members.groupMembers"), options: members }]
+      : []),
+    ...(others.length
+      ? [{ label: t("draft.members.groupDirectory"), options: others }]
+      : []),
+  ];
   const coverage = milestones.map((m) => coverageOf(m, rows, approvalPolicy));
   const done = coverage.filter((c) => c.complete).length;
 
@@ -64,6 +113,11 @@ export function MilestoneTeam({
           {t("draft.members.staffed", { done, count: milestones.length })}
         </span>
       </div>
+      {!rows.some((row) => row.party === "SUPPLIER" && row.userId.trim()) ? (
+        <Typography.Text type="warning" data-testid="no-supplier-member">
+          {t("draft.members.pickersEmpty")}
+        </Typography.Text>
+      ) : null}
       {milestones.map((m, at) => {
         const cover = coverage[at];
         const named = (index: number) => !!rows[index].userId.trim();
@@ -72,17 +126,29 @@ export function MilestoneTeam({
           !cover.executors.includes(index) &&
           !row.approves.includes(m.sequence) &&
           canExecute(row.party, m, sideOf)
-            ? [{ value: index, label: label(index) }]
+            ? [{ value: `r${index}`, label: label(index) }]
             : [],
         );
+        const canCarryNew = (["BUYER", "SUPPLIER"] as Party[])
+          .filter((party) => canExecute(party, m, sideOf))
+          .flatMap((party) =>
+            newcomers(party).map((person) => ({
+              value: `p${party}:${person.userId}`,
+              label: personLabel(person),
+            })),
+          );
         const canApprove = rows.flatMap((row, index) =>
           named(index) &&
           row.party === "BUYER" &&
           !cover.approvers.includes(index) &&
           !row.executes.includes(m.sequence)
-            ? [{ value: index, label: label(index) }]
+            ? [{ value: `r${index}`, label: label(index) }]
             : [],
         );
+        const canApproveNew = newcomers("BUYER").map((person) => ({
+          value: `pBUYER:${person.userId}`,
+          label: personLabel(person),
+        }));
         const name = td(`milestoneType.${m.type}`, { defaultValue: m.name });
         return (
           <section
@@ -118,7 +184,16 @@ export function MilestoneTeam({
                   </>
                 ) : (
                   <>
-                    <WarningOutlined /> {t("draft.members.incomplete")}
+                    <WarningOutlined />{" "}
+                    {t(
+                      cover.needsExecutor && cover.needsApprover
+                        ? "draft.members.incomplete"
+                        : cover.needsExecutor
+                          ? "draft.members.needsExecutor"
+                          : cover.needsApprover
+                            ? "draft.members.needsApprover"
+                            : "draft.members.selfApproved",
+                    )}
                   </>
                 )}
               </span>
@@ -132,6 +207,7 @@ export function MilestoneTeam({
                   {cover.executors.map((index) => (
                     <Tag
                       key={index}
+                      title={label(index)}
                       closable
                       color={rows[index].party === "SUPPLIER" ? "gold" : "blue"}
                       onClose={() =>
@@ -147,7 +223,7 @@ export function MilestoneTeam({
                         )
                       }
                     >
-                      {label(index)}
+                      {who(rows[index].userId.trim())}
                     </Tag>
                   ))}
                   {!cover.executors.length ? (
@@ -155,27 +231,27 @@ export function MilestoneTeam({
                       {t("draft.members.noExecutor")}
                     </span>
                   ) : null}
-                  <Select<number>
+                  <Select<string>
                     size="small"
                     variant="filled"
                     value={null}
                     placeholder={t("draft.members.addPerson")}
-                    options={canCarry}
-                    disabled={!canCarry.length}
+                    options={withNewcomers(canCarry, canCarryNew)}
+                    disabled={!canCarry.length && !canCarryNew.length}
                     popupMatchSelectWidth={260}
                     style={{ minWidth: 140 }}
                     aria-label={t("draft.members.addExecutor", {
                       no: m.sequence,
                     })}
-                    onChange={(index) =>
+                    onChange={(key) => {
+                      const [next, at] = pick(key);
                       onChange(
-                        setExecutor(rows, index, m, true, milestones, sideOf),
-                      )
-                    }
+                        setExecutor(next, at, m, true, milestones, sideOf),
+                      );
+                    }}
                   />
                 </div>
               </div>
-              <ArrowRightOutlined className={styles.arrow} />
               <div className={styles.lane}>
                 <span className={styles.laneLabel}>
                   {t("draft.members.approves")}
@@ -185,30 +261,32 @@ export function MilestoneTeam({
                     {cover.approvers.map((index) => (
                       <Tag
                         key={index}
+                        title={label(index)}
                         closable
                         color="purple"
                         onClose={() =>
                           onChange(setApprover(rows, index, m.sequence, false))
                         }
                       >
-                        {label(index)}
+                        {who(rows[index].userId.trim())}
                       </Tag>
                     ))}
-                    <Select<number>
+                    <Select<string>
                       size="small"
                       variant="filled"
                       value={null}
                       placeholder={t("draft.members.addPerson")}
-                      options={canApprove}
-                      disabled={!canApprove.length}
+                      options={withNewcomers(canApprove, canApproveNew)}
+                      disabled={!canApprove.length && !canApproveNew.length}
                       popupMatchSelectWidth={260}
                       style={{ minWidth: 140 }}
                       aria-label={t("draft.members.addApprover", {
                         no: m.sequence,
                       })}
-                      onChange={(index) =>
-                        onChange(setApprover(rows, index, m.sequence, true))
-                      }
+                      onChange={(key) => {
+                        const [next, at] = pick(key);
+                        onChange(setApprover(next, at, m.sequence, true));
+                      }}
                     />
                     {!cover.approvers.length ? (
                       <Typography.Text
@@ -231,6 +309,26 @@ export function MilestoneTeam({
                                   }),
                             )
                             .join("; "),
+                        })}
+                      </Typography.Text>
+                    ) : null}
+                    {cover.selfApproved ? (
+                      <Typography.Text
+                        type="danger"
+                        data-testid="self-approval"
+                      >
+                        {t("draft.members.selfApprovedHint")}
+                      </Typography.Text>
+                    ) : cover.executingApprovers.length &&
+                      !cover.needsApprover ? (
+                      <Typography.Text
+                        type="secondary"
+                        data-testid="second-approver-note"
+                      >
+                        {t("draft.members.secondApproverNote", {
+                          names: cover.executingApprovers
+                            .map((i) => who(rows[i].userId.trim()))
+                            .join(", "),
                         })}
                       </Typography.Text>
                     ) : null}

@@ -33,10 +33,11 @@ import { Money } from "@/shared/ui/Money";
 import { PageState } from "@/shared/ui/PageState";
 import { getContract } from "../api";
 import { useOrganizationNames } from "../hooks/useOrganizationNames";
+import { contractOpenPath } from "../lib/contractPaths";
 import { isEditableDraft, partyOf } from "../lib/states";
 import type { ContractSummary, Milestone } from "../types";
 
-/** One business event of the contract (CodeCash's `EventRow`); execution (TV4) records them. */
+/** One business event of the contract; execution (TV4) records them. */
 interface EventRow {
   id: string;
   at: string;
@@ -49,7 +50,7 @@ interface EventRow {
  * decision, people and events. Contracts are workflow records, so there is no generic edit or
  * delete; a draft continues in the upload wizard and an unsigned sequence can be cancelled.
  *
- * BTL (ported from CodeCash `ContractModal`): the terms and people come from `GET /contracts/{id}`;
+ * The terms and people come from `GET /contracts/{id}`;
  * the payment figures, each milestone's state and payable amount, and the events are execution's
  * (TV4) once the contract runs, so they read "not started" until then. Cancelling the signing
  * sequence has no API yet (signing, TV3): the button stays, disabled, with the reason.
@@ -81,7 +82,7 @@ export function ContractModal({
     enabled: !!contract,
   });
   const data = overview.data;
-  // CodeCash's AWAITING_SIGNATURE with nobody signed yet is the BTL's SIGNING.
+  // Awaiting signatures with nobody signed yet is SIGNING.
   const canCancel = contract?.state === "SIGNING" && canCancelSigning;
   const canCompleteDraft =
     !!contract &&
@@ -216,10 +217,14 @@ export function ContractModal({
                 type={canCompleteDraft ? "default" : "primary"}
                 icon={<ArrowRightOutlined />}
                 iconPlacement="end"
-                onClick={() => navigate(`/contracts/${contract.id}`)}
+                onClick={() => navigate(contractOpenPath(data ?? contract))}
                 data-testid="modal-open-page"
               >
-                {t("contractList.modal.openPage")}
+                {t(
+                  (data ?? contract).state === "ACTIVE"
+                    ? "contractList.actions.open"
+                    : "contractList.modal.openPage",
+                )}
               </Button>
             </Space>
           ) : null

@@ -9,6 +9,7 @@ import ResetPasswordPage from "./ResetPasswordPage";
 import AcceptInvitationPage from "./AcceptInvitationPage";
 import ChangePasswordPage from "./ChangePasswordPage";
 import { assignableRoles } from "./InviteMemberPage";
+import { RequireAuth } from "./RequireAuth";
 
 const PASSWORD = "MotMatKhauDai2026!";
 const typeNewPassword = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -161,6 +162,28 @@ describe("invitation link", () => {
 });
 
 describe("change password", () => {
+  it("keeps the success notice mounted inside the authenticated route", async () => {
+    server.use(
+      http.post("*/api/v1/auth/password", () =>
+        ok({ token: "t-new", accessToken: "t-new", user: testUser() }),
+      ),
+    );
+    renderWithApp(
+      <Routes>
+        <Route element={<RequireAuth />}>
+          <Route path="/account/password" element={<ChangePasswordPage />} />
+        </Route>
+      </Routes>,
+      { path: "/account/password" },
+    );
+    const user = userEvent.setup();
+    await user.type(screen.getByTestId("current-password"), PASSWORD);
+    await typeNewPassword(user);
+    await user.click(screen.getByTestId("change-submit"));
+    expect(await screen.findByTestId("change-done")).toBeInTheDocument();
+    expect(localStorage.getItem("scw.accessToken")).toBe("t-new");
+  });
+
   it("shows the API's reason when the current password is wrong", async () => {
     server.use(
       http.post("*/api/v1/auth/password", () =>

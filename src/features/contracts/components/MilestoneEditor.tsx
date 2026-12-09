@@ -20,12 +20,15 @@ import type { Digitization, DigitizedMilestone } from "../lib/digitize";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
 import { useEvidenceTypes } from "../hooks/useCatalog";
+import { useRereadOnConflict } from "../hooks/useRereadOnConflict";
 import type {
   Contract,
   EventType as BusinessEventType,
   MilestoneInput as MilestoneEdit,
 } from "../types";
 
+/** A share of the value: up to 100, at most two decimals. */
+const SHARE = /^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/;
 const toEdit = (m: DigitizedMilestone): MilestoneEdit => ({
   sequence: m.sequence,
   paymentPercent: m.paymentPercent,
@@ -58,14 +61,19 @@ export function MilestoneEditor({
   const errorText = useErrorText();
   const { message } = AntApp.useApp();
   const queryClient = useQueryClient();
+  const reread = useRereadOnConflict(["contract", contract.id]);
   const [rows, setRows] = useState<MilestoneEdit[]>(() =>
     data.milestones.map(toEdit),
   );
   const approvalPossible = data.approvers.length > 0;
-  const total = sumDecimalStrings(
-    rows.map((row) => row.paymentPercent.replace(",", ".") || "0"),
-  );
-  const totalOk = total === "100.00";
+  // A share as the service reads it: "12,5" typed the Vietnamese way is sent as "12.5".
+  const shareOf = (row: MilestoneEdit) =>
+    row.paymentPercent.trim().replace(",", ".");
+  // Only plain shares (0–100, two decimals at most) are added up; anything else blocks the save
+  // instead of counting as 0 or being subtracted. The service checks the total again (422).
+  const sharesOk = rows.every((row) => SHARE.test(shareOf(row)));
+  const total = sumDecimalStrings(rows.map((row) => shareOf(row) || "0"));
+  const totalOk = sharesOk && total === "100.00";
   const save = useMutation({
     mutationFn: (input: { milestones: MilestoneEdit[] }) =>
       putMilestones(contract.id, contract.version, input.milestones),
@@ -75,7 +83,10 @@ export function MilestoneEditor({
       message.success(t("digitize.edit.saved"));
       onDone();
     },
-    onError: (error) => message.error(errorText(problemOf(error).code)),
+    onError: (error) => {
+      reread(error);
+      message.error(errorText(problemOf(error).code));
+    },
   });
   const patch = (sequence: number, change: Partial<MilestoneEdit>) =>
     setRows((all) =>
@@ -227,7 +238,14 @@ export function MilestoneEditor({
             type="primary"
             disabled={!totalOk || rows.some((row) => !row.eventTypes?.length)}
             loading={save.isPending}
-            onClick={() => save.mutate({ milestones: rows })}
+            onClick={() =>
+              save.mutate({
+                milestones: rows.map((row) => ({
+                  ...row,
+                  paymentPercent: shareOf(row),
+                })),
+              })
+            }
             data-testid="edit-save"
           >
             {t("digitize.edit.save")}

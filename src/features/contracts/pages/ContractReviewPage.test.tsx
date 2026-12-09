@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "antd";
@@ -147,13 +147,15 @@ describe("the steps of each party (BR-A02)", () => {
     );
     renderReview(buyerWithSlots);
     const user = userEvent.setup();
+    const send = await screen.findByTestId("review-SEND_TO_SIGN");
+    // A draft sent straight to signing has no review thread.
     expect(screen.queryByTestId("comment-dock")).not.toBeInTheDocument();
-    await user.click(await screen.findByTestId("review-SEND_TO_SIGN"));
+    await user.click(send);
     await user.click(await screen.findByRole("button", { name: "Đồng ý" }));
     await waitFor(() =>
       expect(sent).toEqual([{ action: "SEND_TO_SIGN", version: 2 }]),
     );
-    // As CodeCash, it goes on to the signature positions.
+    // It goes on to the signature positions.
     expect(await screen.findByTestId("positions-page")).toBeInTheDocument();
   });
 
@@ -213,10 +215,11 @@ describe("the steps of each party (BR-A02)", () => {
     );
     renderReview(supplier);
     const user = userEvent.setup();
-    expect(
-      screen.queryByTestId("review-SUBMIT_REVIEW"),
-    ).not.toBeInTheDocument();
-    await user.click(await screen.findByTestId("review-REQUEST_CHANGES"));
+    const requestChanges = await screen.findByTestId("review-REQUEST_CHANGES");
+    // The buyer's steps are not the supplier's to take.
+    for (const action of ["SEND_TO_SIGN", "REOPEN", "CANCEL"])
+      expect(screen.queryByTestId(`review-${action}`)).not.toBeInTheDocument();
+    await user.click(requestChanges);
     await user.click(await screen.findByTestId("reason-submit"));
     expect(
       await screen.findByText("Hãy ghi rõ cần sửa gì để bên mua biết."),
@@ -444,7 +447,7 @@ describe("the parties' names", () => {
   });
 });
 
-describe("laid out as CodeCash's contract detail", () => {
+describe("laid out as a contract detail", () => {
   function renderAt(path: string, user = buyer) {
     return renderWithApp(
       <App>
@@ -642,8 +645,50 @@ describe("laid out as CodeCash's contract detail", () => {
   });
 });
 
+describe("the document beside the milestones", () => {
+  beforeEach(() =>
+    server.use(
+      http.get("*/api/v1/templates/contract-types", () =>
+        ok({ contractTypes: [] }),
+      ),
+      http.get("*/api/v1/templates/evidence-types", () =>
+        ok({ evidenceTypes: [] }),
+      ),
+    ),
+  );
+
+  it("shows the contract's own file when the draft has one, not the sample text", async () => {
+    const read: string[] = [];
+    serve(
+      contract({
+        document: { id: "doc-1", name: "hop-dong.pdf", kind: "PDF", size: 10 },
+      }),
+    );
+    server.use(
+      http.get("*/api/v1/documents/:id/content", ({ params }) => {
+        read.push(String(params.id));
+        return HttpResponse.text("%PDF-1.4", {
+          headers: { "content-type": "application/pdf" },
+        });
+      }),
+    );
+    renderReview(buyer);
+    // On a narrow screen the document opens from its button.
+    await userEvent.click(await screen.findByTestId("open-contract-preview"));
+    await waitFor(() => expect(read).toContain("doc-1"));
+    expect(screen.queryByTestId("contract-preview")).toBeNull();
+  });
+
+  it("without a file, shows the sample text with the contract's terms", async () => {
+    serve(contract());
+    renderReview(buyer);
+    await userEvent.click(await screen.findByTestId("open-contract-preview"));
+    expect(await screen.findByTestId("contract-preview")).toBeInTheDocument();
+  });
+});
+
 describe("the original documents tab", () => {
-  it("lists the stored contract file and its appendices, as CodeCash did", async () => {
+  it("lists the stored contract file and its appendices", async () => {
     serve(
       contract({
         document: { id: "doc-1", name: "hop-dong.pdf", kind: "PDF", size: 10 },

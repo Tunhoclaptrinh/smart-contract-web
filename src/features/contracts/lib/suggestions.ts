@@ -6,7 +6,7 @@ import {
   type MilestoneSuggestions,
   type MilestoneTypeRow,
 } from "../types";
-import { newMilestone } from "./milestones";
+import { newMilestone, UNPRICED } from "./milestones";
 import { readPdfText } from "./pdf-text";
 
 /** A contract file and what was read from it. */
@@ -133,6 +133,11 @@ export function rowsFromSuggestions(
         ...row,
         name: custom ? suggestion.name : row.name,
         paymentPercent: suggestion.paymentPercent || "0",
+        // A new share is priced by the service when the rows are saved.
+        plannedVnd:
+          (suggestion.paymentPercent || "0") === row.paymentPercent
+            ? row.plannedVnd
+            : UNPRICED,
         dueDate: suggestion.dueDate ?? "",
         evidenceNote: custom
           ? (suggestion.evidenceNote ?? "")

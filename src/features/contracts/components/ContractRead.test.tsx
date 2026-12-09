@@ -49,6 +49,7 @@ const RESULT: MilestoneSuggestions = {
   },
   milestones: [],
   totalPercent: "0",
+  missingPercent: "100",
   problems: ["NONE_FOUND"],
   model: "gpt-4o-mini",
 };
@@ -147,7 +148,7 @@ describe("ContractRead", () => {
     expect(file.name).toBe("hop-dong.pdf");
   });
 
-  it("reads before a contract type is picked, and keeps an unknown supplier as one awaiting sign-up", async () => {
+  it("reads before a contract type is picked, and leaves an unknown supplier to the drafter", async () => {
     server.use(
       http.post("*/contracts/milestone-suggestions", () =>
         ok({
@@ -174,15 +175,9 @@ describe("ContractRead", () => {
     expect(
       within(table).getByText(/Chưa có nhà cung cấp này trong hệ thống/),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("contract-read-take-supplier")).toBeChecked();
+    expect(screen.getByTestId("contract-read-take-supplier")).toBeDisabled();
     await user.click(screen.getByTestId("contract-read-apply"));
-    expect(onApply.mock.calls[0][0]).toMatchObject({
-      supplierId: "",
-      pendingSupplier: {
-        name: "Công ty CP Lạ Hoắc",
-        taxCode: "0101234567",
-      },
-    });
+    expect(onApply.mock.calls[0][0]).not.toHaveProperty("supplierId");
   });
 
   it("finds the supplier by its tax code before its name", async () => {
@@ -213,7 +208,6 @@ describe("ContractRead", () => {
     await screen.findByTestId("contract-read-table");
     await user.click(screen.getByTestId("contract-read-apply"));
     expect(onApply.mock.calls[0][0]).toMatchObject({ supplierId: "S099" });
-    expect(onApply.mock.calls[0][0].pendingSupplier).toBeUndefined();
   });
 
   it("flags the supplier's terms that miss the company's standard terms before taking them", async () => {
@@ -286,6 +280,23 @@ describe("matchSupplier", () => {
         { id: "org-2", name: "An Phát Logistics" },
       ]),
     ).toBeNull();
+  });
+
+  it("leaves the pick to the drafter when two suppliers have the very same name", () => {
+    expect(
+      matchSupplier("An Phát", [
+        { id: "org-1", name: "Công ty TNHH An Phát" },
+        { id: "org-2", name: "AN PHÁT JSC" },
+      ]),
+    ).toBeNull();
+  });
+
+  it("matches nothing on a name shorter than three letters", () => {
+    // "Á" is the whole name once the legal form is left out: too short to tell.
+    expect(
+      matchSupplier("Công ty TNHH Á", [{ id: "org-a", name: "Á" }]),
+    ).toBeNull();
+    expect(matchSupplier("", SUPPLIERS)).toBeNull();
   });
 });
 

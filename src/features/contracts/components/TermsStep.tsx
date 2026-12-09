@@ -11,7 +11,7 @@ import { SplitView } from "@/shared/ui/SplitView";
 import { useOrganizations } from "../hooks/useOrganizationNames";
 import type { ContractDocumentsState } from "../hooks/useContractDocuments";
 import { useTermsForm } from "../hooks/useTermsForm";
-import type { ApprovalTier, TermsForm } from "../lib/draftForm";
+import type { ApprovalTier, TermsDraft, TermsForm } from "../lib/draftForm";
 import { useContractTypes } from "../hooks/useCatalog";
 import { sampleInput, sampleMilestones } from "../lib/sample";
 import type {
@@ -48,15 +48,15 @@ interface Props {
   templates: ContractTemplate[];
   /** Active milestone templates; the drafter picks one of the type's. */
   workflows?: Workflow[];
-  initial: Partial<TermsForm>;
+  initial: TermsDraft;
   /** The draft exists: its template is fixed. */
   saved: boolean;
   /** Fields the service refused, by form field (`fieldProblems`). */
   problems: Record<string, string>;
   busy: boolean;
-  onChange?: (values: TermsForm) => void;
+  onChange?: (values: TermsDraft) => void;
   onSubmit: (values: TermsForm) => void;
-  /** CodeCash's document section: the contract's own text, its file and appendices. */
+  /** The document section: the contract's own text, its file and appendices. */
   documents?: ContractDocumentsState;
   /** The file signing keeps for the draft, shown in the "Selected document" tab. */
   documentId?: string;
@@ -71,8 +71,11 @@ interface Props {
   tiers?: ApprovalTier[] | null;
 }
 
+/** The supplier company of the demo data, proposed by the sample button. */
+const DEMO_SUPPLIER = "S015";
+
 /**
- * Step 1, laid out as CodeCash's `ContractUploadForm`: the details, the payment terms and the
+ * Step 1: the details, the payment terms and the
  * contract document as one form, with the sample fill on top and continue or cancel below. The
  * signing setup is step 3 here, after the milestones and members the BTL asks for (BR-A03, BR-A06).
  * The document beside the form fills in as the drafter types; the service checks every rule again.
@@ -168,7 +171,14 @@ export function TermsStep({
           </Typography.Text>
           <DemoFillButton
             disabled={busy}
-            onClick={() => fillAll(suppliers[0]?.id)}
+            // The demo supplier (Phú Minh, S015) when it is there, so the sample team of step 3
+            // has its representative; else the first company.
+            onClick={() =>
+              fillAll(
+                (suppliers.find((s) => s.id === DEMO_SUPPLIER) ?? suppliers[0])
+                  ?.id,
+              )
+            }
           >
             {tc("demoFill.all")}
           </DemoFillButton>
@@ -240,7 +250,7 @@ export function TermsStep({
       }}
     />
   );
-  // As on CodeCash's upload page: the document and what is missing on the left, the form right.
+  // The document and what is missing on the left, the form right.
   const side = (
     <div className={pageStyles.side}>
       <PagePreviewPanel

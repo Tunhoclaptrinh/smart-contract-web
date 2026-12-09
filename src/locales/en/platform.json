@@ -5,6 +5,7 @@
   },
   "definitionsError": "The table's column definitions could not be loaded. Please reload the page.",
   "title": "Administration",
+  "titleCompany": "Company administration",
   "theme": "Toggle light/dark theme",
   "yes": "Yes",
   "no": "No",

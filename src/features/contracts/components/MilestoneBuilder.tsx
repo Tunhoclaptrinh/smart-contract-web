@@ -15,20 +15,23 @@ import {
   Switch,
   Table,
   Tag,
+  Tooltip,
   Typography,
 } from "antd";
-import { addVnd, compareVnd } from "@scw/contracts";
 import { formatDecimalString } from "@/shared/lib/format";
 import { Money } from "@/shared/ui/Money";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import { useErrorText } from "../lib/errorText";
 import {
   deviationOf,
+  isPriced,
   milestoneLabel,
   newMilestone,
   splitTotal,
+  UNPRICED,
 } from "../lib/milestones";
 import { formatDay } from "../lib/dates";
+import styles from "./MilestoneBuilder.module.css";
 import { FieldError } from "./FieldError";
 import { useEvidenceTypes } from "../hooks/useCatalog";
 import {
@@ -88,6 +91,11 @@ export function MilestoneBuilder({
           ? {
               ...row,
               ...change,
+              // A new share leaves the old amount behind: the service prices it on save.
+              ...(change.paymentPercent !== undefined &&
+              change.paymentPercent !== row.paymentPercent
+                ? { plannedVnd: UNPRICED }
+                : {}),
               source: row.source === "ADDED" ? "ADDED" : "EDITED",
             }
           : row,
@@ -95,8 +103,13 @@ export function MilestoneBuilder({
     );
   const add = (type: MilestoneTypeRow) =>
     onChange?.([...value, newMilestone(type, value)]);
+  // Without a row the service splits the value again: every amount waits for the save.
   const remove = (index: number) =>
-    onChange?.(value.filter((_, i) => i !== index));
+    onChange?.(
+      value
+        .filter((_, i) => i !== index)
+        .map((row) => ({ ...row, plannedVnd: UNPRICED })),
+    );
   return (
     <BuilderContext.Provider
       value={{
@@ -111,6 +124,50 @@ export function MilestoneBuilder({
     >
       {children}
     </BuilderContext.Provider>
+  );
+}
+
+function EvidenceNote({
+  value,
+  required,
+  code,
+  label,
+  onChange,
+}: {
+  value: string;
+  required: boolean;
+  code?: string;
+  label: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation("contracts");
+  const [expanded, setExpanded] = useState(false);
+  return required || expanded || !!value || !!code ? (
+    <FieldError code={code}>
+      <Input.TextArea
+        value={value}
+        maxLength={500}
+        autoSize={{ minRows: 2, maxRows: 4 }}
+        placeholder={t(
+          required
+            ? "draft.milestones.evidenceNoteCustom"
+            : "draft.milestones.evidenceNotePlaceholder",
+        )}
+        aria-label={label}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </FieldError>
+  ) : (
+    <Button
+      type="link"
+      size="small"
+      icon={<PlusOutlined />}
+      className={styles.noteAction}
+      aria-label={label}
+      onClick={() => setExpanded(true)}
+    >
+      {t("draft.milestones.addEvidenceNote")}
+    </Button>
   );
 }
 
@@ -216,8 +273,15 @@ function MilestoneTable() {
           title: t("draft.milestones.plannedVnd"),
           align: "right",
           width: 130,
-          // The service's amount for the saved share; it recomputes on save.
-          render: (_, row) => formatDecimalString(row.plannedVnd),
+          // The service's amount for the saved share; a changed share waits for the save.
+          render: (_, row) =>
+            isPriced(row) ? (
+              formatDecimalString(row.plannedVnd)
+            ) : (
+              <Typography.Text type="secondary" data-testid="amount-on-save">
+                {t("draft.milestones.amountOnSave")}
+              </Typography.Text>
+            ),
         },
         {
           key: "dueDate",
@@ -264,36 +328,34 @@ function MilestoneTable() {
                 ) : null}
               </Space>
             ) : (
-              <>
+              <div className={styles.evidence}>
                 <FieldError code={problem(index, "eventTypes")}>
                   <Select
                     mode="multiple"
                     value={row.eventTypes}
                     disabled={disabled}
-                    style={{ width: "100%" }}
+                    className={styles.evidenceSelect}
+                    maxTagCount="responsive"
+                    maxTagPlaceholder={(omitted) => (
+                      <Tooltip
+                        title={omitted.map((item) => item.label).join(", ")}
+                      >
+                        +{omitted.length}
+                      </Tooltip>
+                    )}
                     aria-label={`${t("draft.milestones.eventTypes")} ${numberOf(row)}`}
                     options={evidence.options(undefined, row.eventTypes ?? [])}
                     onChange={(eventTypes) => update(index, { eventTypes })}
                   />
                 </FieldError>
-                <FieldError code={problem(index, "evidenceNote")}>
-                  <Input.TextArea
-                    value={row.evidenceNote ?? ""}
-                    maxLength={500}
-                    autoSize={{ minRows: 1, maxRows: 4 }}
-                    style={{ marginTop: 6 }}
-                    placeholder={t(
-                      row.type === CUSTOM_MILESTONE
-                        ? "draft.milestones.evidenceNoteCustom"
-                        : "draft.milestones.evidenceNotePlaceholder",
-                    )}
-                    aria-label={`${t("draft.milestones.evidenceNote")} ${numberOf(row)}`}
-                    onChange={(e) =>
-                      update(index, { evidenceNote: e.target.value })
-                    }
-                  />
-                </FieldError>
-              </>
+                <EvidenceNote
+                  value={row.evidenceNote ?? ""}
+                  required={row.type === CUSTOM_MILESTONE}
+                  code={problem(index, "evidenceNote")}
+                  label={`${t("draft.milestones.evidenceNote")} ${numberOf(row)}`}
+                  onChange={(evidenceNote) => update(index, { evidenceNote })}
+                />
+              </div>
             ),
         },
         {
@@ -373,7 +435,7 @@ function MilestoneAdd() {
   if (!addable.length) return null;
   const full = rows.length >= MAX_MILESTONES;
   return (
-    <div style={{ marginTop: 12 }}>
+    <div className={styles.add}>
       {picking ? (
         <Select<string>
           autoFocus
@@ -492,7 +554,7 @@ function MilestoneTotal() {
 }
 
 /**
- * Two cards under the table, as the CodeCash digitising screen had: who approves a milestone that
+ * Two cards under the table: who approves a milestone that
  * needs the contract's approval (the policy), and the milestones added up against the contract
  * value. The amounts are the service's (recomputed on save); the screen only adds them up to show.
  */
@@ -507,11 +569,14 @@ function MilestoneSummary({
   const { t: td } = useTranslation("domain");
   const errorText = useErrorText();
   const { rows, problems } = useBuilder();
-  const planned = addVnd(...rows.map((row) => row.plannedVnd));
+  // Every amount still the service's split: it splits the whole value (the last share takes the
+  // remainder), so the amounts add up to the contract's value and nothing is summed here.
+  const priced = rows.length > 0 && rows.every(isPriced);
+  const planned = priced ? valueVnd : null;
   const total = splitTotal(rows);
   const complete = total === "100.00";
   const listProblem = problems[-1]?.row;
-  const matches = complete && compareVnd(planned, valueVnd) === 0;
+  const matches = complete && priced;
   return (
     <Row gutter={[16, 16]} data-testid="milestone-summary">
       <Col xs={24} md={12}>
@@ -533,7 +598,11 @@ function MilestoneSummary({
           </Typography.Text>
           <div>
             <Typography.Text strong>
-              <Money value={planned} context="full" />
+              {planned === null ? (
+                t("draft.milestones.amountOnSave")
+              ) : (
+                <Money value={planned} context="full" />
+              )}
             </Typography.Text>
             <Typography.Text type="secondary" data-testid="milestone-total">
               {" · "}

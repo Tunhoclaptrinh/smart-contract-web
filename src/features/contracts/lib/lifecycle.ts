@@ -1,6 +1,6 @@
 import type { Contract, ContractState, Party } from "../types";
 
-/** The stages a contract goes through before it runs (CodeCash's contract lifecycle steps). */
+/** The stages a contract goes through before it runs. */
 export const STAGES = [
   "DRAFTED",
   "REVIEW",

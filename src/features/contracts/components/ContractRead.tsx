@@ -13,7 +13,7 @@ import {
 import { usePermission } from "@/shared/auth/Can";
 import { formatDecimalString, formatMoney } from "@/shared/lib/format";
 import { formatDay } from "../lib/dates";
-import type { TermsForm } from "../lib/draftForm";
+import type { TermsDraft } from "../lib/draftForm";
 import { problemOf, taxKey } from "../lib/draftForm";
 import {
   matchSupplier,
@@ -50,7 +50,7 @@ interface Row {
   quote: string | null;
   problems: ReadTerms["problems"];
   /** What taking the row sets in the form; null when there is nothing usable to take. */
-  fills: Partial<TermsForm> | null;
+  fills: TermsDraft | null;
   /** Why a row read cannot be taken as it is (a supplier the platform does not know). */
   note?: string;
 }
@@ -95,13 +95,13 @@ export function ContractRead({
   suppliers,
   onApply,
 }: {
-  current: Partial<TermsForm>;
+  current: TermsDraft;
   /** The name of a contract type code. */
   typeName: (code: string) => string;
   /** The organisations the drafter may pick as supplier: the name read is matched to them. */
   suppliers: { id: string; name: string; taxCode?: string }[];
   onApply: (
-    terms: Partial<TermsForm>,
+    terms: TermsDraft,
     file: File,
     result: MilestoneSuggestions,
   ) => void;
@@ -416,7 +416,7 @@ export function ContractRead({
  */
 function rowsOf(
   terms: ReadTerms,
-  current: Partial<TermsForm>,
+  current: TermsDraft,
   {
     t,
     typeName,
@@ -451,17 +451,6 @@ function rowsOf(
   const supplierId =
     (readTax && suppliers.find((row) => taxKey(row.taxCode) === readTax)?.id) ||
     matchSupplier(terms.supplierName ?? null, suppliers);
-  // A supplier with no account: kept by name and tax code until it registers.
-  const pendingFill: Partial<TermsForm> | null =
-    !supplierId && terms.supplierName
-      ? {
-          supplierId: "",
-          pendingSupplier: {
-            name: terms.supplierName,
-            taxCode: terms.supplierTaxCode ?? "",
-          },
-        }
-      : null;
   const supplierOf = (id?: string) =>
     suppliers.find((row) => row.id === id)?.name ?? null;
   const penalty = (
@@ -493,7 +482,7 @@ function rowsOf(
       latePaymentRatePct: terms.latePaymentRatePct,
     }),
   };
-  const filled = (fills: Partial<TermsForm>) =>
+  const filled = (fills: TermsDraft) =>
     Object.keys(fills).length ? fills : null;
 
   return [
@@ -530,15 +519,14 @@ function rowsOf(
               t("draft.read.values.taxCode", { code: terms.supplierTaxCode }),
           )
         : null,
-      typed:
-        supplierOf(current.supplierId) ??
-        (current.pendingSupplier?.name.trim() || null),
+      typed: supplierOf(current.supplierId),
       quote: terms.supplierQuote ?? null,
       problems: problems("supplier"),
-      fills: supplierId
-        ? { supplierId, pendingSupplier: undefined }
-        : pendingFill,
-      note: pendingFill ? t("draft.read.supplierUnknown") : undefined,
+      fills: supplierId ? { supplierId } : null,
+      note:
+        terms.supplierName && !supplierId
+          ? t("draft.read.supplierUnknown")
+          : undefined,
     },
     {
       key: "valueVnd",

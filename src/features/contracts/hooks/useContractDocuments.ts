@@ -4,7 +4,7 @@ import { patchContract, uploadContractFile } from "../api";
 import { FILE_MAX_BYTES, MAX_APPENDICES, fileKindOf } from "../lib/uploadDraft";
 import type { Contract, DocumentRef } from "../types";
 
-/** What the document section edits (CodeCash `DraftInput`, its document part). */
+/** What the document section edits: the own text, the contract file and its appendices. */
 export interface DocumentInput {
   documentBody: string;
   file: ContractFile;
@@ -16,11 +16,10 @@ const fileOf = (ref: DocumentRef | null | undefined): ContractFile =>
   ref ? { name: ref.name, sizeBytes: ref.size, kind: ref.kind } : noFile;
 
 /**
- * The document part of CodeCash's `useContractUploadForm`: the contract's own text, the contract
- * file and its appendices, checked as on CodeCash (PDF or DOCX, 20 MB, 20 appendices). Files wait
+ * The document part of the drafting form: the contract's own text, the contract
+ * file and its appendices, checked on the way in (PDF or DOCX, 20 MB, 20 appendices). Files wait
  * until the terms are saved, then go to signing (`POST /documents`, TV3) and the draft keeps their
- * references (`PATCH /contracts/{id}` with `document`, `appendices`), as CodeCash uploaded them
- * after saving the draft. The BTL builds the contract PDF only once both parties agreed, so the
+ * references (`PATCH /contracts/{id}` with `document`, `appendices`). Signing builds the contract PDF only once both parties agreed, so the
  * sample generation is not offered on a draft.
  */
 export function useContractDocuments(contract?: Contract) {

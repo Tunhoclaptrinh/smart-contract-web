@@ -8,7 +8,6 @@ import {
   EditOutlined,
   FileTextOutlined,
   SafetyCertificateOutlined,
-  ScheduleOutlined,
   HomeOutlined,
   ReadOutlined,
   SettingOutlined,
@@ -28,7 +27,6 @@ export type NavKey =
   | "verify"
   | "signing"
   | "audit"
-  | "execution"
   | "executionTasks"
   | "approvals"
   | "decisions"
@@ -167,12 +165,6 @@ function auditNav(role: Role): NavItem {
   };
 }
 
-const execution: NavItem = {
-  key: "execution",
-  to: "/execution/contracts",
-  icon: ScheduleOutlined,
-  labelKey: "nav.execution",
-};
 const executionTasks: NavItem = {
   key: "executionTasks",
   to: "/tasks",
@@ -228,7 +220,6 @@ const base: NavSection[] = [
       upload,
       signing,
       verify,
-      execution,
       executionTasks,
       approvals,
       decisions,
@@ -368,7 +359,12 @@ export function navFor(role: Role, permissions: readonly string[]) {
       items: section.items.flatMap((item) => {
         if (!item.children) return open(item.to) ? [item] : [];
         const children = item.children.filter((child) => open(child.to));
-        return children.length ? [{ ...item, children }] : [];
+        // Only the platform operator administers "the system": everyone else sees their company's area.
+        const named =
+          item.key === "platform" && role !== "SYSTEM_ADMIN"
+            ? { ...item, labelKey: "titleCompany" }
+            : item;
+        return children.length ? [{ ...named, children }] : [];
       }),
     }))
     .filter((section) => section.items.length > 0);

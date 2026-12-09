@@ -19,6 +19,8 @@ interface UploadSigningSectionProps {
     party: Party,
     role?: string,
   ) => { value: string; label: string }[];
+  /** Shown in a turn's list when it has nobody to pick (the members are the only source). */
+  emptyHint?: string;
   /** The template's signing order (`signerRoles`): one fixed turn per role; none on older drafts. */
   roles: string[];
   templateId?: string;
@@ -30,7 +32,7 @@ interface UploadSigningSectionProps {
 }
 
 /**
- * The template's signing rule and the ordered signer list (ported from CodeCash `UploadSigningSection`).
+ * The template's signing rule and the ordered signer list.
  *
  * BTL: the template is picked in step 1 and fixes the signing order, so this step names it (no
  * picker asking again); a template's turn keeps its party and names its role, and its
@@ -42,6 +44,7 @@ export function UploadSigningSection({
   setSigners,
   move,
   peopleFor,
+  emptyHint,
   roles,
   templateId,
   templateName,
@@ -177,6 +180,7 @@ export function UploadSigningSection({
                           ),
                         )
                       }
+                      notFoundContent={emptyHint}
                       options={peopleFor(
                         signer.party,
                         fixed ? roles[index] : undefined,

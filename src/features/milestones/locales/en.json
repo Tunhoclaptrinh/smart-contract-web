@@ -878,7 +878,7 @@
       "unavailable": "Approval progress by role has no backend API yet."
     },
     "vote": {
-      "locked": "Approve, reject and request info are a voting workflow the backend does not support yet, so these actions are locked. The \"Create payment order\" button below is a separate action and does not replace approval."
+      "locked": "You have no approval turn on this milestone, or it no longer takes votes. \"Create payment order\" is a separate action and does not replace approval."
     },
     "create": {
       "title": "Create payment order",
@@ -913,7 +913,7 @@
       "reconcileAction": "Reconcile S4 confirmation",
       "reconcileDone": "S4 confirmation reconciled for this payment order.",
       "state": {
-        "APPROVED": "Payment order created from the decision; not sent to the bank yet.",
+        "APPROVED": "Payment order created from the decision. See the bank section below for the transfer result.",
         "SENT": "Payment order sent to the bank.",
         "PENDING": "Payment order waiting for the bank.",
         "FAILED": "Sending the payment order to the bank failed."
@@ -925,7 +925,7 @@
         "FAILED": "Sending the payment order to the bank failed.",
         "COLLECTED": "Collected through the payOS QR; the supplier has not been paid."
       },
-      "createdBy": "Created by {{by}} at {{at}}",
+      "createdBy": "{{by}} at {{at}}",
       "retryUnsupported": "Resending to the bank has no API yet.",
       "lateUnsupported": "Due date and late-payment interest are not supported: payment does not compute interest and awaits a business decision.",
       "partiesUnknown": "Buyer: {{buyer}}",

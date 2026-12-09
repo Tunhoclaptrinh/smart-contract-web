@@ -878,7 +878,7 @@
       "unavailable": "Tiến độ phê duyệt theo vai trò chưa có API ở backend."
     },
     "vote": {
-      "locked": "Phê duyệt, từ chối và yêu cầu bổ sung là nghiệp vụ bỏ phiếu, backend chưa hỗ trợ nên các thao tác này bị khóa. Nút \"Lập lệnh chi\" bên dưới là việc khác và không thay cho phê duyệt."
+      "locked": "Bạn không có lượt phê duyệt ở mốc này, hoặc mốc không còn nhận phiếu. Nút \"Lập lệnh chi\" là việc khác và không thay cho phê duyệt."
     },
     "create": {
       "title": "Lập lệnh chi",
@@ -913,7 +913,7 @@
       "reconcileAction": "Đối soát xác nhận S4",
       "reconcileDone": "Đã đối soát xác nhận S4 cho lệnh chi.",
       "state": {
-        "APPROVED": "Lệnh chi đã lập từ quyết định; chưa gửi sang ngân hàng.",
+        "APPROVED": "Lệnh chi đã lập từ quyết định. Kết quả chuyển tiền xem ở phần ngân hàng bên dưới.",
         "SENT": "Lệnh chi đã gửi sang ngân hàng.",
         "PENDING": "Lệnh chi đang chờ ngân hàng.",
         "FAILED": "Lệnh chi gửi ngân hàng chưa thành công."
@@ -925,7 +925,7 @@
         "FAILED": "Lệnh chi gửi ngân hàng chưa thành công.",
         "COLLECTED": "Đã thu tiền qua mã QR payOS; chưa chi cho nhà cung cấp."
       },
-      "createdBy": "Lập bởi {{by}} lúc {{at}}",
+      "createdBy": "{{by}} lúc {{at}}",
       "retryUnsupported": "Gửi lại sang ngân hàng chưa có API.",
       "lateUnsupported": "Hạn thanh toán và lãi chậm trả chưa hỗ trợ: payment chưa tính lãi và chờ quyết định nghiệp vụ.",
       "partiesUnknown": "Bên mua: {{buyer}}",

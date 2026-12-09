@@ -128,13 +128,13 @@ describe("approval tiers", () => {
   it("tells a company it uses the platform's tiers until it saves its own, then lets it go back", async () => {
     let reset = false;
     let own = false;
+    const saved: { version: number }[] = [];
     server.use(
       http.get("*/api/v1/templates/approval-tiers", () =>
         ok({ ...tiers(own ? 1 : 0), id: "B010", inherited: !own }),
       ),
       http.put("*/api/v1/templates/approval-tiers", async ({ request }) => {
-        const body = (await request.json()) as { version: number };
-        expect(body.version).toBe(0);
+        saved.push((await request.json()) as { version: number });
         own = true;
         return ok({ ...tiers(1), id: "B010", inherited: false });
       }),
@@ -152,6 +152,8 @@ describe("approval tiers", () => {
     expect(
       await screen.findByText("Đã đặt riêng cho công ty"),
     ).toBeInTheDocument();
+    // Its first own tiers are saved over the platform's, read as version 0.
+    expect(saved).toEqual([expect.objectContaining({ version: 0 })]);
     await user.click(screen.getByTestId("setting-reset"));
     await user.click(
       await screen.findByRole("button", { name: "Về mặc định" }),

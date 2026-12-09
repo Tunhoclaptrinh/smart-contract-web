@@ -33,7 +33,7 @@ function DisputePage() {
   );
   return (
     <AppPage
-      active="execution"
+      active="contracts"
       breadcrumb={[
         {
           label: query.data?.contract.code ?? t("contract"),

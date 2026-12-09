@@ -1,6 +1,6 @@
 import type { ContractFileKind } from "@scw/contracts";
 
-/** The largest contract file or appendix signing stores (BR-A11), as on CodeCash. */
+/** The largest contract file or appendix signing stores (BR-A11). */
 export const FILE_MAX_BYTES = 20 * 1024 * 1024;
 export const BYTES_PER_MB = 1024 * 1024;
 export const MAX_APPENDICES = 20;

@@ -26,6 +26,7 @@ import {
   DeleteOutlined,
 } from "@ant-design/icons";
 import { FormModal } from "@scw/ui";
+import { PageState } from "@/shared/ui/PageState";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { HistoryDrawer, type HistoryTarget } from "./HistoryDrawer";
 import {
@@ -321,121 +322,126 @@ export function EvidenceTypesModal({
             {t("catalog.evidenceTypes.create")}
           </Button>
         ) : null}
-        <Table<EvidenceTypeRow>
-          size="small"
-          rowKey="type"
-          loading={query.isPending}
-          dataSource={rows}
-          pagination={false}
-          scroll={{ x: 680 }}
-          columns={[
-            {
-              key: "name",
-              dataIndex: "name",
-              title: tp("fields.name"),
-              render: (name: string, row: EvidenceTypeRow) => (
-                <>
-                  {name}
-                  {isEvaluated(row.type) ? null : (
-                    <Tooltip
-                      title={t("catalog.evidenceTypes.notEvaluatedHint")}
-                    >
-                      <span
-                        style={{ marginLeft: 8 }}
-                        data-testid="evidence-not-evaluated"
+        {query.isError ? (
+          // A failed read is not an empty catalogue: say so and offer to read again.
+          <PageState kind="error" onRetry={() => void query.refetch()} />
+        ) : (
+          <Table<EvidenceTypeRow>
+            size="small"
+            rowKey="type"
+            loading={query.isPending}
+            dataSource={rows}
+            pagination={false}
+            scroll={{ x: 680 }}
+            columns={[
+              {
+                key: "name",
+                dataIndex: "name",
+                title: tp("fields.name"),
+                render: (name: string, row: EvidenceTypeRow) => (
+                  <>
+                    {name}
+                    {isEvaluated(row.type) ? null : (
+                      <Tooltip
+                        title={t("catalog.evidenceTypes.notEvaluatedHint")}
                       >
-                        <ToneTag tone="warning">
-                          {t("catalog.evidenceTypes.notEvaluated")}
-                        </ToneTag>
-                      </span>
-                    </Tooltip>
-                  )}
-                </>
-              ),
-            },
-            { key: "type", dataIndex: "type", title: tp("fields.code") },
-            {
-              key: "side",
-              dataIndex: "side",
-              title: t("catalog.evidenceTypes.side"),
-              render: (side: Party) => td(`side.${side}`),
-            },
-            {
-              key: "active",
-              dataIndex: "active",
-              title: tp("fields.active"),
-              render: (on: boolean) => (
-                <ToneTag tone={on ? "success" : "neutral"}>
-                  {t(on ? "templates.active" : "templates.retired")}
-                </ToneTag>
-              ),
-            },
-            ...(canEdit
-              ? [
-                  {
-                    key: "actions",
-                    width: 340,
-                    render: (_: unknown, row: EvidenceTypeRow) => (
-                      <>
-                        <Button
-                          size="small"
-                          type="link"
-                          icon={<HistoryOutlined />}
-                          onClick={() =>
-                            setHistory({
-                              kind: "evidence-types",
-                              id: row.type,
-                              name: row.name,
-                            })
-                          }
+                        <span
+                          style={{ marginLeft: 8 }}
+                          data-testid="evidence-not-evaluated"
                         >
-                          {t("history.open")}
-                        </Button>
-                        <Button
-                          size="small"
-                          type="link"
-                          icon={<EditOutlined />}
-                          onClick={() => setEditing(row)}
-                        >
-                          {tp("edit")}
-                        </Button>
-                        <Button
-                          size="small"
-                          type="link"
-                          disabled={toggle.isPending}
-                          onClick={() => toggle.mutate(row)}
-                        >
-                          {t(
-                            row.active
-                              ? "templates.retire"
-                              : "templates.restore",
-                          )}
-                        </Button>
-                        {canDelete && row.origin === "APP" ? (
+                          <ToneTag tone="warning">
+                            {t("catalog.evidenceTypes.notEvaluated")}
+                          </ToneTag>
+                        </span>
+                      </Tooltip>
+                    )}
+                  </>
+                ),
+              },
+              { key: "type", dataIndex: "type", title: tp("fields.code") },
+              {
+                key: "side",
+                dataIndex: "side",
+                title: t("catalog.evidenceTypes.side"),
+                render: (side: Party) => td(`side.${side}`),
+              },
+              {
+                key: "active",
+                dataIndex: "active",
+                title: tp("fields.active"),
+                render: (on: boolean) => (
+                  <ToneTag tone={on ? "success" : "neutral"}>
+                    {t(on ? "templates.active" : "templates.retired")}
+                  </ToneTag>
+                ),
+              },
+              ...(canEdit
+                ? [
+                    {
+                      key: "actions",
+                      width: 340,
+                      render: (_: unknown, row: EvidenceTypeRow) => (
+                        <>
                           <Button
                             size="small"
                             type="link"
-                            danger
-                            icon={<DeleteOutlined />}
+                            icon={<HistoryOutlined />}
                             onClick={() =>
-                              confirmDelete(
-                                "evidence-types",
-                                row.type,
-                                row.name,
-                                () => void refresh(),
-                              )
+                              setHistory({
+                                kind: "evidence-types",
+                                id: row.type,
+                                name: row.name,
+                              })
                             }
                           >
-                            {t("remove.ok")}
+                            {t("history.open")}
                           </Button>
-                        ) : null}
-                      </>
-                    ),
-                  },
-                ]
-              : []),
-          ]}
-        />
+                          <Button
+                            size="small"
+                            type="link"
+                            icon={<EditOutlined />}
+                            onClick={() => setEditing(row)}
+                          >
+                            {tp("edit")}
+                          </Button>
+                          <Button
+                            size="small"
+                            type="link"
+                            disabled={toggle.isPending}
+                            onClick={() => toggle.mutate(row)}
+                          >
+                            {t(
+                              row.active
+                                ? "templates.retire"
+                                : "templates.restore",
+                            )}
+                          </Button>
+                          {canDelete && row.origin === "APP" ? (
+                            <Button
+                              size="small"
+                              type="link"
+                              danger
+                              icon={<DeleteOutlined />}
+                              onClick={() =>
+                                confirmDelete(
+                                  "evidence-types",
+                                  row.type,
+                                  row.name,
+                                  () => void refresh(),
+                                )
+                              }
+                            >
+                              {t("remove.ok")}
+                            </Button>
+                          ) : null}
+                        </>
+                      ),
+                    },
+                  ]
+                : []),
+            ]}
+          />
+        )}
       </div>
       <EvidenceTypeForm
         key={editing === undefined ? "closed" : (editing?.type ?? "new")}

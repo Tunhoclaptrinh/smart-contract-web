@@ -74,6 +74,8 @@
       "sumTitle": "Milestones in total",
       "matches": "Matches the contract value",
       "recomputed": "Amounts recomputed on save",
+      "amountOnSave": "Recomputed on save",
+      "appliedSaved": "Milestones from the file applied and saved; amounts recomputed.",
       "document": "Contract document",
       "add": "Add milestone",
       "addPlaceholder": "Pick from the milestone catalogue",
@@ -89,7 +91,21 @@
       "evidenceNote": "Document requirement",
       "evidenceNotePlaceholder": "Extra requirement (optional)",
       "evidenceNoteCustom": "Say what the documents must show, who signs, whether photos are needed",
-      "evidenceNoteShown": "Requirement: {{note}}"
+      "evidenceNoteShown": "Requirement: {{note}}",
+      "addEvidenceNote": "Add evidence instructions",
+      "penalty": {
+        "title": "Contract late penalty terms",
+        "grace_one": "Grace: {{count}} day",
+        "grace_other": "Grace: {{count}} days",
+        "rate": "Daily rate: {{rate}}%",
+        "cap": "Cap: {{cap}}%",
+        "hint": "The daily rate and cap apply to the milestone value, after the grace period. Only milestones with late penalties enabled use these terms. Edit shared terms under Information & terms.",
+        "edit": "Edit penalty terms",
+        "unsavedTitle": "Unsaved milestone changes",
+        "unsavedBody": "Returning to penalty terms discards unsaved milestone changes. Stay here to save milestones first.",
+        "leave": "Edit penalty terms",
+        "stay": "Keep editing milestones"
+      }
     },
     "members": {
       "intro": "Members see and discuss the contract. Every milestone needs at least one executor; nobody both executes and approves the same milestone. Picking a role ticks that person's milestones and documents for the role; you can still change them.",
@@ -129,8 +145,17 @@
       "byMilestone": "Who carries out and approves each milestone",
       "staffed": "{{done}}/{{count}} milestones staffed",
       "complete": "Staffed",
-      "incomplete": "Missing someone",
+      "incomplete": "Needs someone to do it and to approve it",
+      "needsExecutor": "Needs someone to do it",
+      "needsApprover": "Needs an approver",
+      "selfApproved": "Approves own work",
+      "selfApprovedHint": "The person carrying out this milestone is also its only approver, signing off their own work. Let another buyer member carry it out, or pick a policy with a second approver in step 1.",
+      "secondApproverNote": "{{names}} carries out this milestone, so cannot approve it alone: the other approver must agree too.",
       "noExecutor": "No one carries it out",
+      "addedOnPick": "added to the contract",
+      "groupMembers": "Contract members",
+      "groupDirectory": "Others in the company (added to the contract)",
+      "pickersEmpty": "No supplier member yet. Pick people on each milestone (from the company directory), or use \"Fill whole sample\".",
       "addPerson": "+ Pick someone",
       "addExecutor": "Add who carries out milestone {{no}}",
       "addApprover": "Add an approver for milestone {{no}}",
@@ -141,7 +166,9 @@
       "byRole": "Approved by role: {{roles}}",
       "roleNobody": "{{role}} (nobody holds this role)",
       "deviationReviewerMissing": "Some terms are \"Unacceptable\" against the company's standard: {{roles}} must approve the deviation before signing. Add such a person as a member so they can see and approve the contract.",
-      "or": " or "
+      "or": " or ",
+      "noSupplierRep": "The supplier has no representative to sign yet. Its administrator invites one with the role \"Supplier representative\" (Administration → Users), then try again.",
+      "noSupplierAccount": "The supplier has no account yet: wait for it to sign up before filling the signers."
     },
     "toReview": "View contract",
     "sentToSign": "Saved. The contract goes to signing: place each signer's signature.",
@@ -257,7 +284,7 @@
       "applyCount": "Fill {{count}} items into the form",
       "take": "Take {{field}}",
       "takeShort": "Take",
-      "supplierUnknown": "This supplier is not on the system: taking it saves it as a supplier awaiting sign-up.",
+      "supplierUnknown": "This supplier is not on the platform yet: pick one in the form.",
       "values": {
         "grace": "{{count}} days' grace",
         "rate": "{{rate}} a day",
@@ -267,25 +294,29 @@
         "taxCode": "tax code {{code}}"
       }
     },
-    "pendingSupplier": {
-      "start": "Supplier has no account yet?",
-      "pick": "Pick a company with an account",
-      "name": "Supplier (no account yet)",
-      "namePlaceholder": "Company name as in the contract",
-      "taxCode": "Tax code",
-      "registered": "{{name}} has registered with this tax code.",
-      "link": "Link",
-      "hint": "The supplier has no account yet: copy the invitation (sign-up link and tax code) and send it by email or chat. Once they sign up, the contract is linked; until then you can save the draft but not send it to sign.",
-      "tag": "Awaiting sign-up",
-      "waiting": "{{name}} (tax code {{taxCode}}) has no account yet, so the contract cannot be sent to sign.",
-      "waitingHint": "Send them the sign-up invitation with the same tax code; the contract is linked once they sign up. If the company is already on the system, pick it in step 1.",
-      "invite": {
-        "copy": "Copy invitation",
-        "copied": "Invitation copied: paste it into an email or chat.",
-        "copyFailed": "The browser blocked copying; select and copy the link by hand.",
-        "untitled": "our contract",
-        "body": "Dear {{name}},\n\nTo review and sign \"{{title}}\", please sign your company up at:\n{{link}}\n\nWhen signing up, choose the company type \"Supplier\" and enter the tax code {{taxCode}} so the contract is linked automatically.\n\nBest regards."
-      }
+    "sendReview": {
+      "title": "Review before sending to sign",
+      "supplier": "Supplier",
+      "type": "Contract type",
+      "value": "Value",
+      "period": "Period",
+      "policy": "Payment approval",
+      "late": "Late penalty",
+      "payment": "Payment",
+      "document": "Contract file",
+      "noDocument": "No file attached",
+      "milestones_one": "{{count}} payment milestone",
+      "milestones_other": "{{count}} payment milestones",
+      "grace_one": "{{count}} day grace",
+      "grace_other": "{{count}} days grace",
+      "rate": "{{rate}} a day",
+      "cap": "at most {{cap}}",
+      "days_one": "within {{count}} day",
+      "days_other": "within {{count}} days",
+      "interest": "late interest {{rate}} a year",
+      "noPaymentTerms": "No payment terms",
+      "confirm": "I have checked these terms and milestones against the contract text.",
+      "confirmFirst": "Tick that you checked the terms before sending to sign"
     }
   },
   "review": {
@@ -646,7 +677,10 @@
     "save": "Save",
     "saved": "Approval tiers saved",
     "history": "History",
-    "historyName": "approval tiers by value"
+    "historyName": "approval tiers by value",
+    "tier": "Tier {{n}}",
+    "addHint": "Up to {{max}} tiers; each above the one before.",
+    "everyHint": "Applies until the value passes a tier below."
   },
   "contractList": {
     "upload": "Upload a contract",
@@ -758,7 +792,8 @@
       "cancelUnavailable": "Cancelling the signing sequence is not supported yet: the signing service has no such action."
     },
     "supplierNotice": "You only see the contracts the buyer sent you for review.",
-    "newDraft": "Draft a contract"
+    "newDraft": "Draft a contract",
+    "loadError": "Could not load the contracts."
   },
   "companySetting": {
     "platform": "Platform default",
@@ -876,5 +911,16 @@
     "reasonRequired": "Enter the reason",
     "rejected": "Deviation rejected",
     "rejectedBy": "{{name}} rejected it at {{at}}: “{{note}}”. Change the terms and ask again."
+  },
+  "journey": {
+    "label": "Steps to put the contract into force",
+    "steps": {
+      "terms": "Details & terms",
+      "milestones": "Payment milestones",
+      "members": "Members & signers",
+      "signPositions": "Signature positions",
+      "sign": "Digital signing",
+      "effective": "In force"
+    }
   }
 }

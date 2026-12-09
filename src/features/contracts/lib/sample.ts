@@ -9,7 +9,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const text = (value?: string | null) => value?.trim() || undefined;
 
 /**
- * What the sample shows of a draft. Like CodeCash's partial preview, a field the drafter has not
+ * What the sample shows of a draft. As a partial preview, a field the drafter has not
  * finished (or not written in its shape yet) is left out, and the document shows its placeholder
  * instead of the request being refused.
  */
@@ -55,7 +55,7 @@ export const sampleMilestones = (rows: Milestone[]) =>
     type: row.type,
     name: row.name,
     paymentPercent: row.paymentPercent,
-    plannedVnd: row.plannedVnd,
+    plannedVnd: row.plannedVnd || undefined,
     dueDate: ISO_DATE.test(row.dueDate) ? row.dueDate : undefined,
     eventTypes: row.eventTypes ?? [],
     latePenalty: row.latePenalty,

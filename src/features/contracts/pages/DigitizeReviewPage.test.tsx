@@ -112,8 +112,8 @@ function renderPage(permissions = DIGITIZER) {
   );
 }
 
-describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
-  it("lists the milestones as in CodeCash: code, value with share, approval, penalty and source", async () => {
+describe("digitising milestones", () => {
+  it("lists the milestones: code, value with share, approval, penalty and source", async () => {
     serve(contract());
     renderPage();
     const table = await screen.findByTestId("digitization-milestones");
@@ -168,12 +168,44 @@ describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
     ]);
   });
 
+  it("sends a share typed with a comma as the service reads it, and a negative share blocks the save", async () => {
+    serve(contract());
+    let body: { milestones?: { paymentPercent: string }[] } = {};
+    server.use(
+      http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+        body = (await request.json()) as typeof body;
+        return ok(contract({ version: 3 }));
+      }),
+    );
+    renderPage();
+    const user = userEvent.setup();
+    await user.click(await screen.findByTestId("digitize-edit"));
+    // 110 and -10 would add up to 100: still not a split the service takes.
+    await user.clear(screen.getByTestId("edit-percent-1"));
+    await user.type(screen.getByTestId("edit-percent-1"), "110");
+    await user.clear(screen.getByTestId("edit-percent-2"));
+    await user.type(screen.getByTestId("edit-percent-2"), "-10");
+    expect(screen.getByTestId("edit-save")).toBeDisabled();
+    await user.clear(screen.getByTestId("edit-percent-1"));
+    await user.type(screen.getByTestId("edit-percent-1"), "12,5");
+    await user.clear(screen.getByTestId("edit-percent-2"));
+    await user.type(screen.getByTestId("edit-percent-2"), "87.5");
+    await user.click(screen.getByTestId("edit-save"));
+    await screen.findByText("Đã lưu bản số hoá đã chỉnh.");
+    expect(body.milestones?.map((m) => m.paymentPercent)).toEqual([
+      "12.5",
+      "87.5",
+    ]);
+  });
+
   it("a split off 100% cannot be saved; the service's refusal keeps the editor open", async () => {
     serve(contract());
+    const sent: { milestones?: { paymentPercent: string }[] }[] = [];
     server.use(
-      http.put("*/api/v1/contracts/:id/milestones", () =>
-        fail(422, "PAYMENT_SPLIT_INVALID"),
-      ),
+      http.put("*/api/v1/contracts/:id/milestones", async ({ request }) => {
+        sent.push((await request.json()) as (typeof sent)[number]);
+        return fail(422, "PAYMENT_SPLIT_INVALID");
+      }),
     );
     renderPage();
     const user = userEvent.setup();
@@ -184,9 +216,14 @@ describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
     await user.clear(screen.getByTestId("edit-percent-1"));
     await user.type(screen.getByTestId("edit-percent-1"), "30.00");
     await user.click(screen.getByTestId("edit-save"));
-    await waitFor(() =>
-      expect(screen.getByTestId("milestone-editor")).toBeInTheDocument(),
-    );
+    expect(
+      await screen.findByText(
+        "Tỷ lệ các mốc phải dương và tổng đúng 100,00% (BR-A03).",
+      ),
+    ).toBeInTheDocument();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].milestones?.[0].paymentPercent).toBe("30.00");
+    expect(screen.getByTestId("milestone-editor")).toBeInTheDocument();
     expect(screen.getByTestId("edit-save")).toBeInTheDocument();
   });
 
@@ -206,10 +243,10 @@ describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
     );
     await user.click(screen.getByRole("combobox", { name: "Chọn bộ luật" }));
     const options = await screen.findAllByRole("option");
+    const texts = options.map((o) => o.textContent ?? "");
     // Only the rule sets of goods templates are offered.
-    expect(options.map((o) => o.textContent)).not.toContain(
-      expect.stringContaining("R_SERVICE_STD"),
-    );
+    expect(texts.join("|")).toMatch(/R_GOODS_FAST/);
+    expect(texts.join("|")).not.toMatch(/R_SERVICE_STD/);
     await user.click(await screen.findByText("R_GOODS_FAST · R_GOODS_FAST"));
     await user.click(screen.getByTestId("rule-set-save"));
     await waitFor(() =>
@@ -217,7 +254,7 @@ describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
     );
   });
 
-  it("keeps CodeCash's contract rules panel; with no API yet, it cannot save", async () => {
+  it("keeps the contract rules panel; with no API yet, it cannot save", async () => {
     serve(contract());
     renderPage();
     const panel = await screen.findByTestId("contract-rules");
@@ -259,10 +296,13 @@ describe("digitising milestones (CodeCash DigitizeReviewPage)", () => {
     ).toBeNull();
   });
 
-  it("keeps CodeCash's guide button and the contract's steps at the clause review", async () => {
+  it("keeps the guide button; the terms review is no longer a step of the bar", async () => {
     serve(contract());
     renderPage();
-    expect(await screen.findByTestId("wizard-steps")).toBeInTheDocument();
+    expect(
+      await screen.findByTestId("digitization-milestones"),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("wizard-steps")).toBeNull();
     expect(
       screen.getByRole("button", { name: /Hướng dẫn/ }),
     ).toBeInTheDocument();

@@ -27,7 +27,7 @@ import styles from "./ContractUploadForm.module.css";
 /**
  * Contract text, sample generation, main file and appendices.
  *
- * BTL (ported from CodeCash): the files go to signing once the terms are saved
+ * The files go to signing once the terms are saved
  * (`useContractDocuments`); signing builds the contract PDF only after both parties agreed, so the
  * sample button stays, disabled, with the reason, and the file is optional (without one, signing
  * builds the PDF from the agreed terms).
