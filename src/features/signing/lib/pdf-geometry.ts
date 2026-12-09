@@ -23,13 +23,18 @@ const SAME_BASELINE = 2;
 const COLUMN_GAP = 24;
 
 // Signature blocks read "ĐẠI DIỆN BÊN MUA / company / (Ký, ...) / VỊ TRÍ KÝ 01 / signer name".
+// A company's own contract often names the parties "Bên A" (the buyer) and "Bên B".
 const SIDE_LINE =
-  /^(?:ĐẠI DIỆN|REPRESENTATIVE|FOR)\s.*?(BÊN MUA|NHÀ CUNG CẤP|BUYER|SUPPLIER)\s*$/;
+  /^(?:ĐẠI DIỆN|REPRESENTATIVE|FOR)\s.*?(BÊN MUA|NHÀ CUNG CẤP|BUYER|SUPPLIER|BÊN A|BÊN B|PARTY A|PARTY B)\s*$/;
 const SIDES: Record<string, "BUYER" | "SUPPLIER"> = {
   "BÊN MUA": "BUYER",
   BUYER: "BUYER",
+  "BÊN A": "BUYER",
+  "PARTY A": "BUYER",
   "NHÀ CUNG CẤP": "SUPPLIER",
   SUPPLIER: "SUPPLIER",
+  "BÊN B": "SUPPLIER",
+  "PARTY B": "SUPPLIER",
 };
 const ANCHOR = /(?:VỊ TRÍ KÝ|SIGNING AREA)\s*0?([1-4])/;
 
@@ -119,6 +124,63 @@ function signingArea(lines: Line[], index: number, scale: number) {
   };
 }
 
+/** Lines of one column: they overlap a block's width (with a little slack). */
+const sameColumn = (a: Line, b: Line) =>
+  b.x < a.right + 20 && b.right > a.x - 20;
+/** A blank space this tall (points) between two lines of a block leaves room to sign. */
+const SIGNING_GAP = 30;
+
+/**
+ * The signing areas of a page that prints no "VỊ TRÍ KÝ nn" (a contract the company drafted
+ * itself): each "ĐẠI DIỆN …" heading opens a block, its lines run on while they sit close under
+ * one another, and the blank space from the last of them down to the next line of the column (the
+ * printed name) is where that party signs. Turns follow the page's reading order, so "Bên A" on
+ * the left signs before "Bên B" on the right.
+ */
+function headingAreas(lines: Line[], scale: number) {
+  const areas: (Omit<
+    NonNullable<PdfPagePreview["anchors"]>[number],
+    "stepNo"
+  > & {
+    top: number;
+    left: number;
+  })[] = [];
+  lines.forEach((heading, index) => {
+    const side = SIDE_LINE.exec(upper(heading.text));
+    if (!side) return;
+    const column = lines
+      .slice(index + 1)
+      .filter((line) => line.top >= heading.top && sameColumn(heading, line));
+    let label = heading;
+    let name: Line | undefined;
+    for (const line of column) {
+      if (line.top - label.bottom < SIGNING_GAP) {
+        label = line;
+        continue;
+      }
+      name = line;
+      break;
+    }
+    if (!name) return;
+    const block = [heading, ...column.slice(0, column.indexOf(name)), name];
+    const left = Math.min(...block.map((line) => line.x));
+    const right = Math.max(...block.map((line) => line.right));
+    const top = label.bottom + AREA_MARGIN;
+    areas.push({
+      x: left * scale,
+      y: top * scale,
+      w: Math.max(AREA.w, (right - left) * scale),
+      // The blank space itself: a company's own page leaves what room it leaves above the name.
+      h: (name.top - AREA_MARGIN - top) * scale,
+      signerName: name.text,
+      party: SIDES[side[1]],
+      top: heading.top,
+      left: heading.x,
+    });
+  });
+  return areas;
+}
+
 /**
  * The geometry of one page as CodeCash's `pdf_geometry.py` read it from Poppler: every text line
  * is a zone a signature must not cover, and each printed "VỊ TRÍ KÝ nn" is the area of turn nn,
@@ -153,6 +215,13 @@ export function pageGeometry(
         : {}),
     });
   });
+  // No printed anchor: the "ĐẠI DIỆN …" blocks of a company's own contract name the areas.
+  if (!anchors.length)
+    headingAreas(lines, scale)
+      .sort((a, b) => a.top - b.top || a.left - b.left)
+      .forEach(({ top: _top, left: _left, ...area }, at) =>
+        anchors.push({ stepNo: at + 1, ...area }),
+      );
   return {
     pageNo,
     width: PAGE_WIDTH,

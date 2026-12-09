@@ -104,4 +104,42 @@ describe("pageGeometry", () => {
     expect(page.anchors![0]).not.toHaveProperty("signerName");
     expect(page.anchors![0].stepNo).toBe(3);
   });
+  it("finds the areas of a company's own contract from its Bên A / Bên B blocks", () => {
+    // Side by side, no "VỊ TRÍ KÝ nn": the blank space down to each printed name is the area.
+    const page = pageGeometry(2, A4.width, A4.height, [
+      run("ĐẠI DIỆN BÊN A", 125, 122, 90),
+      run("ĐẠI DIỆN BÊN B", 380, 122, 90),
+      run("(Ký, ghi rõ họ tên và đóng dấu)", 95, 140, 150),
+      run("(Ký, ghi rõ họ tên và đóng dấu)", 350, 140, 150),
+      run("Nguyễn Văn An", 135, 252, 70),
+      run("Trần Minh Thư", 390, 252, 70),
+    ]);
+    expect(page.hasSignatureBlock).toBe(true);
+    expect(
+      page.anchors?.map(({ stepNo, signerName, party }) => ({
+        stepNo,
+        signerName,
+        party,
+      })),
+    ).toEqual([
+      { stepNo: 1, signerName: "Nguyễn Văn An", party: "BUYER" },
+      { stepNo: 2, signerName: "Trần Minh Thư", party: "SUPPLIER" },
+    ]);
+    const scale = 520 / A4.width;
+    const [buyer, supplier] = page.anchors!;
+    // Under the note, above the printed name, each in its own column.
+    expect(buyer.y).toBeGreaterThan(140 * scale);
+    expect(buyer.y + (buyer.h ?? 0)).toBeLessThan(252 * scale);
+    expect(buyer.x).toBeLessThan(supplier.x);
+    expect(supplier.x).toBeGreaterThan(300 * scale);
+  });
+
+  it("keeps the printed anchors when a page has them, and needs a printed name under a heading", () => {
+    const lone = pageGeometry(2, A4.width, A4.height, [
+      run("ĐẠI DIỆN BÊN A", 125, 122, 90),
+      run("(Ký, ghi rõ họ tên và đóng dấu)", 95, 140, 150),
+    ]);
+    expect(lone.anchors).toEqual([]);
+    expect(lone.hasSignatureBlock).toBe(false);
+  });
 });

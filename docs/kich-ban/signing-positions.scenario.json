@@ -4,18 +4,65 @@
   "lang": "vi",
   "viewports": ["1280x800", "390x844"],
   "steps": [
-    { "goto": "/contracts/new" },
-    { "waitFor": "css=[data-testid=\"demo-fill\"]" },
-    { "click": "css=[data-testid=\"demo-fill\"]" },
-    { "wait": 600 },
-    { "click": "css=[data-testid=\"terms-footer\"] .ant-space-item:last-child button" },
-    { "waitFor": "css=[data-testid=\"milestones-submit\"]" },
-    { "click": "css=[data-testid=\"milestones-submit\"]" },
-    { "waitFor": "css=[data-testid=\"draft-to-review\"]" },
-    { "click": "css=[data-testid=\"draft-to-review\"]" },
-    { "waitFor": "css=[data-testid=\"review-SUBMIT_REVIEW\"]" },
-    { "click": "css=[data-testid=\"review-SUBMIT_REVIEW\"]" },
-    { "wait": 600 },
-    { "screenshot": "review-ready" }
+    {
+      "goto": "/contracts/new"
+    },
+    {
+      "waitFor": "css=[data-testid=\"demo-fill\"]"
+    },
+    {
+      "click": "css=[data-testid=\"demo-fill\"]"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "click": "css=[data-testid=\"terms-footer\"] .ant-space-item:last-child button"
+    },
+    {
+      "waitFor": "css=[data-testid=\"milestones-submit\"]"
+    },
+    {
+      "click": "css=[data-testid=\"milestones-submit\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"members-demo-fill\"]"
+    },
+    {
+      "click": "css=[data-testid=\"members-demo-fill\"]"
+    },
+    {
+      "wait": 500
+    },
+    {
+      "click": "css=[data-testid=\"send-confirm\"]"
+    },
+    {
+      "click": "css=[data-testid=\"members-submit\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"positions-suggest\"]"
+    },
+    {
+      "wait": 2500
+    },
+    {
+      "screenshot": "positions-open"
+    },
+    {
+      "click": "css=[data-testid=\"positions-suggest\"]"
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "expectText": "Đã gán"
+    },
+    {
+      "expectNoText": "Chưa nhận diện được tên người ký in sẵn"
+    },
+    {
+      "screenshot": "positions-filled"
+    }
   ]
 }
