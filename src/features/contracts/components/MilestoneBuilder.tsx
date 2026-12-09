@@ -15,6 +15,7 @@ import {
   Switch,
   Table,
   Tag,
+  Tooltip,
   Typography,
 } from "antd";
 import { addVnd, compareVnd } from "@scw/contracts";
@@ -31,6 +32,7 @@ import {
   UNPRICED,
 } from "../lib/milestones";
 import { formatDay } from "../lib/dates";
+import styles from "./MilestoneBuilder.module.css";
 import { FieldError } from "./FieldError";
 import { useEvidenceTypes } from "../hooks/useCatalog";
 import {
@@ -118,6 +120,50 @@ export function MilestoneBuilder({
     >
       {children}
     </BuilderContext.Provider>
+  );
+}
+
+function EvidenceNote({
+  value,
+  required,
+  code,
+  label,
+  onChange,
+}: {
+  value: string;
+  required: boolean;
+  code?: string;
+  label: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation("contracts");
+  const [expanded, setExpanded] = useState(false);
+  return required || expanded || !!value || !!code ? (
+    <FieldError code={code}>
+      <Input.TextArea
+        value={value}
+        maxLength={500}
+        autoSize={{ minRows: 2, maxRows: 4 }}
+        placeholder={t(
+          required
+            ? "draft.milestones.evidenceNoteCustom"
+            : "draft.milestones.evidenceNotePlaceholder",
+        )}
+        aria-label={label}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </FieldError>
+  ) : (
+    <Button
+      type="link"
+      size="small"
+      icon={<PlusOutlined />}
+      className={styles.noteAction}
+      aria-label={label}
+      onClick={() => setExpanded(true)}
+    >
+      {t("draft.milestones.addEvidenceNote")}
+    </Button>
   );
 }
 
@@ -278,36 +324,34 @@ function MilestoneTable() {
                 ) : null}
               </Space>
             ) : (
-              <>
+              <div className={styles.evidence}>
                 <FieldError code={problem(index, "eventTypes")}>
                   <Select
                     mode="multiple"
                     value={row.eventTypes}
                     disabled={disabled}
-                    style={{ width: "100%" }}
+                    className={styles.evidenceSelect}
+                    maxTagCount="responsive"
+                    maxTagPlaceholder={(omitted) => (
+                      <Tooltip
+                        title={omitted.map((item) => item.label).join(", ")}
+                      >
+                        +{omitted.length}
+                      </Tooltip>
+                    )}
                     aria-label={`${t("draft.milestones.eventTypes")} ${numberOf(row)}`}
                     options={evidence.options(undefined, row.eventTypes ?? [])}
                     onChange={(eventTypes) => update(index, { eventTypes })}
                   />
                 </FieldError>
-                <FieldError code={problem(index, "evidenceNote")}>
-                  <Input.TextArea
-                    value={row.evidenceNote ?? ""}
-                    maxLength={500}
-                    autoSize={{ minRows: 1, maxRows: 4 }}
-                    style={{ marginTop: 6 }}
-                    placeholder={t(
-                      row.type === CUSTOM_MILESTONE
-                        ? "draft.milestones.evidenceNoteCustom"
-                        : "draft.milestones.evidenceNotePlaceholder",
-                    )}
-                    aria-label={`${t("draft.milestones.evidenceNote")} ${numberOf(row)}`}
-                    onChange={(e) =>
-                      update(index, { evidenceNote: e.target.value })
-                    }
-                  />
-                </FieldError>
-              </>
+                <EvidenceNote
+                  value={row.evidenceNote ?? ""}
+                  required={row.type === CUSTOM_MILESTONE}
+                  code={problem(index, "evidenceNote")}
+                  label={`${t("draft.milestones.evidenceNote")} ${numberOf(row)}`}
+                  onChange={(evidenceNote) => update(index, { evidenceNote })}
+                />
+              </div>
             ),
         },
         {
@@ -387,7 +431,7 @@ function MilestoneAdd() {
   if (!addable.length) return null;
   const full = rows.length >= MAX_MILESTONES;
   return (
-    <div style={{ marginTop: 12 }}>
+    <div className={styles.add}>
       {picking ? (
         <Select<string>
           autoFocus

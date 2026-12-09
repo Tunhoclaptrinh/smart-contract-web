@@ -1,10 +1,10 @@
 import "../registerLocales";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
-import { Alert, App, Button, Flex, Space } from "antd";
+import { Alert, App, Button, Flex, Space, Typography } from "antd";
 import { PageContainer } from "@scw/ui";
 import { ApiError } from "@scw/api-client";
 import { withPermission } from "@/shared/auth/Can";
@@ -12,6 +12,7 @@ import { useCurrentUser } from "@/shared/auth/session";
 import { AppPage } from "@/shared/layout/AppPage";
 import { PageState } from "@/shared/ui/PageState";
 import { useContractTypes } from "../hooks/useCatalog";
+import { formatDecimalString } from "@/shared/lib/format";
 import { SplitView } from "@/shared/ui/SplitView";
 import {
   createContract,
@@ -24,6 +25,8 @@ import {
   listPeople,
   transitionContract,
 } from "../api";
+import pageStyles from "./ContractDraftPage.module.css";
+import milestoneStyles from "../components/MilestoneBuilder.module.css";
 import { ContractJourney } from "../components/ContractJourney";
 import { MembersStep } from "../components/MembersStep";
 import { SendReview } from "../components/SendReview";
@@ -101,6 +104,7 @@ function ContractDraftPage() {
       )
     : 0;
   const [problem, setProblem] = useState<Problem>();
+  const [focusPenalty, setFocusPenalty] = useState(false);
   const unsaved = usePersistentDraft(
     `scw.contractDraft.${user.id}`,
     termsCodec,
@@ -133,6 +137,7 @@ function ContractDraftPage() {
   const documents = useContractDocuments(contract.data);
   // Names of the draft's signers on the document beside step 1.
   const people = usePeople(contract.data?.supplierId);
+  const organizations = useOrganizations();
 
   const goTo = (next: number, id = draftId) => {
     setProblem(undefined);
@@ -170,9 +175,19 @@ function ContractDraftPage() {
         const workflowChanged =
           !!form.workflowId &&
           form.workflowId !== contract.data.workflowTemplate;
+        // Unchanged schedule inputs must not ask the service to cut the edited milestones again.
+        const changes: Parameters<typeof patchContract>[2] = { ...terms };
+        for (const key of [
+          "type",
+          "valueVnd",
+          "startDate",
+          "endDate",
+        ] as const) {
+          if (changes[key] === contract.data[key]) delete changes[key];
+        }
         return documents.upload(
           await patchContract(contract.data.id, contract.data.version, {
-            ...terms,
+            ...changes,
             ...(workflowChanged ? { workflowId: form.workflowId } : {}),
             ...(switched && template
               ? { templateId: template.id, templateVersion: template.version }
@@ -315,6 +330,17 @@ function ContractDraftPage() {
 
   const failure = templates.error ?? contract.error;
   const loading = templates.isPending || (!!draftId && contract.isPending);
+  useEffect(() => {
+    if (!focusPenalty || step !== 0 || loading) return;
+    const input = document.querySelector<HTMLInputElement>(
+      '[data-testid="terms-max-penalty"]',
+    );
+    if (input) {
+      input.scrollIntoView?.({ block: "center" });
+      input.focus({ preventScroll: true });
+      setFocusPenalty(false);
+    }
+  }, [focusPenalty, step, loading]);
   const locked = contract.data && !isEditableDraft(contract.data.state);
   const fields = problem?.fields ?? {};
   const issues = problem?.issues ?? [];
@@ -436,6 +462,10 @@ function ContractDraftPage() {
               problems={listProblems(issues, "milestones")}
               busy={saveMilestones.isPending || applyMilestones.isPending}
               onSubmit={(rows) => saveMilestones.mutate(rows)}
+              onEditPenalty={() => {
+                setFocusPenalty(true);
+                goTo(0);
+              }}
               onApplied={(rows) => applyMilestones.mutate(rows)}
               preread={preread}
               onPrereadShown={() => setPreread(null)}
@@ -464,6 +494,40 @@ function ContractDraftPage() {
                 saveMembers.mutate({ rows, signers, send })
               }
               onReview={() => openReview(contract.data!.id)}
+              preview={(members, signers) => (
+                <div
+                  className={`${pageStyles.side} ${pageStyles.membersPreview}`}
+                  data-testid="members-contract-preview"
+                >
+                  <PagePreviewPanel
+                    sample={contractSample(
+                      {
+                        ...contract.data!,
+                        members: toMembers(members),
+                        signers,
+                      },
+                      (id) => people.find(id)?.name,
+                      contract.data!.milestones,
+                      organizations.nameOf(contract.data!.supplierId),
+                    )}
+                    fallback={
+                      <ContractPreview
+                        terms={{
+                          ...contract.data!,
+                          buyer:
+                            contract.data!.buyerName ??
+                            contract.data!.organizationId,
+                          supplier:
+                            contract.data!.supplierName ??
+                            organizations.nameOf(contract.data!.supplierId),
+                        }}
+                      />
+                    }
+                    documentId={contract.data!.documentId ?? undefined}
+                    name={contract.data!.document?.name ?? ""}
+                  />
+                </div>
+              )}
               review={
                 <SendReview
                   contract={contract.data}
@@ -489,6 +553,7 @@ function MilestonesPanel({
   onApplied,
   preread = null,
   onPrereadShown,
+  onEditPenalty,
 }: {
   contract: Contract;
   problems: Record<number, Record<string, string>>;
@@ -499,9 +564,24 @@ function MilestonesPanel({
   /** Read on step 1 from the contract file: its milestones open for confirming at once. */
   preread?: ContractReading | null;
   onPrereadShown?: () => void;
+  onEditPenalty: () => void;
 }) {
   const { t } = useTranslation("contracts");
   const [rows, setRows] = useState(contract.milestones);
+  const { modal } = App.useApp();
+  const editPenalty = () => {
+    if (JSON.stringify(rows) === JSON.stringify(contract.milestones)) {
+      onEditPenalty();
+      return;
+    }
+    modal.confirm({
+      title: t("draft.milestones.penalty.unsavedTitle"),
+      content: t("draft.milestones.penalty.unsavedBody"),
+      okText: t("draft.milestones.penalty.leave"),
+      cancelText: t("draft.milestones.penalty.stay"),
+      onOk: onEditPenalty,
+    });
+  };
   // The milestone types of the contract's rule set: the only ones a drafter may add.
   const addable = useQuery({
     queryKey: ["contract-milestone-types", contract.ruleSetId, false],
@@ -549,6 +629,43 @@ function MilestonesPanel({
   const editor = (
     <Space orientation="vertical" size={16} style={{ width: "100%" }}>
       <Alert type="info" showIcon title={t("draft.milestones.intro")} />
+      <div
+        className={milestoneStyles.penalty}
+        data-testid="milestone-penalty-summary"
+      >
+        <div className={milestoneStyles.penaltyDetails}>
+          <Typography.Text strong>
+            {t("draft.milestones.penalty.title")}
+          </Typography.Text>
+          <div className={milestoneStyles.penaltyValues}>
+            <span>
+              {t("draft.milestones.penalty.grace", {
+                count: contract.graceDays,
+              })}
+            </span>
+            <span>
+              {t("draft.milestones.penalty.rate", {
+                rate: formatDecimalString(contract.penaltyRatePct),
+              })}
+            </span>
+            <span>
+              {t("draft.milestones.penalty.cap", {
+                cap: formatDecimalString(contract.maxPenaltyPct),
+              })}
+            </span>
+          </div>
+          <Typography.Text type="secondary">
+            {t("draft.milestones.penalty.hint")}
+          </Typography.Text>
+        </div>
+        <Button
+          onClick={editPenalty}
+          disabled={busy}
+          data-testid="edit-milestone-penalty"
+        >
+          {t("draft.milestones.penalty.edit")}
+        </Button>
+      </div>
       <MilestoneSuggest
         contract={contract}
         types={addable.data?.milestoneTypes ?? []}

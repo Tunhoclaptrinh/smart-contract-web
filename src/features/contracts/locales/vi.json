@@ -91,7 +91,21 @@
       "evidenceNote": "Yêu cầu chứng từ",
       "evidenceNotePlaceholder": "Yêu cầu thêm (không bắt buộc)",
       "evidenceNoteCustom": "Nên ghi rõ: chứng từ phải có gì, ai ký, kèm ảnh hay không",
-      "evidenceNoteShown": "Yêu cầu: {{note}}"
+      "evidenceNoteShown": "Yêu cầu: {{note}}",
+      "addEvidenceNote": "Thêm yêu cầu chứng từ",
+      "penalty": {
+        "title": "Điều kiện phạt trễ của hợp đồng",
+        "grace_one": "Ân hạn: {{count}} ngày",
+        "grace_other": "Ân hạn: {{count}} ngày",
+        "rate": "Tỷ lệ: {{rate}}% / ngày",
+        "cap": "Mức trần: {{cap}}%",
+        "hint": "Tỷ lệ và mức trần tính trên giá trị mốc; số ngày trễ tính sau ân hạn. Chỉ các mốc bật “Tính phạt trễ” áp dụng. Sửa điều kiện chung tại Thông tin & điều khoản.",
+        "edit": "Sửa điều kiện phạt",
+        "unsavedTitle": "Mốc thanh toán có thay đổi chưa lưu",
+        "unsavedBody": "Quay lại sửa điều kiện phạt sẽ bỏ thay đổi mốc chưa lưu. Bạn có thể ở lại để lưu các mốc trước.",
+        "leave": "Quay lại sửa phạt",
+        "stay": "Ở lại chỉnh mốc"
+      }
     },
     "members": {
       "intro": "Thành viên xem và trao đổi về hợp đồng. Mỗi mốc cần ít nhất một người thực hiện; không ai vừa thực hiện vừa duyệt cùng một mốc. Chọn vai trò thì mốc và chứng từ của người đó được tích sẵn theo vai trò; bạn vẫn sửa được.",

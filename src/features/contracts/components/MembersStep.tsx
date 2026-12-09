@@ -18,6 +18,7 @@ import {
   DeleteOutlined,
   PlusOutlined,
 } from "@ant-design/icons";
+import { SplitView } from "@/shared/ui/SplitView";
 import { useCurrentUser } from "@/shared/auth/session";
 import { DemoFillButton } from "@/shared/ui/DemoFillButton";
 import { usePeople } from "../hooks/usePeople";
@@ -98,6 +99,8 @@ interface Props {
   onReview?: () => void;
   /** The last look before sending (`SendReview`), shown above the buttons. */
   review?: ReactNode;
+  /** The contract alongside the live team and signing order. */
+  preview?: (rows: MemberRow[], signers: Signer[]) => ReactNode;
   /** Whether the drafter confirmed that look; sending waits for it. */
   sendReady?: boolean;
 }
@@ -152,6 +155,7 @@ export function MembersStep({
   onSubmit,
   onReview,
   review,
+  preview,
   sendReady = true,
 }: Props) {
   const { t } = useTranslation("contracts");
@@ -433,6 +437,7 @@ export function MembersStep({
     <FieldError code={memberProblem(index, "userId")}>
       {people.listFor(row.party) ? (
         <Select
+          size="small"
           showSearch
           allowClear
           value={row.userId.trim() || undefined}
@@ -484,6 +489,7 @@ export function MembersStep({
   );
   const partyField = (row: MemberRow, index: number) => (
     <Select
+      size="small"
       value={row.party}
       options={partyOptions}
       aria-label={t("draft.members.party")}
@@ -510,6 +516,7 @@ export function MembersStep({
   const roleField = (row: MemberRow, index: number) => (
     <FieldError code={memberProblem(index, "role")}>
       <Select
+        size="small"
         value={row.role}
         allowClear
         placeholder={t("draft.members.pickRole")}
@@ -522,7 +529,10 @@ export function MembersStep({
       {idleApprover(row) && approvalPolicy ? (
         <Typography.Text
           type="secondary"
-          style={{ display: "block", fontSize: 12, marginTop: 4 }}
+          className={styles.roleHint}
+          title={t("draft.members.roleIdle", {
+            policy: td(`policy.${approvalPolicy}`),
+          })}
           data-testid="member-role-idle"
         >
           {t("draft.members.roleIdle", {
@@ -544,8 +554,13 @@ export function MembersStep({
     />
   );
 
-  return (
-    <Space orientation="vertical" size={24} style={{ width: "100%" }}>
+  const editor = (
+    <Space
+      orientation="vertical"
+      size={16}
+      className={styles.workspace}
+      style={{ width: "100%" }}
+    >
       <Alert type="info" showIcon title={t("draft.members.intro")} />
 
       <StepSection title={t("draft.members.membersTitle")}>
@@ -557,6 +572,7 @@ export function MembersStep({
           style={{ marginBottom: 12 }}
         >
           <Segmented<View>
+            size="small"
             value={view}
             onChange={setView}
             options={[
@@ -570,6 +586,7 @@ export function MembersStep({
             <Button
               icon={<PlusOutlined />}
               onClick={addMember}
+              size="small"
               data-testid="member-add"
             >
               {t("draft.members.add")}
@@ -578,6 +595,7 @@ export function MembersStep({
               icon={<CheckSquareOutlined />}
               disabled={!rows.some((row) => row.role)}
               onClick={fillDuties}
+              size="small"
               data-testid="member-fill-duties"
             >
               {t("draft.members.fillDuties")}
@@ -628,15 +646,6 @@ export function MembersStep({
                   </div>
                 );
               })}
-              {/* The next member's place in the grid, so the team never looks half empty. */}
-              <button
-                type="button"
-                className={styles.addTile}
-                onClick={addMember}
-                data-testid="member-add-tile"
-              >
-                <PlusOutlined /> {t("draft.members.add")}
-              </button>
             </div>
             <MilestoneTeam
               milestones={milestones}
@@ -793,5 +802,20 @@ export function MembersStep({
         </Button>
       </Flex>
     </Space>
+  );
+  return preview ? (
+    <div data-testid="members-split">
+      <SplitView
+        storageKey="contract-members"
+        defaultStart="36%"
+        minStart={320}
+        minEnd={620}
+        stackEndFirst
+        start={preview(rows, order)}
+        end={editor}
+      />
+    </div>
+  ) : (
+    editor
   );
 }
