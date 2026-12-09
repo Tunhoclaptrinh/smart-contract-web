@@ -11,6 +11,7 @@ import { useCurrentUser } from "@/shared/auth/session";
 import { formatDateTime } from "@/shared/lib/format";
 import { ToneTag } from "@/shared/ui/ToneTag";
 import { reviewDeviation } from "../api";
+import { useRereadOnConflict } from "../hooks/useRereadOnConflict";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
 import { positionText } from "../lib/standardText";
@@ -45,6 +46,7 @@ export function TermWarnings({
   const [asking, setAsking] = useState<"APPROVE" | "REJECT">();
   const [note, setNote] = useState("");
   const [missing, setMissing] = useState(false);
+  const reread = useRereadOnConflict(["contract", contract.id]);
   const review = useMutation({
     mutationFn: (decision: "APPROVE" | "REJECT") =>
       reviewDeviation(contract.id, contract.version, decision, note),
@@ -56,7 +58,10 @@ export function TermWarnings({
       );
       onChanged?.(saved);
     },
-    onError: (error) => message.error(errorText(problemOf(error).code)),
+    onError: (error) => {
+      reread(error);
+      message.error(errorText(problemOf(error).code));
+    },
   });
   const decide = () => {
     if (asking === "REJECT" && !note.trim()) return setMissing(true);

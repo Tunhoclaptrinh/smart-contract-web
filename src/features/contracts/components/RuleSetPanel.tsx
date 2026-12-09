@@ -13,6 +13,7 @@ import {
   Typography,
 } from "antd";
 import { listTemplates, patchContract } from "../api";
+import { useRereadOnConflict } from "../hooks/useRereadOnConflict";
 import { ruleSetOptions } from "../lib/digitize";
 import { problemOf } from "../lib/draftForm";
 import { useErrorText } from "../lib/errorText";
@@ -45,6 +46,7 @@ export function RuleSetPanel({
     contract.type,
   );
   const [chosen, setChosen] = useState(contract.ruleSetId);
+  const reread = useRereadOnConflict(["contract", contract.id]);
   const save = useMutation({
     mutationFn: () =>
       patchContract(contract.id, contract.version, { ruleSetId: chosen }),
@@ -52,6 +54,7 @@ export function RuleSetPanel({
       queryClient.setQueryData(["contract", contract.id], saved);
       void message.success(t("digitize.ruleSet.saved"));
     },
+    onError: reread,
   });
   const label = (id?: string) =>
     id ? td(`ruleSet.${id}`, { defaultValue: id }) : t("digitize.ruleSet.none");
