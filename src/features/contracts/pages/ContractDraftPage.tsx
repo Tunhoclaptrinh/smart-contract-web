@@ -55,6 +55,8 @@ import type { ContractReading } from "../lib/suggestions";
 import type { Contract, Milestone, Signer } from "../types";
 
 const STEPS = ["terms", "milestones", "members"] as const;
+/** A calendar day as the service takes it. */
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 type Problem = ReturnType<typeof problemOf>;
 
 /** The terms form as stored in the browser: the period as two calendar dates. */
@@ -219,6 +221,21 @@ function ContractDraftPage() {
       accept(saved);
       void message.success(t("draft.saved"));
       goTo(2);
+    },
+    onError: fail,
+  });
+  // Milestones taken from the contract file are saved at once, so the service prices their new
+  // shares and the table shows the amounts that follow them; the drafter stays on step 2.
+  const applyMilestones = useMutation({
+    mutationFn: (rows: Milestone[]) =>
+      putMilestones(
+        contract.data!.id,
+        contract.data!.version,
+        toMilestoneInputs(rows),
+      ),
+    onSuccess: (saved) => {
+      accept(saved);
+      void message.success(t("draft.milestones.appliedSaved"));
     },
     onError: fail,
   });
@@ -417,8 +434,9 @@ function ContractDraftPage() {
               key={contract.data.version}
               contract={contract.data}
               problems={listProblems(issues, "milestones")}
-              busy={saveMilestones.isPending}
+              busy={saveMilestones.isPending || applyMilestones.isPending}
               onSubmit={(rows) => saveMilestones.mutate(rows)}
+              onApplied={(rows) => applyMilestones.mutate(rows)}
               preread={preread}
               onPrereadShown={() => setPreread(null)}
             />
@@ -468,6 +486,7 @@ function MilestonesPanel({
   problems,
   busy,
   onSubmit,
+  onApplied,
   preread = null,
   onPrereadShown,
 }: {
@@ -475,6 +494,8 @@ function MilestonesPanel({
   problems: Record<number, Record<string, string>>;
   busy: boolean;
   onSubmit: (rows: Milestone[]) => void;
+  /** Milestones taken from the contract file, saved at once so the service prices them. */
+  onApplied?: (rows: Milestone[]) => void;
   /** Read on step 1 from the contract file: its milestones open for confirming at once. */
   preread?: ContractReading | null;
   onPrereadShown?: () => void;
@@ -532,7 +553,13 @@ function MilestonesPanel({
         contract={contract}
         types={addable.data?.milestoneTypes ?? []}
         current={rows}
-        onApply={setRows}
+        onApply={(applied) => {
+          setRows(applied);
+          // Saved at once only when every milestone has its date; a deadline the file gave as
+          // "within N days of signing" waits for the drafter to pick the day, then saves as usual.
+          if (applied.every((row) => ISO_DAY.test(row.dueDate)))
+            onApplied?.(applied);
+        }}
         opened={preread}
         onClosed={onPrereadShown}
       />

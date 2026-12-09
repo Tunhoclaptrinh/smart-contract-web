@@ -488,6 +488,10 @@ describe("editing a saved draft", () => {
     await user.clear(share);
     await enter(user, share, "30");
     expect(screen.getByTestId("milestone-total")).toHaveTextContent("90");
+    // The old amount of a changed share is not shown: the service prices it on save.
+    expect(screen.getByTestId("amount-on-save")).toHaveTextContent(
+      "Tính lại khi lưu",
+    );
     await user.click(screen.getByTestId("milestones-submit"));
     await screen.findByTestId("members-submit");
     expect(body.version).toBe(2);

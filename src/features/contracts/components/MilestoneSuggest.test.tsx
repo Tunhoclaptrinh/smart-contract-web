@@ -151,6 +151,28 @@ describe("rowsFromSuggestions", () => {
     ]);
   });
 
+  it("leaves a new share unpriced (the service prices it on save) and keeps an unchanged one", () => {
+    const workflow = rowsFromSuggestions(
+      [suggestion({ type: "SIGNING" }), suggestion({ type: "ACCEPTANCE" })],
+      TYPES,
+    ).map((row, i) => ({
+      ...row,
+      sequence: i + 1,
+      plannedVnd: i ? "350000000" : "150000000",
+      source: "WORKFLOW" as const,
+    }));
+    const rows = rowsFromSuggestions(
+      [
+        suggestion({ type: "SIGNING", paymentPercent: "20" }),
+        suggestion({ type: "ACCEPTANCE", paymentPercent: "30" }),
+      ],
+      TYPES,
+      workflow,
+    );
+    // 30% → 20%: the old amount no longer holds; 30% stays: its amount does.
+    expect(rows.map((r) => r.plannedVnd)).toEqual(["", "350000000"]);
+  });
+
   it("turns a type the rule set does not offer into Mốc khác, keeping the contract's name", () => {
     const rows = rowsFromSuggestions(
       [suggestion({ type: "KICKOFF", name: "Khởi động dự án" })],

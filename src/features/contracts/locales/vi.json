@@ -74,6 +74,8 @@
       "sumTitle": "Tổng các mốc",
       "matches": "Khớp giá trị hợp đồng",
       "recomputed": "Số tiền tính lại khi lưu",
+      "amountOnSave": "Tính lại khi lưu",
+      "appliedSaved": "Đã áp dụng và lưu các mốc từ file; số tiền đã tính lại.",
       "document": "Tài liệu hợp đồng",
       "add": "Thêm mốc",
       "addPlaceholder": "Chọn mốc trong danh mục",

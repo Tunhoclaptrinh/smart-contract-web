@@ -74,6 +74,8 @@
       "sumTitle": "Milestones in total",
       "matches": "Matches the contract value",
       "recomputed": "Amounts recomputed on save",
+      "amountOnSave": "Recomputed on save",
+      "appliedSaved": "Milestones from the file applied and saved; amounts recomputed.",
       "document": "Contract document",
       "add": "Add milestone",
       "addPlaceholder": "Pick from the milestone catalogue",

@@ -55,7 +55,7 @@ export const sampleMilestones = (rows: Milestone[]) =>
     type: row.type,
     name: row.name,
     paymentPercent: row.paymentPercent,
-    plannedVnd: row.plannedVnd,
+    plannedVnd: row.plannedVnd || undefined,
     dueDate: ISO_DATE.test(row.dueDate) ? row.dueDate : undefined,
     eventTypes: row.eventTypes ?? [],
     latePenalty: row.latePenalty,
