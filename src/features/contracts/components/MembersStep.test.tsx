@@ -541,6 +541,50 @@ describe("members step: people from the directory", () => {
     );
   });
 
+  it("lets a milestone take the supplier's person straight from the directory, without the sample", async () => {
+    serveDirectory();
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    renderWithApp(
+      <MembersStep
+        {...props}
+        supplierId="S015"
+        milestones={
+          [
+            {
+              sequence: 2,
+              type: "DELIVERY",
+              name: "Giao",
+              eventTypes: ["DELIVERY"],
+            },
+          ] as unknown as Parameters<typeof MembersStep>[0]["milestones"]
+        }
+        members={[
+          {
+            userId: "u-owner",
+            party: "BUYER",
+            role: "CONTRACT_OWNER",
+            duties: [{ sequence: 9, duty: "APPROVER" }],
+          },
+        ]}
+        onSubmit={onSubmit}
+      />,
+    );
+    const pick = await screen.findByLabelText("Thêm người làm mốc 2");
+    await waitFor(() => expect(pick).toBeEnabled());
+    await user.click(pick);
+    await user.click(await screen.findByText(/Vũ Thanh Hà/));
+    await user.click(screen.getByTestId("members-submit"));
+    expect(onSubmit.mock.calls[0][0]).toContainEqual(
+      expect.objectContaining({
+        userId: "u-supplier",
+        party: "SUPPLIER",
+        role: "SUPPLIER",
+        executes: [2],
+      }),
+    );
+  });
+
   it("picks a buyer member by email and fills their role", async () => {
     serveDirectory();
     const user = userEvent.setup();
