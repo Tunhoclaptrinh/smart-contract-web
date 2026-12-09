@@ -78,9 +78,11 @@ export function errorCodeOf(error: unknown): string {
   return "NETWORK";
 }
 
+/** `COLLECTED` is a paid payOS QR: money reached the TV5 channel, NOT the supplier. */
 export type BankTransferStatus =
-  "PENDING" | "PROCESSING" | "SETTLED" | "FAILED";
-export type BankProviderName = "SIMULATOR" | "PAYOS";
+  "PENDING" | "PROCESSING" | "SETTLED" | "FAILED" | "COLLECTED";
+/** `PAYOS` is the retired payout provider: it labels historical records only. */
+export type BankProviderName = "SIMULATOR" | "PAYOS" | "PAYOS_QR";
 export type RecoveryStatus =
   "IDLE" | "RETRYING" | "MANUAL_RECONCILIATION_REQUIRED" | "RECOVERED";
 
@@ -118,6 +120,47 @@ export interface BankTransfer {
   maskedBeneficiaryAccount?: string | null;
   beneficiaryName?: string | null;
   beneficiaryBankBin?: string | null;
+}
+
+/** A payOS QR collection (provider `PAYOS_QR`). It is never a payout to the supplier. */
+export interface QrCollection extends BankTransfer {
+  provider: "PAYOS_QR";
+  orderCode: number;
+  paymentLinkId: string | null;
+  checkoutUrl: string | null;
+  qrCode: string | null;
+  collectionStatus: string | null;
+  collectionExpiresAt?: string | null;
+  paidAmountVnd?: string | null;
+  paidAt?: string | null;
+  supplierPaid: false;
+  notice: "QR_COLLECTION_ONLY_NOT_SUPPLIER_PAYOUT";
+}
+
+export interface CollectionMode {
+  mode: "QR" | "SIMULATOR";
+  /** QR collection is available (alone, or beside the simulator when `simulator` is also true). */
+  qr?: boolean;
+  simulator?: boolean;
+  supplierPayout: false;
+}
+
+/**
+ * Which settlement UI an order gets. With both available, the first money instruction wins: an
+ * existing QR keeps the QR panel, an existing simulator transfer keeps the payout panel, and an
+ * order with neither offers both.
+ */
+export function settlementView(
+  mode: CollectionMode | undefined,
+  intent: { provider?: BankProviderName } | null | undefined,
+): "QR" | "PAYOUT" | "BOTH" {
+  if (!mode) return "PAYOUT";
+  const qr = mode.qr ?? mode.mode === "QR";
+  const simulator = mode.simulator ?? mode.mode !== "QR";
+  if (qr && !simulator) return "QR";
+  if (!qr) return "PAYOUT";
+  if (intent?.provider === "PAYOS_QR") return "QR";
+  return intent ? "PAYOUT" : "BOTH";
 }
 
 export interface BankTransferHistory {
@@ -191,3 +234,34 @@ export const isTransferNotFound = (error: unknown) =>
 /** The backend answered that execution or decision cannot confirm the milestone yet. */
 export const isUpstreamUnavailable = (error: unknown) =>
   error instanceof HttpError && error.status === 503;
+
+const qrBase = (orderId: string) =>
+  `/payment-orders/${encodeURIComponent(orderId)}/qr-collection`;
+
+export const getCollectionMode = (orderId: string, signal?: AbortSignal) =>
+  platform.get<CollectionMode>(`${qrBase(orderId)}/mode`, signal);
+
+export async function getQrCollection(
+  orderId: string,
+  signal?: AbortSignal,
+): Promise<QrCollection | null> {
+  try {
+    return await platform.get<QrCollection>(qrBase(orderId), signal);
+  } catch (error) {
+    if (isTransferNotFound(error)) return null;
+    throw error;
+  }
+}
+
+export const createQrCollection = (orderId: string) =>
+  platform.request<QrCollection>(qrBase(orderId), { method: "POST" });
+
+export const reconcileQrCollection = (orderId: string) =>
+  platform.request<QrCollection>(`${qrBase(orderId)}/reconcile`, {
+    method: "POST",
+  });
+
+export const cancelQrCollection = (orderId: string) =>
+  platform.request<QrCollection>(`${qrBase(orderId)}/cancel`, {
+    method: "POST",
+  });

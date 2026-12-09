@@ -922,7 +922,8 @@
         "PENDING": "Lệnh chi đang chờ gửi sang ngân hàng.",
         "PROCESSING": "Lệnh chi đã gửi sang ngân hàng; ngân hàng đang xử lý.",
         "SETTLED": "Lệnh chi đã được ngân hàng tất toán.",
-        "FAILED": "Lệnh chi gửi ngân hàng chưa thành công."
+        "FAILED": "Lệnh chi gửi ngân hàng chưa thành công.",
+        "COLLECTED": "Đã thu tiền qua mã QR payOS; chưa chi cho nhà cung cấp."
       },
       "createdBy": "Lập bởi {{by}} lúc {{at}}",
       "retryUnsupported": "Gửi lại sang ngân hàng chưa có API.",
@@ -952,7 +953,8 @@
         "PENDING": "Chờ xác nhận",
         "PROCESSING": "Đang xử lý",
         "SETTLED": "Đã quyết toán",
-        "FAILED": "Thất bại"
+        "FAILED": "Thất bại",
+        "COLLECTED": "Đã thu qua QR (chưa chi nhà cung cấp)"
       },
       "provider": {
         "SIMULATOR": "Ngân hàng giả lập (Simulator)",
@@ -1058,6 +1060,45 @@
         "SETTLED": "Đã tất toán",
         "FAILED": "Chuyển tiền thất bại"
       }
+    },
+    "qr": {
+      "title": "Thu tiền bằng mã QR (payOS)",
+      "notice": "Đây là thu tiền bằng QR vào kênh payOS của TV5, KHÔNG phải chi trả cho nhà cung cấp. Thu tiền thành công không có nghĩa là nhà cung cấp đã nhận tiền, và mốc chưa được ghi nhận là đã thanh toán.",
+      "create": "Tạo mã QR thu tiền",
+      "reconcile": "Kiểm tra thanh toán",
+      "cancel": "Hủy mã QR",
+      "renew": "Tạo mã QR mới",
+      "scan": "Quét mã bằng ứng dụng ngân hàng để thanh toán",
+      "open": "Mở trang thanh toán payOS",
+      "amount": "Số tiền",
+      "orderCode": "Mã thanh toán payOS",
+      "status": "Trạng thái thu tiền",
+      "expires": "Hết hạn lúc",
+      "paidAt": "Thu lúc",
+      "paid": "Số tiền đã thu",
+      "supplier": "Chi cho nhà cung cấp",
+      "supplierNo": "Chưa thực hiện",
+      "waiting": "Đang chờ thanh toán…",
+      "collected": "Đã thu đủ tiền qua QR. Mốc vẫn chờ chi trả thật cho nhà cung cấp.",
+      "closed": "Mã QR đã đóng (hủy hoặc hết hạn); chưa thu được tiền. Có thể tạo mã mới.",
+      "manual": "Cần đối soát thủ công: số tiền hoặc trạng thái payOS không khớp.",
+      "onlyFinanceApprover": "Chỉ người phê duyệt tài chính mới tạo mã QR thu tiền.",
+      "states": {
+        "PENDING": "Chờ thanh toán",
+        "PROCESSING": "Đang xử lý",
+        "PAID": "Đã thanh toán",
+        "CANCELLED": "Đã hủy",
+        "EXPIRED": "Hết hạn",
+        "UNDERPAID": "Thiếu tiền",
+        "FAILED": "Thất bại"
+      }
+    },
+    "channel": {
+      "label": "Kênh thanh toán",
+      "simulator": "Simulator",
+      "qr": "QR thật (payOS)",
+      "simulatorHint": "Giao dịch mô phỏng, không có tiền thật chuyển đi.",
+      "qrHint": "Tạo mã QR thật qua payOS. Quét QR là thu tiền vào tài khoản kênh payOS, không phải chuyển tiền cho nhà cung cấp."
     }
   },
   "liveDecision": {

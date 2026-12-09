@@ -1,5 +1,11 @@
 import "../i18n";
-import { Alert, Descriptions, Space, Tag } from "antd";
+import { Card, Descriptions, Divider, Space, Tag } from "antd";
+import {
+  CheckCircleFilled,
+  CloseCircleFilled,
+  ClockCircleFilled,
+  InfoCircleFilled,
+} from "@ant-design/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "@/shared/lib/format";
@@ -47,7 +53,9 @@ export function PaymentOrderPanel({
       ? "success"
       : transferStatus === "FAILED"
         ? "error"
-        : "warning"
+        : transferStatus === "COLLECTED"
+          ? "info"
+          : "warning"
     : order.status === "FAILED"
       ? "error"
       : order.status === "APPROVED"
@@ -58,13 +66,35 @@ export function PaymentOrderPanel({
   const title = transferStatus
     ? t(`payment.order.transferState.${transferStatus}`)
     : t(`payment.order.state.${order.status}`);
+  const color = {
+    success: "#16a34a",
+    error: "#dc2626",
+    warning: "#d97706",
+    info: "#2563eb",
+  }[tone];
+  const Icon = {
+    success: CheckCircleFilled,
+    error: CloseCircleFilled,
+    warning: ClockCircleFilled,
+    info: InfoCircleFilled,
+  }[tone];
+  // A neutral card: only the status line carries colour, so the facts below stay readable.
   return (
-    <Alert
-      type={tone}
-      showIcon
-      data-testid="payment-instruction"
-      title={title}
-      description={
+    <Card size="small" data-testid="payment-instruction">
+      <div
+        role="status"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          fontWeight: 600,
+        }}
+      >
+        <Icon style={{ color, fontSize: 18 }} />
+        <span style={{ color }}>{title}</span>
+      </div>
+      <Divider style={{ margin: "12px 0" }} />
+      {
         <Space orientation="vertical" size={8} style={{ width: "100%" }}>
           <Descriptions
             size="small"
@@ -128,6 +158,6 @@ export function PaymentOrderPanel({
           />
         </Space>
       }
-    />
+    </Card>
   );
 }
