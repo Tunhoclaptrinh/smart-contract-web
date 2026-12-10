@@ -1,0 +1,15 @@
+{
+  "name": "contracts-list-look-supplier",
+  "login": "supplier@phuminh.vn",
+  "lang": "vi",
+  "viewports": ["1280x800"],
+  "steps": [
+    { "goto": "/contracts" },
+    { "expectText": "Đến lượt tôi" },
+    { "expectNoText": "Soạn hợp đồng" },
+    { "screenshot": "list" },
+    { "goto": "/contracts/new" },
+    { "expectText": "Bạn không có quyền mở màn này" },
+    { "screenshot": "draft-forbidden" }
+  ]
+}

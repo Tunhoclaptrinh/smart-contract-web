@@ -1,0 +1,121 @@
+/* A sheet of paper in a dark reader frame, beside the drafting form. */
+.frame {
+  position: sticky;
+  top: 16px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 12px;
+  background: var(--ant-color-fill-quaternary);
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #3a3d42;
+  color: #f2f3f5;
+  font-size: 13px;
+}
+
+.paper {
+  margin: 16px;
+  padding: 28px 32px 36px;
+  max-height: calc(100vh - 220px);
+  overflow: auto;
+  background: #fff;
+  color: #1f2329;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+  font-family: "Times New Roman", Times, serif;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.paper p {
+  margin: 0 0 6px;
+}
+
+.nation,
+.motto,
+.heading,
+.number,
+.subject {
+  text-align: center;
+}
+
+.nation {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.motto {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-bottom: 14px !important;
+}
+
+.heading {
+  margin: 6px 0 2px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.number {
+  font-size: 12px;
+}
+
+.subject {
+  font-style: italic;
+  margin-bottom: 12px !important;
+}
+
+.grounds {
+  margin: 12px 0;
+  font-style: italic;
+}
+
+.agree {
+  margin: 10px 0 !important;
+}
+
+.table {
+  width: 100%;
+  margin: 10px 0 14px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  border: 1px solid #1f2329;
+  padding: 3px 8px;
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.table th {
+  width: 42%;
+}
+
+.article {
+  margin-top: 10px !important;
+  font-weight: 700;
+}
+
+.blank {
+  color: #8a8f98;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 1199px) {
+  .frame {
+    position: static;
+  }
+  .paper {
+    max-height: 520px;
+  }
+}

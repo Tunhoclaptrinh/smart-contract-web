@@ -1,0 +1,8 @@
+{
+  "nav": {
+    "verify": "Verify signatures",
+    "device": "Signing device",
+    "publicVerify": "Public file check",
+    "signing": "Contract signing"
+  }
+}

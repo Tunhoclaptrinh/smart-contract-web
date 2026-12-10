@@ -1,0 +1,20 @@
+{
+  "name": "signing-entry",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/signing" },
+    { "waitFor": "text=Tạo phiên ký" },
+    { "screenshot": "sessions" },
+    { "click": "css=a[href='/signing/new']" },
+    { "waitFor": "text=Hợp đồng đã thống nhất, sẵn sàng tạo phiên ký" },
+    { "screenshot": "create" },
+    { "click": "css=button[type='submit']" },
+    { "waitFor": "text=Vui lòng nhập thông tin" },
+    { "screenshot": "required-contract" },
+    { "goto": "/public/verify" },
+    { "waitFor": "css=[data-testid='public-verify-hash']" },
+    { "screenshot": "public-verification" }
+  ]
+}

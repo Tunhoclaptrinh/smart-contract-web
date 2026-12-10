@@ -1,0 +1,140 @@
+/* The tiers read as a ladder: each row is one amount and the policies a contract above it may pick. */
+.ladder {
+  max-width: 1080px;
+}
+
+.tier {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 32px;
+  gap: 24px;
+  align-items: start;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--ant-color-split, #f0f0f0);
+}
+
+.tier:first-child {
+  padding-top: 4px;
+}
+
+.amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.step {
+  margin-inline-end: 0;
+  font-weight: 600;
+}
+
+.every {
+  line-height: 32px;
+}
+
+.hint {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.above {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.policies {
+  margin-bottom: 0;
+}
+
+/* Four policies as cards to tick: the name, then what it asks for. */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.choice {
+  margin-inline-start: 0 !important;
+  align-items: flex-start;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--ant-color-border, #d9d9d9);
+  border-radius: var(--ant-border-radius-lg, 8px);
+  background: var(--ant-color-bg-container, #fff);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.choice:hover {
+  border-color: var(--ant-color-primary-border-hover, #91caff);
+}
+
+.choice:has(:global(.ant-checkbox-checked)) {
+  border-color: var(--ant-color-primary, #1677ff);
+  background: var(--ant-color-primary-bg, #e6f4ff);
+}
+
+.choice :global(.ant-checkbox) {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.choiceName {
+  display: block;
+  font-weight: 500;
+}
+
+.choiceHint {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--ant-color-text-secondary, rgba(0, 0, 0, 0.65));
+}
+
+.remove {
+  margin-top: 28px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.save {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 760px) {
+  .choices {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tier {
+    grid-template-columns: minmax(0, 1fr) 32px;
+    gap: 12px;
+  }
+
+  .amount {
+    grid-column: 1;
+  }
+
+  .policies {
+    grid-column: 1 / -1;
+  }
+
+  .remove {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+  }
+
+  .save {
+    margin-inline-start: 0;
+  }
+}

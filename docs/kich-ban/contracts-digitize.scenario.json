@@ -1,0 +1,101 @@
+{
+  "name": "contracts-digitize",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/contracts/new"
+    },
+    {
+      "waitFor": "css=[data-testid=\"demo-fill\"]"
+    },
+    {
+      "click": "css=[data-testid=\"demo-fill\"]"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "click": "css=[data-testid=\"terms-footer\"] .ant-space-item:last-child button"
+    },
+    {
+      "waitFor": "css=[data-testid=\"milestones-submit\"]"
+    },
+    {
+      "click": "css=[data-testid=\"milestones-submit\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"draft-to-review\"]"
+    },
+    {
+      "click": "css=[data-testid=\"draft-to-review\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"review-actions\"]"
+    },
+    {
+      "click": "css=[data-testid=\"review-actions\"] .ant-dropdown-trigger"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "waitFor": "css=[data-testid=\"review-digitize\"]"
+    },
+    {
+      "click": "css=[data-testid=\"review-digitize\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"digitization-milestones\"]"
+    },
+    {
+      "expectText": "Bản số hóa"
+    },
+    {
+      "expectText": "Khớp giá trị hợp đồng"
+    },
+    {
+      "expectText": "Luật riêng của hợp đồng"
+    },
+    {
+      "screenshot": "digitize"
+    },
+    {
+      "click": "text=Điều khoản theo mẫu quy trình (minh họa)"
+    },
+    {
+      "wait": 400
+    },
+    {
+      "click": "css=tr[data-row-key=\"2\"] td"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "screenshot": "clauses"
+    },
+    {
+      "click": "css=[data-testid=\"digitize-edit\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"edit-save\"]"
+    },
+    {
+      "screenshot": "editing"
+    },
+    {
+      "click": "css=[data-testid=\"edit-save\"]"
+    },
+    {
+      "wait": 800
+    },
+    {
+      "expectNoText": "Không hiển thị được trang này"
+    },
+    {
+      "screenshot": "saved"
+    }
+  ]
+}

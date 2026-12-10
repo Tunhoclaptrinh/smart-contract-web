@@ -1,96 +1,9 @@
 {
   "breadcrumb": {
     "contracts": "Hợp đồng",
-    "upload": "Tải hợp đồng lên"
-  },
-  "contractList": {
     "upload": "Tải hợp đồng lên",
-    "disputeFlag": "Có tranh chấp",
-    "tiles": {
-      "YOUR_TURN": "Đến lượt tôi",
-      "PENDING_CONDITIONS": "Đang chờ điều kiện",
-      "NEEDS_REVIEW": "Có mốc bị từ chối",
-      "AWAITING_SIGNATURE": "Nháp và đang ký",
-      "ALL_MILESTONES_ELIGIBLE": "Mọi mốc đủ điều kiện"
-    },
-    "filters": {
-      "searchPlaceholder": "Tìm theo mã, tên hợp đồng, bên mua, nhà cung cấp (không cần dấu)",
-      "typeLabel": "Loại hợp đồng",
-      "policyLabel": "Chính sách phê duyệt",
-      "originLabel": "Nguồn dữ liệu"
-    },
-    "table": {
-      "columns": {
-        "contract": "Hợp đồng",
-        "buyer": "Bên mua",
-        "supplier": "Nhà cung cấp",
-        "value": "Giá trị (triệu VND)",
-        "payable": "Đủ điều kiện chi (triệu VND)",
-        "penalty": "Tiền phạt (triệu VND)",
-        "progress": "Tiến độ các mốc",
-        "status": "Trạng thái",
-        "waiting": "Đang chờ",
-        "actions": "Thao tác"
-      }
-    },
-    "progress": {
-      "eligible": "{{eligible}}/{{total}} mốc đủ điều kiện",
-      "hold_one": "{{count}} giữ",
-      "hold_other": "{{count}} giữ",
-      "penalty_one": "{{count}} phạt",
-      "penalty_other": "{{count}} phạt",
-      "none": "Chưa có mốc"
-    },
-    "waiting": {
-      "you": "Bạn:",
-      "draft": "Hoàn tất hồ sơ và số hoá điều khoản",
-      "signing": "Chờ {{name}} ký ({{signed}}/{{total}})"
-    },
-    "actions": {
-      "signNow": "Ký ngay",
-      "completeDraft": "Tiếp tục hồ sơ",
-      "act": "Xử lý ngay",
-      "open": "Mở hợp đồng",
-      "detail": "Xem nhanh",
-      "verify": "Kiểm tra chữ ký",
-      "activity": "Xem nhật ký",
-      "more": "Thao tác khác"
-    },
-    "tabs": {
-      "ALL": "Tất cả"
-    },
-    "detail": {
-      "title": "Tên hợp đồng"
-    },
-    "modal": {
-      "overview": "Tổng quan",
-      "term": "Thời hạn",
-      "penaltyTerms": "Điều khoản phạt",
-      "penaltyValue": "Ân hạn {{grace}} ngày · {{rate}}%/ngày · trần {{cap}}%",
-      "eligible": "Đủ điều kiện chi",
-      "penalty": "Phạt",
-      "held": "Đang giữ",
-      "rejected": "Bị từ chối",
-      "transferred": "Đã chuyển chi",
-      "milestone": "Mốc",
-      "milestones_one": "{{count}} mốc",
-      "milestones_other": "{{count}} mốc",
-      "participants": "Người tham gia",
-      "events_one": "Hồ sơ & sự kiện ({{count}})",
-      "events_other": "Hồ sơ & sự kiện ({{count}})",
-      "at": "Thời điểm",
-      "event": "Sự kiện",
-      "actor": "Người thực hiện",
-      "due": "Hạn",
-      "paid": "Đủ điều kiện chi",
-      "discard": "Đóng",
-      "cancelSigning": "Hủy luồng ký",
-      "cancelBody": "Hủy luồng ký của {{code}} và đưa hợp đồng về bản nháp. Chỉ làm được khi chưa ai ký; thao tác được ghi nhật ký.",
-      "cancelled": "Đã hủy luồng ký, hợp đồng về bản nháp",
-      "openPage": "Mở trang chi tiết",
-      "paymentTerms": "Thời hạn thanh toán",
-      "paymentValue": "{{days}} ngày sau khi hoàn thành · lãi chậm trả {{rate}}%/năm"
-    }
+    "new": "Soạn hợp đồng",
+    "review": "Rà soát"
   },
   "contractUpload": {
     "form": {
@@ -99,7 +12,8 @@
       },
       "code": {
         "label": "Mã hợp đồng",
-        "value": "{{code}} (hệ thống cấp)"
+        "value": "{{code}} (hệ thống cấp)",
+        "pending": "Hệ thống cấp khi tạo bản nháp"
       },
       "title": {
         "label": "Tên hợp đồng"
@@ -124,7 +38,8 @@
         },
         "choose": "Chọn tệp",
         "sizeKb": "{{size}} KB",
-        "sizeMb": "{{size}} MB"
+        "sizeMb": "{{size}} MB",
+        "optional": "Không bắt buộc: không chọn tệp thì hệ thống tạo PDF từ điều khoản khi hai bên đồng ý."
       },
       "appendix": {
         "label": "Phụ lục đính kèm",
@@ -138,8 +53,8 @@
       },
       "value": {
         "label": "Giá trị hợp đồng (đã gồm VAT)",
-        "unit": "triệu VND",
-        "hint": "Tổng tiền phải trả, đã gồm thuế GTGT. Hoá đơn của mỗi mốc phải ghi đúng số tiền của mốc tính từ giá trị này."
+        "unit": "VND",
+        "hint": "Tổng tiền phải trả bằng đồng nguyên, đã gồm thuế GTGT. Hoá đơn của mỗi mốc phải ghi đúng số tiền của mốc tính từ giá trị này."
       },
       "start": {
         "label": "Ngày bắt đầu"
@@ -177,7 +92,7 @@
         "TITLE_REQUIRED": "Nhập tên hợp đồng.",
         "INVALID_TYPE": "Loại hợp đồng không hợp lệ.",
         "INVALID_POLICY": "Chính sách phê duyệt không hợp lệ.",
-        "INVALID_VALUE": "Giá trị phải là số dương, tối đa 2 chữ số thập phân.",
+        "INVALID_VALUE": "Giá trị là số đồng nguyên, lớn hơn 0 và không quá 1.000 tỷ.",
         "INVALID_DATES": "Ngày kết thúc phải sau ngày bắt đầu.",
         "INVALID_PENALTY": "Tham số phạt không hợp lệ (ân hạn 0–60 ngày, phạt 0–5%/ngày, trần 0–8%).",
         "PENALTY_INCONSISTENT": "Mức phạt mỗi ngày và trần phạt phải cùng bằng 0 (không phạt) hoặc cùng lớn hơn 0.",
@@ -191,14 +106,14 @@
         "INVALID_CODE": "Mã hợp đồng đã đổi, tải lại trang.",
         "BUYER_EDITORS_ONLY": "Chỉ cán bộ hợp đồng hoặc chủ hợp đồng bên mua được tạo hồ sơ.",
         "UNKNOWN": "Không lưu được hồ sơ.",
-        "PENALTY_OVER_LEGAL_CAP": "Trần phạt tối đa 8% giá trị phần nghĩa vụ bị vi phạm (Điều 301 Luật Thương mại 2005)."
+        "PENALTY_CAP_EXCEEDS_LEGAL_LIMIT": "Trần phạt tối đa 8% giá trị phần nghĩa vụ bị vi phạm (Điều 301 Luật Thương mại 2005)."
       },
       "placeholders": {
         "type": "Chọn loại hợp đồng",
         "title": "VD: Cung cấp thiết bị phòng thực hành",
         "supplier": "Tìm và chọn nhà cung cấp",
         "reviewer": "Chọn cán bộ hợp đồng bên mua",
-        "value": "0.01–1000000.00",
+        "value": "1–1.000.000.000.000",
         "date": "YYYY-MM-DD",
         "policy": "Chọn chính sách phê duyệt",
         "grace": "0–60",
@@ -234,13 +149,17 @@
     },
     "sample": {
       "generate": "Tạo hợp đồng mẫu",
-      "download": "Tải tệp"
+      "download": "Tải tệp",
+      "afterAgreement": "Bản PDF hợp đồng được tạo từ điều khoản sau khi hai bên đồng ý."
     },
     "templates": {
       "choose": "Chọn mẫu hợp đồng",
       "notice": "Mẫu do quản trị cấu hình. Bạn có thể thêm/bớt người ký và chỉnh điều khoản riêng; thay đổi ở đây không sửa mẫu gốc.",
       "body": "Nội dung riêng của hợp đồng",
-      "bodyHint": "Tên biến: title, buyer, supplier, valueMillion, startDate, endDate; đặt trong hai cặp ngoặc nhọn. Để trống dùng nội dung mặc định."
+      "bodyHint": "Tên biến: title, buyer, supplier, valueVnd, startDate, endDate; đặt trong hai cặp ngoặc nhọn. Để trống dùng nội dung mặc định.",
+      "fixedOnDraft": "Mẫu đổi ở bước 1 (Thông tin & điều khoản). Đổi sang mẫu có thứ tự ký khác thì chọn lại người ký ở đây.",
+      "signingByTemplate": "Ký theo mẫu \"{{name}}\": {{count}} lượt, đúng thứ tự dưới đây. Muốn đổi mẫu thì quay lại bước 1.",
+      "byTemplate": "Hợp đồng theo mẫu \"{{name}}\". Muốn đổi mẫu thì quay lại bước 1."
     },
     "demo": {
       "title": "Hợp đồng cung cấp thiết bị — dùng thử",
@@ -264,5 +183,292 @@
       "noFile": "Chưa chọn tệp hợp đồng.",
       "noSigners": "Chưa chọn người ký."
     }
+  },
+  "status": {
+    "DRAFT": "Bản nháp",
+    "IN_REVIEW": "Đang rà soát",
+    "CHANGES_REQUESTED": "Cần sửa",
+    "AGREED": "Đã thống nhất",
+    "SIGNING": "Đang ký",
+    "ACTIVE": "Có hiệu lực",
+    "CANCELLED": "Đã huỷ"
+  },
+  "errors": {
+    "REQUIRED": "Bắt buộc nhập.",
+    "INVALID": "Giá trị không hợp lệ.",
+    "INVALID_DECIMAL": "Nhập số thập phân, tối đa 2 chữ số sau dấu chấm.",
+    "INVALID_MATCHES": "Sai định dạng.",
+    "INVALID_DATES": "Ngày kết thúc phải sau ngày bắt đầu.",
+    "INVALID_VALUE": "Giá trị hợp đồng không hợp lệ.",
+    "INVALID_PENALTY": "Mức phạt không hợp lệ.",
+    "PENALTY_CAP_EXCEEDS_LEGAL_LIMIT": "Trần phạt vượt mức luật định cho loại hợp đồng này (BR-A05).",
+    "PENALTY_INCONSISTENT": "Phạt mỗi ngày và trần phạt phải cùng bằng 0 hoặc cùng lớn hơn 0.",
+    "INVALID_PAYMENT_TERMS": "Hạn thanh toán 1–180 ngày, lãi chậm trả 0–100%/năm.",
+    "PAYMENT_TERMS_INCOMPLETE": "Nhập cả hạn thanh toán và lãi chậm trả.",
+    "INVALID_SUPPLIER": "Nhà cung cấp phải là công ty khác với bên mua.",
+    "INVALID_SIGNER": "Người ký phải là thành viên của bên mình.",
+    "SIGNERS_BOTH_SIDES": "Có hơn một người ký thì phải có người của cả hai bên.",
+    "SIGNER_COUNT": "Cần từ 1 đến 4 người ký.",
+    "PAYMENT_SPLIT_INVALID": "Tỷ lệ các mốc phải dương và tổng đúng 100,00% (BR-A03).",
+    "MILESTONE_DATES_INVALID": "Hạn các mốc phải nằm trong thời hạn hợp đồng và không giảm dần (BR-A04).",
+    "MILESTONE_EDIT_INVALID": "Danh sách mốc không khớp quy trình của loại hợp đồng.",
+    "EXECUTOR_MISSING": "Mốc này chưa có người thực hiện (BR-A06).",
+    "EVENT_WRONG_SIDE": "Chứng từ này do bên kia nộp (BR-A06).",
+    "SOD_CONFLICT": "Một người không được vừa thực hiện vừa duyệt cùng một mốc (BR-A07).",
+    "INVALID_MEMBER": "Danh sách thành viên không hợp lệ (trùng người, mốc không có, hoặc thiếu chính bạn).",
+    "CONTRACT_LOCKED": "Hợp đồng đã khoá, không sửa được nữa.",
+    "VERSION_CONFLICT": "Hợp đồng vừa được người khác sửa. Tải lại rồi thử lại.",
+    "CONTRACT_TEMPLATE_UNAVAILABLE": "Mẫu hợp đồng không còn dùng được. Chọn mẫu khác.",
+    "WORKFLOW_UNAVAILABLE": "Chưa có quy trình mốc cho loại hợp đồng này.",
+    "PERMISSION_DENIED": "Bạn không có quyền làm thao tác này.",
+    "RECORD_NOT_FOUND": "Không tìm thấy hợp đồng, hoặc bạn không phải thành viên.",
+    "UNKNOWN": "Không lưu được. Thử lại sau.",
+    "TITLE_REQUIRED": "Nhập tên hợp đồng.",
+    "INVALID_TITLE": "Tên hợp đồng tối đa 250 ký tự.",
+    "TOO_LONG": "Tối đa {{max}} ký tự.",
+    "INVALID_TRANSITION": "Hợp đồng không còn ở bước cho phép thao tác này. Màn đã tải trạng thái mới nhất.",
+    "CONFIRMATION_RESET": "Điều khoản vừa đổi sang bản mới. Hãy đọc lại rồi xác nhận.",
+    "REASON_REQUIRED": "Hãy ghi rõ cần sửa gì.",
+    "SIGNER_ORDER_MISMATCH": "Người ký chưa đúng thứ tự vai trò ký của mẫu hợp đồng.",
+    "ROLE_WRONG_SIDE": "Vai trò này thuộc bên kia: nhà cung cấp chỉ giữ vai trò Nhà cung cấp, các vai trò ký, duyệt khác là của bên mua.",
+    "APPROVAL_ROLE_MISSING": "Chính sách phê duyệt cần vai trò duyệt mốc mà chưa thành viên bên mua nào giữ.",
+    "SELF_APPROVAL": "Có mốc mà người làm cũng là người duyệt duy nhất (tự duyệt việc của mình). Để người khác bên mua làm mốc đó, hoặc chọn kiểu duyệt có người duyệt thứ hai.",
+    "PAYER_MISSING": "Hợp đồng chưa có kế toán bên mua (Phê duyệt tài chính): mốc đủ điều kiện sẽ không ai lập được lệnh chi. Thêm một người vai Phê duyệt tài chính.",
+    "EVIDENCE_ROLE_MISSING": "Có mốc mà chứng từ không có người được phép nộp thực hiện: chứng từ bên mua do Cán bộ hợp đồng nộp, chứng từ nhà cung cấp do Nhà cung cấp nộp.",
+    "EXECUTOR_WRONG_SIDE": "Có mốc cần chứng từ của một bên mà chưa ai bên đó thực hiện mốc (mốc giao hàng cần người bên nhà cung cấp; mốc kèm hoá đơn cần cả người bên nhà cung cấp).",
+    "PAYMENT_PERCENT_TOTAL": "Tổng tỷ lệ các giai đoạn phải đúng 100%.",
+    "MILESTONE_TYPE_NOT_IN_RULE_SET": "Mốc này không có trong bộ luật của loại hợp đồng, bên xét chi không chấm được.",
+    "DUE_DATE_ORDER": "Số ngày đến hạn của giai đoạn sau không được nhỏ hơn giai đoạn trước.",
+    "SEQUENCE_GAP": "Các giai đoạn phải đánh số liên tục từ 1.",
+    "RULE_SET_IN_USE": "Loại hợp đồng đã có mẫu lịch thanh toán nên không đổi bộ luật được.",
+    "WORKFLOW_IS_DEFAULT": "Đây là mẫu mặc định của loại hợp đồng: chọn mẫu mặc định khác trước khi ngừng dùng.",
+    "TEMPLATE_CODE_TAKEN": "Mã này đã được dùng.",
+    "INVALID_OPTION": "Lựa chọn không hợp lệ hoặc đã ngừng dùng.",
+    "MILESTONE_TYPE_IN_USE": "Mốc này đang được một mẫu lịch thanh toán dùng: bỏ nó khỏi các mẫu lịch trước khi ngừng dùng.",
+    "EVIDENCE_TYPE_IN_USE": "Chứng từ này còn được một mốc trong danh mục hoặc mẫu lịch thanh toán đang dùng yêu cầu: bỏ nó ở đó trước khi ngừng dùng.",
+    "APPROVAL_REQUIRED": "Mốc khác luôn cần người bên mua duyệt, không tắt được.",
+    "SEED_NOT_DELETABLE": "Đây là dữ liệu gốc (Data Pack) nên không xoá được; hãy Ngừng dùng.",
+    "STILL_IN_USE": "Đang được dùng (hợp đồng, mẫu hợp đồng, mẫu lịch hoặc mốc) nên không xoá được; hãy Ngừng dùng.",
+    "APPROVAL_POLICY_TOO_WEAK": "Giá trị hợp đồng này cần chính sách duyệt chặt hơn (xem dòng nhắc dưới ô).",
+    "TIER_ZERO_MISSING": "Phải có một mức áp dụng cho mọi hợp đồng (trên 0 đồng).",
+    "TIER_DUPLICATE": "Hai mức không được cùng một số tiền.",
+    "TIER_LOOSER_THAN_BELOW": "Mức tiền cao hơn không được cho chọn chính sách mà mức thấp hơn không cho.",
+    "TERM_DUPLICATE": "Mỗi điều khoản chỉ đặt một lần.",
+    "TERM_FALLBACK_STRICTER": "Mức chấp nhận được phải nới hơn (hoặc bằng) mức chuẩn, nếu không nó không bao giờ dùng tới.",
+    "SETTINGS_IS_DEFAULT": "Đây đã là cài đặt mặc định của nền tảng, không có gì để quay về.",
+    "EVIDENCE_TYPES_PLATFORM_ONLY": "Chỉ quản trị nền tảng thêm, sửa loại chứng từ (service chứng từ và quyết định đang dùng bộ cố định).",
+    "DEVIATION_APPROVAL_REQUIRED": "Có điều khoản vượt mức chấp nhận được của công ty: cần pháp chế hoặc kiểm soát viên duyệt ngoại lệ trước khi chuyển sang ký.",
+    "NO_DEVIATION": "Không có điều khoản nào vượt mức chấp nhận được, không cần duyệt.",
+    "DEVIATION_SELF_APPROVAL": "Người soạn hợp đồng không tự duyệt ngoại lệ của mình.",
+    "TEMPLATE_NOT_SHARED": "Mẫu của công ty thì ngừng dùng, không ẩn."
+  },
+  "prepLite": {
+    "digitize": {
+      "sourceToggle": "Điều khoản theo mẫu quy trình (minh họa)",
+      "ambiguityHint": "Để trống: mốc này chờ đến khi có ngày. Ngày gợi ý theo lịch chuẩn của quy trình (mốc cuối rơi vào ngày kết thúc hợp đồng); hạn phải nằm sau mốc liền trước.",
+      "totalMatch": "Khớp giá trị hợp đồng",
+      "lockNote": "Bản số hoá bị khoá khi gửi bên bán rà soát.",
+      "locked": "Đã gửi rà soát: bản số hoá bị khoá."
+    }
+  },
+  "detail": {
+    "tabs": {
+      "documents": "Tài liệu gốc",
+      "milestones_one": "Các mốc ({{count}})",
+      "milestones_other": "Các mốc ({{count}})",
+      "smart": "Hợp đồng thông minh",
+      "events_one": "Hồ sơ & sự kiện ({{count}})",
+      "events_other": "Hồ sơ & sự kiện ({{count}})",
+      "history": "Lịch sử trạng thái",
+      "signing": "Ký hợp đồng",
+      "amendments_one": "Phụ lục ({{count}})",
+      "amendments_other": "Phụ lục ({{count}})",
+      "liquidation": "Thanh lý",
+      "participants": "Người tham gia"
+    },
+    "actions": {
+      "activity": "Nhật ký hoạt động",
+      "execution": "Theo dõi thực hiện"
+    },
+    "payment": {
+      "title": "Tổng quan thanh toán",
+      "contractValue": "Giá trị hợp đồng",
+      "eligible": "Đủ điều kiện chi",
+      "held": "Đang giữ",
+      "transferred": "Đã chuyển chi",
+      "progressAria": "Tỷ lệ đã đủ điều kiện chi",
+      "notRunning": "Số tiền đủ điều kiện, đang giữ và đã chi có khi hợp đồng có hiệu lực.",
+      "onExecution": "Số tiền chi trả theo dõi ở màn thực hiện hợp đồng."
+    },
+    "terms": {
+      "title": "Điều khoản",
+      "buyer": "Bên mua",
+      "supplier": "Bên bán",
+      "policy": "Chính sách duyệt",
+      "period": "Thời hạn",
+      "penalty": "Phạt trễ hạn",
+      "payment": "Thanh toán",
+      "template": "Mẫu hợp đồng",
+      "workflow": "Quy trình mốc"
+    },
+    "noMilestones": "Hợp đồng chưa có mốc.",
+    "timeline": {
+      "all_one": "Tất cả ({{count}})",
+      "all_other": "Tất cả ({{count}})",
+      "open_one": "Cần xử lý ({{count}})",
+      "open_other": "Cần xử lý ({{count}})",
+      "done_one": "Đủ điều kiện ({{count}})",
+      "done_other": "Đủ điều kiện ({{count}})",
+      "expandAll": "Mở tất cả",
+      "collapseAll": "Thu gọn tất cả",
+      "none": {
+        "all": "Chưa có mốc.",
+        "open": "Không còn mốc cần xử lý.",
+        "done": "Chưa có mốc đủ điều kiện chi: việc chấm mốc bắt đầu khi hợp đồng có hiệu lực."
+      }
+    },
+    "milestone": {
+      "due": "Hạn {{date}}",
+      "noDue": "Chưa có hạn",
+      "notStarted": "Chưa thực hiện",
+      "running": "Đang thực hiện",
+      "approval": {
+        "CONTRACT": "Duyệt theo chính sách",
+        "NONE": "Miễn duyệt"
+      },
+      "penaltyOn": "Tính phạt chậm",
+      "penaltyOff": "Không phạt chậm",
+      "terms": "Điều kiện:",
+      "executors": "Người thực hiện:",
+      "approvers": "Người duyệt:",
+      "nobody": "chưa giao",
+      "share": "{{percent}}% giá trị"
+    },
+    "pending": {
+      "smart": "Hợp đồng thông minh (luật chấm từng mốc, trạng thái từng điều kiện) chạy khi hợp đồng có hiệu lực.",
+      "events": "Chưa có hồ sơ hay sự kiện: chứng từ của từng mốc được nộp khi hợp đồng có hiệu lực.",
+      "amendments": "Phụ lục hợp đồng được đề xuất và theo dõi ở màn thực hiện hợp đồng.",
+      "liquidation": "Thanh lý hợp đồng được đề xuất và theo dõi ở màn thực hiện hợp đồng."
+    },
+    "lifecycle": {
+      "DRAFTED": "Soạn thảo",
+      "REVIEW": "Rà soát",
+      "AGREED": "Hai bên đồng ý",
+      "SIGNED": "Ký",
+      "ACTIVE": "Có hiệu lực",
+      "cancelled": "Đã huỷ"
+    },
+    "history": {
+      "title": "Diễn biến",
+      "CREATED": "Tạo bản nháp",
+      "CHANGES_REQUESTED": "Bên bán yêu cầu sửa: {{reason}}",
+      "CONFIRMED": "{{party}} xác nhận điều khoản bản {{version}}",
+      "ACTIVATED": "Hợp đồng có hiệu lực",
+      "DEVIATION_APPROVED": "{{role}} duyệt ngoại lệ điều khoản",
+      "DEVIATION_REJECTED": "{{role}} từ chối ngoại lệ điều khoản",
+      "deviationNote": "Lý do: {{note}}"
+    },
+    "signing": {
+      "title_one": "Thứ tự ký · {{count}} lượt",
+      "title_other": "Thứ tự ký · {{count}} lượt",
+      "hint": {
+        "AHEAD": "Hai bên ký lần lượt theo thứ tự này sau khi đã đồng ý điều khoản.",
+        "PENDING": "Hai bên đã đồng ý điều khoản: người ký lần lượt ký theo thứ tự này.",
+        "SIGNED": "Các bên đã ký, hợp đồng có hiệu lực."
+      },
+      "state": {
+        "AHEAD": "Chưa đến bước ký",
+        "PENDING": "Chờ ký",
+        "SIGNED": "Đã ký"
+      },
+      "none": "Chưa chọn người ký."
+    },
+    "participants": {
+      "executes": "Thực hiện {{list}}",
+      "approves": "Duyệt {{list}}",
+      "step": "Ký lượt {{step}}",
+      "none": "Chưa có thành viên."
+    },
+    "documents": {
+      "noFile": "Hợp đồng chưa có tệp gốc. Bên dưới là văn bản dựng từ điều khoản đã nhập.",
+      "attach": "Tải tệp hợp đồng lên"
+    },
+    "rules": {
+      "title": "Luật xét chi tiền",
+      "hint": "Xét từ trên xuống, điều kiện đầu tiên đúng quyết định kết quả.",
+      "formula": "Công thức hệ thống dùng",
+      "empty": "Bộ luật không có luật cho mốc này.",
+      "unavailable": "Chưa đọc được nội dung bộ luật từ dịch vụ quyết định.",
+      "amount": {
+        "release": "Chi",
+        "penalty": "Trừ {{rate}}%/ngày trễ sau {{grace}} ngày ân hạn, tối đa {{cap}}% giá trị mốc",
+        "noPenalty": "Mốc này không tính phạt chậm"
+      },
+      "show": "Xem {{count}} luật",
+      "showAny": "Xem luật",
+      "hide": "Ẩn luật"
+    }
+  },
+  "wizard": {
+    "steps": {
+      "UPLOAD": "Tải lên",
+      "SIGN_POSITIONS": "Vị trí ký",
+      "REVIEW": "Rà soát điều khoản",
+      "SIGN": "Ký số",
+      "EFFECTIVE": "Có hiệu lực"
+    },
+    "label": "Các bước đưa hợp đồng vào hiệu lực"
+  },
+  "history": {
+    "open": "Lịch sử",
+    "title": "Lịch sử sửa · {{name}}",
+    "none": "Chưa có lần sửa nào được ghi.",
+    "noDetail": "Đã ghi thay đổi nhưng không kèm chi tiết (lần sửa trước khi có lịch sử, hoặc nạp dữ liệu gốc).",
+    "nothing": "Không trường nào đổi.",
+    "empty": "(trống)",
+    "yes": "Có",
+    "no": "Không",
+    "changed": "(đã đổi)",
+    "items_one": "{{count}} mục",
+    "items_other": "{{count}} mục",
+    "action": {
+      "CREATE": "Tạo",
+      "UPDATE": "Sửa",
+      "SYSTEM_WRITE": "Hệ thống ghi",
+      "DELETE": "Xoá"
+    },
+    "fields": {
+      "name": "Tên",
+      "description": "Mô tả",
+      "active": "Đang dùng",
+      "code": "Mã",
+      "type": "Mã",
+      "contractType": "Loại hợp đồng",
+      "approvalPolicy": "Chính sách duyệt chi",
+      "valueVnd": "Giá trị mặc định",
+      "graceDays": "Ân hạn (ngày)",
+      "penaltyRatePct": "Phạt / ngày (%)",
+      "maxPenaltyPct": "Trần phạt (%)",
+      "signerRoles": "Thứ tự ký",
+      "documentBody": "Nội dung hợp đồng",
+      "workflowId": "Mẫu lịch thanh toán",
+      "defaultWorkflowId": "Mẫu lịch mặc định",
+      "ruleSetId": "Bộ luật chấm mốc",
+      "ruleSetVersion": "Phiên bản bộ luật",
+      "stages": "Các giai đoạn",
+      "eventTypes": "Chứng từ phải nộp",
+      "latePenalty": "Phạt trễ",
+      "offsetDays": "Hạn gợi ý (ngày)",
+      "side": "Bên nộp",
+      "paymentPercent": "Tỷ lệ",
+      "tiers": "Các mức"
+    }
+  },
+  "remove": {
+    "title": "Xoá hẳn \"{{name}}\"?",
+    "content": "Chỉ xoá được thứ quản trị tạo mà chưa có gì dùng tới (hợp đồng, mẫu hợp đồng, mẫu lịch, mốc). Đang dùng thì hãy Ngừng dùng. Nhật ký vẫn giữ dấu vết lần xoá.",
+    "ok": "Xoá",
+    "cancel": "Huỷ",
+    "done": "Đã xoá \"{{name}}\"."
   }
 }

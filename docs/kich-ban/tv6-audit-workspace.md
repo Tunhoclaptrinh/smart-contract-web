@@ -1,0 +1,30 @@
+# TV6 · Không gian làm việc kiểm toán
+
+Dùng web local và gateway Docker với dữ liệu demo. Tài khoản kiểm toán `auditor@scw.vn`, quản trị hệ thống `sysadmin@scw.vn`, chủ hợp đồng `owner@novaan.vn` và nhà cung cấp `supplier@phuminh.vn` dùng mật khẩu seed của stack. Đăng nhập kiểm toán một lần để có mục audit gần đây. Dùng hồ sơ mốc đã nhập nếu muốn mở luồng ngoại lệ theo mốc.
+
+1. Đăng nhập kiểm toán, mở `/audit/overview`. Mong đợi thấy số mục audit, thông báo cá nhân và tối đa năm hoạt động trong 30 bản ghi gần nhất. Các mục `SYSTEM_WRITE` được lọc ở phần tóm tắt và vẫn tra được trong Nhật ký. Lối tắt Toàn vẹn và Nhật ký mở đúng trang.
+2. Mở `/audit/entries`, đổi bộ lọc nguồn và mở chi tiết một dòng. Tổng số mục theo bộ lọc cập nhật, mã truy vết và mã băm đầy đủ nằm trong chi tiết. Với sự kiện nghiệp vụ, dịch vụ phát hiển thị riêng với nguồn lưu chuỗi.
+3. Mở `/integrity`. Kiểm số chuỗi hợp lệ, sai lệch và chưa có bản ghi. Mở **Đầu chuỗi và mã băm** để thấy số thứ tự và mã băm. Kiểm tra lại và xác nhận hiển thị theo kết quả mới.
+4. Mở `/audit/notifications`. Kiểm thời gian và trạng thái đọc. Khi mã đối tượng dài, rê chuột hoặc focus để xem nội dung đầy đủ.
+5. Đăng nhập quản trị hệ thống và mở `/audit/dlq`. Nếu có tin lỗi, kiểm sao chép ID đầy đủ. Chỉ tin đủ điều kiện mới có thể phát lại.
+6. Đăng nhập chủ hợp đồng và mở `/exceptions`. Trên stack có API tổng hợp, xem dữ liệu và mở chi tiết theo [kịch bản Ngoại lệ](tv6-exceptions.md). Nếu stack chưa có endpoint mới, màn báo chưa có danh sách và dẫn tới danh sách thực hiện hợp đồng.
+7. Đăng nhập nhà cung cấp và mở trực tiếp `/integrity` và `/exceptions`. Mong đợi bị chặn quyền trước khi hiển thị dữ liệu.
+8. Kiểm tra 1280 px và 390 px. Thứ tự đọc là số liệu, hoạt động gần đây rồi thao tác. Màn hình di động xếp một cột và không cuộn ngang. Trạng thái chuỗi, nguồn và thời gian vẫn đọc được khi đóng chi tiết.
+
+Chạy `pnpm screenshots --scenario docs/kich-ban/tv6-audit-workspace.scenario.json` cho các bước kiểm toán. Chạy lần lượt kịch bản `tv6-audit-dlq`, `tv6-exceptions` và `tv6-access` cho các vai trò khác. Chạy `pnpm build` và `pnpm test:mobile` để kiểm tràn ngang 390 px bằng fixture, gồm trường hợp mã sự kiện dài.
+
+Để chạy lại riêng các màn TV6 trên PowerShell, đặt biến `$env:MOBILE_ROUTES` như sau trước khi chạy `pnpm test:mobile`.
+
+```powershell
+$env:MOBILE_ROUTES = '/integrity,/exceptions,/audit/overview,/audit/entries,/audit/dlq,/audit/notifications'
+pnpm.cmd test:mobile
+```
+
+| Màn          | 1280 px                                                    | 390 px                                                    |
+| ------------ | ---------------------------------------------------------- | --------------------------------------------------------- |
+| Tổng quan    | [Tổng quan](anh/tv6-audit-workspace-1280-04-tong-quan.png) | [Tổng quan](anh/tv6-audit-workspace-390-04-tong-quan.png) |
+| Nhật ký      | [Nhật ký](anh/tv6-audit-workspace-1280-07-nhat-ky.png)     | [Nhật ký](anh/tv6-audit-workspace-390-07-nhat-ky.png)     |
+| Toàn vẹn     | [Toàn vẹn](anh/tv6-audit-workspace-1280-12-toan-ven.png)   | [Toàn vẹn](anh/tv6-audit-workspace-390-12-toan-ven.png)   |
+| Thông báo    | [Thông báo](anh/tv6-audit-workspace-1280-15-thong-bao.png) | [Thông báo](anh/tv6-audit-workspace-390-15-thong-bao.png) |
+| Hàng đợi lỗi | [Hàng đợi lỗi](anh/tv6-audit-dlq-1280-03-hang-doi-loi.png) | [Hàng đợi lỗi](anh/tv6-audit-dlq-390-03-hang-doi-loi.png) |
+| Ngoại lệ     | [Ngoại lệ](anh/tv6-exceptions-1280-04-hang-doi.png)        | [Ngoại lệ](anh/tv6-exceptions-390-04-hang-doi.png)        |

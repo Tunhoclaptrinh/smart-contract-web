@@ -1,0 +1,431 @@
+/* The contract document takes the right column: payment overview and terms sit above the timeline. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Milestone timeline */
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.milestone {
+  position: relative;
+  display: flex;
+  gap: 12px;
+}
+
+.rail {
+  flex: none;
+  width: 28px;
+  position: relative;
+}
+
+.railLine {
+  position: absolute;
+  left: 13px;
+  top: 40px;
+  bottom: -10px;
+  width: 2px;
+  background: var(--ms-line);
+}
+
+.marker {
+  margin-top: 10px;
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  border-radius: 50%;
+  color: var(--color-on-solid);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.markerDone {
+  background: var(--color-success-strong);
+}
+
+.markerAttention {
+  background: var(--ms-amber);
+}
+
+.markerDanger {
+  background: var(--color-danger-strong);
+}
+
+.markerActive {
+  background: var(--color-primary);
+}
+
+/* Each milestone is a discrete item, so it keeps a thin frame inside the page card. */
+.milestoneCard {
+  --panel-border: var(--color-border);
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.cardHead:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.chevron {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  transition: transform 0.2s ease;
+}
+
+.chevron[data-open] {
+  transform: rotate(90deg);
+}
+
+/* A folded milestone keeps its due date, reason and action on one line under the name. */
+.foldedLine {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding-left: 19px;
+}
+
+.timelineWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timelineBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Facts on the left, actions on the right of the same rows. */
+.cardBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 16px;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-bottom: 2px;
+}
+
+.meta :global(.ant-tag) {
+  margin: 0;
+}
+
+.amountBlock {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/*
+ * State shows on the rail marker and the status tag; the card itself stays a plain 1px frame,
+ * only tinted toward the state colour. The milestone that is up next also lifts a little.
+ */
+.cardAttention {
+  --panel-border: color-mix(in srgb, var(--ms-amber) 45%, var(--color-border));
+}
+
+.cardDanger {
+  --panel-border: color-mix(
+    in srgb,
+    var(--color-danger-strong) 40%,
+    var(--color-border)
+  );
+}
+
+.cardActive {
+  --panel-border: color-mix(
+    in srgb,
+    var(--color-primary) 45%,
+    var(--color-border)
+  );
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 6px 16px -10px rgba(49, 91, 234, 0.45);
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 16px;
+}
+
+.due {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  margin-inline-end: 4px;
+}
+
+.fact {
+  font-size: 14px;
+}
+
+.factLabel {
+  color: var(--color-text-muted);
+}
+
+.amount {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.amountUnit {
+  color: var(--color-text-muted);
+}
+
+.side {
+  text-align: end;
+}
+
+/* Sidebar cards */
+
+.sidebar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.sideCard {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sideCard h2 {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.payment {
+  gap: 8px;
+}
+
+.paymentRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.paymentLabel {
+  color: var(--color-text-muted);
+}
+
+.termRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+}
+
+.termValue {
+  overflow-wrap: anywhere;
+}
+
+.paymentValue {
+  font-variant-numeric: tabular-nums;
+}
+
+.paymentSettled {
+  color: var(--color-success);
+}
+
+.paymentPenalty {
+  color: var(--color-warning);
+}
+
+.bar {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+  overflow: hidden;
+  display: flex;
+  margin-top: 4px;
+}
+
+.barSettled {
+  background: var(--color-success-strong);
+}
+
+.barPenalty {
+  background: var(--ms-amber);
+}
+
+.unit {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.people {
+  gap: 2px;
+}
+
+.people h2 {
+  margin: 0 0 6px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-avatar-bg);
+  color: var(--color-primary-dark);
+  font-weight: 800;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.personInfo {
+  flex: 1;
+}
+
+.personRole {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* Other tabs */
+
+.tabPanel {
+  padding: 16px 20px;
+}
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tabPanel h2 {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.empty {
+  color: var(--color-text-muted);
+}
+
+.page {
+  --ms-line: #d9dfee;
+  --ms-amber: #e0a93b;
+}
+
+:global(:root[data-theme="dark"]) .page {
+  --ms-line: #343e50;
+  --ms-amber: #d49b2c;
+}
+
+@media (max-width: 760px) {
+  .milestone {
+    gap: 8px;
+  }
+  .milestoneCard {
+    padding: 12px;
+  }
+  .cardBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    text-align: start;
+  }
+}
+
+/* Tabs sit on the page card itself; the active tab's underline is the only frame they need. */
+.tabs :global(.ant-tabs-nav) {
+  margin-bottom: 0;
+}
+
+/* A narrow card (document column widened) puts its actions under the facts. */
+@container (max-width: 440px) {
+  .cardBody {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    text-align: start;
+  }
+}
+
+/* BTL additions: the notices above the tabs, and the review thread under the timeline. */
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Nothing to say (a signed contract, say): no gap above the tabs. */
+.notices:empty {
+  display: none;
+}
+
+.timelineWrap,
+.tabPanel {
+  min-width: 0;
+}
+
+.duty {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}

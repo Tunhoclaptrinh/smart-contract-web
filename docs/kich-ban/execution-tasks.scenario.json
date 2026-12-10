@@ -1,0 +1,18 @@
+{
+  "name": "execution-tasks",
+  "login": "owner@novaan.vn",
+  "steps": [
+    {
+      "goto": "/tasks"
+    },
+    {
+      "expectText": "Việc cần làm"
+    },
+    {
+      "expectText": "Nhóm"
+    },
+    {
+      "screenshot": "viec-can-lam"
+    }
+  ]
+}

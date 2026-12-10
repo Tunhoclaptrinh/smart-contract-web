@@ -33,6 +33,30 @@ Gateway và các service chạy từ repo backend, nhánh `main`; xem
 `pnpm dev` ở repo cha backend khởi động service mẫu, còn stack đầy đủ dùng cấu hình triển khai
 trên `main`.
 
+### Signing with the simulated device
+
+On the signing screen, select a digital signing method and send the request. Open **Open simulated device** to confirm in a separate browser tab with the same assigned signer account. The contract tab polls for the result and advances when Signing records the signature.
+
+## State and access
+
+- Global client state: Redux Toolkit (`src/shared/state`), the session slice (`signInWithPassword`, `completeOAuthLogin`, `refreshSessionThunk`, `signOutSession`, selectors) behind `useSession()`, with cross-tab sign-out sync (`BroadcastChannel` + `storage` event) and single-flight 401 token refresh. Server data: TanStack Query.
+- Authentication screens: `/login`, `/register`, `/auth/callback` (OAuth one-time code exchange / fragment cleanup + relative `returnTo` check), `/account` (active session & linked GitHub/Google providers).
+- Access: route guard (`navConfig` route permissions), `withPermission` for screens, `<Can>` for parts of a screen; the API checks every call again.
+
+## Layout
+
+```
+src/
+  features/<area>/   one folder per business area (pages, components, hooks, lib, api)
+  shared/            app shell: api client, auth, layout, ui helpers (<Money>, <MoneyInput>), lib
+  i18n/, locales/    vi and en, one JSON per namespace
+packages/
+  ui/                base components, hooks and theme (ported from UniFlow)
+  contracts/         types and resource/permission definitions the app reads
+  api-client/        typed HTTP client
+  config/            shared TypeScript config
+```
+
 ```bash
 pnpm check       # typecheck, lint, định dạng, kiểm thử có cổng độ phủ, build
 pnpm coverage    # báo cáo coverage/ cho đúng bản mã đang checkout

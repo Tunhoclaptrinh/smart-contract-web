@@ -17,7 +17,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm format:check && pnpm coverage && pnpm build",
     "check:budget": "node scripts/check-bundle-budget.mjs",
     "check:base": "node scripts/check-base-untouched.mjs",
-    "coverage": "vitest run --coverage",
+    "coverage": "vitest run --coverage --coverage.thresholds.lines=65 --coverage.thresholds.statements=65 --coverage.thresholds.functions=65 --coverage.thresholds.branches=65",
+    "test:mobile": "node src/features/quality/mobile-layout.mjs",
     "screenshots": "node scripts/screenshots.mjs",
     "check:hosting": "node --test scripts/vercel-hosting.test.mjs"
   },
@@ -33,6 +34,8 @@
     "dayjs": "^1.11.11",
     "i18next": "^26.5.3",
     "i18next-browser-languagedetector": "^8.2.1",
+    "marked": "18.1.0",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^17.1.0",

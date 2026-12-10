@@ -1,0 +1,629 @@
+{
+  "nav": {
+    "verify": "Kiểm tra chữ ký",
+    "device": "Thiết bị ký số",
+    "publicVerify": "Kiểm tra tệp công khai"
+  },
+  "wizard": {
+    "steps": {
+      "TERMS": "Thông tin & điều khoản",
+      "MILESTONES": "Mốc thanh toán",
+      "MEMBERS": "Thành viên & người ký",
+      "SIGN_POSITIONS": "Vị trí ký",
+      "SIGN": "Ký số",
+      "EFFECTIVE": "Có hiệu lực"
+    },
+    "label": "Các bước đưa hợp đồng vào hiệu lực"
+  },
+  "party": {
+    "BUYER": "Bên mua",
+    "SUPPLIER": "Nhà cung cấp"
+  },
+  "document": {
+    "article": {
+      "ARTICLE_13": "ĐIỀU 13. NGHĨA VỤ CỦA CÁC BÊN",
+      "ARTICLE_14": "ĐIỀU 14. HIỆU LỰC HỢP ĐỒNG"
+    },
+    "representative": {
+      "BUYER": "ĐẠI DIỆN BÊN A",
+      "SUPPLIER": "ĐẠI DIỆN BÊN B"
+    }
+  },
+  "slot": {
+    "label": "Ô ký {{stepNo}}"
+  },
+  "method": {
+    "USB_TOKEN": {
+      "name": "USB token",
+      "description": "Cắm token vào máy này, nhập mã PIN. Cần cài phần mềm ký trên máy.",
+      "description_certified": "Cắm token vào máy này, nhập mã PIN. Chứng thư: {{holder}}, hết hạn {{expiry}}."
+    },
+    "VNPT_SMARTCA": {
+      "name": "VNPT SmartCA",
+      "app": "SmartCA",
+      "description": "Duyệt yêu cầu trong tab thiết bị mô phỏng.",
+      "description_certified": "Duyệt yêu cầu trong tab thiết bị. Chứng thư: {{holder}}, hết hạn {{expiry}}."
+    },
+    "VIETTEL_MYSIGN": {
+      "name": "Viettel MySign",
+      "app": "MySign",
+      "description": "Nhập OTP từ hộp tin nhắn mô phỏng.",
+      "description_certified": "Nhập OTP trong tab thiết bị. Chứng thư: {{holder}}, hết hạn {{expiry}}."
+    },
+    "IMAGE": {
+      "name": "Ảnh chữ ký",
+      "description": "Vẽ ảnh chữ ký lên trang. Không có chữ ký số nên không kiểm tra được.",
+      "blocked": "Không dùng cho hợp đồng này: chỉ vẽ hình lên trang, không có chữ ký số nên không có giá trị pháp lý và không kiểm tra được."
+    }
+  },
+  "errors": {
+    "NOT_YOUR_TURN": "Chưa đến lượt bạn ký.",
+    "NOT_ASSIGNED_SIGNER": "Bạn không phải người ký được phân công cho bước này.",
+    "IMAGE_NOT_ALLOWED": "Hợp đồng này bắt buộc chữ ký số, không dùng được ảnh chữ ký.",
+    "SIGNING_ALREADY_STARTED": "Đã có người ký nên không thể thay đổi.",
+    "SIGNING_NOT_FOUND": "Chưa có phiên ký cho hợp đồng này.",
+    "SIGNING_CHANGES_REQUIRED": "Phiên ký đang yêu cầu chỉnh sửa tài liệu trước khi ký tiếp.",
+    "DOCUMENT_FROZEN": "Tài liệu đã được khoá để ký nên không thể đổi vị trí ký.",
+    "DOCUMENT_CHANGED": "Nội dung tệp hợp đồng không khớp với bản đã khoá ban đầu.",
+    "INVALID_SIGNATURE_PROOF": "Bằng chứng chữ ký số không hợp lệ.",
+    "CONTRACT_PACKAGE_INCOMPLETE": "Hợp đồng chưa đủ dữ liệu bắt buộc (bên mua/bán, mốc hoặc bộ luật) để tạo phiên ký.",
+    "INVALID_HASH": "Mã băm SHA-256 phải gồm đúng 64 ký tự thập lục phân.",
+    "UNKNOWN": "Không thực hiện được. Vui lòng thử lại.",
+    "SIGNATURE_PROVIDER_ERROR": "Nhà cung cấp ký chưa trả về bằng chứng hợp lệ. Trạng thái chưa được hoàn tất.",
+    "SLOT_REQUIRED": "Mỗi người ký cần có một ô ký hợp lệ trên tài liệu.",
+    "SLOT_OUT_OF_BOUNDS": "Ô ký nằm ngoài trang hoặc kích thước không hợp lệ.",
+    "SLOT_OVER_TEXT": "Ô ký đè lên văn bản của hợp đồng. Hãy chuyển vào vùng trống.",
+    "SLOT_OVERLAP": "Các ô ký đang chồng nhau. Hãy tách vị trí cho từng người.",
+    "SIGNER_DOCUMENT_MISMATCH": "Người ký không khớp tên/bên ký in sẵn trên tài liệu. Kiểm tra lại người ký hoặc tạo lại tài liệu.",
+    "SLOT_WRONG_SIGNER_AREA": "Ô ký nằm ngoài vùng dành cho người này. Chọn đúng vùng ký hoặc dùng gợi ý.",
+    "EXTRACTION_CONFIG_INVALID": "Cấu hình đọc tài liệu chưa hợp lệ. Kiểm tra provider, model và key ở máy chủ.",
+    "GEMINI_UNAVAILABLE": "Dịch vụ đọc tài liệu chưa phản hồi. Hãy thử lại; hồ sơ chưa thay đổi.",
+    "GEMINI_RATE_LIMIT": "Đã chạm hạn mức Gemini. Chờ hoặc kiểm tra quota của project rồi thử lại.",
+    "GEMINI_AUTH_FAILED": "Máy chủ chưa được Google cho phép truy cập. Kiểm tra key và quyền của project.",
+    "GEMINI_MODEL_UNAVAILABLE": "Model Gemini đang cấu hình không còn dùng được. Chọn model khả dụng trên máy chủ.",
+    "GEMINI_INVALID_RESPONSE": "Kết quả AI chưa đủ hoặc không hợp lệ. Hãy đọc lại hoặc rà soát tài liệu.",
+    "GEMINI_DOCUMENT_LIMIT": "AI hiện nhận PDF tối đa 10 MB và 40 trang. Rút gọn tài liệu trước khi đọc.",
+    "GEMINI_DOCUMENT_REQUIRED": "Cần tải và lưu tệp hợp đồng thật trước khi dùng AI.",
+    "GEMINI_BUSY": "Đang có nhiều tài liệu được đọc. Vui lòng thử lại sau.",
+    "CONTRACT_NOT_AGREED": "Hai bên cần thống nhất hợp đồng trước khi chuẩn bị ký.",
+    "DEVICE_APPROVAL_UNAVAILABLE": "Chọn USB Token, VNPT SmartCA hoặc Viettel MySign để xác nhận trên thiết bị mô phỏng.",
+    "DEVICE_CHALLENGE_EXPIRED": "Yêu cầu xác nhận đã kết thúc hoặc mã giao dịch đã thay đổi. Vui lòng mở yêu cầu hiện tại.",
+    "DEVICE_CODE_INVALID": "Mã xác nhận thiết bị không đúng.",
+    "DEVICE_CHALLENGE_PENDING": "Yêu cầu chưa đến thiết bị. Vui lòng tải lại sau.",
+    "DEVICE_REQUEST_NOT_FOUND": "Không có yêu cầu xác nhận thiết bị cho lượt ký này.",
+    "SIGNING_ACCESS_DENIED": "Bạn không được truy cập phiên ký này.",
+    "INVALID_SIGNATURE_POSITIONS": "Vị trí ký không hợp lệ.",
+    "ALREADY_SIGNED": "Bạn đã ký ở lượt này rồi. Hãy quay lại trang trình tự ký để xem bước tiếp theo.",
+    "CERTIFICATE_EVIDENCE_MISSING": "Chưa có đủ thông tin để kiểm tra chứng thư số của người ký.",
+    "CERTIFICATE_EXPIRED": "Chứng thư số đã hết hạn. Người ký cần dùng chứng thư còn hiệu lực.",
+    "CERTIFICATE_REVOKED": "Chứng thư số đã bị thu hồi và không còn được chấp nhận.",
+    "CONTRACT_PACKAGE_REQUIRED": "Hồ sơ hợp đồng chưa đầy đủ nên chưa thể tạo tài liệu ký. Hãy kiểm tra lại nội dung và các mốc của hợp đồng.",
+    "CONTRACT_SERVICE_NOT_CONFIGURED": "Chưa kết nối được dịch vụ hợp đồng. Vui lòng thử lại sau hoặc liên hệ người quản trị.",
+    "CONTRACT_SIGNERS_REQUIRED": "Hợp đồng chưa có đủ người ký. Hãy phân công người ký trước khi bắt đầu.",
+    "DEVICE_CHALLENGE_NOT_FOUND": "Chưa có yêu cầu xác nhận cho lượt ký này. Hãy gửi yêu cầu ký với lựa chọn xác nhận trên thiết bị trước.",
+    "DOCUMENT_ACCESS_DENIED": "Bạn chưa được cấp quyền xem hoặc sử dụng tài liệu này.",
+    "DOCUMENT_CONTRACT_MISMATCH": "Tài liệu không thuộc hợp đồng đang ký. Hãy chọn đúng tài liệu của hợp đồng này.",
+    "DOCUMENT_NOT_FOUND": "Không tìm thấy tài liệu cần ký. Hãy kiểm tra lại hợp đồng hoặc tải lại trang.",
+    "EVIDENCE_ACCESS_DENIED": "Bạn chưa được cấp quyền xem bằng chứng xác minh này.",
+    "FILE_REQUIRED": "Bạn chưa chọn tệp. Hãy chọn tài liệu cần tải lên.",
+    "FILE_TOO_LARGE": "Tệp quá lớn. Hãy chọn tài liệu không vượt quá 20 MB.",
+    "INVALID_PDF": "Không đọc được tài liệu PDF. Hãy chọn tệp PDF hợp lệ và thử lại.",
+    "INVALID_PURPOSE": "Loại tài liệu chưa phù hợp với thao tác này. Hãy kiểm tra lại tài liệu đã chọn.",
+    "INVALID_VERIFICATION_EVENT": "Yêu cầu xác minh chưa hợp lệ. Hãy chọn lại tài liệu và thử lại.",
+    "INVOICE_NOT_FOUND": "Chưa tìm thấy hóa đơn phù hợp để đối chiếu. Hãy kiểm tra lại thông tin hóa đơn.",
+    "NOTHING_TO_VERIFY": "Chưa có tài liệu hoặc phiên ký để xác minh. Hãy chọn nội dung cần kiểm tra.",
+    "PDF_REQUIRED": "Thao tác này cần tài liệu PDF. Hãy chọn tệp PDF phù hợp.",
+    "PRIMARY_DOCUMENT_REQUIRED": "Vị trí chữ ký phải được đặt trên văn bản hợp đồng chính, không phải phụ lục hoặc chứng từ.",
+    "REPLACEMENT_DOCUMENT_UNCHANGED": "Tài liệu thay thế vẫn giống bản cũ. Hãy chọn bản PDF đã được sửa.",
+    "SAGA_COMPENSATED": "Chưa tạo được phiên ký. Hệ thống đã hoàn tác thao tác vừa rồi; bạn có thể thử lại.",
+    "SAGA_COMPENSATION_PENDING": "Hệ thống đang khôi phục sau lần tạo phiên ký chưa thành công. Vui lòng chờ rồi tải lại trang.",
+    "SIGNATURE_INVALID": "Chữ ký không hợp lệ nên chưa thể chấp nhận tài liệu này. Hãy kiểm tra lại chữ ký và nội dung tài liệu.",
+    "SIGNATURE_POSITION_UNKNOWN_SIGNER": "Có vùng chữ ký được gán cho người không nằm trong danh sách ký. Hãy kiểm tra lại người ký của từng vùng.",
+    "SIGNING_ALREADY_EXISTS": "Hợp đồng này đã có phiên ký. Hãy mở trang trình tự ký để tiếp tục.",
+    "SIGNING_ALREADY_REPLACED": "Phiên ký này đã được thay bằng phiên mới. Hãy mở lại luồng ký từ hợp đồng.",
+    "SIGNING_ATTEMPT_CLOSED": "Phiên ký này đã kết thúc hoặc không còn sử dụng được. Hãy tải lại trang để xem phiên hiện tại.",
+    "SIGNING_CORRECTION_NOT_ALLOWED": "Bạn không có quyền thay tài liệu của phiên ký này. Hãy nhờ người tạo phiên ký thực hiện.",
+    "SIGNING_INCOMPLETE": "Hợp đồng chưa được tất cả người được phân công ký xong. Hãy hoàn tất các lượt ký còn lại trước.",
+    "SIGNING_REJECTION_NOT_ALLOWED": "Bạn không thể yêu cầu sửa tài liệu ở lượt này. Hãy kiểm tra lại người ký và trạng thái phiên ký.",
+    "SIGNING_REJECTION_REQUIRED": "Phiên ký chưa ở trạng thái yêu cầu sửa tài liệu. Hãy kiểm tra lại trước khi thay tài liệu.",
+    "SIGNING_SIGNATURES_VOID": "Các chữ ký trong phiên cũ không còn hiệu lực vì tài liệu đã được thay thế. Hãy xem phiên ký mới.",
+    "SIMULATED_S1_STEP3_FAILURE": "Lần tạo phiên ký thử nghiệm chưa thành công. Hãy chờ hệ thống khôi phục rồi thử lại.",
+    "STEP_NOT_FOUND": "Không tìm thấy lượt ký này. Hãy quay lại trang trình tự ký và chọn đúng lượt.",
+    "TIMESTAMP_INVALID": "Dấu thời gian của chữ ký chưa hợp lệ nên chưa thể xác nhận thời điểm ký.",
+    "UNSUPPORTED_MEDIA_TYPE": "Định dạng tệp chưa được hỗ trợ. Hãy chọn loại tài liệu phù hợp, chẳng hạn PDF.",
+    "VERIFICATION_ACCESS_DENIED": "Bạn chưa được cấp quyền xem kết quả xác minh này.",
+    "VERIFICATION_NOT_FOUND": "Không tìm thấy kết quả xác minh. Hãy chọn lại tài liệu và chạy xác minh lần nữa.",
+    "VERSION_CONFLICT": "Hợp đồng vừa được cập nhật bởi người khác. Hãy tải lại trang trước khi tiếp tục.",
+    "UNAUTHORIZED": "Phiên đăng nhập đã hết hạn hoặc chưa đăng nhập. Vui lòng đăng nhập lại.",
+    "FORBIDDEN": "Bạn chưa được cấp quyền thực hiện thao tác này.",
+    "DOWNLOAD_FAILED": "Chưa tải được tài liệu. Hãy kiểm tra kết nối và quyền truy cập rồi thử lại.",
+    "REQUEST_FAILED": "Chưa gửi được yêu cầu. Hãy kiểm tra kết nối và thử lại.",
+    "INVALID_SIGNING_ORDER": "Thứ tự người ký chưa hợp lệ. Hãy kiểm tra lại danh sách và thứ tự ký của hợp đồng."
+  },
+  "unavailable": {
+    "cancelRequest": "Chưa khả dụng: API ký hiện tại chưa hỗ trợ huỷ yêu cầu ký đang chờ.",
+    "downloadDocument": "Chưa khả dụng: hợp đồng chưa có tệp PDF được lưu trên hệ thống ký.",
+    "deviceService": "Chưa khả dụng: thiết bị ký từ xa chưa kết nối qua cổng API hiện tại."
+  },
+  "positions": {
+    "breadcrumb": {
+      "parent": "Hợp đồng",
+      "current": "Cấu hình vị trí ký"
+    },
+    "stepChip": "Bước {{stepNo}} · {{party}}",
+    "stepChipActive": "Đang gán: Bước {{stepNo}} · {{party}}",
+    "slot": {
+      "aria": "Ô ký {{stepNo}}, {{party}}. Dùng phím mũi tên để dời, Shift cộng mũi tên để đổi cỡ, Delete để xóa.",
+      "signDate": "Ký ngày: dd/mm/yyyy"
+    },
+    "pager": {
+      "previous": "Trang trước",
+      "next": "Trang sau",
+      "current": "Trang <b>{{page}}</b> / {{total}}"
+    },
+    "zoom": {
+      "out": "Thu nhỏ",
+      "in": "Phóng to"
+    },
+    "list": {
+      "title": "Danh sách ô ký",
+      "reset": "Điền vị trí ký mẫu",
+      "cardTitle": "{{party}} · {{person}}",
+      "status": {
+        "UNASSIGNED": "Chưa gán",
+        "NEEDS_FIX": "Cần chỉnh",
+        "ASSIGNED": "Đã gán"
+      },
+      "position": "Trang {{page}} · cách mép trên {{top}} mm, mép trái {{left}} mm · cỡ {{width}}×{{height}} mm",
+      "look": {
+        "label": "Giao diện",
+        "NAME_AND_TIME": "Tên, thời điểm",
+        "WITH_TITLE": "Kèm chức danh"
+      },
+      "remove": "Xóa ô"
+    },
+    "actions": {
+      "back": "Quay lại",
+      "continue": "Xem trước và xác nhận"
+    },
+    "pdfPage": "Trang PDF {{page}}",
+    "pdfError": "Không tải được ảnh trang. Hãy tải lại trước khi đặt ô ký.",
+    "reviewPlacement": "Xem vị trí ký trên trang {{page}}",
+    "reviewTitle": "Vị trí chữ ký của bạn",
+    "reviewNotice": "Đối chiếu tài liệu và vị trí ô ký trước khi gửi yêu cầu ký.",
+    "mismatch": "Tài liệu chưa có vùng ký khớp với: {{names}}",
+    "missingPrintedName": "Tên hoặc bên ký không khớp với vùng ký trong PDF.",
+    "fitPage": "Vừa trang",
+    "fitWidth": "Vừa chiều ngang",
+    "expandWorkspace": "Mở rộng",
+    "collapseWorkspace": "Thu gọn",
+    "showArea": "Đến vùng ký",
+    "mismatchSummary": "Danh sách người ký chưa khớp tài liệu",
+    "unconfiguredShort": "Tên trên PDF chưa được cấu hình: {{names}}.",
+    "correctSigners": "Sửa người ký hoặc tài liệu",
+    "preview": {
+      "title": "Xem trước văn bản sau khi ký",
+      "hint": "Chữ ký và con dấu là hình minh họa, đặt đúng các ô ký vừa cấu hình. Con dấu đóng ngay ngắn, trùm khoảng 1/3 chữ ký về phía bên trái theo Nghị định 30/2020/NĐ-CP. Kiểm tra lại trước khi lưu.",
+      "confirm": "Lưu vị trí ký và tiếp tục",
+      "back": "Quay lại chỉnh"
+    }
+  },
+  "flow": {
+    "breadcrumb": {
+      "parent": "Hợp đồng",
+      "current": "{{code}} · Trình tự ký"
+    },
+    "status": {
+      "WAITING": "Chờ ký",
+      "SIGNED": "Đã ký đủ",
+      "ACTIVATING": "Đã ký đủ, đang kích hoạt",
+      "CHANGES_REQUIRED": "Cần chỉnh sửa tài liệu"
+    },
+    "sequence": {
+      "title": "Trình tự ký",
+      "stepTitle": "{{party}} · {{person}}",
+      "badge": {
+        "MINE": "Đến lượt bạn",
+        "CURRENT": "Đang chờ ký",
+        "WAITING": "Chờ bước {{stepNo}}",
+        "SIGNED": "Đã ký"
+      },
+      "account": "Tài khoản ký: {{email}}",
+      "rejected": "Đã từ chối",
+      "rejectedAt": "{{dateTime}} · Lý do: {{reason}}"
+    },
+    "actions": {
+      "cancelRequest": "Hủy yêu cầu ký",
+      "startSigning": "Khởi tạo phiên ký",
+      "correctDocument": "Tạo lại PDF và mở phiên ký mới",
+      "later": "Để sau",
+      "signNow": "Ký ngay",
+      "viewVerification": "Xem kết quả kiểm tra chữ ký",
+      "downloadSignedPdf": "Tải tệp đã ký"
+    },
+    "changesRequired": {
+      "yours": "Sửa điều khoản theo lý do ở lượt bị từ chối, rồi bấm “Tạo lại PDF và mở phiên ký mới”; mọi người ký lại từ đầu.",
+      "buyer": "Bên mua đang sửa tài liệu theo lý do ở lượt bị từ chối và sẽ mở phiên ký mới. Bạn chưa cần làm gì."
+    }
+  },
+  "signMethod": {
+    "breadcrumb": {
+      "current": "Ký bước {{stepNo}}"
+    },
+    "title": "Ký hợp đồng {{code}}",
+    "stepChip": "Bước {{stepNo}} / {{total}} · {{party}}",
+    "methods": {
+      "title": "Chọn phương thức ký",
+      "label": "Phương thức ký",
+      "lastUsed": "Dùng lần trước"
+    },
+    "actions": {
+      "back": "Quay lại"
+    }
+  },
+  "rejectModal": {
+    "title": "Từ chối ký và yêu cầu chỉnh sửa",
+    "placeholder": "Nhập lý do để bên tạo hợp đồng chỉnh sửa và gửi lại tài liệu..."
+  },
+  "verify": {
+    "breadcrumb": {
+      "parent": "Hợp đồng",
+      "index": "Kiểm tra chữ ký",
+      "current": "{{code}} · Kiểm tra chữ ký"
+    },
+    "banner": {
+      "EFFECTIVE": {
+        "title": "Hợp đồng đã đủ chữ ký, có hiệu lực từ {{dateTime}}",
+        "body_one": "Cả hai bên đã ký. Hệ thống đã mở {{count}} mốc thanh toán để bắt đầu theo dõi.",
+        "body_other": "Cả hai bên đã ký. Hệ thống đã mở {{count}} mốc thanh toán để bắt đầu theo dõi."
+      },
+      "INCOMPLETE": {
+        "title": "Hợp đồng chưa đủ chữ ký",
+        "body": "Mới có {{signed}} trên {{total}} chữ ký hợp lệ trong tệp."
+      },
+      "action": "Xem các mốc của hợp đồng"
+    },
+    "signatures": {
+      "title": "Chữ ký trong tệp",
+      "signer": "{{person}} · {{party}}",
+      "status": {
+        "VALID": "Hợp lệ",
+        "INVALID": "Không hợp lệ",
+        "UNVERIFIED": "Chưa xác minh"
+      },
+      "certificateExpired": "Đã hết hạn từ {{expiry}}",
+      "contentChanged": "Đã bị thay đổi"
+    },
+    "check": {
+      "title": "Kiểm tra một tệp bất kỳ",
+      "chooseFile": "Chọn tệp PDF",
+      "noContractMatch": "Tệp khớp với nhiều bản đã ký. Hãy chọn hợp đồng để xem chi tiết.",
+      "versionMismatch": "Tệp đã chọn khớp một phiên bản khác của hợp đồng. Không thể hiển thị kết quả của phiên bản hiện tại cho tệp này.",
+      "dropzone": "Kéo thả tệp PDF vào đây hoặc chọn tệp",
+      "aria": "Chọn tệp PDF để kiểm tra",
+      "checking": "Đang kiểm tra…",
+      "awaiting": "Bấm Xác minh chữ ký để kiểm tra tính hợp lệ.",
+      "result": {
+        "VALID_one": "Tìm thấy {{count}} chữ ký trong tệp, nội dung chưa bị thay đổi sau khi ký.",
+        "VALID_other": "Tìm thấy {{count}} chữ ký trong tệp, nội dung chưa bị thay đổi sau khi ký.",
+        "UNKNOWN": "Không tìm thấy tài liệu khớp mã băm trên hệ thống.",
+        "INVALID": "Tài liệu không đạt kiểm tra toàn vẹn hoặc bằng chứng chữ ký.",
+        "NO_SIGNATURE": "Tệp này không có chữ ký số.",
+        "NOT_PDF": "Đây không phải tệp PDF.",
+        "UNVERIFIED": "Phát hiện cấu trúc chữ ký; chưa xác minh mật mã hoặc chứng thư."
+      }
+    },
+    "pick": "Tìm hợp đồng đã ký",
+    "searchPlaceholder": "Nhập tên hoặc mã hợp đồng",
+    "empty": "Không tìm thấy hợp đồng đã ký."
+  },
+  "publicVerify": {
+    "title": "Kiểm tra tính toàn vẹn tài liệu ký số",
+    "subtitle": "Nhập mã băm SHA-256 để tra cứu bằng chứng chữ ký mà không cần đăng nhập.",
+    "sha256Label": "Mã băm SHA-256 (64 ký tự hex)",
+    "sha256Placeholder": "Ví dụ: e3b0c44298fc1c149afbf4c8996fb924...",
+    "checkButton": "Kiểm tra mã băm",
+    "backToApp": "Đăng nhập Smart Contract Workflow",
+    "meta": {
+      "contractId": "Mã hợp đồng",
+      "documentId": "Mã tài liệu",
+      "sealedAt": "Thời điểm niêm phong",
+      "reason": "Chi tiết"
+    }
+  },
+  "localProof": {
+    "notice": "Bản demo: chữ ký số được mô phỏng trong hệ thống và gắn với đúng nội dung hợp đồng, thứ tự người ký. Các phương thức VNPT SmartCA/Viettel MySign chưa kết nối nhà cung cấp thật và chưa được tổ chức chứng thực (CA) công nhận.",
+    "export": "Xuất bằng chứng ký",
+    "untrusted": "Chứng thư thử nghiệm, chưa được CA công nhận",
+    "unverifiedContent": "Chưa có kết quả kiểm tra chữ ký và nội dung từ hệ thống.",
+    "key": "Mã khóa",
+    "basis": {
+      "DOCUMENT_BYTES": "Gắn với tệp gốc",
+      "TERMS_SNAPSHOT": "Gắn với bản điều khoản đã chốt"
+    },
+    "bridgeNotice": "Chữ ký được gửi tới dịch vụ ký đã cấu hình và chỉ ghi nhận khi kết quả trả về hợp lệ. Chưa bao gồm xác thực chứng thư của tổ chức CA.",
+    "basisLabel": "Đối tượng được ký"
+  },
+  "prepLite": {
+    "positions": {
+      "seedNotice": "Chưa có tệp gốc: đây là sơ đồ minh họa. Khi lưu vị trí, hệ thống sẽ tự tạo bản PDF từ điều khoản hợp đồng.",
+      "scanNotice": "Trang này chưa đọc được chữ. Tự kiểm tra ô ký không che nội dung.",
+      "identityManual": "Chưa nhận diện được tên người ký in sẵn. Hãy kiểm tra từng ô thủ công.",
+      "hint": "Bấm hoặc kéo trên trang để đặt ô ký.",
+      "page": "Trang {{page}}",
+      "checks": {
+        "NO_OVERLAP": "Hai ô ký đang chồng nhau.",
+        "NO_CONTENT_COVERED": "Ô ký đang đè lên nội dung hoặc tên người ký.",
+        "CORRECT_SIGNER": "Ô ký chưa đúng người hoặc vùng ký in sẵn."
+      }
+    }
+  },
+  "lite": {
+    "flowMeta": "{{supplier}} · ",
+    "stepSub": "{{title}} · {{organization}}",
+    "stepSigned": "Đã ký {{dateTime}} · {{method}}",
+    "simulatedTag": "Ký mô phỏng",
+    "serviceTag": "Dịch vụ ký đã cấu hình",
+    "methodHint": {
+      "USB_TOKEN": "Cắm token, nhập mã PIN.",
+      "VNPT_SMARTCA": "Duyệt yêu cầu trong tab thiết bị mô phỏng.",
+      "VIETTEL_MYSIGN": "Nhập OTP từ hộp tin nhắn mô phỏng.",
+      "IMAGE": "Chỉ vẽ ảnh lên trang, không có chữ ký số."
+    },
+    "verifyMeta": "{{dateTime}} · {{method}}",
+    "checkHint": "Xem các chữ ký trong tệp còn đúng hay không.",
+    "signNow": "Ký hợp đồng"
+  },
+  "subject": {
+    "title": "Chữ ký của bạn sẽ gắn với đúng nội dung dưới đây",
+    "changed": "Văn bản đã thay đổi sau lần ký trước; không thể ký tiếp trên nội dung này",
+    "basis": {
+      "DOCUMENT_BYTES": "Tệp hợp đồng (mã băm)",
+      "TERMS_SNAPSHOT": "Điều khoản đã số hóa (mã băm)"
+    },
+    "rules": "Bộ luật thực thi",
+    "ruleVersion": "Phiên bản luật được ghim cho bộ \"{{ruleSet}}\"",
+    "ruleSet": "Bộ luật \"{{ruleSet}}\""
+  },
+  "device": {
+    "name": {
+      "app": "Ứng dụng ký số",
+      "token": "USB token"
+    },
+    "live": "Đang kết nối dịch vụ ký",
+    "offline": "Đang kết nối lại dịch vụ ký",
+    "simulated": "Thiết bị giả lập · CA demo, không có giá trị pháp lý",
+    "idle": "Không có yêu cầu ký nào. Yêu cầu mới sẽ hiện ở đây.",
+    "cert": {
+      "issuer": "Cấp bởi {{issuer}}",
+      "serial": "Số serial {{serial}}",
+      "until": "hiệu lực đến {{date}}"
+    },
+    "status": {
+      "PENDING": "Đang chờ",
+      "SIGNED": "Đã ký",
+      "REJECTED": "Đã từ chối",
+      "EXPIRED": "Hết hạn",
+      "CANCELLED": "Đã huỷ"
+    },
+    "request": {
+      "from": "{{party}} yêu cầu ký số",
+      "code": "Mã xác nhận",
+      "codeHint": "Phải trùng với mã trên màn hình hệ thống",
+      "hash": "Mã băm SHA-256",
+      "fingerprint": "Dấu vân tay của tệp (SHA-256)",
+      "fingerprintHint": "Dùng để đối chiếu đúng tệp PDF được ký. Khi nội dung tệp thay đổi, mã này cũng thay đổi.",
+      "left": "Còn lại"
+    },
+    "token": {
+      "insert": "Cắm USB token có chứng thư của bạn vào máy để tiếp tục.",
+      "insertAction": "Cắm token"
+    },
+    "pin": {
+      "app": "Nhập mã PIN để ký",
+      "token": "Nhập PIN của token",
+      "demo": "PIN demo: {{pin}}",
+      "wrong_one": "Sai PIN, còn {{count}} lần thử",
+      "wrong_other": "Sai PIN, còn {{count}} lần thử",
+      "locked": "Thiết bị bị khoá do nhập sai PIN nhiều lần, mở lại lúc {{at}}"
+    },
+    "errors": {
+      "TRANSACTION_EXPIRED": "Yêu cầu đã hết hạn.",
+      "TRANSACTION_NOT_PENDING": "Yêu cầu không còn chờ ký.",
+      "PIN_LOCKED": "Thiết bị đang bị khoá.",
+      "UNKNOWN": "Không ký được, thử lại."
+    },
+    "actions": {
+      "approve": "Xác nhận ký",
+      "reject": "Từ chối"
+    },
+    "result": {
+      "SIGNED": "Đã ký",
+      "SIGNEDHint": "Hệ thống sẽ cập nhật ngay.",
+      "REJECTED": "Đã từ chối",
+      "REJECTEDHint": "Yêu cầu ký đã bị huỷ ở hệ thống."
+    },
+    "dock": {
+      "title": "Thiết bị ký (giả lập)",
+      "open": "Mở thiết bị ký",
+      "close": "Đóng thiết bị ký",
+      "idle": "Thiết bị ký: chưa có yêu cầu",
+      "pending_one": "{{count}} yêu cầu ký đang chờ",
+      "pending_other": "{{count}} yêu cầu ký đang chờ",
+      "phone": "Mở trên điện thoại",
+      "phoneHint": "Quét mã bằng điện thoại, đăng nhập cùng tài khoản để nhận yêu cầu ký trên điện thoại."
+    },
+    "off": {
+      "title": "Thiết bị ký từ xa chưa khả dụng",
+      "body": "API cổng hệ thống hiện tại xác nhận thách thức ký trực tiếp trong luồng ký bước; dịch vụ thiết bị di động riêng chưa được mở trên cổng API.",
+      "back": "Về trang chính"
+    }
+  },
+  "mobileDevice": {
+    "title": "Thiết bị ký mô phỏng",
+    "tabInstructions": "Kiểm tra hợp đồng trước khi xác nhận. Tab hợp đồng sẽ tự cập nhật kết quả ký.",
+    "open": "Mở thiết bị mô phỏng",
+    "openHint": "Mở tab mới để xác nhận yêu cầu. Tab hợp đồng tiếp tục chờ kết quả.",
+    "sending": "Đang chuẩn bị yêu cầu cho thiết bị mô phỏng.",
+    "waiting": "Xác nhận trong tab thiết bị mô phỏng. Màn ký sẽ tự cập nhật.",
+    "afterThisStep": "Sau lượt này",
+    "finishAfterStep": "Hoàn tất trình tự ký",
+    "nextSigner": "Người ký tiếp theo: {{name}}",
+    "currentSigner": "Đến lượt ký: {{name}}",
+    "wrongSigner": "Yêu cầu này dành cho người ký khác. Đăng nhập bằng tài khoản được giao lượt ký.",
+    "inactive": "Lượt ký này chưa mở hoặc phiên ký cần được xử lý lại.",
+    "replaced": "Yêu cầu đã thay đổi. Quay lại màn ký và mở thiết bị từ yêu cầu mới.",
+    "invalid": "Liên kết xác nhận không đầy đủ. Quay lại màn ký và mở lại thiết bị mô phỏng."
+  },
+  "remote": {
+    "send": "Gửi yêu cầu ký",
+    "waiting": {
+      "app": "Đang chờ bạn xác nhận trên {{method}}",
+      "token": "Đang chờ bạn ký bằng {{method}}",
+      "lead": "Yêu cầu đã gửi tới dịch vụ ký. Màn hình này tự chuyển khi bạn ký xong."
+    },
+    "code": "PIN dùng một lần",
+    "codeHint": "Nhập mã này trên thiết bị ký mô phỏng.",
+    "hash": "Mã băm nội dung ký",
+    "left": "Còn lại",
+    "transaction": "Mã giao dịch",
+    "steps": {
+      "open": "Chọn <b>Mở thiết bị ký</b> để nhận yêu cầu.",
+      "match": "Đối chiếu PIN trên thiết bị với mã hiển thị ở đây.",
+      "review": "Đối chiếu hợp đồng trên thiết bị mô phỏng.",
+      "approve": "Duyệt yêu cầu ký trên ứng dụng mô phỏng.",
+      "otp": "Mở hộp tin nhắn mô phỏng, nhập OTP rồi xác nhận.",
+      "pin": "Nhập PIN trên thiết bị rồi bấm Xác nhận mã.",
+      "token": "Bấm Cắm token, nhập PIN trên thiết bị rồi bấm Xác nhận mã."
+    },
+    "cancel": "Huỷ yêu cầu",
+    "ended": {
+      "REJECTED": "Yêu cầu trước đã bị từ chối trên thiết bị.",
+      "EXPIRED": "Yêu cầu trước đã hết hạn mà chưa được xác nhận.",
+      "CANCELLED": "Yêu cầu trước đã được huỷ.",
+      "FAILED": "Không kết nối được dịch vụ ký. Kiểm tra dịch vụ rồi gửi lại."
+    }
+  },
+  "btl": {
+    "publicMatched": "Tài liệu khớp mã băm và có bằng chứng chữ ký hợp lệ trên hệ thống.",
+    "signerNameUnavailable": "Chưa có họ tên người ký",
+    "signingTitle": "Ký hợp đồng",
+    "publicTitle": "Xác minh chữ ký",
+    "insertVirtualToken": "Cắm USB Token ảo để nhập PIN.",
+    "deviceTitle": "Thiết bị ký mô phỏng",
+    "noData": "Chưa có dữ liệu",
+    "required": "Vui lòng nhập thông tin",
+    "sessionId": "Mã phiên ký hoặc hợp đồng",
+    "stepNo": "Lượt ký",
+    "contractId": "Mã hợp đồng",
+    "contractTitle": "Tên hợp đồng",
+    "contractPlaceholder": "Hợp đồng đã được hai bên thống nhất",
+    "prepareSigning": "Đặt vị trí và bắt đầu ký",
+    "openSequence": "Xem trình tự ký",
+    "actions": "Thao tác",
+    "state": "Trạng thái",
+    "nextSigner": "Người ký tiếp theo",
+    "waitTurn": "Người ký ở lượt trước chưa ký xong. Nút sẽ được bật khi đến lượt bạn.",
+    "alreadySigned": "Bạn đã ký ở lượt này.",
+    "notSigned": "Chưa ký",
+    "deviceApproval": "Xác nhận trên thiết bị mô phỏng",
+    "deviceHint": "Chế độ thiết bị cần bộ mô phỏng được cấu hình ở backend. Tắt lựa chọn này để thử ký mô phỏng trực tiếp.",
+    "pendingProvider": "Đã gửi yêu cầu. Đang chờ nhà cung cấp hoặc thiết bị xác nhận.",
+    "openDevice": "Mở thiết bị ký",
+    "signedConfirmed": "Đã ký số thành công",
+    "approvedWaiting": "Đã duyệt yêu cầu. Đang chờ hệ thống hoàn tất chữ ký.",
+    "approveAppRequest": "Duyệt yêu cầu ký",
+    "reviewAppRequest": "Kiểm tra hợp đồng và duyệt yêu cầu trên ứng dụng mô phỏng.",
+    "demoInbox": "Mở hộp tin nhắn MySign mô phỏng",
+    "demoInboxHint": "Nhập mã OTP này vào ô xác nhận bên dưới.",
+    "demoTokenPin": "PIN của USB Token mô phỏng là 1234.",
+    "enterTokenPin": "Nhập PIN của USB Token",
+    "codeExplanation": "Đối chiếu mã thử thách, rồi nhập bốn chữ số để xác nhận. Đây là thiết bị mô phỏng phục vụ kiểm thử.",
+    "enterCode": "Nhập mã xác nhận bốn chữ số",
+    "expiresAt": "Hết hạn lúc",
+    "challengeExpired": "Yêu cầu đã hết hạn. Quay lại màn ký để kiểm tra trạng thái.",
+    "confirmDevice": "Xác nhận mã",
+    "refresh": "Tải lại",
+    "credentialUnavailable": "Backend chưa cung cấp chứng thư thiết bị hoặc trạng thái USB/PIN. Màn này dùng mã thử thách bốn số, không giả lập chứng thư thương mại.",
+    "documentHash": "Mã băm SHA-256 của tài liệu",
+    "frozenSubject": "Chữ ký gắn với tài liệu đã đóng băng và lượt ký của tài khoản hiện tại.",
+    "cancelUnavailable": "Backend hiện chưa cung cấp thao tác hủy phiên ký. Không thể hủy từ giao diện.",
+    "loading": "Đang tải tài liệu và phiên ký…",
+    "pickContract": "Chọn một hợp đồng có phiên ký để xem kết quả.",
+    "runVerification": "Xác minh chữ ký",
+    "downloadPdf": "Tải PDF",
+    "evidence": "Bằng chứng kiểm tra",
+    "certificateStatus": "Trạng thái chứng thư: {{status}}",
+    "contentIntact": "Nội dung còn nguyên vẹn",
+    "revocationChecked": "Đã kiểm tra thu hồi chứng thư",
+    "timestampChecked": "Đã kiểm tra dấu thời gian",
+    "yes": "Có",
+    "no": "Không",
+    "fileCheckHint": "Chọn PDF để tính mã băm ngay trong trình duyệt rồi tra cứu bằng chứng trên hệ thống. Không tải nội dung tệp lên máy chủ.",
+    "fileTooLarge": "Tệp vượt quá giới hạn 20 MB.",
+    "fileCheckFailed": "Không kiểm tra được. Hãy chọn PDF hợp lệ và kiểm tra kết nối.",
+    "invalidHash": "Nhập đúng mã băm SHA-256 gồm 64 ký tự thập lục phân.",
+    "login": "Đăng nhập",
+    "verification": {
+      "NOT_CHECKED": "Chưa chạy xác minh",
+      "VERIFYING": "Đang xác minh",
+      "VERIFIED": "Đã xác minh bằng chứng mô phỏng",
+      "REJECTED": "Xác minh không đạt"
+    },
+    "public": {
+      "VALID": "Tìm thấy bằng chứng ký mô phỏng hợp lệ cho tệp này",
+      "UNKNOWN": "Chưa tìm thấy bằng chứng ký hoàn tất cho tệp này",
+      "INVALID": "Bằng chứng ký hoặc nội dung không hợp lệ"
+    },
+    "sessionStatus": {
+      "IN_PROGRESS": "Đang ký",
+      "CHANGES_REQUIRED": "Cần sửa tài liệu",
+      "COMPLETED": "Đã ký đủ",
+      "CANCELLED": "Đã hủy"
+    },
+    "manualPlacement": "Kiểm tra trực tiếp nội dung PDF khi đặt vùng ký. Backend chưa cung cấp vùng văn bản và khối tên để kiểm tra tự động.",
+    "frozenLayout": "Tài liệu đã đóng băng. Vị trí ký chỉ có thể chỉnh trước khi tạo phiên ký.",
+    "viewSigning": "Mở luồng ký",
+    "reject": "Yêu cầu sửa tài liệu",
+    "rejectReason": "Lý do yêu cầu sửa (tối đa 500 ký tự)",
+    "correction": "Tạo phiên ký lại với PDF đã sửa",
+    "newDocument": "Mã tài liệu PDF mới",
+    "appearanceUnavailable": "Backend chưa lưu chức danh và kiểu trình bày chữ ký. Hiện chỉ hỗ trợ tên và thời điểm.",
+    "certificateStates": {
+      "VALID": "Chứng thư số còn hiệu lực",
+      "REVOKED": "Chứng thư số đã bị thu hồi",
+      "EXPIRED": "Chứng thư số đã hết hạn",
+      "NOT_CHECKED": "Chưa kiểm tra chứng thư số",
+      "UNKNOWN": "Chưa có thông tin về chứng thư số"
+    },
+    "unknownStatus": "Chưa xác định được trạng thái. Vui lòng tải lại trang.",
+    "verificationFailed": "Chưa thể xác nhận chữ ký hợp lệ. Hãy kiểm tra lại tài liệu hoặc liên hệ người quản trị.",
+    "createSession": "Tạo phiên ký",
+    "creationGuide": "Chọn hợp đồng → Đặt vị trí chữ ký → Xem trước và tạo phiên ký",
+    "creationRequirement": "Chỉ hợp đồng đã được cả hai bên thống nhất mới có thể bắt đầu ký. Phiên ký được tạo sau khi bạn xác nhận vị trí chữ ký trên tài liệu.",
+    "choosePositions": "Đặt vị trí chữ ký",
+    "readyContracts": "Hợp đồng đã thống nhất, sẵn sàng tạo phiên ký",
+    "noReadyContracts": "Chưa có hợp đồng sẵn sàng. Hãy mở danh sách hợp đồng và hoàn tất bước thống nhất giữa hai bên.",
+    "contractValue": "Giá trị hợp đồng",
+    "reviewContracts": "Mở danh sách hợp đồng",
+    "backToSessions": "Quay lại danh sách phiên ký",
+    "sessionsGuide": "Danh sách bên dưới là các phiên ký đã được tạo. Để bắt đầu với hợp đồng khác, chọn “Tạo phiên ký”.",
+    "legacySession": "Đây là phiên ký mẫu cũ. Không tìm thấy hợp đồng tương ứng trong hệ thống hiện tại nên chỉ có thể xem lại lịch sử, không thể ký tiếp. Hãy tạo phiên ký từ một hợp đồng đã thống nhất."
+  },
+  "parity": {
+    "ruleVersion": "Phiên bản luật: {{version}}",
+    "waitOpenDevice": "Mở thiết bị bằng liên kết hoặc nút điện thoại ở góc dưới màn hình. Trên điện thoại, đăng nhập cùng tài khoản.",
+    "waitEnterCode": "Đối chiếu và nhập mã xác nhận bốn số trên thiết bị, rồi chờ kết quả từ hệ thống.",
+    "requestActionUnavailable": "Dịch vụ hiện chưa hỗ trợ hủy hoặc gửi lại yêu cầu thiết bị từ giao diện.",
+    "polling": "Đang kiểm tra yêu cầu định kỳ",
+    "certificateTitle": "Chứng thư số của thiết bị",
+    "recentSessions": "Các phiên ký gần đây",
+    "usbUnavailable": "Chưa có kết nối USB thật. Phiên bản này xác nhận bằng mã bốn số.",
+    "selectRequest": "Mở một yêu cầu ký cụ thể",
+    "qrHint": "Mở liên kết trên điện thoại và đăng nhập cùng tài khoản. Liên kết không chứa mã truy cập.",
+    "proofNotChecked": "Chưa có kết quả kiểm tra chữ ký này. Bấm “Xác minh chữ ký” để kiểm tra.",
+    "certificateExpiry": "Ngày hết hạn chứng thư số",
+    "activationPending": "Đã ký đủ, đang kiểm tra trạng thái hiệu lực",
+    "effectiveBody": "Hợp đồng đã có hiệu lực. Bạn có thể mở phần thực hiện hợp đồng; kết quả kiểm tra chữ ký được hiển thị riêng bên dưới."
+  }
+}

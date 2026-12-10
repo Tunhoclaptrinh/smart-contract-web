@@ -1,0 +1,29 @@
+{
+  "name": "tv6-integrity",
+  "login": "auditor@scw.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/integrity"
+    },
+    {
+      "waitFor": "css=[data-testid=integrity-chains]"
+    },
+    {
+      "expectText": "Đã xác minh chữ ký"
+    },
+    {
+      "screenshot": "danh-sach-chuoi"
+    },
+    {
+      "click": "css=[data-testid=integrity-rerun]"
+    },
+    {
+      "expectText": "Mốc neo đã ghi"
+    },
+    {
+      "screenshot": "kiem-lai"
+    }
+  ]
+}

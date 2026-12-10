@@ -1,0 +1,49 @@
+.methods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  width: min(100%, 720px);
+  margin-inline: auto;
+}
+
+.search {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.contractSelect {
+  width: 100%;
+  min-width: 0;
+}
+
+.dropzone.dropzoneOn {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.pdfFrame {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 66vh, 760px);
+  margin-top: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.verifyActions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .methods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dropzone {
+    justify-self: start;
+  }
+}

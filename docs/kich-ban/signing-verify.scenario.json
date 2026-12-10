@@ -1,0 +1,19 @@
+{
+  "name": "signing-verify",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/verify" },
+    { "waitFor": "css=[data-testid=\"verify-contract\"]" },
+    { "expectNoText": "Không hiển thị được trang này" },
+    { "screenshot": "verify-authenticated" },
+    { "goto": "/public/verify" },
+    { "waitFor": "css=[data-testid=\"public-verify-hash\"]" },
+    { "expectNoText": "Không hiển thị được trang này" },
+    { "screenshot": "verify-public" },
+    { "goto": "/device" },
+    { "waitFor": "css=[data-testid=\"device-disabled\"]" },
+    { "screenshot": "device-unavailable" }
+  ]
+}

@@ -1,0 +1,629 @@
+{
+  "nav": {
+    "verify": "Verify signatures",
+    "device": "Signing device",
+    "publicVerify": "Public file check"
+  },
+  "wizard": {
+    "steps": {
+      "TERMS": "Details & terms",
+      "MILESTONES": "Payment milestones",
+      "MEMBERS": "Members & signers",
+      "SIGN_POSITIONS": "Signature positions",
+      "SIGN": "Sign",
+      "EFFECTIVE": "In force"
+    },
+    "label": "Steps to put the contract into force"
+  },
+  "party": {
+    "BUYER": "Buyer",
+    "SUPPLIER": "Supplier"
+  },
+  "document": {
+    "article": {
+      "ARTICLE_13": "ARTICLE 13. OBLIGATIONS OF THE PARTIES",
+      "ARTICLE_14": "ARTICLE 14. EFFECT OF THE CONTRACT"
+    },
+    "representative": {
+      "BUYER": "REPRESENTATIVE OF PARTY A",
+      "SUPPLIER": "REPRESENTATIVE OF PARTY B"
+    }
+  },
+  "slot": {
+    "label": "Slot {{stepNo}}"
+  },
+  "method": {
+    "USB_TOKEN": {
+      "name": "USB token",
+      "description": "Plug the token into this computer and enter the PIN. Signing software must be installed.",
+      "description_certified": "Plug the token into this computer and enter the PIN. Certificate: {{holder}}, expires {{expiry}}."
+    },
+    "VNPT_SMARTCA": {
+      "name": "VNPT SmartCA",
+      "app": "SmartCA",
+      "description": "Approve in the simulated device tab.",
+      "description_certified": "Approve in the device tab. Certificate: {{holder}}, expires {{expiry}}."
+    },
+    "VIETTEL_MYSIGN": {
+      "name": "Viettel MySign",
+      "app": "MySign",
+      "description": "Enter the OTP from the simulated inbox.",
+      "description_certified": "Enter the OTP in the device tab. Certificate: {{holder}}, expires {{expiry}}."
+    },
+    "IMAGE": {
+      "name": "Signature image",
+      "description": "Draw a signature image on the page. There is no digital signature, so it cannot be verified.",
+      "blocked": "Not available for this contract: it only draws an image on the page, carries no digital signature, has no legal value and cannot be verified."
+    }
+  },
+  "errors": {
+    "NOT_YOUR_TURN": "It is not your turn to sign.",
+    "NOT_ASSIGNED_SIGNER": "You are not the assigned signer for this step.",
+    "IMAGE_NOT_ALLOWED": "This contract requires a digital signature; a signature image cannot be used.",
+    "SIGNING_ALREADY_STARTED": "Someone has already signed, so this can no longer be changed.",
+    "SIGNING_NOT_FOUND": "No signing session was found for this contract yet.",
+    "SIGNING_CHANGES_REQUIRED": "This signing session requires a corrected document before continuing.",
+    "DOCUMENT_FROZEN": "The document is frozen for signing, so signature positions can no longer be changed.",
+    "DOCUMENT_CHANGED": "The document content no longer matches the sealed hash.",
+    "INVALID_SIGNATURE_PROOF": "The digital signature proof is invalid.",
+    "CONTRACT_PACKAGE_INCOMPLETE": "The contract package is missing required parties, milestones, or rule set.",
+    "INVALID_HASH": "SHA-256 hash must be exactly 64 hexadecimal characters.",
+    "UNKNOWN": "That did not work. Please try again.",
+    "SIGNATURE_PROVIDER_ERROR": "The signing provider has not returned valid evidence. Signing remains incomplete.",
+    "SLOT_REQUIRED": "Every signer needs a valid signature area on the document.",
+    "SLOT_OUT_OF_BOUNDS": "A signature area is outside its page or has invalid dimensions.",
+    "SLOT_OVER_TEXT": "A signature area covers contract text. Move it to blank space.",
+    "SLOT_OVERLAP": "Signature areas overlap. Give each signer a separate area.",
+    "SIGNER_DOCUMENT_MISMATCH": "The signer does not match the printed name/party. Check the signer list or regenerate the document.",
+    "SLOT_WRONG_SIGNER_AREA": "The box is outside this signer’s printed area. Select the correct area or use the suggestion.",
+    "EXTRACTION_CONFIG_INVALID": "Invalid extraction configuration. Check the server provider, model and key.",
+    "GEMINI_UNAVAILABLE": "Document reading did not respond. Retry; your contract has not changed.",
+    "GEMINI_RATE_LIMIT": "Gemini quota reached. Wait or check the project quota and retry.",
+    "GEMINI_AUTH_FAILED": "Google denied server access. Check the API key and project permissions.",
+    "GEMINI_MODEL_UNAVAILABLE": "The configured Gemini model is unavailable. Select an accessible model on the server.",
+    "GEMINI_INVALID_RESPONSE": "AI output is incomplete or invalid. Retry or review the document.",
+    "GEMINI_DOCUMENT_LIMIT": "AI currently accepts PDF files up to 10 MB and 40 pages.",
+    "GEMINI_DOCUMENT_REQUIRED": "Upload and save an actual contract file before using AI.",
+    "GEMINI_BUSY": "Too many documents are being read. Retry shortly.",
+    "CONTRACT_NOT_AGREED": "Both parties must agree before preparing signatures.",
+    "DEVICE_APPROVAL_UNAVAILABLE": "Choose USB Token, VNPT SmartCA, or Viettel MySign to confirm on the simulated device.",
+    "DEVICE_CHALLENGE_EXPIRED": "The signing request has ended or its transaction ID has changed. Open the current request.",
+    "DEVICE_CODE_INVALID": "The device confirmation code is incorrect.",
+    "DEVICE_CHALLENGE_PENDING": "The request has not reached the device. Refresh shortly.",
+    "DEVICE_REQUEST_NOT_FOUND": "No device confirmation request exists for this signing step.",
+    "SIGNING_ACCESS_DENIED": "You cannot access this session.",
+    "INVALID_SIGNATURE_POSITIONS": "Invalid signature positions.",
+    "ALREADY_SIGNED": "You have already signed this step. Return to the sequence to see what comes next.",
+    "CERTIFICATE_EVIDENCE_MISSING": "There is not enough evidence to check the signer’s certificate.",
+    "CERTIFICATE_EXPIRED": "The signing certificate has expired. The signer needs a valid certificate.",
+    "CERTIFICATE_REVOKED": "The certificate has been revoked and is no longer accepted.",
+    "CONTRACT_PACKAGE_REQUIRED": "The contract package is incomplete. Review its terms and milestones before creating the signing document.",
+    "CONTRACT_SERVICE_NOT_CONFIGURED": "The contract service is unavailable. Try again later or contact your administrator.",
+    "CONTRACT_SIGNERS_REQUIRED": "The contract has no assigned signers. Assign them before starting.",
+    "DEVICE_CHALLENGE_NOT_FOUND": "No device confirmation request exists for this step. Start signing with device confirmation first.",
+    "DOCUMENT_ACCESS_DENIED": "You do not have permission to view or use this document.",
+    "DOCUMENT_CONTRACT_MISMATCH": "The document belongs to a different contract. Select the correct document.",
+    "DOCUMENT_NOT_FOUND": "The signing document was not found. Check the contract or reload the page.",
+    "EVIDENCE_ACCESS_DENIED": "You do not have permission to view this verification evidence.",
+    "FILE_REQUIRED": "Choose a file to upload.",
+    "FILE_TOO_LARGE": "The file is too large. Choose a document no larger than 20 MB.",
+    "INVALID_PDF": "The PDF cannot be read. Choose a valid PDF and try again.",
+    "INVALID_PURPOSE": "The document purpose is not suitable for this action. Check the selected document.",
+    "INVALID_VERIFICATION_EVENT": "The verification request is invalid. Select the document again and retry.",
+    "INVOICE_NOT_FOUND": "No matching invoice was found. Check the invoice details.",
+    "NOTHING_TO_VERIFY": "There is no document or signing session to verify. Select what you want to check.",
+    "PDF_REQUIRED": "This action requires a PDF document. Choose a suitable PDF file.",
+    "PRIMARY_DOCUMENT_REQUIRED": "Signature positions must be placed on the primary contract document, not an attachment or evidence file.",
+    "REPLACEMENT_DOCUMENT_UNCHANGED": "The replacement document is unchanged. Select the corrected PDF.",
+    "SAGA_COMPENSATED": "The session could not be created. The changes were rolled back; you can try again.",
+    "SAGA_COMPENSATION_PENDING": "The system is recovering from an unsuccessful signing attempt. Please wait, then reload the page.",
+    "SIGNATURE_INVALID": "The signature is invalid. Review the signature and document content.",
+    "SIGNATURE_POSITION_UNKNOWN_SIGNER": "A signature area belongs to someone outside the signer list. Review each area’s assigned signer.",
+    "SIGNING_ALREADY_EXISTS": "This contract already has a signing session. Open its sequence to continue.",
+    "SIGNING_ALREADY_REPLACED": "This session has been replaced. Reopen the signing workflow from the contract.",
+    "SIGNING_ATTEMPT_CLOSED": "This signing session is closed or no longer available. Reload the page to view the current session.",
+    "SIGNING_CORRECTION_NOT_ALLOWED": "Only the session creator may replace its document. Ask them to make the correction.",
+    "SIGNING_INCOMPLETE": "Some assigned signers have not signed yet. Complete the remaining steps first.",
+    "SIGNING_REJECTION_NOT_ALLOWED": "You cannot request document changes at this step. Check the assigned signer and session state.",
+    "SIGNING_REJECTION_REQUIRED": "This session is not awaiting document changes. Check its state before replacing the document.",
+    "SIGNING_SIGNATURES_VOID": "The old session’s signatures were voided when the document was replaced. View the new session.",
+    "SIMULATED_S1_STEP3_FAILURE": "The simulated signing attempt failed. Wait for recovery before trying again.",
+    "STEP_NOT_FOUND": "This signing step was not found. Return to the sequence and select a valid step.",
+    "TIMESTAMP_INVALID": "The signature timestamp is invalid; the signing time cannot be confirmed.",
+    "UNSUPPORTED_MEDIA_TYPE": "This file format is not supported. Choose a suitable document, such as a PDF.",
+    "VERIFICATION_ACCESS_DENIED": "You do not have permission to view this verification result.",
+    "VERIFICATION_NOT_FOUND": "The verification result was not found. Select the document and start verification again.",
+    "VERSION_CONFLICT": "Someone else updated the contract. Reload the page before continuing.",
+    "UNAUTHORIZED": "Your session has expired or you are not signed in. Please sign in again.",
+    "FORBIDDEN": "You do not have permission to perform this action.",
+    "DOWNLOAD_FAILED": "The document could not be downloaded. Check your connection and access permissions, then retry.",
+    "REQUEST_FAILED": "The request could not be completed. Check your connection and try again.",
+    "INVALID_SIGNING_ORDER": "The signing order is invalid. Review the contract’s signer list and sequence."
+  },
+  "unavailable": {
+    "cancelRequest": "Not available: the signing API does not yet support cancelling a pending request.",
+    "downloadDocument": "Not available: this contract has no stored PDF file yet.",
+    "deviceService": "Not available: the remote signing device session is not exposed through the gateway."
+  },
+  "positions": {
+    "breadcrumb": {
+      "parent": "Contracts",
+      "current": "Signature positions"
+    },
+    "stepChip": "Step {{stepNo}} · {{party}}",
+    "stepChipActive": "Placing: Step {{stepNo}} · {{party}}",
+    "slot": {
+      "aria": "Signature slot {{stepNo}}, {{party}}. Use the arrow keys to move, Shift plus arrow to resize, Delete to remove.",
+      "signDate": "Signed on: dd/mm/yyyy"
+    },
+    "pager": {
+      "previous": "Previous page",
+      "next": "Next page",
+      "current": "Page <b>{{page}}</b> / {{total}}"
+    },
+    "zoom": {
+      "out": "Zoom out",
+      "in": "Zoom in"
+    },
+    "list": {
+      "title": "Signature slots",
+      "reset": "Fill sample signature positions",
+      "cardTitle": "{{party}} · {{person}}",
+      "status": {
+        "UNASSIGNED": "Not placed",
+        "NEEDS_FIX": "Needs fixing",
+        "ASSIGNED": "Placed"
+      },
+      "position": "Page {{page}} · {{top}} mm from top, {{left}} mm from left · size {{width}}×{{height}} mm",
+      "look": {
+        "label": "Appearance",
+        "NAME_AND_TIME": "Name, time",
+        "WITH_TITLE": "With job title"
+      },
+      "remove": "Remove slot"
+    },
+    "actions": {
+      "back": "Back",
+      "continue": "Preview and confirm"
+    },
+    "pdfPage": "PDF page {{page}}",
+    "pdfError": "Page image could not load. Reload before placing signature areas.",
+    "reviewPlacement": "Review signature placement on page {{page}}",
+    "reviewTitle": "Your signature placement",
+    "reviewNotice": "Review the document and signature area before sending the signing request.",
+    "mismatch": "No matching printed signing area for: {{names}}",
+    "missingPrintedName": "The name or party does not match a printed area in the PDF.",
+    "fitPage": "Fit page",
+    "fitWidth": "Fit width",
+    "expandWorkspace": "Expand",
+    "collapseWorkspace": "Collapse",
+    "showArea": "Go to signing area",
+    "mismatchSummary": "The signer list does not match the document",
+    "unconfiguredShort": "Printed names missing from the signer list: {{names}}.",
+    "correctSigners": "Correct signers or document",
+    "preview": {
+      "title": "Preview of the signed document",
+      "hint": "The signatures and seals are illustrations placed in the signing boxes you configured. Each seal is upright and covers about one third of the signature on its left, as Decree 30/2020/ND-CP requires. Check before saving.",
+      "confirm": "Save positions and continue",
+      "back": "Back to editing"
+    }
+  },
+  "flow": {
+    "breadcrumb": {
+      "parent": "Contracts",
+      "current": "{{code}} · Signing sequence"
+    },
+    "status": {
+      "WAITING": "Awaiting signature",
+      "SIGNED": "Fully signed",
+      "CHANGES_REQUIRED": "Document revision needed",
+      "ACTIVATING": "Fully signed, awaiting activation"
+    },
+    "sequence": {
+      "title": "Signing sequence",
+      "stepTitle": "{{party}} · {{person}}",
+      "badge": {
+        "MINE": "Your turn",
+        "CURRENT": "Awaiting signature",
+        "WAITING": "Waiting for step {{stepNo}}",
+        "SIGNED": "Signed"
+      },
+      "account": "Signing account: {{email}}",
+      "rejected": "Rejected",
+      "rejectedAt": "{{dateTime}} · Reason: {{reason}}"
+    },
+    "actions": {
+      "cancelRequest": "Cancel signing request",
+      "startSigning": "Start signing session",
+      "correctDocument": "Regenerate PDF and reopen session",
+      "later": "Later",
+      "signNow": "Sign now",
+      "viewVerification": "View the signature check",
+      "downloadSignedPdf": "Download signed PDF"
+    },
+    "changesRequired": {
+      "yours": "Fix the terms per the reason on the rejected turn, then press “Regenerate PDF and open a new session”; everyone signs again from the start.",
+      "buyer": "The buyer is fixing the document per the reason on the rejected turn and will open a new session. Nothing to do for now."
+    }
+  },
+  "signMethod": {
+    "breadcrumb": {
+      "current": "Sign step {{stepNo}}"
+    },
+    "title": "Sign contract {{code}}",
+    "stepChip": "Step {{stepNo}} / {{total}} · {{party}}",
+    "methods": {
+      "title": "Choose a signing method",
+      "label": "Signing method",
+      "lastUsed": "Used last time"
+    },
+    "actions": {
+      "back": "Back"
+    }
+  },
+  "rejectModal": {
+    "title": "Reject signing and request changes",
+    "placeholder": "Enter the reason for the contract creator to revise and resubmit the document..."
+  },
+  "verify": {
+    "breadcrumb": {
+      "parent": "Contracts",
+      "index": "Signature check",
+      "current": "{{code}} · Signature check"
+    },
+    "banner": {
+      "EFFECTIVE": {
+        "title": "The contract has every signature and is in force from {{dateTime}}",
+        "body_one": "Both parties have signed. The system has opened {{count}} payment milestone to start tracking.",
+        "body_other": "Both parties have signed. The system has opened {{count}} payment milestones to start tracking."
+      },
+      "INCOMPLETE": {
+        "title": "The contract does not have every signature yet",
+        "body": "Only {{signed}} of {{total}} valid signatures are in the file."
+      },
+      "action": "View the contract milestones"
+    },
+    "signatures": {
+      "title": "Signatures in the file",
+      "signer": "{{person}} · {{party}}",
+      "status": {
+        "VALID": "Valid",
+        "INVALID": "Invalid",
+        "UNVERIFIED": "Not verified"
+      },
+      "certificateExpired": "Expired since {{expiry}}",
+      "contentChanged": "Has been changed"
+    },
+    "check": {
+      "title": "Check any file",
+      "chooseFile": "Choose a PDF",
+      "noContractMatch": "This file matches multiple signed copies. Select a contract to see its details.",
+      "versionMismatch": "The selected file matches a different version of this contract. The current version’s results do not apply to this file.",
+      "dropzone": "Drop a PDF here or choose a file",
+      "aria": "Choose a PDF file to check",
+      "checking": "Checking…",
+      "awaiting": "Select Verify signatures to check whether the signatures are valid.",
+      "result": {
+        "VALID_one": "Found {{count}} signature in the file; the content has not changed since signing.",
+        "VALID_other": "Found {{count}} signatures in the file; the content has not changed since signing.",
+        "UNKNOWN": "No matching sealed document was found on the platform.",
+        "INVALID": "Document integrity or signature proof check failed.",
+        "NO_SIGNATURE": "This file has no digital signature.",
+        "NOT_PDF": "This is not a PDF file.",
+        "UNVERIFIED": "Signature structure detected; cryptographic signature and certificate have not been verified."
+      }
+    },
+    "pick": "Find a signed contract",
+    "searchPlaceholder": "Enter a contract name or number",
+    "empty": "No signed contracts found."
+  },
+  "publicVerify": {
+    "title": "Public document integrity verification",
+    "subtitle": "Enter the PDF’s SHA-256 digest to check its seal and signature evidence without signing in.",
+    "sha256Label": "SHA-256 digest (64 hex characters)",
+    "sha256Placeholder": "Example: e3b0c44298fc1c149afbf4c8996fb924...",
+    "checkButton": "Verify hash",
+    "backToApp": "Sign in to Smart Contract Workflow",
+    "meta": {
+      "contractId": "Contract ID",
+      "documentId": "Document ID",
+      "sealedAt": "Sealed at",
+      "reason": "Reason"
+    }
+  },
+  "localProof": {
+    "notice": "Demo: digital signatures are simulated in the system and bound to the exact contract content and signer order. VNPT SmartCA/Viettel MySign are not connected to real providers and are not recognised by a certificate authority (CA).",
+    "export": "Export signature proofs",
+    "untrusted": "Test certificate, not recognised by a CA",
+    "unverifiedContent": "The system has not returned a signature and content verification result yet.",
+    "key": "Key fingerprint",
+    "basis": {
+      "DOCUMENT_BYTES": "Bound to the original file",
+      "TERMS_SNAPSHOT": "Bound to the agreed terms"
+    },
+    "bridgeNotice": "Signatures go to the configured signing service and are recorded only when its response is valid. CA certificate validation is not included.",
+    "basisLabel": "What was signed"
+  },
+  "prepLite": {
+    "positions": {
+      "seedNotice": "No original file: this layout is illustrative. Saving will generate the contract PDF automatically.",
+      "scanNotice": "No text could be read on this page. Check manually that no slot covers content.",
+      "identityManual": "Printed signer names could not be detected. Check each slot manually.",
+      "hint": "Click or drag on the page to place a slot.",
+      "page": "Page {{page}}",
+      "checks": {
+        "NO_OVERLAP": "Two slots overlap.",
+        "NO_CONTENT_COVERED": "A slot covers clause text or a signer name.",
+        "CORRECT_SIGNER": "A slot is not on the right signer or printed signing area."
+      }
+    }
+  },
+  "lite": {
+    "flowMeta": "{{supplier}} · ",
+    "stepSub": "{{title}} · {{organization}}",
+    "stepSigned": "Signed {{dateTime}} · {{method}}",
+    "simulatedTag": "Simulated signing",
+    "serviceTag": "Configured signing service",
+    "methodHint": {
+      "USB_TOKEN": "Plug in the token, enter the PIN.",
+      "VNPT_SMARTCA": "Approve in the simulated device tab.",
+      "VIETTEL_MYSIGN": "Enter the OTP from the simulated inbox.",
+      "IMAGE": "Only draws an image on the page, no digital signature."
+    },
+    "verifyMeta": "{{dateTime}} · {{method}}",
+    "checkHint": "See whether the signatures in the file still hold.",
+    "signNow": "Sign the contract"
+  },
+  "subject": {
+    "title": "Your signature will be bound to exactly this content",
+    "changed": "The document changed after an earlier signature; this content can no longer be signed",
+    "basis": {
+      "DOCUMENT_BYTES": "Contract file (digest)",
+      "TERMS_SNAPSHOT": "Digitised terms (digest)"
+    },
+    "rules": "Executable rules",
+    "ruleVersion": "Pinned rule version of \"{{ruleSet}}\"",
+    "ruleSet": "Rule set \"{{ruleSet}}\""
+  },
+  "device": {
+    "name": {
+      "app": "Signing app",
+      "token": "USB token"
+    },
+    "live": "Connected to the signing service",
+    "offline": "Reconnecting to the signing service",
+    "simulated": "Simulated device · demo CA, no legal effect",
+    "idle": "No signing request. New requests appear here.",
+    "cert": {
+      "issuer": "Issued by {{issuer}}",
+      "serial": "Serial {{serial}}",
+      "until": "valid until {{date}}"
+    },
+    "status": {
+      "PENDING": "Waiting",
+      "SIGNED": "Signed",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired",
+      "CANCELLED": "Cancelled"
+    },
+    "request": {
+      "from": "{{party}} asks you to sign",
+      "code": "Confirmation code",
+      "codeHint": "Must match the code on the platform screen",
+      "hash": "SHA-256 hash",
+      "fingerprint": "File fingerprint (SHA-256)",
+      "fingerprintHint": "Use this code to check which PDF was signed. It changes when the file content changes.",
+      "left": "Time left"
+    },
+    "token": {
+      "insert": "Insert the USB token holding your certificate to continue.",
+      "insertAction": "Insert token"
+    },
+    "pin": {
+      "app": "Enter your PIN to sign",
+      "token": "Enter the token PIN",
+      "demo": "Demo PIN: {{pin}}",
+      "wrong_one": "Wrong PIN, {{count}} try left",
+      "wrong_other": "Wrong PIN, {{count}} tries left",
+      "locked": "Locked after too many wrong PINs, until {{at}}"
+    },
+    "errors": {
+      "TRANSACTION_EXPIRED": "The request has expired.",
+      "TRANSACTION_NOT_PENDING": "The request is no longer waiting.",
+      "PIN_LOCKED": "The device is locked.",
+      "UNKNOWN": "Could not sign, try again."
+    },
+    "actions": {
+      "approve": "Confirm and sign",
+      "reject": "Reject"
+    },
+    "result": {
+      "SIGNED": "Signed",
+      "SIGNEDHint": "Smart Contract Workflow updates at once.",
+      "REJECTED": "Rejected",
+      "REJECTEDHint": "The signing request is cancelled."
+    },
+    "dock": {
+      "title": "Signing device (simulated)",
+      "open": "Open the signing device",
+      "close": "Close the signing device",
+      "idle": "Signing device: no request",
+      "pending_one": "{{count}} signing request waiting",
+      "pending_other": "{{count}} signing requests waiting",
+      "phone": "Open on a phone",
+      "phoneHint": "Scan with a phone and sign in with the same account to receive signing requests there."
+    },
+    "off": {
+      "title": "Remote signing device is unavailable",
+      "body": "The platform gateway handles step challenges inline during step signing; a standalone mobile device session is not exposed through the gateway.",
+      "back": "Back to the app"
+    }
+  },
+  "mobileDevice": {
+    "title": "Signing device simulator",
+    "tabInstructions": "Review the contract before confirming. The contract tab will update when signing completes.",
+    "open": "Open simulated device",
+    "openHint": "Opens a new tab for confirmation. The contract tab continues waiting for the result.",
+    "sending": "Preparing the request for the simulated device.",
+    "waiting": "Confirm in the simulated device tab. This page will update automatically.",
+    "afterThisStep": "After this step",
+    "finishAfterStep": "Finish the signing sequence",
+    "nextSigner": "Next signer: {{name}}",
+    "currentSigner": "Current signer: {{name}}",
+    "wrongSigner": "This request belongs to another signer. Sign in with the assigned account.",
+    "inactive": "This signing step is still waiting or the signing session needs attention.",
+    "replaced": "The request has changed. Go back to the signing screen and open the device from the new request.",
+    "invalid": "This confirmation link is incomplete. Go back to the signing screen and reopen the simulated device."
+  },
+  "remote": {
+    "send": "Send signing request",
+    "waiting": {
+      "app": "Waiting for you to confirm in {{method}}",
+      "token": "Waiting for you to sign with {{method}}",
+      "lead": "The request went to the signing service. This screen moves on once you have signed."
+    },
+    "code": "One-time PIN",
+    "codeHint": "Enter this PIN on the simulated signing device.",
+    "hash": "Hash of what you sign",
+    "left": "Time left",
+    "transaction": "Transaction",
+    "steps": {
+      "open": "Choose <b>Open signing device</b> to receive the request.",
+      "match": "Check that the device shows the same PIN.",
+      "review": "Review the contract on the simulated device.",
+      "approve": "Approve the signing request in the simulated app.",
+      "otp": "Open the simulated inbox, enter the one-time code, and confirm.",
+      "pin": "Enter the PIN on the device and confirm the code.",
+      "token": "Choose Insert token, enter the PIN on the device, then confirm the code."
+    },
+    "cancel": "Cancel request",
+    "ended": {
+      "REJECTED": "The previous request was rejected on the device.",
+      "EXPIRED": "The previous request expired before it was confirmed.",
+      "CANCELLED": "The previous request was cancelled.",
+      "FAILED": "The signing service could not be reached. Check it and send again."
+    }
+  },
+  "btl": {
+    "publicMatched": "The document matches the hash and has valid signature evidence in the system.",
+    "signerNameUnavailable": "Signer name unavailable",
+    "signingTitle": "Contract signing",
+    "publicTitle": "Signature verification",
+    "insertVirtualToken": "Insert the virtual USB token to enter the PIN.",
+    "deviceTitle": "Simulated signing device",
+    "noData": "No data available",
+    "required": "Please enter a value",
+    "sessionId": "Signing session or contract ID",
+    "stepNo": "Signing step",
+    "contractId": "Contract ID",
+    "contractTitle": "Contract title",
+    "contractPlaceholder": "A contract agreed by both parties",
+    "prepareSigning": "Place signatures and start signing",
+    "openSequence": "View signing sequence",
+    "actions": "Actions",
+    "state": "Status",
+    "nextSigner": "Next signer",
+    "waitTurn": "The previous signer has not finished. This button becomes active when it is your turn.",
+    "alreadySigned": "You have signed this step.",
+    "notSigned": "Not signed",
+    "deviceApproval": "Confirm on a simulated device",
+    "deviceHint": "Device confirmation requires a simulator configured on the backend. Turn this off to test direct simulated signing.",
+    "pendingProvider": "Request sent. Waiting for the provider or device to confirm.",
+    "openDevice": "Open signing device",
+    "signedConfirmed": "Digitally signed successfully",
+    "approvedWaiting": "Request approved. Waiting for the system to finish signing.",
+    "approveAppRequest": "Approve signing request",
+    "reviewAppRequest": "Review the contract and approve the request in the simulated app.",
+    "demoInbox": "Open the simulated MySign inbox",
+    "demoInboxHint": "Enter this one-time code in the confirmation field below.",
+    "demoTokenPin": "The PIN for the simulated USB token is 1234.",
+    "enterTokenPin": "Enter the USB token PIN",
+    "codeExplanation": "Compare the challenge code, then enter its four digits to confirm. This is a simulated test device.",
+    "enterCode": "Enter the four-digit confirmation code",
+    "expiresAt": "Expires at",
+    "challengeExpired": "The request expired. Return to the signing page to check its status.",
+    "confirmDevice": "Confirm code",
+    "refresh": "Refresh",
+    "credentialUnavailable": "The backend does not expose device certificates or USB/PIN state. This screen uses a four-digit challenge, without fabricating commercial certificates.",
+    "documentHash": "Document SHA-256 digest",
+    "frozenSubject": "The signature binds to the frozen document and the current account’s signing step.",
+    "cancelUnavailable": "The backend does not currently expose session cancellation. This action is unavailable.",
+    "loading": "Loading the document and signing session…",
+    "pickContract": "Select a contract with a signing session to view its result.",
+    "runVerification": "Verify signatures",
+    "downloadPdf": "Download PDF",
+    "evidence": "Verification evidence",
+    "certificateStatus": "Certificate status: {{status}}",
+    "contentIntact": "Content intact",
+    "revocationChecked": "Certificate revocation checked",
+    "timestampChecked": "Timestamp checked",
+    "yes": "Yes",
+    "no": "No",
+    "fileCheckHint": "Choose a PDF to hash it in your browser and look up its evidence. File contents are not uploaded.",
+    "fileTooLarge": "The file exceeds the 20 MB limit.",
+    "fileCheckFailed": "Unable to check. Choose a valid PDF and check your connection.",
+    "invalidHash": "Enter a SHA-256 digest containing 64 hexadecimal characters.",
+    "login": "Sign in",
+    "verification": {
+      "NOT_CHECKED": "Verification not started",
+      "VERIFYING": "Verifying",
+      "VERIFIED": "Simulated evidence verified",
+      "REJECTED": "Verification rejected"
+    },
+    "public": {
+      "VALID": "Valid simulated signing evidence found for this file",
+      "UNKNOWN": "No completed signing evidence found for this file",
+      "INVALID": "Invalid signing evidence or document content"
+    },
+    "sessionStatus": {
+      "IN_PROGRESS": "Signing in progress",
+      "CHANGES_REQUIRED": "Document changes required",
+      "COMPLETED": "All signatures complete",
+      "CANCELLED": "Cancelled"
+    },
+    "manualPlacement": "Inspect the actual PDF when placing signatures. The backend does not expose text regions or named signature blocks for automatic checks.",
+    "frozenLayout": "The document is frozen. Placements can only be edited before a signing session is created.",
+    "viewSigning": "Open signing workflow",
+    "reject": "Request document changes",
+    "rejectReason": "Reason for requesting changes (up to 500 characters)",
+    "correction": "Start signing again with a corrected PDF",
+    "newDocument": "New PDF document ID",
+    "appearanceUnavailable": "The backend does not store signer titles or appearance. Only name and time are supported.",
+    "certificateStates": {
+      "VALID": "Certificate valid",
+      "REVOKED": "Certificate revoked",
+      "EXPIRED": "Certificate expired",
+      "NOT_CHECKED": "Certificate not checked",
+      "UNKNOWN": "No certificate information available"
+    },
+    "unknownStatus": "The status is not available. Please reload the page.",
+    "verificationFailed": "The signature could not be confirmed as valid. Review the document or contact your administrator.",
+    "createSession": "Create signing session",
+    "creationGuide": "Select a contract → Place signature areas → Preview and create the session",
+    "creationRequirement": "Only contracts agreed by both parties can start signing. The session is created after you confirm signature positions on the document.",
+    "choosePositions": "Place signature areas",
+    "readyContracts": "Agreed contracts ready for signing",
+    "noReadyContracts": "No contracts are ready. Open the contract list and complete agreement by both parties.",
+    "contractValue": "Contract value",
+    "reviewContracts": "Open contract list",
+    "backToSessions": "Back to signing sessions",
+    "sessionsGuide": "The table lists existing signing sessions. Select “Create signing session” to start with another contract.",
+    "legacySession": "This is an old sample signing session. Its source contract is not available in the current system, so its history is read-only. Create a session from an agreed contract to continue."
+  },
+  "parity": {
+    "ruleVersion": "Rule version: {{version}}",
+    "waitOpenDevice": "Open the device using the link or phone button in the lower corner. Sign in with the same account on your phone.",
+    "waitEnterCode": "Compare and enter the four-digit device code, then wait for the system result.",
+    "requestActionUnavailable": "The service does not support cancelling or resending device requests from this screen yet.",
+    "polling": "Checking requests periodically",
+    "certificateTitle": "Device signing certificate",
+    "recentSessions": "Recent signing sessions",
+    "usbUnavailable": "No physical USB connection is available. This version uses a four-digit confirmation code.",
+    "selectRequest": "Open a specific signing request",
+    "qrHint": "Open the link on your phone and sign in with the same account. The link contains no access token.",
+    "proofNotChecked": "This signature has not been checked. Select “Verify signatures” to check it.",
+    "certificateExpiry": "Certificate expiry date",
+    "activationPending": "All signatures recorded; checking contract activation",
+    "effectiveBody": "The contract is active. Open contract execution to continue; the signature verification result is shown separately below."
+  }
+}

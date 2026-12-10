@@ -1,5 +1,11 @@
 {
+  "organizationProfile": {
+    "title": "Organization profile",
+    "noOrganization": "This account is not linked to an organization."
+  },
+  "definitionsError": "The table's column definitions could not be loaded. Please reload the page.",
   "title": "Administration",
+  "titleCompany": "Company administration",
   "theme": "Toggle light/dark theme",
   "yes": "Yes",
   "no": "No",
@@ -16,9 +22,13 @@
     "settings": "Settings",
     "documents": "Documents",
     "audit": "System audit",
-    "contract-templates": "Contract templates"
+    "contract-templates": "Contract templates",
+    "contract-types": "Contract types",
+    "approval-tiers": "Approval tiers",
+    "term-standards": "Standard terms"
   },
   "fields": {
+    "accounts": "Accounts",
     "name": "Name",
     "code": "Code",
     "kind": "Kind",
@@ -255,7 +265,9 @@
       "administration": "Administration",
       "controls": "Exception control",
       "trust": "Anchors and rule versions",
-      "contract-templates": "Contract templates"
+      "contract-templates": "Contract templates",
+      "audit-service": "Audit",
+      "execution": "Contract execution"
     },
     "scope": {
       "all": "All",
@@ -351,7 +363,13 @@
       "contract-templates:import": "Import contract templates",
       "contract-templates:export": "Export contract templates",
       "contracts:amend": "Propose and answer contract amendments",
-      "contracts:liquidate": "Make and confirm contract liquidation"
+      "contracts:liquidate": "Make and confirm contract liquidation",
+      "administration:read": "View administration settings",
+      "administration:update": "Administer permissions and settings",
+      "audit-entries:read": "View the audit journal",
+      "audit-entries:verify": "Verify the audit hash chain",
+      "dlq:manage": "Handle the dead-letter queue",
+      "contract-imports:create": "Import activated contracts into execution"
     },
     "scopeLabel": "Scope",
     "searchPlaceholder": "Search permission name, key or module"
@@ -473,5 +491,6 @@
     "documents": "Documents",
     "engine": "Sample-data engine"
   },
-  "libraryTitle": "Milestone library"
+  "libraryTitle": "Milestone library",
+  "inviteMember": "Invite a member"
 }

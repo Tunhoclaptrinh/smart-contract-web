@@ -1,4 +1,36 @@
 {
+  "hashCheck": {
+    "copy": "Sao chép {{label}}",
+    "copied": "Đã sao chép đủ mã băm",
+    "open": "Đối chiếu {{label}}",
+    "compare": "Đối chiếu",
+    "reference": "Mã băm tham chiếu (64 ký tự hex)",
+    "check": "So sánh mã băm",
+    "match": "Hai mã băm khớp nhau",
+    "mismatch": "Hai mã băm khác nhau",
+    "invalid": "Nhập đúng 64 ký tự hex từ 0–9 hoặc A–F.",
+    "scope": "Đối chiếu chỉ so sánh hai giá trị. Để kiểm lịch sử và chữ ký neo, kiểm toán viên mở Toàn vẹn và chọn Kiểm tra lại.",
+    "guide": "Hướng dẫn sử dụng mã băm",
+    "openIntegrity": "Mở kiểm tra chuỗi và chữ ký neo",
+    "kinds": {
+      "entry": {
+        "label": "mã băm bản ghi",
+        "hint": "Đối chiếu với mã đã lưu của nguồn {{source}}, mục #{{sequence}}. Khi chuyển cho đồng nghiệp, gửi kèm nguồn và số thứ tự."
+      },
+      "previous": {
+        "label": "mã băm trước",
+        "hint": "Đây là liên kết mà mục #{{sequence}} của nguồn {{source}} lưu tới mục liền trước. Đối chiếu với mã băm của mục đó. Với đầu chuỗi, tham chiếu có thể là dãy số 0 hoặc đầu chuỗi trước khi đặt lại."
+      },
+      "head": {
+        "label": "mã băm đầu chuỗi",
+        "hint": "Đối chiếu đầu chuỗi {{source}} ở mục #{{sequence}} với mốc neo có cùng nguồn và số thứ tự. Chuỗi có thể tiếp tục tăng sau lúc tạo neo."
+      },
+      "anchor": {
+        "label": "mã băm đầu chuỗi đã neo",
+        "hint": "Mốc neo lưu đầu chuỗi {{source}} tại mục #{{sequence}}. Sao chép giá trị để đối chiếu với bản ghi lịch sử ở đúng vị trí này."
+      }
+    }
+  },
   "breadcrumb": {
     "activityLog": "Nhật ký hoạt động"
   },
@@ -137,15 +169,15 @@
     "title": "Ngoại lệ chứng từ",
     "tiles": {
       "OPEN": "Chưa có đề xuất",
-      "PROPOSED": "Chờ người thứ hai",
+      "PROPOSED": "Chờ xử lý",
       "DECIDED": "Đã quyết định"
     },
     "columns": {
       "milestone": "Mốc",
       "reason": "Lý do giữ",
-      "events": "Event có thể vô hiệu",
+      "events": "Chứng từ có thể vô hiệu",
       "requests": "Đề xuất",
-      "amount": "Giá trị mốc (triệu VND)",
+      "amount": "Giá trị mốc",
       "buyer": "Bên mua",
       "supplier": "Nhà cung cấp",
       "contract": "Hợp đồng"
@@ -157,9 +189,28 @@
     },
     "none": "Chưa có",
     "open": "Mở truy vết và xử lý",
-    "searchPlaceholder": "Tìm theo mã hợp đồng, mã mốc, bên mua, mã sự kiện (không cần dấu)"
+    "searchPlaceholder": "Tìm hợp đồng, mốc hoặc chứng từ",
+    "searchLabel": "Tìm ngoại lệ chứng từ",
+    "tabCount": "{{label}} ({{formatted}})",
+    "noResults": "Chưa có mốc ngoại lệ phù hợp",
+    "previousProposals": "Đề xuất trước đó",
+    "unavailable": "Chưa có danh sách ngoại lệ tổng hợp",
+    "perMilestone": "Hồ sơ ngoại lệ đang có trong chi tiết từng mốc thực hiện hợp đồng.",
+    "openExecution": "Mở danh sách hợp đồng đang thực hiện",
+    "noApiData": "Chưa có dữ liệu để hiển thị"
   },
   "integrity": {
+    "attestation": {
+      "title": "Chữ ký neo",
+      "VERIFIED": "Đã xác minh chữ ký",
+      "INVALID": "Chữ ký hoặc dữ liệu neo sai",
+      "UNAVAILABLE": "Tạm thời không tra được khóa",
+      "UNSIGNED": "Neo nội bộ chưa ký",
+      "none": "Chưa có kết quả chữ ký",
+      "pending": "Chờ kiểm chữ ký",
+      "pendingCount_one": "{{count}} chuỗi chờ kiểm chữ ký",
+      "pendingCount_other": "{{count}} chuỗi chờ kiểm chữ ký"
+    },
     "title": "Kiểm tra toàn vẹn",
     "rerun": "Kiểm tra lại",
     "ok": "Toàn vẹn",
@@ -289,7 +340,7 @@
     "transactionId": "Mã giao dịch",
     "requestId": "Mã yêu cầu",
     "seq": "Thứ tự niêm phong",
-    "hash": "Hash bản ghi",
+    "hash": "Mã băm bản ghi",
     "outcome": "Kết quả",
     "errorCode": "Lý do lỗi",
     "record": "Bản ghi",
@@ -317,5 +368,107 @@
   "scope": {
     "all": "Mọi người",
     "mine": "Do tôi ({{count}})"
+  },
+  "tv6": {
+    "csvDownload": "Tải CSV",
+    "csvStarted": "Đã bắt đầu tải tệp CSV.",
+    "csvDenied": "Cần quyền xuất nhật ký kiểm toán.",
+    "csvTooLarge": "CSV vượt quá 10.000 mục. Hãy lọc theo nguồn rồi thử lại.",
+    "csvFailed": "Không tải được CSV nhật ký. Hãy thử lại.",
+    "group": "Kiểm toán",
+    "entries": "Nhật ký",
+    "integrity": "Kiểm tra toàn vẹn",
+    "source": "Dịch vụ nguồn",
+    "sequence": "Số thứ tự",
+    "action": "Thao tác",
+    "record": "Bản ghi",
+    "time": "Thời điểm",
+    "status": "Trạng thái",
+    "sealed": "Số mục đã niêm phong",
+    "head": "Mã băm đầu chuỗi",
+    "anchor": "Đối chiếu neo",
+    "problem": "Lỗi đầu tiên",
+    "valid": "Hợp lệ",
+    "broken": "Sai lệch",
+    "unknown": "Chưa có dữ liệu",
+    "overview": "Tổng quan",
+    "dlq": "Hàng đợi lỗi",
+    "queue": "Hàng đợi",
+    "event": "Sự kiện",
+    "attempts": "Số lần thử",
+    "replay": "Phát lại",
+    "confirmReplay": "Phát lại vào hàng đợi gốc?",
+    "replayError": "Không thể phát lại thông điệp lỗi.",
+    "notifications": "Thông báo",
+    "unread": "Thông báo chưa đọc",
+    "read": "Đã đọc",
+    "markRead": "Đánh dấu đã đọc",
+    "readError": "Không thể đánh dấu thông báo đã đọc.",
+    "all": "Tất cả dịch vụ",
+    "empty": "Chưa có bản ghi",
+    "error": "Không tải được dữ liệu. Hãy thử lại.",
+    "denied": "Bạn không có quyền mở màn hình này.",
+    "loading": "Đang tải",
+    "refresh": "Làm mới",
+    "retry": "Thử lại",
+    "entryDetails": "Chi tiết bản ghi kiểm toán",
+    "previousHash": "Mã băm bản ghi trước",
+    "chainDetails": "Chi tiết chuỗi kiểm toán",
+    "validChains": "Chuỗi hợp lệ",
+    "brokenChains": "Chuỗi có sai lệch",
+    "emptyChains": "Chuỗi chưa có bản ghi",
+    "inspectBroken": "Mở chi tiết chuỗi để xem sai lệch đầu tiên.",
+    "eventId": "Mã sự kiện",
+    "replaySuccess": "Đã phát lại vào {{queue}}.",
+    "replayUnavailable": "Không thể phát lại",
+    "unreadBadge": "Chưa đọc",
+    "emptyNotifications": "Bạn chưa có thông báo",
+    "actions": {
+      "DECISION": "Đánh giá mốc",
+      "IMPORT_SIGNED_CONTRACT": "Nhập hợp đồng đã ký",
+      "ACTIVATE_SIGNED_CONTRACT": "Kích hoạt hợp đồng đã ký"
+    },
+    "anchorStatus": {
+      "MATCH": "Khớp",
+      "MISMATCH": "Sai lệch",
+      "NOT_FOUND": "Thiếu mục đối chiếu"
+    },
+    "notificationUpdate": "Có cập nhật mới",
+    "eventNames": {
+      "signing_step_ready": "Đến lượt bạn ký",
+      "contract_review_requested": "Hợp đồng chờ rà soát",
+      "contract_agreed": "Hai bên đã thống nhất điều khoản",
+      "contract_activated": "Hợp đồng đã có hiệu lực",
+      "evidence_verified": "Chứng từ đã được xác minh",
+      "evidence_rejected": "Chứng từ bị từ chối",
+      "dispute_opened": "Có tranh chấp mới",
+      "dispute_resolved": "Tranh chấp đã được giải quyết",
+      "decision_made": "Mốc đã được đánh giá",
+      "payment_settled": "Thanh toán đã hoàn tất",
+      "payment_failed": "Thanh toán thất bại",
+      "evidence_submitted": "Đã nộp chứng từ",
+      "approval_recorded": "Đã ghi nhận phê duyệt"
+    },
+    "dlqTruncated": "Có hàng đợi vượt giới hạn 1.000 mục hiển thị.",
+    "anchorList": "Mốc neo đã ghi",
+    "workspace": {
+      "recent": "Nhật ký gần đây",
+      "openJournal": "Xem nhật ký",
+      "noRecent": "Chưa có thao tác nghiệp vụ hoặc đăng nhập trong các bản ghi gần nhất.",
+      "actions": "Thao tác kiểm toán",
+      "verifyHint": "Kiểm tra chuỗi băm và xem sai lệch nếu có",
+      "dlqHint": "Xem thông điệp lỗi và phát lại khi đủ điều kiện",
+      "notificationsHint": "Xem và xử lý thông báo của bạn",
+      "emitter": "Phát bởi {{source}}",
+      "emitterLabel": "Dịch vụ phát sự kiện",
+      "resultCount": "{{formatted}} mục trong bộ lọc",
+      "chainMetadata": "Đầu chuỗi và mã băm",
+      "validCount_one": "{{count}} chuỗi hợp lệ",
+      "validCount_other": "{{count}} chuỗi hợp lệ",
+      "brokenCount_one": "{{count}} chuỗi có sai lệch",
+      "brokenCount_other": "{{count}} chuỗi có sai lệch",
+      "emptyCount_one": "{{count}} chuỗi chưa có bản ghi",
+      "emptyCount_other": "{{count}} chuỗi chưa có bản ghi"
+    }
   }
 }

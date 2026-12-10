@@ -1,0 +1,13 @@
+{
+  "name": "contract-templates-hide",
+  "login": "admin@novaan.vn",
+  "steps": [
+    { "goto": "/platform/contract-templates" },
+    { "waitFor": "text=Đã ẩn" },
+    { "expectText": "Của công ty" },
+    { "screenshot": "list" },
+    { "click": "label=Thao tác khác" },
+    { "waitFor": "text=Xoá" },
+    { "screenshot": "own-menu" }
+  ]
+}

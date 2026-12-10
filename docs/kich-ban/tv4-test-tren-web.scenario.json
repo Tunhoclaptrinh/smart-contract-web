@@ -1,0 +1,46 @@
+{
+  "name": "tv4-test-tren-web",
+  "login": "supplier@phuminh.vn",
+  "lang": "vi",
+  "steps": [
+    {
+      "goto": "/tasks"
+    },
+    {
+      "expectText": "Việc cần làm"
+    },
+    {
+      "expectText": "Đến lượt tôi"
+    },
+    {
+      "screenshot": "viec-can-lam"
+    },
+    {
+      "goto": "/execution/contracts/CT0104"
+    },
+    {
+      "expectText": "Hợp đồng thông minh"
+    },
+    {
+      "screenshot": "chi-tiet-hop-dong"
+    },
+    {
+      "goto": "/submissions/CT0104/2"
+    },
+    {
+      "expectText": "Chứng từ đã ghi nhận"
+    },
+    {
+      "screenshot": "chung-tu"
+    },
+    {
+      "goto": "/contracts/CT0104/milestones/2/dispute"
+    },
+    {
+      "expectText": "Nội dung tranh chấp"
+    },
+    {
+      "screenshot": "tranh-chap"
+    }
+  ]
+}

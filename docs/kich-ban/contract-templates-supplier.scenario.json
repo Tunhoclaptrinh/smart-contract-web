@@ -1,0 +1,11 @@
+{
+  "name": "contract-templates-supplier",
+  "login": "supplier@phuminh.vn",
+  "lang": "vi",
+  "viewports": ["1280x800"],
+  "steps": [
+    { "goto": "/platform/contract-templates" },
+    { "expectText": "Bạn không có quyền mở màn này" },
+    { "screenshot": "forbidden" }
+  ]
+}

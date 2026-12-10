@@ -1,0 +1,19 @@
+{
+  "name": "public-verify-mobile",
+  "login": null,
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/public/verify" },
+    { "waitFor": "css=[data-testid=public-verify-hash]" },
+    {
+      "type": {
+        "into": "css=[data-testid=public-verify-hash]",
+        "text": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    { "click": "css=[data-testid=public-verify-submit]" },
+    { "expectText": "Không tìm thấy tài liệu khớp mã băm" },
+    { "screenshot": "hash-result" }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "title": "Contract overview",
   "updated": "Updated at {{at}} · refreshes every 30 seconds",
-  "unit": "million",
-  "million": "{{value}} million",
+  "unit": "VND",
+  "million": "{{value}}",
   "actions": {
     "tasks": "My tasks ({{count}})",
     "tasksNone": "My tasks",
@@ -26,17 +26,20 @@
     "contractsHint": "{{active}} in progress · {{signing}} signing",
     "paid": "Transferred",
     "paidHint": "{{pct}}% of planned · {{count}} milestones",
+    "paidHint_one": "{{pct}}% of planned · {{count}} milestone",
+    "paidHint_other": "{{pct}}% of planned · {{count}} milestones",
     "payable": "Eligible, awaiting payment",
+    "payableHint": "{{count}} milestones await a payment order",
     "payableHint_one": "{{count}} milestone awaits a payment order",
     "payableHint_other": "{{count}} milestones await a payment order",
     "held": "On hold",
     "heldHint": "{{count}} milestones · {{overdue}} overdue",
     "penalty": "Late penalties",
-    "penaltyHint": "Rejected: {{rejected}} million"
+    "penaltyHint": "Rejected: {{rejected}}"
   },
   "money": {
     "title": "Where the contract value stands",
-    "caption": "{{planned}} million over {{count}} milestones",
+    "caption": "{{planned}} over {{count}} milestones",
     "label": "Split of the planned value",
     "parts": {
       "paid": "Transferred",
@@ -56,7 +59,7 @@
   },
   "reasons": {
     "title": "Why money is held",
-    "value": "{{amount}} million · {{count}} milestones",
+    "value": "{{amount}} · {{count}} milestones",
     "none": "No milestone is on hold."
   },
   "status": {
@@ -147,7 +150,9 @@
       "HELD": "On hold",
       "PAYABLE": "Eligible",
       "PAID": "Paid",
-      "REJECTED": "Rejected"
+      "REJECTED": "Rejected",
+      "UPCOMING": "Upcoming",
+      "COMPLETED": "Completed"
     }
   },
   "spread": {
@@ -184,5 +189,30 @@
       "overdue": "Overdue milestones",
       "dueSoon": "Milestones due soon"
     }
+  },
+  "btl": {
+    "contracts": "Contracts in execution",
+    "contractValue": "Total contract value",
+    "milestones": "Execution milestones",
+    "overdue": "Overdue milestones",
+    "unread": "Unread notifications",
+    "taskError": "Could not load tasks. Try reloading.",
+    "distribution": "Value distribution by milestone due status",
+    "planned": "Planned value",
+    "estimate": "Estimated from {{count}} contracts in your scope.",
+    "capped": "Estimated from the first {{count}} contracts in your scope."
+  },
+  "restore": {
+    "unavailableShort": "Unavailable",
+    "unavailable": "Unavailable: decision totals, payment totals and export audit are not provided by the service yet.",
+    "rankingUnavailable": "Contracts in your scope. Held-value ranking and financial columns are not available yet.",
+    "moneyCaption": "Contract value {{planned}} · {{count}} milestones",
+    "lifecycle": {
+      "ACTIVE": "Active",
+      "CLOSED": "Closed",
+      "UNKNOWN": "Status unavailable"
+    },
+    "lifecycleFilterUnavailable": "The contract list does not support these lifecycle filters yet.",
+    "plannedCaption": "Planned value; the inbox does not support due-month filtering yet."
   }
 }

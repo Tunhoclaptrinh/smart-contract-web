@@ -1,0 +1,15 @@
+{
+  "name": "nav-labels",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800"],
+  "steps": [
+    { "goto": "/home" },
+    { "expectText": "Thực hiện hợp đồng" },
+    { "screenshot": "menu" },
+    { "click": "text=Thực hiện hợp đồng" },
+    { "expectText": "Thực hiện hợp đồng" },
+    { "expectNoText": "Unable to display this page" },
+    { "screenshot": "execution-list" }
+  ]
+}

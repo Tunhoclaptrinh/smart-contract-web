@@ -6,5 +6,9 @@
   { "name": "executions", "path": "/execution/contracts" },
   { "name": "tasks", "path": "/tasks" },
   { "name": "audit", "path": "/audit/overview" },
-  { "name": "account", "path": "/account" }
+  { "name": "account", "path": "/account" },
+  { "name": "dashboard", "path": "/dashboard" },
+  { "name": "integrity", "path": "/integrity" },
+  { "name": "exceptions", "path": "/exceptions" },
+  { "name": "guide", "path": "/guide" }
 ]

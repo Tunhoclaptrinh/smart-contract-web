@@ -1,0 +1,88 @@
+{
+  "restore": {
+    "unavailable": "Unavailable",
+    "unavailableShort": "Data unavailable",
+    "currency": "VND",
+    "paymentUnavailable": "Unit: VND. Decision and payment totals are unavailable.",
+    "nameUnavailable": "Person name unavailable",
+    "download": "Download document",
+    "eventId": "Event ID",
+    "noExceptionCandidates": "This milestone has no unauthorized evidence eligible for an exception.",
+    "reason": "Reason",
+    "proposeException": "Propose exception",
+    "exceptionSubmitted": "Exception proposal recorded",
+    "exceptionDecisionSaved": "Exception decision recorded",
+    "missing": {
+      "service": "The service does not provide this data yet.",
+      "decision": "The milestone decision, evaluated rules, variables and trace read API is unavailable.",
+      "documents": "Contract/milestone file, preview and evidence download APIs are unavailable.",
+      "signing": "Execution does not expose individual signing-step history. The sealed binding is shown separately.",
+      "amendments": "Amendment proposal, acceptance, rejection and withdrawal APIs are unavailable.",
+      "liquidation": "Liquidation proposal, acceptance, rejection and withdrawal APIs are unavailable.",
+      "acceptance": "Acceptance-request APIs are unavailable. Existing evidence and approval actions use execution.",
+      "exceptions": "Exception proposals and event authorization read models are unavailable. New proposals go through execution.",
+      "payment": "Payment instruction and approval-decision preview models are unavailable.",
+      "replay": "The milestone evaluation replay API is unavailable.",
+      "lifecycle": "Current lifecycle and seal time are available; detailed stage history is not provided yet."
+    },
+    "paymentInstruction": "Payment instruction",
+    "decisionTitle": "Decision trace",
+    "pending": "Pending items",
+    "amendmentsTitle": "Amendments",
+    "exceptionsTitle": "Exceptions",
+    "clausesTitle": "Milestone clauses",
+    "eventsTab": "Records & events (—)",
+    "amendmentsTab": "Amendments (—)",
+    "permissionDenied": "You do not have permission to perform this action.",
+    "conflict": "The data or state has changed. Reload and review before trying again."
+  },
+  "decisionLite": {
+    "conditionsTitle": "Execution conditions"
+  },
+  "workflowDemo": {
+    "label": "Simulated",
+    "title": "TV4 test mode",
+    "description": "Evidence, milestone approvals and disputes use live data. The sample contract, acceptance requests, labeled decisions and simulated payments are for UI testing.",
+    "download": "Download sample PDF",
+    "sample": "Sample contract page",
+    "sampleFor": "Sample document for the {{contractId}} contract screen.",
+    "requestAcceptance": "Send sample acceptance request",
+    "confirmAcceptance": "Confirm sample acceptance",
+    "declineAcceptance": "Decline sample acceptance",
+    "acceptance": {
+      "NONE": "No sample request yet. The supplier can send one after submitting their evidence.",
+      "OPEN": "Sample request sent and awaiting a response from the contract owner.",
+      "CONFIRMED": "Sample acceptance confirmed.",
+      "DECLINED": "Sample request declined. The supplier can send another request."
+    },
+    "readiness": {
+      "held": "The milestone is on hold or has an open dispute. Simulated payment is blocked.",
+      "pendingConditions": "The milestone has outstanding evidence, approvals or other conditions.",
+      "notPayable": "The current milestone state does not allow a simulated payment order.",
+      "ready": "The conditions recorded in execution are complete. The sample scenario pays the full milestone amount."
+    },
+    "release": "Simulated decision · Release",
+    "hold": "Simulated decision · Hold",
+    "due": "Milestone due date",
+    "planned": "Milestone amount",
+    "payable": "Simulated payable amount",
+    "payment": {
+      "NONE": "Sample order awaiting approval.",
+      "APPROVED": "Sample order approved and awaiting dispatch.",
+      "SENT": "Simulated payment order sent."
+    },
+    "approvalComplete": "Milestone approved. You can now test payment.",
+    "openPayment": "Open simulated payment",
+    "journey": {
+      "release": "Release (simulated)",
+      "hold": "Hold (simulated)",
+      "NONE": "Sample order awaiting approval",
+      "APPROVED": "Sample order awaiting dispatch",
+      "SENT": "Sample order sent",
+      "blocked": "Sample payment blocked"
+    },
+    "approvePayment": "Approve sample order",
+    "sendPayment": "Send simulated order",
+    "resetPayment": "Restart sample order"
+  }
+}

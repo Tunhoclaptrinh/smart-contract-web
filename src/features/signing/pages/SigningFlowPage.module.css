@@ -1,0 +1,141 @@
+.titleRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.statusPill {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 8px;
+}
+
+.statusPillDone {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.meta {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step {
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.stepActive {
+  box-shadow: inset 0 0 0 1.5px var(--color-primary);
+  background: var(--signing-card-active);
+}
+
+.stepIdle {
+  background: var(--color-surface-muted);
+}
+
+.stepNumber {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepNumberMINE,
+.stepNumberCURRENT {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.stepNumberWAITING {
+  background: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.stepNumberSIGNED {
+  background: var(--color-success-strong);
+  color: #fff;
+}
+
+.stepBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.stepBadge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 8px;
+}
+
+.stepBadgeMINE,
+.stepBadgeCURRENT {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.stepBadgeWAITING {
+  background: var(--signing-neutral-pill);
+  color: var(--color-text-muted);
+}
+
+.stepBadgeSIGNED {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.stepNote {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.stepAccount {
+  color: var(--color-text-faint);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* Actions on the right edge, the main one last; cancelling stays apart on the left. */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.cancel {
+  margin: 0 auto 0 0;
+}

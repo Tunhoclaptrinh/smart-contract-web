@@ -1,0 +1,84 @@
+/* A template's payment schedule in its detail: one row per instalment, in order. */
+.schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "number name share"
+    ". meta meta"
+    ". docs docs";
+  column-gap: 10px;
+  row-gap: 4px;
+  padding: 10px 12px;
+}
+
+.stage + .stage {
+  border-top: 1px solid var(--color-border);
+}
+
+.number {
+  grid-area: number;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  grid-area: name;
+  align-self: center;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.share {
+  grid-area: share;
+  align-self: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta {
+  grid-area: meta;
+  color: var(--color-text-faint);
+  font-size: 13px;
+}
+
+.penalty {
+  margin-inline-start: 8px;
+}
+
+.docs {
+  grid-area: docs;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

@@ -1,4 +1,36 @@
 {
+  "hashCheck": {
+    "copy": "Copy {{label}}",
+    "copied": "Full hash copied",
+    "open": "Compare {{label}}",
+    "compare": "Compare",
+    "reference": "Reference hash (64 hex characters)",
+    "check": "Compare hashes",
+    "match": "The hashes match",
+    "mismatch": "The hashes differ",
+    "invalid": "Enter exactly 64 hexadecimal characters (0–9 or A–F).",
+    "scope": "This compares two values. To check journal history and anchor signatures, an auditor opens Integrity and selects Run again.",
+    "guide": "Guide to using hashes",
+    "openIntegrity": "Open chain and anchor signature verification",
+    "kinds": {
+      "entry": {
+        "label": "record hash",
+        "hint": "Compare with a saved hash for source {{source}}, entry #{{sequence}}. Include the source and sequence when sharing it with a colleague."
+      },
+      "previous": {
+        "label": "previous hash",
+        "hint": "Entry #{{sequence}} in {{source}} stores this link to the preceding entry. Compare it with that entry's record hash. At the start of a chain, the reference may be all zeroes or the head from before a reset."
+      },
+      "head": {
+        "label": "chain head hash",
+        "hint": "Compare the head of {{source}} at entry #{{sequence}} with an anchor from the same source and sequence. The chain can grow after the anchor is created."
+      },
+      "anchor": {
+        "label": "anchored head hash",
+        "hint": "This anchor records the head of {{source}} at entry #{{sequence}}. Copy it to compare with the journal at the same position."
+      }
+    }
+  },
   "breadcrumb": {
     "activityLog": "Activity log"
   },
@@ -137,15 +169,15 @@
     "title": "Evidence exceptions",
     "tiles": {
       "OPEN": "No proposal yet",
-      "PROPOSED": "Waiting for a second controller",
+      "PROPOSED": "Pending review",
       "DECIDED": "Decided"
     },
     "columns": {
       "milestone": "Milestone",
       "reason": "Why held",
-      "events": "Voidable events",
+      "events": "Voidable evidence",
       "requests": "Proposals",
-      "amount": "Milestone value (million VND)",
+      "amount": "Milestone value",
       "buyer": "Buyer",
       "supplier": "Supplier",
       "contract": "Contract"
@@ -157,9 +189,28 @@
     },
     "none": "None",
     "open": "Open the trace and act",
-    "searchPlaceholder": "Search contract, milestone, buyer or event ID"
+    "searchPlaceholder": "Search contracts, milestones or evidence",
+    "searchLabel": "Search evidence exceptions",
+    "tabCount": "{{label}} ({{formatted}})",
+    "noResults": "No matching milestone exceptions",
+    "previousProposals": "Previous proposals",
+    "unavailable": "The exception queue is not available yet",
+    "perMilestone": "Exception records are available in each contract milestone's details.",
+    "openExecution": "Open contracts in execution",
+    "noApiData": "No data available to display"
   },
   "integrity": {
+    "attestation": {
+      "title": "Anchor signature",
+      "VERIFIED": "Signature verified",
+      "INVALID": "Invalid signature or anchor data",
+      "UNAVAILABLE": "Verification key temporarily unavailable",
+      "UNSIGNED": "Unsigned internal anchor",
+      "none": "No signature result",
+      "pending": "Signature check pending",
+      "pendingCount_one": "{{count}} chain awaiting signature check",
+      "pendingCount_other": "{{count}} chains awaiting signature check"
+    },
     "title": "Integrity check",
     "rerun": "Check again",
     "ok": "Intact",
@@ -317,5 +368,107 @@
   "scope": {
     "all": "Everyone",
     "mine": "Mine ({{count}})"
+  },
+  "tv6": {
+    "csvDownload": "Download CSV",
+    "csvStarted": "CSV download started.",
+    "csvDenied": "Audit export permission is required.",
+    "csvTooLarge": "The CSV exceeds 10,000 records. Filter by source and try again.",
+    "csvFailed": "Could not download the audit CSV. Try again.",
+    "group": "Audit",
+    "entries": "Audit journal",
+    "integrity": "Integrity check",
+    "source": "Source service",
+    "sequence": "Sequence",
+    "action": "Action",
+    "record": "Record",
+    "time": "Time",
+    "status": "Status",
+    "sealed": "Sealed records",
+    "head": "Chain head hash",
+    "anchor": "Anchor comparison",
+    "problem": "First problem",
+    "valid": "Valid",
+    "broken": "Broken",
+    "unknown": "No data",
+    "overview": "Overview",
+    "dlq": "Dead-letter queue",
+    "queue": "Queue",
+    "event": "Event",
+    "attempts": "Attempts",
+    "replay": "Replay",
+    "confirmReplay": "Replay into the original queue?",
+    "replayError": "The parked delivery could not be replayed.",
+    "notifications": "Notifications",
+    "unread": "Unread notifications",
+    "read": "Read",
+    "markRead": "Mark as read",
+    "readError": "The notification could not be marked as read.",
+    "all": "All services",
+    "empty": "No records yet",
+    "error": "Could not load data. Try again.",
+    "denied": "You do not have access to this screen.",
+    "loading": "Loading",
+    "refresh": "Reload",
+    "retry": "Try again",
+    "entryDetails": "Audit record details",
+    "previousHash": "Previous record hash",
+    "chainDetails": "Chain details",
+    "validChains": "Valid chains",
+    "brokenChains": "Chains with discrepancies",
+    "emptyChains": "Chains without records",
+    "inspectBroken": "Open the chain details to inspect the first discrepancy.",
+    "eventId": "Event ID",
+    "replaySuccess": "Delivery replayed into {{queue}}.",
+    "replayUnavailable": "Replay unavailable",
+    "unreadBadge": "Unread",
+    "emptyNotifications": "You have no notifications yet",
+    "actions": {
+      "DECISION": "Evaluate milestone",
+      "IMPORT_SIGNED_CONTRACT": "Import signed contract",
+      "ACTIVATE_SIGNED_CONTRACT": "Activate signed contract"
+    },
+    "anchorStatus": {
+      "MATCH": "Match",
+      "MISMATCH": "Mismatch",
+      "NOT_FOUND": "Missing entry"
+    },
+    "notificationUpdate": "New update",
+    "eventNames": {
+      "signing_step_ready": "Ready for your signature",
+      "contract_review_requested": "Contract ready for review",
+      "contract_agreed": "Contract terms agreed",
+      "contract_activated": "Contract activated",
+      "evidence_verified": "Evidence verified",
+      "evidence_rejected": "Evidence rejected",
+      "dispute_opened": "Dispute opened",
+      "dispute_resolved": "Dispute resolved",
+      "decision_made": "Milestone evaluated",
+      "payment_settled": "Payment settled",
+      "payment_failed": "Payment failed",
+      "evidence_submitted": "Evidence submitted",
+      "approval_recorded": "Approval recorded"
+    },
+    "dlqTruncated": "A queue exceeds the 1,000-entry display limit.",
+    "anchorList": "Recorded anchors",
+    "workspace": {
+      "recent": "Recent audit activity",
+      "openJournal": "Open journal",
+      "noRecent": "There are no user or business actions in the latest records.",
+      "actions": "Audit actions",
+      "verifyHint": "Verify hash chains and inspect discrepancies",
+      "dlqHint": "Inspect failed messages and replay eligible ones",
+      "notificationsHint": "Review and manage your notifications",
+      "emitter": "Emitted by {{source}}",
+      "emitterLabel": "Event producer",
+      "resultCount": "{{formatted}} matching records",
+      "chainMetadata": "Chain head and hash",
+      "validCount_one": "{{count}} valid chain",
+      "validCount_other": "{{count}} valid chains",
+      "brokenCount_one": "{{count}} broken chain",
+      "brokenCount_other": "{{count}} broken chains",
+      "emptyCount_one": "{{count}} empty chain",
+      "emptyCount_other": "{{count}} empty chains"
+    }
   }
 }

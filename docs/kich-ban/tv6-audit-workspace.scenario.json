@@ -1,0 +1,23 @@
+{
+  "name": "tv6-audit-workspace",
+  "login": "auditor@scw.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    { "goto": "/audit/overview" },
+    { "waitFor": "css=[data-testid=audit-overview-recent]" },
+    { "expectText": "Thao tác kiểm toán" },
+    { "screenshot": "tong-quan" },
+    { "click": "text=Xem nhật ký" },
+    { "expectText": "mục trong bộ lọc" },
+    { "screenshot": "nhat-ky" },
+    { "goto": "/integrity" },
+    { "waitFor": "css=[data-testid=integrity-chains]" },
+    { "click": "text=Đầu chuỗi và mã băm" },
+    { "expectText": "Số thứ tự" },
+    { "screenshot": "toan-ven" },
+    { "goto": "/audit/notifications" },
+    { "expectText": "Thông báo" },
+    { "screenshot": "thong-bao" }
+  ]
+}

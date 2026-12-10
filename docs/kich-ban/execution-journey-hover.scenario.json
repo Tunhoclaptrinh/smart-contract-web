@@ -1,0 +1,32 @@
+{
+  "name": "execution-journey-hover",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x900", "390x844"],
+  "steps": [
+    { "goto": "/submissions/B010-2026-0001%3A1" },
+    { "waitFor": "css=[data-testid=milestone-journey]" },
+    { "click": "css=[data-testid=milestone-journey] [aria-current=page]" },
+    { "waitFor": "css=[data-testid=journey-details-evidence]" },
+    { "expectText": "Hết ân hạn" },
+    { "screenshot": "chung-tu" },
+    { "press": "Tab" },
+    { "waitFor": "css=[data-testid=journey-details-approval]" },
+    { "expectText": "Tiến độ phê duyệt" },
+    { "screenshot": "phe-duyet" },
+    { "press": "Tab" },
+    { "waitFor": "css=[data-testid=journey-details-dispute]" },
+    { "expectText": "Không có tranh chấp mở" },
+    { "screenshot": "tranh-chap" },
+    { "press": "Tab" },
+    { "waitFor": "css=[data-testid=journey-details-decision]" },
+    { "expectText": "Số tiền được chi" },
+    { "screenshot": "quyet-dinh" },
+    { "press": "Tab" },
+    { "waitFor": "css=[data-testid=journey-details-payment]" },
+    { "expectText": "Phê duyệt tài chính" },
+    { "screenshot": "lenh-chi" },
+    { "press": "Escape" },
+    { "expectNoText": "Người có thể làm" }
+  ]
+}

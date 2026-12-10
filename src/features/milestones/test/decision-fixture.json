@@ -1,0 +1,77 @@
+{
+  "evaluationId": "11111111-1111-4111-8111-111111111111",
+  "persisted": true,
+  "dryRun": false,
+  "milestoneId": "m-live",
+  "contractId": "c-live",
+  "evaluatedAt": "2026-12-02T01:00:00Z",
+  "decision": "RELEASE",
+  "paysOut": true,
+  "reasonCode": "ALL_CONDITIONS_MET",
+  "ruleId": "R_SERVICE_STD:SERVICE_COMPLETED:B70",
+  "milestoneStatus": "ELIGIBLE_FOR_PAYMENT",
+  "selection": "FIRST_MATCH",
+  "amounts": {
+    "plannedVnd": "9007199254740993",
+    "payableVnd": "9007199254740993",
+    "penaltyVnd": "0"
+  },
+  "confidence": { "score": "0.95", "factors": ["SEQUENCE_WARNING"] },
+  "facts": {
+    "evidence": ["event-proof"],
+    "requiredEventCount": 1,
+    "validRequiredEventCount": 1,
+    "missing": [],
+    "unauthorized": [],
+    "duplicates": [],
+    "unrelated": [],
+    "voided": [],
+    "openDispute": false,
+    "openDisputeIds": [],
+    "validRejectionCount": 0,
+    "approvalRequired": false,
+    "validApprovalCount": 0,
+    "quorum": 0,
+    "daysLate": 0,
+    "completedAt": "2026-12-01T09:00:00+07:00",
+    "conditionsMet": ["EVENT:SERVICE_COMPLETED", "NO_OPEN_DISPUTE"],
+    "missingConditions": [],
+    "issues": [],
+    "notes": [],
+    "warnings": []
+  },
+  "trace": {
+    "rules": [
+      { "ruleId": "R_SERVICE_STD:SERVICE_COMPLETED:B70", "outcome": "MATCHED" }
+    ],
+    "variables": {
+      "planned_payment_vnd_mn": "9007199254740993",
+      "due_date": "2026-12-15",
+      "grace_period_days": "2",
+      "late_penalty_applicable": true,
+      "penalty_rate_pct_per_day": "0.10",
+      "max_penalty_pct": "8",
+      "open_dispute": false
+    },
+    "penalty": { "exact": "0/1" }
+  },
+  "reproducibility": {
+    "ruleSet": {
+      "id": "R_SERVICE_STD",
+      "version": "1.0.0",
+      "sha256": "abababababababababababababababababababababababababababababababab"
+    },
+    "factsSha256": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "decisionSha256": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+    "policy": {
+      "id": "WORKFLOW",
+      "version": "1.0.0",
+      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "switches": ["strict_resolution"]
+    },
+    "engine": {
+      "specVersion": "1.2",
+      "build": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  }
+}

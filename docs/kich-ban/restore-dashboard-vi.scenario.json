@@ -1,0 +1,50 @@
+{
+  "name": "restore-dashboard-vi",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": [
+    "1280x800",
+    "390x844"
+  ],
+  "steps": [
+    {
+      "goto": "/dashboard"
+    },
+    {
+      "expectText": "Nguyễn Văn An"
+    },
+    {
+      "expectText": "Giá trị hợp đồng đang ở đâu"
+    },
+    {
+      "expectText": "Chưa khả dụng"
+    },
+    {
+      "screenshot": "overview"
+    },
+    {
+      "click": "css=[data-testid='dashboard-spread'] label:last-child"
+    },
+    {
+      "expectText": "Chưa khả dụng"
+    },
+    {
+      "screenshot": "milestones"
+    },
+    {
+      "click": "css=[data-testid='due-calendar'] button[aria-label='Tháng sau']"
+    },
+    {
+      "screenshot": "calendar"
+    },
+    {
+      "click": "css=[data-testid='dashboard-actions-more']"
+    },
+    {
+      "expectText": "Tải số liệu (CSV)"
+    },
+    {
+      "screenshot": "export-disabled"
+    }
+  ]
+}

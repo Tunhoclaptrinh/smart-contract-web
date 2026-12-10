@@ -1,0 +1,1250 @@
+{
+  "common": {
+    "pdf": "PDF",
+    "millionUnit": "million"
+  },
+  "inbox": {
+    "empty": "Nothing is waiting for you",
+    "tabs": {
+      "ALL": "All"
+    },
+    "badge": {
+      "LATE_PENALTY_RISK": "Late, penalty applies",
+      "YOUR_TURN": "Your turn",
+      "MILESTONE_ON_HOLD": "Milestone on hold",
+      "ON_TIME": "On time"
+    },
+    "columns": {
+      "task": "Task",
+      "contract": "Contract",
+      "milestone": "Milestone",
+      "amount": "Milestone value (million VND)",
+      "due": "Due",
+      "dueMonth": "Due month",
+      "status": "Status",
+      "required": "Needed",
+      "who": "Who acts"
+    },
+    "actions": {
+      "detail": "View details",
+      "openContract": "Open contract",
+      "openDecision": "Open decision trace",
+      "more": "More actions"
+    },
+    "action": {
+      "SUBMIT_EVIDENCE": "Submit evidence",
+      "RESUBMIT_EVIDENCE": "Resubmit evidence",
+      "APPROVE_PAYMENT": "Approve",
+      "RESOLVE_DISPUTE": "Handle dispute",
+      "SIGN_CONTRACT": "Sign the contract",
+      "COMPLETE_DRAFT": "Continue the file",
+      "REVIEW_EXCEPTION": "Review exception",
+      "DECIDE_EXCEPTION": "Decide proposal",
+      "TRANSFER_PAYMENT": "Approve payment",
+      "FOLLOW_UP": "Open milestone",
+      "REVIEW_AMENDMENT": "Review amendment",
+      "LIQUIDATE_CONTRACT": "Make liquidation record",
+      "REVIEW_LIQUIDATION": "Confirm liquidation",
+      "ACCEPTANCE_OVERDUE": "Chase the buyer"
+    },
+    "detail": {
+      "reason": "Why it is on hold",
+      "origin": "Data source",
+      "group": "Group",
+      "after": "Can be done once",
+      "waited": "Waiting time"
+    },
+    "searchPlaceholder": "Search contract code, title or milestone ID",
+    "group": {
+      "MINE": "My turn",
+      "UPCOMING": "Coming up for me",
+      "WAITING": "Waiting for others"
+    },
+    "groupHint": {
+      "MINE": "Work waiting for you (or your role). Once done, the milestone is evaluated again at once. Payment orders awaiting approval are listed here but do not ring the bell.",
+      "UPCOMING": "Your work, once another step is done; you can prepare it now.",
+      "WAITING": "Your milestones waiting for someone else; hover a milestone to see who."
+    },
+    "emptyGroup": {
+      "MINE": "Nothing is your turn",
+      "UPCOMING": "Nothing is coming up for you",
+      "WAITING": "No milestone is waiting for someone else",
+      "ALL": "Nothing here"
+    },
+    "followUp": {
+      "EVIDENCE": "Waiting for evidence",
+      "UNAUTHORIZED": "Waiting for evidence to be refiled",
+      "APPROVAL": "Waiting for approval",
+      "DISPUTE": "Waiting for the dispute to close",
+      "PAYMENT": "Waiting for payment approval",
+      "DATA_ISSUE": "Waiting for a data check",
+      "REJECTION": "Milestone rejected",
+      "SIGNATURE": "Waiting for a signature"
+    },
+    "waiting": "{{who}}: {{what}}",
+    "waitingWhat": {
+      "EVIDENCE": "submit {{subjects}}",
+      "UNAUTHORIZED": "refile {{subjects}} with authority",
+      "APPROVAL": "approve",
+      "DISPUTE": "close the dispute",
+      "PAYMENT": "approve the payment order",
+      "DATA_ISSUE": "check the milestone data",
+      "REJECTION": "handle the rejected milestone",
+      "SIGNATURE": "sign the contract"
+    },
+    "after": "Can be done once {{what}}",
+    "waitedYou_one": "waiting for you {{count}} day",
+    "waitedYou_other": "waiting for you {{count}} days",
+    "waited_one": "waiting {{count}} day",
+    "waited_other": "waiting {{count}} days",
+    "waitedToday": "waiting since today",
+    "groupShort": {
+      "MINE": "Your turn",
+      "UPCOMING": "Not yet",
+      "WAITING": "Waiting"
+    }
+  },
+  "detail": {
+    "breadcrumb": "{{contractId}}",
+    "disputeFlag": "Open dispute",
+    "actions": {
+      "signing": "Open signing order",
+      "verify": "Verify signatures",
+      "activity": "Contract activity"
+    },
+    "tabs": {
+      "milestones_one": "Milestones ({{count}})",
+      "milestones_other": "Milestones ({{count}})",
+      "events_one": "Records & events ({{count}})",
+      "events_other": "Records & events ({{count}})",
+      "history": "Status history",
+      "signing": "Signing",
+      "participants": "Participants",
+      "documents": "Original documents",
+      "smart": "Smart contract",
+      "amendments_one": "Amendments ({{count}})",
+      "amendments_other": "Amendments ({{count}})",
+      "liquidation": "Liquidation"
+    },
+    "noMilestones": "No milestones yet. They are created when the digitised terms are locked.",
+    "terms": {
+      "title": "Terms",
+      "policy": "Approval policy",
+      "period": "Term",
+      "penalty": "Late penalty",
+      "penaltyValue": "Grace {{grace}} days · {{rate}}%/day · cap {{cap}}%",
+      "workflow": "Milestone workflow",
+      "ruleSet": "Payment rule set",
+      "payment": "Payment term",
+      "paymentValue": "{{days}} days after completion · late-payment interest {{rate}}% a year"
+    },
+    "requirement": {
+      "VALID": "Valid at {{at}}",
+      "MISSING": "Missing; the {{side}} submits it",
+      "UNAUTHORIZED": "A record was filed by the wrong party; the {{side}} resubmits or the contract owner proposes how to handle it"
+    },
+    "milestone": {
+      "amountUnit": "million VND",
+      "noDue": "No due date, so the milestone is on hold",
+      "completed": "completed {{at}}",
+      "approvals": "Approvals {{done}}/{{quorum}}",
+      "reason": "Reason:",
+      "payable": "Eligible:",
+      "penalty": "penalty {{penalty}} ({{days}} days late)",
+      "next": "Next:",
+      "action": {
+        "submit": "Submit evidence",
+        "approve": "Approve",
+        "dispute": "Handle dispute",
+        "transfer": "Transfer",
+        "exception": "Review exception"
+      },
+      "trace": "Decision trace"
+    },
+    "payment": {
+      "title": "Payment overview",
+      "contractValue": "Contract value",
+      "eligible": "Eligible",
+      "penalty": "Penalty deducted",
+      "held": "Held",
+      "rejected": "Rejected",
+      "transferred": "Transferred",
+      "progressAria": "Eligible and penalty share of the contract value",
+      "unit": "Unit: VND"
+    },
+    "events": {
+      "at": "Time",
+      "type": "Action",
+      "milestone": "Milestone",
+      "actor": "Done by",
+      "document": "Attachment",
+      "reference": "Refers to {{id}}",
+      "note": "Details"
+    },
+    "history": {
+      "byParty": "by {{actor}} · {{milestone}}"
+    },
+    "signing": {
+      "title": "Signing order ({{signed}}/{{total}} signed)",
+      "state": {
+        "WAITING": "Waiting",
+        "CURRENT": "Their turn",
+        "SIGNED": "Signed"
+      },
+      "none": "This contract has no signing order.",
+      "dates": "Signing date on the contract: {{document}} · signing completed in the system: {{completed}}",
+      "step": "Signs at step {{step}}"
+    },
+    "participants": {
+      "approves": "{{role}} · approves payments"
+    },
+    "lifecycle": {
+      "title": "Contract lifecycle",
+      "DRAFTED": "Drafted",
+      "SIGNED": "Signed",
+      "CLOSED": "Closed",
+      "imported": "Drafted outside the system",
+      "signedCount": "Signed {{signed}}/{{total}}",
+      "paid": "Paid {{value}}",
+      "COMPLETED": "Completed"
+    },
+    "timeline": {
+      "all": "All ({{count}})",
+      "open": "Needs work ({{count}})",
+      "done": "Eligible ({{count}})",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "none": {
+        "all": "This contract has no milestones.",
+        "open": "No milestone needs work.",
+        "done": "No milestone is eligible yet."
+      }
+    }
+  },
+  "decision": {
+    "breadcrumb": "Milestone {{no}} · {{name}}",
+    "runLine": "Run {{run}} · {{at}} · spec v{{spec}} · confidence {{confidence}}",
+    "next": "Next step:",
+    "actions": {
+      "submit": "Submit evidence",
+      "approve": "Open approval",
+      "resolveDispute": "Handle dispute",
+      "openDispute": "Open a dispute",
+      "transfer": "Approve the payment instruction",
+      "export": "Print / save as PDF"
+    },
+    "transferred": "Instruction approved and sent to the payment gateway.",
+    "issues": "Evaluation notes",
+    "conditions": {
+      "title": "Milestone conditions"
+    },
+    "tokens": {
+      "quorum_one": "{{count}} approval role complete",
+      "quorum_other": "{{count}} approval roles complete",
+      "NO_OPEN_DISPUTE": "No open dispute"
+    },
+    "facts": {
+      "requiredEvents": "Valid required evidence",
+      "missing": "Missing",
+      "duplicates": "Duplicates excluded",
+      "openDispute": "Open disputes",
+      "none": "None",
+      "rejections": "Valid rejections",
+      "approvals": "Approvals",
+      "approvalValue": "{{done}}/{{quorum}} roles ({{roles}})",
+      "noApproval": "No approval needed"
+    },
+    "amounts": {
+      "title": "Amounts",
+      "deadline": "Last day without penalty",
+      "deadlineValue": "{{due}} + {{grace}} days = {{deadline}}",
+      "noDue": "Unreadable due date: held under rule 80",
+      "completed": "Actual completion",
+      "notCompleted": "Evidence incomplete",
+      "lateDays": "Days late after grace",
+      "lateDaysValue_one": "{{count}} day",
+      "lateDaysValue_other": "{{count}} days",
+      "rate": "Penalty rate",
+      "rateValue": "{{rate}}% per day late",
+      "noPenalty": "No late penalty on this milestone",
+      "raw": "Raw penalty before rounding",
+      "payable": "Eligible amount",
+      "note": "Money is whole VND. The engine rounds the penalty half-up once at the end; the exact pre-rounding value is shown as a ratio. Eligible is not the amount paid.",
+      "formula": "Penalty for the days late",
+      "formulaValue_one": "Daily rate {{rate}}% · {{count}} days · planned {{planned}}; capped value before rounding: {{penalty}} VND.",
+      "formulaValue_other": "Daily rate {{rate}}% · {{count}} days · planned {{planned}}; capped value before rounding: {{penalty}} VND.",
+      "cap": "Maximum penalty ({{cap}}% cap)"
+    },
+    "rules": {
+      "priority": "Priority",
+      "condition": "Condition",
+      "decision": "Decision",
+      "reason": "Reason",
+      "formula": "Payable / penalty formula",
+      "outcome": "Outcome",
+      "rule": "Rule"
+    },
+    "events": {
+      "classification": "Classification",
+      "inEvidence": "evidence"
+    },
+    "history": {
+      "title": "Status history"
+    },
+    "exceptions": {
+      "state": {
+        "PROPOSED": "Waiting",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "voidEvent": "void {{id}}",
+      "proposedBy": "Proposed: {{name}}, {{at}}",
+      "decidedBy": "Decided: {{name}}, {{at}}",
+      "waitSecond": "Waiting for the organisation's controller to check it.",
+      "approve": "Approve voiding",
+      "reject": "Reject",
+      "none": "No proposal yet.",
+      "reason": "Reason (required), e.g. the supplier used the wrong channel and the buyer resubmitted",
+      "propose": "Propose voiding",
+      "proposed": "Proposal sent; the organisation's controller checks it.",
+      "decided": "Decision recorded; the system re-evaluated."
+    },
+    "replay": {
+      "title": "History, event by event",
+      "run": "Replay each event",
+      "again": "Run again",
+      "columns": {
+        "at": "Time",
+        "events": "Events",
+        "decision": "Decision",
+        "status": "Status · reason",
+        "approvals": "Approvals",
+        "missing": "Missing",
+        "amounts": "Payable / penalty"
+      },
+      "empty": "The milestone has no events yet.",
+      "error": "The replay failed. Try again later."
+    },
+    "projected": "If you approve: {{decision}}, penalty {{penalty}}, eligible {{payable}}.",
+    "transferConfirm": {
+      "title": "Approve the payment instruction and send it to the gateway?",
+      "body": "Milestone {{no}} · {{decision}}: pay {{amount}} from {{payer}} to {{payee}}. A sent instruction cannot be cancelled in Smart Contract Workflow.",
+      "bodyShort": "Milestone {{no}}: pay {{amount}}. A sent instruction cannot be cancelled in Smart Contract Workflow.",
+      "submit": "Approve and send",
+      "cancel": "Back"
+    }
+  },
+  "submit": {
+    "title": "Submit evidence · Milestone {{no}} · {{name}}",
+    "done": "Evidence recorded. Re-evaluated: {{status}} ({{reason}}).",
+    "required": {
+      "title": "Required evidence of the milestone"
+    },
+    "dropzone": "Drop supporting files (optional)",
+    "dropzoneAria": "Choose supporting files",
+    "nothingLeft": "Your side has submitted everything for this milestone.",
+    "later": "Later",
+    "submit_one": "Submit {{count}} document",
+    "submit_other": "Submit {{count}} documents",
+    "preview": {
+      "title": "If you submit now (dry run)",
+      "amounts_one": "Eligible {{payable}} · penalty {{penalty}} · {{count}} day late",
+      "amounts_other": "Eligible {{payable}} · penalty {{penalty}} · {{count}} days late"
+    },
+    "file": {
+      "recorded": "{{by}} · {{at}}",
+      "valid": "Valid",
+      "otherUnauthorized": "A copy was created by a party without authority; the {{side}} must submit a valid one.",
+      "otherSide": "Submitted by the {{side}}.",
+      "waiting": "Other side",
+      "meta": "{{fileName}} · {{size}} MB",
+      "ready": "Ready",
+      "remove": "Remove",
+      "unauthorizedMine": "an unauthorised copy exists; submit a valid one",
+      "empty": "no file yet",
+      "choose": "Choose a file",
+      "chooseAria": "Choose a file for {{document}}",
+      "extraTitle": "Supporting file"
+    },
+    "pageTitle": "Submit evidence"
+  },
+  "approve": {
+    "title": "Payment approval · Milestone {{no}} · {{name}}",
+    "requested": "Request recorded; the milestone keeps waiting.",
+    "done": "Approval recorded. Re-evaluated: {{status}} ({{reason}}).",
+    "proposal": {
+      "title": "Result if you approve",
+      "milestoneValue": "Milestone value",
+      "penalty": "Penalty",
+      "payable": "Eligible",
+      "preview_zero": "If you approve: {{reason}}.",
+      "preview_one": "If you approve: {{reason}}, {{count}} day late.",
+      "preview_other": "If you approve: {{reason}}, {{count}} days late.",
+      "current": "Now: {{reason}}.",
+      "trace": "Open the decision trace",
+      "currentTitle": "Current result of the milestone"
+    },
+    "documents": {
+      "title": "Valid evidence",
+      "recorded": "{{by}} · {{at}}",
+      "missing": "No valid evidence yet; the {{side}} must submit it."
+    },
+    "progress": {
+      "title": "Approval roles ({{quorum}}/{{roles}} required)",
+      "you": "You",
+      "state": {
+        "CURRENT_YOU": "Waiting for you",
+        "WAITING": "Not approved yet",
+        "APPROVED": "Approved {{time}}",
+        "REJECTED": "Rejected {{time}}"
+      }
+    },
+    "note": {
+      "label": "Note",
+      "hint": "required to reject or request info",
+      "required": "Write a note.",
+      "placeholder": "Explain the decision or requested documents (up to 2,000 characters)."
+    },
+    "actions": {
+      "reject": "Reject",
+      "requestInfo": "Request info",
+      "approve": "Approve"
+    },
+    "confirm": {
+      "title": "Confirm approval",
+      "submit": "Approve",
+      "cancel": "Back",
+      "body": "Record your approval of milestone {{no}} · {{name}}. Expected: {{decision}}, eligible {{payable}}."
+    },
+    "pageTitle": "Payment approval"
+  },
+  "workLite": {
+    "evidence": {
+      "lockNote": "Cannot be changed after submitting.",
+      "penalty": "Due {{due}}, grace until {{deadline}}; then {{rate}}%/day penalty, capped at {{cap}}%."
+    },
+    "approve": {
+      "blocked": {
+        "MILESTONE_CLOSED": "This milestone is closed.",
+        "NOT_APPROVER": "You can only view this milestone.",
+        "APPROVAL_NOT_REQUIRED": "This milestone needs no approval.",
+        "NOT_REQUIRED_ROLE": "Your role is not required to approve; you can still reject.",
+        "ALREADY_APPROVED": "You already approved this milestone."
+      },
+      "demoNote": "Documents and payment conditions of {{milestone}} have been checked."
+    }
+  },
+  "decisionLite": {
+    "more": "Show details",
+    "facts": {
+      "unauthorized": "Records entered without authority",
+      "voided": "Records voided"
+    },
+    "amounts": {
+      "milestoneValue": "Milestone value",
+      "penalty": "Penalty",
+      "how": "How it is calculated",
+      "title": "Deadline and amounts"
+    },
+    "rules": {
+      "title": "Applied rule",
+      "showAll": "Show all {{count}} rules",
+      "hideAll": "Show applied rule only",
+      "selection": {
+        "STRUCTURE_FALLBACK": "The milestone data has a structural error, so no rule was evaluated and the milestone is held for review.",
+        "ANOMALY_FALLBACK": "A paying rule matched but the record has an anomaly, so the milestone is held for review.",
+        "PAYMENT_GUARD_FALLBACK": "A paying rule matched but the payment safety check failed, so the milestone is held for review.",
+        "RULE_ERROR_FALLBACK": "A rule could not be evaluated on this milestone's data, so the milestone is held for review.",
+        "AMOUNT_GUARD_FALLBACK": "The amounts of the matching rule do not fit its decision, so the milestone is held for review."
+      }
+    },
+    "trace": {
+      "title": "Detailed trace",
+      "events": "Milestone events ({{total}})",
+      "variables": "Condition values at the time of the decision",
+      "variableYes": "Yes",
+      "variableNo": "No",
+      "variableEmpty": "None yet"
+    },
+    "exceptions": {
+      "title": "Exceptions",
+      "pick": "Select the record entered without authority",
+      "demoReason": "Proposed to void the record filed by a party without authority for {{milestone}}."
+    },
+    "figures": {
+      "planned": "Milestone value",
+      "penalty": "Penalty",
+      "payable": "Payable"
+    },
+    "conditionMet": "Met",
+    "conditionMissing": "Not met",
+    "conditionsTitle": "Execution conditions"
+  },
+  "detailLite": {
+    "due": "Due {{due}}"
+  },
+  "smart": {
+    "intro": "The contract runs as a smart contract: both parties sign the same document and rule set, and whenever evidence, an approval or a dispute arrives the system re-evaluates every milestone with exactly those rules. The final decision still goes through an authorised person.",
+    "binding": {
+      "title": "What both parties signed",
+      "allSigned": "Fully signed ({{signed}}/{{total}})",
+      "partlySigned": "Signing in progress ({{signed}}/{{total}})",
+      "notSigned": "No signing sequence yet",
+      "intact": "Document matches the signatures",
+      "changed": "Document changed after signing",
+      "basis": "Signatures cover",
+      "basisKind": {
+        "DOCUMENT_BYTES": "The whole contract file",
+        "TERMS_SNAPSHOT": "The digitised terms as recorded"
+      },
+      "digest": "Signed digest",
+      "rules": "Executable rules",
+      "ruleVersion": "A rule version is pinned for \"{{ruleSet}}\" and is part of what both parties signed",
+      "ruleSet": "Rule set \"{{ruleSet}}\" from the organiser data",
+      "lastSignedAt": "Last signature"
+    },
+    "engine": {
+      "title": "How it is executed",
+      "policy": "Business policy",
+      "policyHash": "Policy digest",
+      "rulesHash": "Digest of the rules in force",
+      "note": "Both digests are recorded with every evaluation, so anyone with the same data can re-run and verify the decision.",
+      "verify": "Download verification bundle",
+      "verifyHint": "The bundle holds the input, the decisions and the seal of each decision. Anyone can re-check them with the independent verifier (tools/verify_decision.py) without trusting the system."
+    },
+    "clauses": {
+      "title": "Executable clauses by milestone ({{count}})",
+      "none": "The contract has no evaluated payment milestone yet.",
+      "heading": "Milestone {{no}} · {{type}}",
+      "value": "VND {{value}} · due {{due}}",
+      "evidence": "Required evidence:",
+      "approval": "Approval:",
+      "approvalNeeded": "{{quorum}} role(s) needed ({{roles}})",
+      "approvalNone": "no approval needed",
+      "penalty": "Late penalty:",
+      "penaltyRate": "{{grace}} grace days, {{rate}}%/day, cap {{cap}}%",
+      "penaltyNone": "not applicable",
+      "when": "When",
+      "then": "Then",
+      "outcome": "Latest evaluation",
+      "result": "Current result:",
+      "payable": "VND {{value}} payable"
+    }
+  },
+  "instruction": {
+    "drawnUp": "The decision has drawn up a payment instruction; it waits for finance approval before it goes to the payment gateway.",
+    "state": {
+      "ACKNOWLEDGED": "The payment gateway accepted the instruction {{by}} approved at {{at}}.",
+      "FAILED": "The instruction {{by}} approved at {{at}} could not be sent to the payment gateway.",
+      "PENDING": "The instruction {{by}} approved at {{at}} is waiting to be sent."
+    },
+    "channel": {
+      "SIMULATED": "Simulated gateway",
+      "WEBHOOK": "Payment gateway"
+    },
+    "reference": "Reference:",
+    "error": "Error {{error}} · {{attempts}} attempt(s)",
+    "retry": "Send the instruction again",
+    "decision": "Decision",
+    "amount": "Amount",
+    "amountValue": "VND {{amount}} (after a penalty of {{penalty}})",
+    "parties": "Payer → payee",
+    "partiesValue": "{{payer}} → {{payee}}",
+    "digest": "Decision digest",
+    "due": "Payment due",
+    "dueOnTime": "{{date}} ({{days}} days after completion)",
+    "dueLate": "{{date}} ({{days}} days after completion) · {{late}} days late",
+    "interest": "Late-payment interest",
+    "interestValue": "{{amount}} ({{rate}}% a year × {{late}} days)",
+    "total": "Total to transfer",
+    "totalValue": "{{amount}}",
+    "createdBy": "Created by"
+  },
+  "evidenceDocument": {
+    "signed": "Signed",
+    "broken": "Signature does not match",
+    "signedBy": "Signed by {{name}} at {{at}}"
+  },
+  "pending": {
+    "title": "What is left before this milestone can be paid",
+    "summary": "{{blocking}} blocking · {{waiting}} later",
+    "nothing": "Nothing left: the milestone is closed.",
+    "showDone_one": "{{count}} item done",
+    "showDone_other": "{{count}} items done",
+    "hideDone": "Hide done items",
+    "hint": {
+      "BLOCKING": "The milestone is held because of this.",
+      "WAITING": "Needed once the blocking items are done.",
+      "DONE": "Met."
+    },
+    "field": {
+      "party": "Party to act",
+      "role": "Role",
+      "people": "Who can do it",
+      "rule": "Related rule",
+      "waited": "Waiting for",
+      "deadline": "Deadline",
+      "done": "Done",
+      "progress": "Approval progress",
+      "grace": "Grace ends",
+      "order": "Order ID",
+      "created": "Created at",
+      "opened": "Opened at",
+      "reason": "Reason",
+      "payable": "Payable amount",
+      "evaluated": "Evaluated at"
+    },
+    "noPeople": "No account holds this role yet",
+    "ruleValue": "Rule {{priority}} · {{reason}}",
+    "waited_one": "{{count}} day",
+    "waited_other": "{{count}} days",
+    "waitedToday": "since today",
+    "waitedShort_one": "waiting {{count}} day",
+    "waitedShort_other": "waiting {{count}} days",
+    "due": "Due {{date}}",
+    "overdue_one": "{{count}} day overdue",
+    "overdue_other": "{{count}} days overdue",
+    "doneBy": "{{name}} · {{at}}",
+    "progress": "{{done}}/{{quorum}} roles approved",
+    "waitingOn": "Waiting for:",
+    "whoActs": "Who is it waiting for?",
+    "nobodyWaiting": "Nobody",
+    "loading": "Loading…",
+    "graceUntil": "grace until {{date}}",
+    "open": "Open the screen"
+  },
+  "journey": {
+    "label": "Milestone steps",
+    "stage": {
+      "evidence": "Evidence",
+      "approval": "Approval",
+      "dispute": "Dispute",
+      "decision": "Decision",
+      "payment": "Payment"
+    },
+    "evidenceCount": "{{done}}/{{total}} met",
+    "approvalCount": "{{done}}/{{quorum}} roles",
+    "disputeOpen_one": "{{count}} open",
+    "disputeOpen_other": "{{count}} open",
+    "disputeNone": "No open dispute",
+    "paymentDone": "Paid",
+    "paymentWaiting": "Awaiting approval",
+    "details": {
+      "unavailable": "No data available",
+      "paymentHint": "The milestone's payment order step.",
+      "approvalsRecorded_one": "{{count}} role approved",
+      "approvalsRecorded_other": "{{count}} roles approved",
+      "dispute": {
+        "OPEN": "Open dispute",
+        "RESOLVED": "Resolved dispute"
+      }
+    }
+  },
+  "invoice": {
+    "form": {
+      "title": "Invoice details",
+      "submit": "Attach invoice",
+      "notice": "Enter the details printed on {{fileName}}. The total (VAT included) must equal the milestone value: {{planned}}."
+    },
+    "fields": {
+      "symbol": "Invoice symbol",
+      "number": "Invoice number",
+      "issueDate": "Issue date",
+      "sellerTaxCode": "Seller tax code",
+      "amountMillion": "Total, VAT included (million VND)",
+      "reference": "Symbol · number",
+      "amountVnd": "Total, VAT included"
+    },
+    "hints": {
+      "symbol": "Seven characters under Circular 78/2021/TT-BTC, for example {{example}}.",
+      "sellerTaxCode": "10 digits, 10 digits with a branch suffix (-001), or 12 digits.",
+      "amountMillion": "Must equal the milestone value: {{planned}}. A penalty is deducted from the payment, not from the invoice.",
+      "sellerOnRecord": "Must match the supplier's tax code on record: {{taxCode}}."
+    },
+    "summary": "Invoice {{reference}} · {{amount}}",
+    "matches": "Matches the milestone value",
+    "mismatch": "Differs from the milestone value ({{planned}})"
+  },
+  "evidenceViewer": {
+    "open": "View",
+    "intact": "The file is intact and signed by {{name}} at {{at}}.",
+    "broken": "The file changed or is no longer stored; do not rely on this document.",
+    "event": "Event ID",
+    "documentId": "Document ID",
+    "noFile": {
+      "DATA_PACK": "From the organiser's sample data, no file attached",
+      "SEED": "From a prepared demo contract, no file attached",
+      "APP": "Recorded before files were kept, no file attached"
+    },
+    "noFileHint": "Only the document reference is known ({{fileName}}). Check the paper copy or the submitter's system before approving."
+  },
+  "notices": {
+    "MISSING_DUE_DATE": "{{milestones}} have no due date and are on hold. Add the agreed dates with an amendment.",
+    "SIGNED_AFTER_START": "The contract was fully signed {{days}} days after its start date. Check the schedule; amend it if needed.",
+    "PAST_END": "The contract ended on {{date}} with {{count}} milestones still open. Extend it with an amendment or settle the rest.",
+    "SETTLED": "Every milestone is paid or closed. Make the liquidation record to close the contract.",
+    "LIQUIDATED": "The contract was liquidated on {{date}}; no more documents, approvals, disputes or amendments.",
+    "SETTLED_FINAL": "Every milestone is paid or closed."
+  },
+  "amendments": {
+    "intro": "An amendment adjusts the schedule of a signed contract: the buyer proposes new due dates for milestones whose payment is not decided and/or a new end date, the supplier accepts or rejects. The signed terms stay as they are; only an accepted amendment takes effect, and lateness is recomputed from the new dates.",
+    "propose": "Propose amendment",
+    "empty": "No amendments yet.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "withdraw": "Withdraw",
+    "locked": "Payment decided",
+    "noDate": "No due date",
+    "digest": "Amendment digest",
+    "rejectTitle": "Reject {{code}}",
+    "rejectPlaceholder": "Reason for rejecting (required)",
+    "acceptConfirm": {
+      "title": "Accept {{code}}?",
+      "body": "Due dates and the end date change as proposed; the milestones are evaluated again, so lateness and penalties may change. This cannot be undone."
+    },
+    "state": {
+      "PROPOSED": "Awaiting supplier",
+      "ACCEPTED": "In force",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "proposed": "Proposed by {{name}} at {{at}}",
+    "decided": {
+      "ACCEPTED": "accepted by {{name}} at {{at}}",
+      "REJECTED": "rejected by {{name}} at {{at}}",
+      "WITHDRAWN": "withdrawn by {{name}} at {{at}}"
+    },
+    "change": {
+      "endDate": "End date: {{from}} → {{to}}",
+      "dueDate": "{{milestone}} {{name}}: {{from}} → {{to}}"
+    },
+    "fields": {
+      "reason": "Reason",
+      "endDate": "New end date",
+      "milestone": "Milestone",
+      "currentDue": "Current due date",
+      "newDue": "New due date"
+    },
+    "form": {
+      "title": "Propose amendment {{code}}",
+      "submit": "Send to supplier",
+      "notice": "Change only what both parties agreed. New dates keep the milestone order and stay within the contract period; a milestone whose payment is decided keeps its date.",
+      "reasonRequired": "Enter the reason.",
+      "endDateHint": "In force: {{date}}. Leave it unless the contract is extended."
+    }
+  },
+  "lifecycle": {
+    "CLOSED": "Liquidation"
+  },
+  "liquidation": {
+    "intro": "Liquidation is the last step: once every milestone is paid or rejected, the buyer makes the liquidation record with the figures the system settled, and the supplier confirms or rejects it. A liquidated contract is closed for good.",
+    "propose": "Make liquidation record",
+    "send": "Send to supplier",
+    "accept": "Confirm liquidation",
+    "reject": "Reject",
+    "withdraw": "Withdraw",
+    "title": "Liquidation record",
+    "million": "{{value}}",
+    "note": "Note",
+    "state": {
+      "PROPOSED": "Awaiting supplier",
+      "ACCEPTED": "Liquidated",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn"
+    },
+    "totals": {
+      "value": "Contract value (VAT included)",
+      "paid": "Paid (net of penalties)",
+      "penalty": "Penalties deducted",
+      "rejected": "Value of rejected milestones"
+    },
+    "accounted": "Paid + penalties + rejected = contract value",
+    "unaccounted": "Paid + penalties + rejected differ from the contract value: check before confirming",
+    "proposed": "Made by {{name}} at {{at}}",
+    "decided": {
+      "ACCEPTED": "confirmed by {{name}} at {{at}}",
+      "REJECTED": "rejected by {{name}} at {{at}}",
+      "WITHDRAWN": "withdrawn by {{name}} at {{at}}"
+    },
+    "digest": "Record digest",
+    "acceptConfirm": {
+      "title": "Confirm the liquidation?",
+      "body": "Once liquidated, the contract is closed for good: no more documents, approvals, disputes, amendments or payments. This cannot be undone."
+    },
+    "proposeNotice": "The settled figures (paid, penalties, rejected) are computed by the system from the milestones; the supplier checks and confirms them.",
+    "notePlaceholder": "Note for the record (optional)",
+    "rejectPlaceholder": "Reason for rejecting (required)",
+    "waitingOfficer": "Every milestone is settled; waiting for the buyer to make the liquidation record.",
+    "notYet": "Not yet: some milestones are neither paid nor rejected."
+  },
+  "acceptance": {
+    "title": "Acceptance request",
+    "explain": "Once the supplier has filed all of its own documents, it asks the buyer to accept the work. The buyer's documents filed afterwards count from the time of the request, so a buyer who files late does not make the supplier pay a late penalty. If the work is not ready, the buyer returns the request with a reason.",
+    "state": {
+      "OPEN": "Waiting for the buyer",
+      "CONFIRMED": "Accepted",
+      "DECLINED": "Returned"
+    },
+    "requestedBy": "Requested by {{name}}, {{at}}",
+    "respondBy": "The buyer should answer by {{date}}; after that the buyer's controller is reminded.",
+    "decidedBy": {
+      "CONFIRMED": "Buyer filed the documents: {{name}}, {{at}}",
+      "DECLINED": "Buyer returned it: {{name}}, {{at}}"
+    },
+    "notePlaceholder": "Note for the buyer (optional)",
+    "declineReason": "Reason for returning it (required), e.g. equipment not fully installed",
+    "request": "Request acceptance",
+    "decline": "Return the request",
+    "requested": "Acceptance request sent.",
+    "declined": "Acceptance request returned.",
+    "open": "The supplier requested acceptance at {{at}}. The documents you file will count from that time."
+  },
+  "restore": {
+    "unavailable": "Unavailable",
+    "unavailableShort": "Data unavailable",
+    "currency": "VND",
+    "paymentUnavailable": "Unit: VND. Decision and payment totals are unavailable.",
+    "paymentCalculated": "Unit: VND. Amounts use the latest evaluation.",
+    "nameUnavailable": "Person name unavailable",
+    "download": "Download document",
+    "eventId": "Event ID",
+    "reason": "Reason",
+    "proposeException": "Propose exception",
+    "exceptionSubmitted": "Exception proposal recorded",
+    "missing": {
+      "service": "The service does not provide this data yet.",
+      "decision": "The milestone decision, evaluated rules, variables and trace read API is unavailable.",
+      "documents": "Contract/milestone file, preview and evidence download APIs are unavailable.",
+      "signing": "Execution does not expose individual signing-step history. The sealed binding is shown separately.",
+      "amendments": "Amendment proposal, acceptance, rejection and withdrawal APIs are unavailable.",
+      "liquidation": "Liquidation proposal, acceptance, rejection and withdrawal APIs are unavailable.",
+      "acceptance": "Acceptance-request APIs are unavailable. Existing evidence and approval actions use execution.",
+      "exceptions": "Exception proposals and event authorization read models are unavailable. New proposals go through execution.",
+      "payment": "Payment instruction and approval-decision preview models are unavailable.",
+      "replay": "The milestone evaluation replay API is unavailable.",
+      "lifecycle": "Current lifecycle and seal time are available; detailed stage history is not provided yet.",
+      "decisionEvents": "Decision supplies evidence IDs and classification facts, but full event records, actors and documents are not available.",
+      "decisionHistory": "The API supplies the latest evaluation; earlier evaluations and state-transition history are not available.",
+      "decisionPending": "The evaluation does not include responsible people and detailed pending work. Execution conditions remain available.",
+      "approvalPreview": "Vote previews are not available. The web does not evaluate or construct facts to simulate a vote."
+    },
+    "paymentInstruction": "Payment instruction",
+    "decisionTitle": "Decision trace",
+    "pending": "Pending items",
+    "amendmentsTitle": "Amendments",
+    "exceptionsTitle": "Exceptions",
+    "clausesTitle": "Milestone clauses",
+    "eventsTab": "Records & events (—)",
+    "amendmentsTab": "Amendments (—)",
+    "permissionDenied": "You do not have permission to perform this action.",
+    "conflict": "The data or state has changed. Reload and review before trying again."
+  },
+  "payment": {
+    "preview": {
+      "title": "Preview if you approve",
+      "hypothetical": "This preview includes your approval vote.",
+      "result": "The current result is {{decision}}.",
+      "loading": "Calculating amounts from the contract terms.",
+      "unavailable": "Calculated amounts for this milestone are unavailable."
+    },
+    "unsupported": "Not supported yet",
+    "notConnected": {
+      "title": "Execution and decision are not connected",
+      "body": "A payment order needs the milestone confirmed by execution and the decision from decision. Those services are not connected, so the backend answers 503; no payment order was created."
+    },
+    "figures": {
+      "noData": "No data yet",
+      "noPenalty": "Penalty is computed by decision; the API does not return it",
+      "noPayable": "No payment order yet"
+    },
+    "explain": {
+      "none": "This milestone has no payment order. The decision result (RELEASE, PENALTY) shows only once decision and payment are connected.",
+      "order": "Payment order created from a {{decision}} decision. Amount to pay:"
+    },
+    "milestoneInfo": {
+      "unavailable": "Milestone details could not be read from execution; payment orders can still be viewed by milestone id {{id}}.",
+      "unknownId": "No milestone id compatible with payment could be determined, so this milestone's payment order cannot be looked up. Open the payment order list instead."
+    },
+    "documents": {
+      "unavailable": "The milestone's evidence list has no API yet. When execution returns evidence it appears here.",
+      "state": {
+        "BLOCKING": "Blocking",
+        "WAITING": "Waiting",
+        "DONE": "Done"
+      }
+    },
+    "progress": {
+      "title": "Approval roles",
+      "unavailable": "Approval progress by role has no backend API yet."
+    },
+    "vote": {
+      "locked": "You have no approval turn on this milestone, or it no longer takes votes. \"Create payment order\" is a separate action and does not replace approval."
+    },
+    "create": {
+      "title": "Create payment order",
+      "hint": "Sends milestone id {{id}} to payment. Amount, decision and members are confirmed by execution and decision, never taken from the browser.",
+      "action": "Create payment order",
+      "exists": "This milestone already has a payment order; none is created again.",
+      "noPermission": "Only the buyer's finance approver can create a payment order.",
+      "done": "Payment order created for milestone {{id}}.",
+      "confirm": {
+        "title": "Confirm payment order",
+        "body": "Create the payment order for milestone {{id}}. The system confirms the amount from the current decision.",
+        "submit": "Create payment order",
+        "cancel": "Back"
+      },
+      "idUnverified": {
+        "title": "Milestone could not be read",
+        "body": "Reload to read the milestone from execution before creating an order."
+      }
+    },
+    "order": {
+      "title": "Payment order",
+      "idLabel": "Payment order ID",
+      "contractLabel": "Contract",
+      "milestoneLabel": "Milestone",
+      "evaluationLabel": "Pinned evaluation ID",
+      "reservationLabel": "S4 reservation state",
+      "reservationStates": {
+        "CONFIRMED": "S4 Confirmed",
+        "CONFIRMATION_PENDING": "S4 Confirmation Pending",
+        "UNKNOWN": "Tracked by payment order"
+      },
+      "reconcileAction": "Reconcile S4 confirmation",
+      "reconcileDone": "S4 confirmation reconciled for this payment order.",
+      "state": {
+        "APPROVED": "Payment order created from the decision. See the bank section below for the transfer result.",
+        "SENT": "Payment order sent to the bank.",
+        "PENDING": "Payment order waiting for the bank.",
+        "FAILED": "Sending the payment order to the bank failed."
+      },
+      "transferState": {
+        "PENDING": "Payment order is waiting to be sent to the bank.",
+        "PROCESSING": "Payment order sent to the bank; the bank is processing it.",
+        "SETTLED": "Payment order settled by the bank.",
+        "FAILED": "Sending the payment order to the bank failed.",
+        "COLLECTED": "Collected through the payOS QR; the supplier has not been paid."
+      },
+      "createdBy": "{{by}} at {{at}}",
+      "retryUnsupported": "Resending to the bank has no API yet.",
+      "lateUnsupported": "Due date and late-payment interest are not supported: payment does not compute interest and awaits a business decision.",
+      "partiesUnknown": "Buyer: {{buyer}}",
+      "retry": "Resend payment order",
+      "status": {
+        "APPROVED": "Created",
+        "SENT": "Sent",
+        "PENDING": "Pending",
+        "FAILED": "Failed"
+      }
+    },
+    "transfer": {
+      "title": "Bank transfer",
+      "notSent": "No bank transfer has been dispatched for this order yet.",
+      "sendAction": "Send bank transfer",
+      "reconcileAction": "Reconcile status",
+      "retryAction": "Retry with same key",
+      "refreshAction": "Refresh",
+      "statusLabel": "Transfer status",
+      "providerLabel": "Payment provider",
+      "referenceLabel": "Bank reference",
+      "transferIdLabel": "Provider transfer ID",
+      "attemptsLabel": "Attempts",
+      "status": {
+        "PENDING": "Pending",
+        "PROCESSING": "Processing",
+        "SETTLED": "Settled",
+        "FAILED": "Failed",
+        "COLLECTED": "Collected by QR (supplier not paid)"
+      },
+      "provider": {
+        "SIMULATOR": "Bank Simulator",
+        "PAYOS": "payOS Payout (Live)"
+      },
+      "simulatedNotice": "Simulated transaction via Bank Simulator — no real funds moved.",
+      "liveNotice": "Live payOS Payout channel (enabled only when backend LIVE_PAYOUT_ENABLED=true).",
+      "recovery": {
+        "title": "Recovery state",
+        "RETRYING": "Automatic reconciliation retrying (attempt {{count}})",
+        "MANUAL_RECONCILIATION_REQUIRED": "Manual reconciliation required",
+        "RECOVERED": "Recovered",
+        "IDLE": "Idle",
+        "manualNotice": "Automatic retries reached the limit while the bank outcome remains uncertain. The transfer is not marked FAILED; reconcile manually before taking further action."
+      },
+      "timeoutNotice": "The dispatch request timed out or lost connection. The bank outcome is uncertain (neither settled nor failed), and no replacement transfer was created. Reconcile using the original transfer reference.",
+      "onlyFinanceApprover": "Only a buyer Finance Approver with payments:transfer permission may send, reconcile, or retry a bank transfer.",
+      "confirm": {
+        "title": "Confirm bank transfer",
+        "body": "Verify the approved amount and recipient before dispatching to the bank. This action uses a stable idempotency key for this payment order.",
+        "amountLabel": "Amount",
+        "recipientLabel": "Notification recipient / Beneficiary",
+        "providerLabel": "Channel",
+        "submit": "Confirm & send",
+        "cancel": "Cancel"
+      },
+      "beneficiary": {
+        "title": "Beneficiary details",
+        "name": "Account holder",
+        "bin": "Bank BIN",
+        "account": "Account number",
+        "managedByBackend": "Verified by backend at dispatch"
+      },
+      "history": {
+        "title": "Dispatch & reconciliation history",
+        "empty": "No dispatch attempts recorded yet.",
+        "attempt": "Attempt #{{number}} · {{outcome}}"
+      }
+    },
+    "list": {
+      "title": "Payment orders of the organization",
+      "empty": "No payment orders yet.",
+      "open": "Open",
+      "hint": "Pick an order to inspect details, reconcile S4 confirmation, and manage bank transfer. New orders are created from the milestone screen.",
+      "searchPlaceholder": "Filter by milestone ID",
+      "statusFilter": "Order status",
+      "allStatuses": "All statuses",
+      "clearFilters": "Clear filters",
+      "totalCount": "{{total}} payment orders"
+    },
+    "errors": {
+      "UPSTREAM_UNAVAILABLE": "Execution or decision cannot be reached. No payment order was created.",
+      "UPSTREAM_ERROR": "The confirmation from upstream was incomplete or invalid.",
+      "UPSTREAM_TIMEOUT": "The bank timed out. It may have accepted the instruction; reconcile before retrying.",
+      "PERMISSION_DENIED": "You are not allowed to do this.",
+      "AUTHENTICATION_REQUIRED": "Your session has ended. Sign in again.",
+      "INVALID_SESSION": "Your session has ended. Sign in again.",
+      "ORDER_EXISTS": "This milestone already has a payment order.",
+      "ORDER_NOT_CONFIRMED": "The payment order has not been confirmed.",
+      "TRANSFER_EXISTS": "A bank instruction already exists. Reconcile it.",
+      "TRANSFER_FINAL": "The transfer is final and cannot be sent again.",
+      "TRANSFER_IN_PROGRESS": "The instruction is being processed. Reload its status.",
+      "TRANSFER_NOT_FOUND": "No bank transfer exists for this order yet.",
+      "NO_NOTIFICATION_RECIPIENTS": "No verified notification recipients could be resolved.",
+      "RECIPIENT_METADATA_MISSING": "Notification recipient metadata is missing on an older transfer intent.",
+      "BANK_PROVIDER_MISMATCH": "Configured bank provider does not match the transfer's locked provider.",
+      "LIVE_PAYOUT_DISABLED": "Live payouts are disabled on the backend.",
+      "PAYOS_CREDENTIALS_MISSING": "payOS credentials are not configured on the backend.",
+      "BENEFICIARY_VERIFICATION_MISSING": "Verified beneficiary bank details are missing for live payout.",
+      "BENEFICIARY_ORG_MISMATCH": "Beneficiary organization cannot match the buyer organization.",
+      "PAYOUT_AMOUNT_LIMIT_EXCEEDED": "Amount exceeds the per-transaction payout limit.",
+      "DAILY_PAYOUT_LIMIT_EXCEEDED": "Daily payout limit exceeded.",
+      "DEMO_MODE_LIVE_PAYOUT_FORBIDDEN": "Live payouts are forbidden in demo mode.",
+      "DEMO_DATA_LIVE_PAYOUT_FORBIDDEN": "Demo data cannot be used for live payouts.",
+      "RESERVATION_STATE_CONFLICT": "S4 reservation state conflict; reload and review.",
+      "RESERVATION_MISMATCH": "S4 reservation details do not match this payment order.",
+      "DECISION_NOT_PAYABLE": "The current decision does not allow paying this milestone.",
+      "DECISION_CHANGED": "The Decision evaluation changed from the pinned reference.",
+      "EVALUATION_NOT_PINNED": "The milestone does not have a pinned Decision evaluation.",
+      "MILESTONE_NOT_ELIGIBLE": "This milestone is not eligible for a payment order.",
+      "RESERVATION_IN_PROGRESS": "An S4 reservation is already in progress for this milestone.",
+      "IDEMPOTENCY_IN_PROGRESS": "The earlier request is still being processed. Reload the payment orders and try later.",
+      "IDEMPOTENCY_KEY_REUSED": "The request key was used with other content. Try again.",
+      "RECORD_NOT_FOUND": "Payment order not found.",
+      "VALIDATION_ERROR": "Invalid input.",
+      "NETWORK": "The server cannot be reached. Check the network and try again.",
+      "UNKNOWN": "That did not work. Try again later.",
+      "CIRCUIT_OPEN": "Bank connection is temporarily open. Wait, then reconcile."
+    },
+    "bank": {
+      "title": "Bank transfer",
+      "send": "Send transfer",
+      "confirm": "Send the amount confirmed on this payment order?",
+      "reconcile": "Reconcile",
+      "retry": "Retry the same instruction",
+      "refresh": "Reload bank status",
+      "reference": "Bank reference",
+      "history": "Processing history",
+      "unavailable": "Bank state could not be read. Reload before sending.",
+      "status": {
+        "PENDING": "Awaiting bank",
+        "PROCESSING": "Bank processing",
+        "SETTLED": "Settled",
+        "FAILED": "Transfer failed"
+      }
+    },
+    "qr": {
+      "title": "QR collection (payOS)",
+      "notice": "This is a QR collection into the TV5 payOS channel, NOT a payout to the supplier. A successful collection does not mean the supplier received money, and the milestone is not recorded as paid.",
+      "create": "Create collection QR",
+      "reconcile": "Check payment",
+      "cancel": "Cancel QR",
+      "renew": "Create a new QR",
+      "scan": "Scan with your banking app to pay",
+      "open": "Open the payOS payment page",
+      "amount": "Amount",
+      "orderCode": "payOS payment code",
+      "status": "Collection status",
+      "expires": "Expires at",
+      "paidAt": "Collected at",
+      "paid": "Amount collected",
+      "supplier": "Supplier payout",
+      "supplierNo": "Not performed",
+      "waiting": "Waiting for payment…",
+      "collected": "Collected in full through the QR. The milestone still awaits a real supplier payout.",
+      "closed": "The QR is closed (cancelled or expired); nothing was collected. You can create a new one.",
+      "manual": "Manual reconciliation needed: the amount or payOS status does not match.",
+      "onlyFinanceApprover": "Only the finance approver can create a collection QR.",
+      "states": {
+        "PENDING": "Awaiting payment",
+        "PROCESSING": "Processing",
+        "PAID": "Paid",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired",
+        "UNDERPAID": "Underpaid",
+        "FAILED": "Failed"
+      }
+    },
+    "channel": {
+      "label": "Payment channel",
+      "simulator": "Simulator",
+      "qr": "Real QR (payOS)",
+      "simulatorHint": "Simulated transfer; no real money moves.",
+      "qrHint": "Creates a real payOS QR. Scanning collects money into the payOS channel account; it is not a supplier payout."
+    }
+  },
+  "liveDecision": {
+    "notEvaluated": "This milestone has not been evaluated",
+    "temporary": "The decision service is temporarily unavailable. Please retry.",
+    "failed": "Unable to load the decision.",
+    "missingValue": "No data available",
+    "milestoneMissing": "This milestone was not found in execution data.",
+    "changed": "The latest evaluation changed. Reload to read the decision and trace from the same evaluation.",
+    "ruleSet": "Rule set",
+    "version": "Rule-set version",
+    "sha256": "Rule-set SHA-256",
+    "confidence": "Confidence",
+    "factsSha256": "Facts SHA-256",
+    "decisionSha256": "Decision SHA-256",
+    "engineBuild": "Engine build hash",
+    "legalWarning": "The contract penalty cap exceeds 8%. Legal review is required; the result still follows the contractual terms.",
+    "ruleDefinitionsMissing": "No rule definitions match this evaluation’s ID, version and hash. Recorded rule outcomes are preserved.",
+    "exactPenalty": "Exact penalty before rounding (numerator/denominator VND)",
+    "evidenceIds": "Evidence IDs counted as valid by the engine:",
+    "variables": {
+      "planned_payment_vnd_mn": "Planned amount (VND)",
+      "penalty_amount_vnd_mn": "Penalty amount (VND)",
+      "due_date": "Due date",
+      "grace_period_days": "Grace days",
+      "days_late_after_grace": "Days late after grace",
+      "penalty_rate_pct_per_day": "Daily penalty rate (%)",
+      "max_penalty_pct": "Penalty cap (%)",
+      "open_dispute": "Open dispute",
+      "all_required_conditions_met": "All required conditions met"
+    }
+  },
+  "decisionConsole": {
+    "title": "Decision evaluations",
+    "subtitle": "Look up an exact persisted evaluation by evaluationId or the latest evaluation of a milestone; never substitutes pinned evaluations.",
+    "lookupTitle": "Look up evaluation",
+    "modeEvaluation": "By evaluation ID (UUID)",
+    "modeMilestone": "By milestone ID (latest)",
+    "evaluationIdPlaceholder": "Enter evaluationId (UUID)...",
+    "milestoneIdPlaceholder": "Enter milestoneId (e.g. MS0020)...",
+    "searchAction": "Look up",
+    "invalidUuid": "Evaluation ID must be a valid UUID.",
+    "backendListNotice": "The Decision backend currently exposes exact lookup by evaluationId (GET /evaluations/{evaluationId}) and latest by milestoneId (GET /decisions/{milestoneId}); no global paginated GET /evaluations list endpoint is exposed yet. The table below tracks evaluations loaded in this session.",
+    "sessionListTitle": "Session evaluations ({{count}})",
+    "sessionSearchPlaceholder": "Filter by evaluationId, contract, or milestone...",
+    "allDecisions": "All decisions",
+    "emptySession": "No evaluations have been looked up in this session yet.",
+    "openDetail": "View detail",
+    "openPayment": "Open payment approvals",
+    "pinningNotice": "Evaluation {{id}} is immutably pinned for Payment reconciliation; the UI never substitutes the latest evaluation.",
+    "detailTitle": "Evaluation detail",
+    "contractId": "Contract ID",
+    "milestoneId": "Milestone ID",
+    "evaluationId": "Evaluation ID",
+    "evaluatedAt": "Evaluated at",
+    "ruleSet": "Rule set & version",
+    "milestoneStatus": "Milestone status",
+    "selection": "Rule selection",
+    "factsSha256": "factsSha256",
+    "decisionSha256": "decisionSha256",
+    "factsTitle": "Input facts & conditions",
+    "requiredEvents": "Valid required events",
+    "daysLate": "Days late",
+    "openDispute": "Open dispute",
+    "conditionsMet": "Conditions met",
+    "missingConditions": "Missing conditions",
+    "missingEvidence": "Missing evidence",
+    "unauthorizedEvents": "Unauthorized events",
+    "traceTitle": "Decision Trace",
+    "traceMissing": "No trace data is available for this evaluation.",
+    "variablesTitle": "Evaluation variables",
+    "penaltyExact": "Exact penalty fraction",
+    "columns": {
+      "evaluationId": "Evaluation ID",
+      "contractMilestone": "Contract / Milestone",
+      "decision": "Decision",
+      "payable": "Payable amount",
+      "evaluatedAt": "Evaluated at",
+      "ruleId": "Rule ID",
+      "priority": "Priority",
+      "condition": "Rule condition",
+      "expectedDecision": "Expected decision",
+      "reasonCode": "Reason code",
+      "outcome": "Outcome"
+    },
+    "errors": {
+      "DECISION_NOT_FOUND": "Evaluation not found or belongs to another organization.",
+      "PERMISSION_DENIED": "You need engine:read permission to view decision evaluations.",
+      "STORAGE_UNAVAILABLE": "Decision storage is temporarily unavailable.",
+      "PERMISSIONS_UNAVAILABLE": "Unable to verify permissions with Identity."
+    }
+  },
+  "ruleSets": {
+    "title": "Decision rule sets",
+    "subtitle": "Inspect rule set versions, create validated drafts, publish immutable versions, and run dry-run evaluations.",
+    "listTitle": "Rule set versions ({{count}})",
+    "searchPlaceholder": "Filter by rule set ID or version...",
+    "allStatuses": "All statuses",
+    "empty": "No rule set versions match the current filter.",
+    "createDraft": "Create draft",
+    "cloneAsDraft": "Clone as draft",
+    "publishAction": "Publish",
+    "testDryRun": "Test evaluation (dry-run)",
+    "immutableNotice": "PUBLISHED versions are immutable and cannot be edited or republished.",
+    "status": {
+      "PUBLISHED": "Published (Immutable)",
+      "DRAFT": "Draft"
+    },
+    "fields": {
+      "id": "Rule set ID",
+      "version": "Version",
+      "status": "Status",
+      "sha256": "SHA-256",
+      "createdAt": "Created at",
+      "publishedAt": "Published at",
+      "scopes": "Scopes & rules",
+      "milestoneType": "Milestone type",
+      "ruleId": "Rule ID",
+      "priority": "Priority",
+      "condition": "Condition expression",
+      "decision": "Decision",
+      "reasonCode": "Reason code",
+      "penaltyFormula": "Penalty formula",
+      "payableFormula": "Payable formula"
+    },
+    "createModal": {
+      "title": "Create draft rule set version (POST /rule-sets)",
+      "submit": "Save draft",
+      "cancel": "Cancel",
+      "scopeKey": "Scope key (ruleScope)",
+      "success": "Draft rule set version created."
+    },
+    "publishModal": {
+      "title": "Publish rule set version?",
+      "body": "Publishing {{id}} version {{version}} locks it immutably and emits rule_set.published.",
+      "submit": "Confirm publish",
+      "cancel": "Cancel",
+      "success": "Rule set version published."
+    },
+    "dryRunModal": {
+      "title": "Test evaluation (dryRun: true)",
+      "notice": "Runs a non-persisted dry-run evaluation (dryRun=true); writes no DB row and emits no event.",
+      "payloadLabel": "EvaluationRequest payload (JSON)",
+      "run": "Run test",
+      "invalidJson": "Input payload is not valid JSON.",
+      "resultTitle": "Dry-run result (persisted: false)"
+    }
+  }
+}

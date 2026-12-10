@@ -1,0 +1,22 @@
+{
+  "name": "contracts-open-execution-mobile",
+  "login": "supplier@phuminh.vn",
+  "viewports": ["390x844"],
+  "steps": [
+    { "goto": "/contracts?q=B010-2026-0003" },
+    { "expectText": "Triển khai phần mềm quản lý đào tạo" },
+    { "click": "css=button[aria-label='Mở điều hướng']" },
+    { "expectText": "Việc cần làm" },
+    { "expectNoText": "Thực hiện hợp đồng" },
+    { "screenshot": "menu-hop-dong" },
+    { "press": "Escape" },
+    {
+      "click": "css=main [data-testid='table-row-primary'][aria-label='Mở hợp đồng']"
+    },
+    { "expectText": "Các mốc (5)" },
+    { "expectText": "Đạt kiểm thử UAT" },
+    { "screenshot": "man-cac-moc" },
+    { "goto": "/contracts/new" },
+    { "expectText": "Bạn không có quyền mở màn này" }
+  ]
+}

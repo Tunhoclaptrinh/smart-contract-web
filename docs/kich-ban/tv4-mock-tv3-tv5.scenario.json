@@ -1,0 +1,31 @@
+{
+  "name": "tv4-mock-tv3-tv5",
+  "login": "finance-mock@tv4.test",
+  "lang": "vi",
+  "steps": [
+    {
+      "goto": "/contracts/c-1/milestones/1/decision"
+    },
+    {
+      "expectText": "Bản mock TV3 và TV5"
+    },
+    {
+      "expectText": "Lệnh chi đã lập từ quyết định"
+    },
+    {
+      "expectText": "R_GOODS_STD"
+    },
+    {
+      "screenshot": "quyet-dinh"
+    },
+    {
+      "goto": "/approvals?order=mock-payment-001"
+    },
+    {
+      "expectText": "Lệnh chi đã lập từ quyết định"
+    },
+    {
+      "screenshot": "lenh-chi"
+    }
+  ]
+}

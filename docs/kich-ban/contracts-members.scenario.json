@@ -1,0 +1,80 @@
+{
+  "name": "contracts-members",
+  "login": "owner@novaan.vn",
+  "lang": "vi",
+  "viewports": ["1280x800", "390x844"],
+  "steps": [
+    {
+      "goto": "/contracts/new"
+    },
+    {
+      "waitFor": "css=[data-testid=\"demo-fill\"]"
+    },
+    {
+      "click": "css=[data-testid=\"demo-fill\"]"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "click": "css=[data-testid=\"terms-footer\"] .ant-space-item:last-child button"
+    },
+    {
+      "waitFor": "css=[data-testid=\"milestones-submit\"]"
+    },
+    {
+      "click": "css=[data-testid=\"milestones-submit\"]"
+    },
+    {
+      "waitFor": "css=[data-testid=\"members-demo-fill\"]"
+    },
+    {
+      "screenshot": "empty"
+    },
+    {
+      "click": "css=[data-testid=\"members-demo-fill\"]"
+    },
+    {
+      "wait": 500
+    },
+    {
+      "expectText": "mốc đủ người"
+    },
+    {
+      "screenshot": "by-milestone"
+    },
+    {
+      "click": "text=Theo người"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "expectText": "MS1 · Ký hợp đồng"
+    },
+    {
+      "expectText": "Vũ Thanh Hà"
+    },
+    {
+      "screenshot": "filled"
+    },
+    {
+      "click": "css=[data-testid=\"send-confirm\"]"
+    },
+    {
+      "click": "css=[data-testid=\"members-submit\"]"
+    },
+    {
+      "wait": 900
+    },
+    {
+      "expectText": "Đã lưu"
+    },
+    {
+      "expectNoText": "chưa có người thực hiện"
+    },
+    {
+      "screenshot": "saved"
+    }
+  ]
+}
