@@ -12,7 +12,7 @@ demo là `u-supplier`. Stack chạy như `docs/kich-ban/README.md`.
 | 1 | `/contracts/new`, "Điền mẫu toàn bộ", "Tạo bản nháp", "Lưu các mốc" | Sang bước "Thành viên & người ký"; bảng có `u-owner` với dòng nhỏ "Bạn · Nguyễn Văn An" |
 | 1a | Xem phần Thành viên (mặc định "Theo mốc") | Thẻ từng người (tên, bên, vai trò) và danh sách "Ai làm, ai duyệt từng mốc": mỗi mốc ghi người làm → người duyệt, chứng từ nộp; mốc thiếu người viền cam, ghi "Còn thiếu" |
 | 1b | Ở mốc thiếu người, mở "+ Chọn người" bên "Thực hiện mốc" | Chỉ hiện người đúng bên (BR-A06) và không duyệt mốc đó (BR-A07); chọn xong mốc thành "Đủ người" |
-| 1c | Bấm "Theo người" | Bảng cũ (CodeCash): người chọn ở 1b đã có mốc đó ở cột "Thực hiện mốc" |
+| 1c | Bấm "Theo người" | Bảng theo người: người chọn ở 1b đã có mốc đó ở cột "Thực hiện mốc" |
 | 2 | Mở ô "Thực hiện mốc" | Lựa chọn là "MS1 · Ký hợp đồng", "MS2 · Giao hàng"…; ô trống ghi "Chọn mốc" |
 | 3 | Mở ô "Chứng từ nộp" của `u-owner` (bên mua) | Chỉ có chứng từ bên mua (hợp đồng đã ký, nghiệm thu…), không có hoá đơn, giao hàng |
 | 4 | Bấm "Điền mẫu toàn bộ" ở mục Thành viên | `u-owner` làm MS1, MS3 và duyệt MS2; `u-supplier` làm MS2, MS4, nộp giao hàng, hoá đơn, bảo hành; người ký 1 "Bạn · Nguyễn Văn An", 2 `u-supplier` |

@@ -1,7 +1,7 @@
 # Kịch bản: quản trị mẫu hợp đồng (`/platform/contract-templates`)
 
 Mục đích: quản trị hệ thống xem, thêm, sửa, ngừng các mẫu hợp đồng (thứ tự ký, điều khoản mặc
-định, bộ luật) như màn CodeCash `admin-contract-templates` và `admin-template-editor`. Hợp đồng soạn
+định, bộ luật) như màn mẫu hợp đồng và trình soạn mẫu. Hợp đồng soạn
 từ mẫu chụp lại mẫu lúc tạo, nên sửa mẫu không đổi hợp đồng đã có.
 
 Tài khoản: `sysadmin@scw.vn` (quản trị hệ thống), `owner@novaan.vn` (chủ hợp đồng, chỉ xem),

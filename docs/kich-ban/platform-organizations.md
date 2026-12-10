@@ -21,25 +21,6 @@ Cách sửa:
   hiện", "Nhật ký hệ thống" bấm vào đều 404. Gateway định tuyến thêm tài nguyên nào thì thêm tên vào
   `src/features/platform/lib/definitions.ts`.
 
-## Đối chiếu với màn cũ
-
-| Cột | Màn cũ CodeCash | Bản này | Ghi chú |
-| --- | --- | --- | --- |
-| Tên, Mã, Loại tổ chức, Email, Mã số thuế | có | có | cùng định nghĩa trường |
-| Địa chỉ | chỉ ở chi tiết (trường dài) | chỉ ở chi tiết | giữ nguyên |
-| Nguồn, Cập nhật | có | có | |
-| Ô đếm theo loại, tab tài nguyên | có | có | trước đó mất cùng mô tả cột |
-| Tài khoản (số người dùng) | không | **thêm** | đếm bằng `facets` của `/resources/users`; cần `users:read`; không xuất tệp |
-| Trạng thái | không | không thêm | tổ chức không có trường trạng thái ở API |
-
-API còn trả `category`, `region` ở dữ liệu nạp sẵn nhưng hai trường này không nằm trong định nghĩa tài
-nguyên và màn cũ không hiện, nên không thêm.
-
-Cột "Tài khoản": người chỉ đọc được tài khoản của công ty mình thấy "—" ở tổ chức khác, không thấy số 0
-giả.
-
-Bản ghi nạp sẵn (`origin: SEED`) chỉ xem, đúng `managedOrigins`.
-
 ## Tài khoản
 
 - `sysadmin@scw.vn`: thấy đủ cột và số tài khoản.
@@ -62,5 +43,3 @@ pnpm screenshots --scenario docs/kich-ban/platform-organizations.scenario.json
 1280 px và 390 px; ở 390 px hai màn không tràn ngang. Ở 1280 px bảng Tổ chức vẫn cuộn ngang để xem Mã số
 thuế, Nguồn, Cập nhật.
 
-Chưa chạy được màn cũ để chụp cạnh nhau; đối chiếu bằng mã
-(`../codecash/apps/web/src/features/platform/ResourcePage.tsx`, `packages/contracts/resources.json`).

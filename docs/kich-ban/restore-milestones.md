@@ -27,4 +27,3 @@ pnpm screenshots --scenario docs/kich-ban/restore-milestones-guest-vi.scenario.j
 
 Công cụ nền hiện có lỗi scrollIntoView với tab Ant Design. Bản sửa tách riêng nhánh `core/screenshots-visible-targets` → `base`; replay cần bản sửa đó được sync. Phiên này chạy bằng `pnpm --dir ../btl-frontend-screenshot-core screenshots --scenario <đường-dẫn-tuyệt-đối-JSON> --out <đường-dẫn-ảnh> --url http://127.0.0.1:5182`, không đưa sửa nền vào feature.
 
-Tham chiếu cũ: bản build sẵn + API cũ với bản sao dữ liệu ngoài repo nguồn, cổng 3018, hợp đồng CT0104. `REFERENCE_SCREENSHOT_SCRIPT=../btl-frontend-screenshot-core/scripts/screenshots.mjs node docs/kich-ban/reference-screenshots.mjs --url http://127.0.0.1:3018 --scenario docs/kich-ban/restore-milestones-reference-vi.scenario.json --out docs/bao-cao/restore-milestones/anh/reference/vi` (và en). Script chỉ điều chỉnh khóa token/onboarding cũ; không sửa codecash/.

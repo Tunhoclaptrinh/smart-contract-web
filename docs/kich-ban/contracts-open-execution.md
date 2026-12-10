@@ -1,8 +1,7 @@
 # Mở màn thực hiện từ danh sách hợp đồng
 
 Chạy frontend và gateway của stack BTL. Các ảnh dùng hợp đồng đã ký
-`B010-2026-0003`, được tạo từ hợp đồng mẫu triển khai phần mềm `CT0102` của
-CodeCash. BTL lưu hợp đồng trị giá 3.200.000.000 đồng và 5 mốc. Nếu máy tạo mã
+`B010-2026-0003`, được tạo từ hợp đồng mẫu triển khai phần mềm `CT0102`. BTL lưu hợp đồng trị giá 3.200.000.000 đồng và 5 mốc. Nếu máy tạo mã
 khác, thay mã hợp đồng trong hai kịch bản.
 
 1. Đăng nhập `owner@novaan.vn`. Vào **Hợp đồng**, tìm `B010-2026-0003` và

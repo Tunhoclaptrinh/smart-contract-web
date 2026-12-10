@@ -22,6 +22,5 @@ pnpm screenshots --scenario docs/kich-ban/restore-dashboard-en.scenario.json --o
 Mỗi kịch bản chạy cả 1280×800 và 390×844. Có thể đặt `--url` để chọn stack.
 Trong phiên không Docker, chạy `pnpm build`, sau đó `node src/features/dashboard/tools/visual-server.mjs` (cổng 5181) và thêm `--url http://127.0.0.1:5181` vào các lệnh trên. **Đây là kiểm giao diện trên fixture HTTP, không phải E2E backend.** Fixture chỉ ở công cụ test, không được import vào ứng dụng.
 
-Đối chiếu bản cũ: dùng bản build sẵn và API cũ với bản sao dữ liệu ngoài repo nguồn, cổng 3018. `node docs/kich-ban/reference-screenshots.mjs --url http://127.0.0.1:3018 --scenario docs/kich-ban/restore-dashboard-reference.scenario.json --lang vi` (và `en`). Script adapter đọc công cụ nền và chỉ thay khoá token/onboarding của ứng dụng cũ, không sửa nguồn cũ.
 
 Công cụ chụp cần bản sửa riêng `core/screenshots-visible-targets` → `base` (giữ tọa độ tab đang nhìn thấy, đo lại sau scroll). Trong phiên này chạy `pnpm --dir ../btl-frontend-screenshot-core screenshots` với đường dẫn scenario/output tuyệt đối. Không sửa scripts/ trong feature. Adapter tham chiếu có thể nhận `REFERENCE_SCREENSHOT_SCRIPT` trỏ tới script core. Kịch bản `restore-dashboard-guest-{vi,en}.scenario.json` kiểm chuyển hướng đăng nhập ở cả hai kích thước.

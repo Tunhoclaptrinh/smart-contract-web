@@ -210,7 +210,7 @@ describe("payment approval: one order by its id", () => {
 });
 
 describe("payment approval: one milestone", () => {
-  it("keeps the CodeCash blocks in order: result, order, evidence, roles, vote, create", async () => {
+  it("keeps the blocks in order: result, order, evidence, roles, vote, create", async () => {
     execution();
     server.use(http.get("*/api/v1/payment-orders", () => ok(page(order))));
     openMilestone();

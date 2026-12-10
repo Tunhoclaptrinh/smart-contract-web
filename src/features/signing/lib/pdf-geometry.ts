@@ -91,7 +91,7 @@ function signerOf(lines: Line[], index: number) {
   return null;
 }
 
-/** CodeCash's signing area under a printed label: 240 × 92 in the 520-wide page space. */
+/** The signing area under a printed label: 240 × 92 in the 520-wide page space. */
 const AREA = { w: 240, h: 92 };
 /** Space kept between the area and the printed lines around it, in points. */
 const AREA_MARGIN = 4;
@@ -99,7 +99,7 @@ const AREA_MARGIN = 4;
 /**
  * The area of the label at `index`, in the 520-wide page space: the blank space a signer signs
  * in, from under the label down to the printed name (the next line), as wide as the block's lines
- * and never smaller than CodeCash's 240 × 92. A fixed 92 high box left the blank space above the
+ * and never smaller than 240 × 92. A fixed 92 high box left the blank space above the
  * name outside the area, so a signature placed by hand in the middle of it was refused.
  */
 function signingArea(lines: Line[], index: number, scale: number) {
@@ -182,7 +182,7 @@ function headingAreas(lines: Line[], scale: number) {
 }
 
 /**
- * The geometry of one page as CodeCash's `pdf_geometry.py` read it from Poppler: every text line
+ * The geometry of one page as read from Poppler: every text line
  * is a zone a signature must not cover, and each printed "VỊ TRÍ KÝ nn" is the area of turn nn,
  * named after the signer printed under it. A page without text needs checking by hand (MANUAL).
  */

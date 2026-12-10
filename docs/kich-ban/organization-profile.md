@@ -4,7 +4,7 @@ Route `/platform/organization-profile`, menu “Hồ sơ tổ chức”, quyền
 
 ## Bảng đối chiếu
 
-Không tìm thấy màn OrganizationProfile tương ứng trong `../codecash/apps/web/src/`. Dùng mẫu `ResourcePage` như yêu cầu: AppPage → PageContainer; bảng Descriptions bordered, size small, một cột trên màn hẹp/hai cột trên màn rộng như phần DetailModal hiện có. Không đổi packages/ui hoặc CSS nền.
+Màn OrganizationProfile dùng mẫu `ResourcePage` như yêu cầu: AppPage → PageContainer; bảng Descriptions bordered, size small, một cột trên màn hẹp/hai cột trên màn rộng như phần DetailModal hiện có. Không đổi packages/ui hoặc CSS nền.
 
 | Nguồn / tệp mới | Cách dùng | Vì sao |
 | --- | --- | --- |

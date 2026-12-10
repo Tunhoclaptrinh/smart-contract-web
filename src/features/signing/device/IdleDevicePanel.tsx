@@ -4,7 +4,7 @@ import type { SigningSessionSummary } from "../types";
 import styles from "./DevicePanel.module.css";
 import { demoContractTitle } from "@/features/contracts/lib/demo-contract-title";
 
-/** CodeCash idle, certificate and recent-history areas; empty certificate data stays explicit. */
+/** Idle, certificate and recent-history areas; empty certificate data stays explicit. */
 export function IdleDevicePanel({
   sessions = [],
   loading = false,

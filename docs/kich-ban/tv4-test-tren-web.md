@@ -49,7 +49,7 @@ Chứng từ mẫu `BIEN-BAN-MAU-1` do bên mua ghi sai thẩm quyền. Hồ sơ
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1    | Đăng nhập nhà cung cấp. Mở **Việc cần làm** ở menu.                                                                                                          | Có các ô nhóm, tab trong bảng và hành động trên từng dòng. Số trên menu là các việc đến lượt tài khoản hiện tại.                                                     |
 | 2    | Bấm lần lượt **Sắp tới lượt tôi**, **Đang chờ**, **Tất cả** và tìm theo mã hợp đồng mới.                                                                     | Tab đổi nhóm và bảng lọc các dòng theo mã hoặc tên, giữ nguyên số liệu của các nhóm. Mở menu dòng và chọn **Xem chi tiết** để thấy nhóm, mốc và điều kiện liên quan. |
-| 3    | Vào **Thực hiện hợp đồng**, mở dòng hợp đồng vừa ký. Bấm mở mốc giao hàng, rồi đổi sang tab **Hồ sơ & sự kiện** và **Lịch sử trạng thái**.                   | Bố cục timeline và thanh tab theo CodeCash. Tiền hiển thị bằng đồng. Các tab đọc hồ sơ và lịch sử của hợp đồng đang mở.                                              |
+| 3    | Vào **Thực hiện hợp đồng**, mở dòng hợp đồng vừa ký. Bấm mở mốc giao hàng, rồi đổi sang tab **Hồ sơ & sự kiện** và **Lịch sử trạng thái**.                   | Bố cục timeline và thanh tab. Tiền hiển thị bằng đồng. Các tab đọc hồ sơ và lịch sử của hợp đồng đang mở.                                              |
 | 4    | Trở lại mốc giao hàng, mở khu làm việc chứng từ.                                                                                                             | Ở desktop, hợp đồng nằm bên trái, các ô chứng từ bên phải. Ở 390 px, **Xem hợp đồng** mở ngăn xem. Các ô biên bản giao hàng và hóa đơn xuất hiện riêng.              |
 | 5    | Bấm chọn hoặc kéo PDF biên bản vào ô giao hàng. Bỏ tệp, rồi chọn lại.                                                                                        | Tên tệp xuất hiện trong chính ô giao hàng. Bỏ tệp chỉ xóa đính kèm trong phiên, chưa ghi hồ sơ.                                                                      |
 | 6    | Gắn PDF thứ hai vào ô hóa đơn. Nhập ký hiệu, số, ngày hợp lệ, mã số thuế hai bên, tiền trước thuế và VAT. Cố tình để tổng khác giá trị mốc rồi bấm đính kèm. | Biểu mẫu báo tổng tiền phải bằng giá trị mốc. Tệp giao hàng đang chọn vẫn còn.                                                                                       |
@@ -64,7 +64,7 @@ Ghi kết quả từng bước là **Đạt**, **Lỗi** hoặc **Bị chặn**.
 số thứ tự mốc và ảnh tại bước đó.
 
 API chứng từ hiện ghi metadata, mã băm và hóa đơn. Phần tệp gốc đang chờ tích hợp lưu trữ và xác minh.
-Các thông tin CodeCash như thời gian chờ chi tiết và rủi ro phạt chỉ xuất hiện khi API có dữ liệu hỗ trợ.
+Các thông tin như thời gian chờ chi tiết và rủi ro phạt chỉ xuất hiện khi API có dữ liệu hỗ trợ.
 
 Kịch bản riêng của màn [chi tiết](restore-milestones.md), [chứng từ](execution-evidence.md),
 [tranh chấp](execution-dispute.md) và [việc cần làm](execution-tasks.md).

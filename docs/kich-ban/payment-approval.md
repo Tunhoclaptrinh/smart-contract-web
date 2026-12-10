@@ -1,6 +1,6 @@
 # Duyệt chi (TV5)
 
-Màn `/approvals/:contractId?/:milestoneNo?`, chép từ `PaymentApprovalPage` của CodeCash, gọi `GET` và `POST /payment-orders`. Quyền vào màn: `payments:transfer` (chỉ `FINANCE_APPROVER`).
+Màn `/approvals/:contractId?/:milestoneNo?` (`PaymentApprovalPage`), gọi `GET` và `POST /payment-orders`. Quyền vào màn: `payments:transfer` (chỉ `FINANCE_APPROVER`).
 
 ## Trạng thái backend khi viết kịch bản
 
@@ -57,23 +57,6 @@ pnpm screenshots --scenario docs/kich-ban/payment-approval-auditor.scenario.json
 - Owner: [danh sách](anh/payment-approval-owner-1280-04-danh-sach-bi-chan.png) · [390](anh/payment-approval-owner-390-04-danh-sach-bi-chan.png); [một mốc](anh/payment-approval-owner-1280-07-mot-moc-bi-chan.png) · [390](anh/payment-approval-owner-390-07-mot-moc-bi-chan.png)
 - Supplier, auditor: cùng tên, thay `owner` bằng `supplier` hoặc `auditor`.
 - Màn tài chính ở 390 px (dữ liệu stub): `../bao-cao/anh-giao-dien/approvals-390.png`, `../bao-cao/anh-giao-dien/approval-milestone-390.png`.
-
-## Đối chiếu với CodeCash (ảnh thật của bản cũ)
-
-Bản CodeCash được chạy từ **một bản sao tạm** của repo (cài phụ thuộc và dữ liệu ở thư mục tạm, repo gốc không đổi), tài khoản `finance@novaan.vn`, màn `/approvals/CT0103/2`. BTL chụp từ bản build với **dữ liệu stub** phản chiếu mốc đó (BTL chưa có execution thật). Hai bên cùng viewport; ảnh BTL **không phải stack thật**.
-
-Ảnh: [so sánh 1280 px](anh/payment-approval-so-sanh-1280.png) · [so sánh 390 px](anh/payment-approval-so-sanh-390.png); ảnh riêng: `payment-approval-codecash-{1280,390}.png`, `payment-approval-btl-stub-{1280,390}.png`.
-
-| Phần | Giữ nguyên | Khác |
-| --- | --- | --- |
-| Khung, tiêu đề, dòng hợp đồng | Có | Breadcrumb "Duyệt chi" thay "Việc cần làm"; không có nút "Hướng dẫn" (khung chung BTL chưa có); thanh bên theo menu BTL |
-| Thanh các bước (Chứng từ, Phê duyệt, Tranh chấp, Quyết định) | Bố cục, biểu tượng, màu | Số liệu ghi "đã đạt" theo mục chờ của execution; "Quyết định": "Chưa có quyết định" thay "Tạm giữ" |
-| Văn bản hợp đồng bên trái | Có, cùng cảnh báo khi không có tệp | Không có tệp vì BTL chưa có API `contract-files` |
-| Thẻ kết quả | Ba thẻ số liệu, câu giải thích | Tiền đủ đồng (`740.000.000 ₫`) thay "740,00 triệu"; Tiền phạt, Đủ điều kiện chi là "—" vì chưa có API quyết định |
-| Bằng chứng hợp lệ | Cấu trúc hàng PDF + nút "Xem" | Danh sách rỗng, có ghi chú (execution chưa trả bằng chứng) |
-| Vai trò phê duyệt | Cấu trúc các bước | Danh sách rỗng, có ghi chú |
-| Ghi chú, Từ chối, Yêu cầu bổ sung, Phê duyệt | Có | Bị khoá kèm thông báo (chưa có API bỏ phiếu) |
-| Lập lệnh chi | — | Khối mới của BTL, đang khoá vì chưa xác minh được mã mốc |
 
 ## Ma trận kiểm thử tài khoản tài chính
 

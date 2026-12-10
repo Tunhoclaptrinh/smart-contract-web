@@ -1,6 +1,6 @@
 # Kịch bản: số hoá mốc và chọn bộ luật (`/contracts/:id/digitize`)
 
-Mục đích: màn số hoá chép nguyên CodeCash (`DigitizeReviewPage`, `MilestoneEditor`,
+Mục đích: màn số hoá (`DigitizeReviewPage`, `MilestoneEditor`,
 `ContractRulesPanel`, CSS module): bảng mốc đối chiếu điều khoản, sửa mốc bằng tay (BR-A03, BR-A04),
 chọn bộ luật (`ruleSetId`, phần thêm của BTL) và panel luật riêng của hợp đồng. Bản BTL không có
 trích xuất văn bản (OCR bị loại); mốc dựng từ quy trình mẫu của loại hợp đồng; luật riêng chưa có

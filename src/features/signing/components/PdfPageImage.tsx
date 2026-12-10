@@ -3,7 +3,7 @@ import { Alert, Spin } from "antd";
 import { useTranslation } from "react-i18next";
 import { openSigningPdf } from "../lib/pdf";
 
-/** Same PDF surface as CodeCash; the service supplies PDF bytes rather than raster endpoints. */
+/** PDF surface; the service supplies PDF bytes rather than raster endpoints. */
 export function PdfPageImage({
   documentId,
   page,
