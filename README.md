@@ -65,8 +65,7 @@ packages/config/     cấu hình TypeScript dùng chung
 ```
 
 [CLAUDE.md](CLAUDE.md) và [AGENTS.md](AGENTS.md) hướng dẫn đóng góp và phạm vi sửa mã.
-Tài liệu thiết kế khởi tạo và đối chiếu nguồn được giữ tại [docs/PHAN_TICH.md](docs/PHAN_TICH.md),
-[docs/DOI_CHIEU_CODECASH.md](docs/DOI_CHIEU_CODECASH.md); lịch sử thay đổi ở [CHANGELOG.md](CHANGELOG.md).
+Tài liệu thiết kế khởi tạo được giữ tại [docs/PHAN_TICH.md](docs/PHAN_TICH.md); lịch sử thay đổi ở [CHANGELOG.md](CHANGELOG.md).
 
 ## Triển khai Vercel Hobby
 
