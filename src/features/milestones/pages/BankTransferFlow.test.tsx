@@ -139,6 +139,27 @@ describe("payment frontend: list, detail, bank transfer, reconciliation & safety
     );
   });
 
+  it("23. order banner follows the bank transfer: settled is not shown as 'not sent to the bank'", async () => {
+    server.use(
+      http.get("*/api/v1/payment-orders/:id", () => ok(order)),
+      http.get("*/api/v1/payment-orders/:id/bank-transfers", () =>
+        ok(makeTransfer({ status: "SETTLED", provider: "PAYOS" })),
+      ),
+      http.get("*/api/v1/payment-orders/:id/bank-transfers/history", () =>
+        ok({ orderId: order.id, transferId: "sim-tr-1", attempts: [] }),
+      ),
+    );
+
+    open(`/approvals?order=${order.id}`, financeApprover);
+    const banner = await screen.findByTestId("payment-instruction");
+    await waitFor(() =>
+      expect(banner).toHaveTextContent(/tất toán|settled by the bank/i),
+    );
+    expect(banner).not.toHaveTextContent(
+      /chưa gửi sang ngân hàng|not sent to the bank yet/i,
+    );
+  });
+
   it("4, 5, 7, 8. enforces Finance Approver role, confirmation modal, and prevents duplicate submissions", async () => {
     let transfer: ReturnType<typeof makeTransfer> | null = null;
     let postCount = 0;

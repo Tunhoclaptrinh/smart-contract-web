@@ -10,6 +10,12 @@ import {
   Tag,
 } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Spin } from "antd";
+import { QrCollectionPanel } from "./QrCollectionPanel";
+import {
+  SettlementChannelSwitch,
+  type SettlementChannel,
+} from "./SettlementChannelSwitch";
 import { useTranslation } from "react-i18next";
 import { usePermission } from "@/shared/auth/Can";
 import { useCurrentUser } from "@/shared/auth/session";
@@ -21,6 +27,8 @@ import { ToneTag } from "@/shared/ui/ToneTag";
 import {
   errorCodeOf,
   getBankTransfer,
+  getCollectionMode,
+  settlementView,
   getBankTransferHistory,
   isTimeoutError,
   isTransferNotFound,
@@ -42,9 +50,10 @@ const TRANSFER_TONE: Record<
   PROCESSING: "primary",
   SETTLED: "success",
   FAILED: "danger",
+  COLLECTED: "primary",
 };
 
-export function BankTransferPanel({ order }: { order: PaymentOrder }) {
+function PayoutBankTransferPanel({ order }: { order: PaymentOrder }) {
   const { t } = useTranslation("milestones");
   const { message } = AntApp.useApp();
   const actor = useCurrentUser();
@@ -513,5 +522,40 @@ export function BankTransferPanel({ order }: { order: PaymentOrder }) {
         </Space>
       </Modal>
     </SideSection>
+  );
+}
+
+/**
+ * The settlement panel of an order. In QR mode (BANK_PROVIDER=PAYOS_QR) it shows the payOS QR
+ * collection; otherwise the simulator transfer. While the mode is unknown nothing that moves
+ * money is offered.
+ */
+export function BankTransferPanel({ order }: { order: PaymentOrder }) {
+  const [channel, setChannel] = useState<SettlementChannel>("SIMULATOR");
+  const mode = useQuery({
+    queryKey: ["payment-orders", "collection-mode", order.id],
+    queryFn: ({ signal }) => getCollectionMode(order.id, signal),
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
+  // Same key as the payout panel, so the intent is read once.
+  const intent = useQuery({
+    queryKey: ["payment-orders", "bank-transfer", order.id],
+    queryFn: ({ signal }) => getBankTransfer(order.id, signal),
+    retry: false,
+  });
+  if (mode.isLoading || intent.isLoading) return <Spin />;
+  const view = settlementView(mode.data, intent.data);
+  if (view === "QR") return <QrCollectionPanel order={order} />;
+  if (view === "PAYOUT") return <PayoutBankTransferPanel order={order} />;
+  return (
+    <>
+      <SettlementChannelSwitch value={channel} onChange={setChannel} />
+      {channel === "QR" ? (
+        <QrCollectionPanel order={order} />
+      ) : (
+        <PayoutBankTransferPanel order={order} />
+      )}
+    </>
   );
 }

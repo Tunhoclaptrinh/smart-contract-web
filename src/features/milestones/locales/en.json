@@ -918,6 +918,13 @@
         "PENDING": "Payment order waiting for the bank.",
         "FAILED": "Sending the payment order to the bank failed."
       },
+      "transferState": {
+        "PENDING": "Payment order is waiting to be sent to the bank.",
+        "PROCESSING": "Payment order sent to the bank; the bank is processing it.",
+        "SETTLED": "Payment order settled by the bank.",
+        "FAILED": "Sending the payment order to the bank failed.",
+        "COLLECTED": "Collected through the payOS QR; the supplier has not been paid."
+      },
       "createdBy": "{{by}} at {{at}}",
       "retryUnsupported": "Resending to the bank has no API yet.",
       "lateUnsupported": "Due date and late-payment interest are not supported: payment does not compute interest and awaits a business decision.",
@@ -946,7 +953,8 @@
         "PENDING": "Pending",
         "PROCESSING": "Processing",
         "SETTLED": "Settled",
-        "FAILED": "Failed"
+        "FAILED": "Failed",
+        "COLLECTED": "Collected by QR (supplier not paid)"
       },
       "provider": {
         "SIMULATOR": "Bank Simulator",
@@ -1052,6 +1060,45 @@
         "SETTLED": "Settled",
         "FAILED": "Transfer failed"
       }
+    },
+    "qr": {
+      "title": "QR collection (payOS)",
+      "notice": "This is a QR collection into the TV5 payOS channel, NOT a payout to the supplier. A successful collection does not mean the supplier received money, and the milestone is not recorded as paid.",
+      "create": "Create collection QR",
+      "reconcile": "Check payment",
+      "cancel": "Cancel QR",
+      "renew": "Create a new QR",
+      "scan": "Scan with your banking app to pay",
+      "open": "Open the payOS payment page",
+      "amount": "Amount",
+      "orderCode": "payOS payment code",
+      "status": "Collection status",
+      "expires": "Expires at",
+      "paidAt": "Collected at",
+      "paid": "Amount collected",
+      "supplier": "Supplier payout",
+      "supplierNo": "Not performed",
+      "waiting": "Waiting for payment…",
+      "collected": "Collected in full through the QR. The milestone still awaits a real supplier payout.",
+      "closed": "The QR is closed (cancelled or expired); nothing was collected. You can create a new one.",
+      "manual": "Manual reconciliation needed: the amount or payOS status does not match.",
+      "onlyFinanceApprover": "Only the finance approver can create a collection QR.",
+      "states": {
+        "PENDING": "Awaiting payment",
+        "PROCESSING": "Processing",
+        "PAID": "Paid",
+        "CANCELLED": "Cancelled",
+        "EXPIRED": "Expired",
+        "UNDERPAID": "Underpaid",
+        "FAILED": "Failed"
+      }
+    },
+    "channel": {
+      "label": "Payment channel",
+      "simulator": "Simulator",
+      "qr": "Real QR (payOS)",
+      "simulatorHint": "Simulated transfer; no real money moves.",
+      "qrHint": "Creates a real payOS QR. Scanning collects money into the payOS channel account; it is not a supplier payout."
     }
   },
   "liveDecision": {

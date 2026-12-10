@@ -218,7 +218,10 @@ describe("payment approval: one milestone", () => {
     expect(within(panel).getByTestId("instruction-total")).toHaveTextContent(
       /9\.500\.000/,
     );
-    expect(within(panel).getByTestId("retry-payment-delivery")).toBeDisabled();
+    // The bank actions appear once the settlement mode (simulator or QR) is known.
+    expect(
+      await within(panel).findByTestId("retry-payment-delivery"),
+    ).toBeDisabled();
     // Due date and late-payment interest keep their rows and say they are not supported.
     expect(panel).toHaveTextContent(/Hạn thanh toán/);
     expect(panel).toHaveTextContent(/Lãi chậm trả/);

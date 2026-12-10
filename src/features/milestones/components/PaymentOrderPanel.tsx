@@ -1,12 +1,19 @@
 import "../i18n";
-import { Alert, Descriptions, Space, Tag } from "antd";
+import { Card, Descriptions, Divider, Space, Tag } from "antd";
+import {
+  CheckCircleFilled,
+  CloseCircleFilled,
+  ClockCircleFilled,
+  InfoCircleFilled,
+} from "@ant-design/icons";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "@/shared/lib/format";
 import { DecisionTag } from "@/shared/ui/DomainTags";
 import { Money } from "@/shared/ui/Money";
 import { TechnicalDetails, TrackingCode } from "@/shared/ui/TechnicalInfo";
 import { BankTransferActions } from "./BankTransferActions";
-import type { PaymentOrder } from "../paymentOrders";
+import { getBankTransfer, type PaymentOrder } from "../paymentOrders";
 
 /** A part of the old instruction that payment cannot give yet. */
 function Unsupported() {
@@ -19,29 +26,75 @@ export function PaymentOrderPanel({
   order,
   buyerName,
   hideBankActions = false,
+  trackTransfer = false,
 }: {
   order: PaymentOrder;
   /** Name of the buyer when execution gave it; the order itself carries only the organization id. */
   buyerName?: string;
   /** True when the parent screen renders `BankTransferPanel` separately to avoid duplicate actions. */
   hideBankActions?: boolean;
+  /**
+   * Display only: read the bank transfer (same query key as `BankTransferPanel`, so the
+   * request is shared) and describe the order by it. The order itself stays `APPROVED`;
+   * only the bank transfer knows whether the money has moved.
+   */
+  trackTransfer?: boolean;
 }) {
   const { t } = useTranslation("milestones");
-  const tone =
-    order.status === "FAILED"
+  const transferQuery = useQuery({
+    queryKey: ["payment-orders", "bank-transfer", order.id],
+    queryFn: ({ signal }) => getBankTransfer(order.id, signal),
+    enabled: trackTransfer,
+    retry: false,
+  });
+  const transferStatus = trackTransfer ? transferQuery.data?.status : undefined;
+  const tone = transferStatus
+    ? transferStatus === "SETTLED"
+      ? "success"
+      : transferStatus === "FAILED"
+        ? "error"
+        : transferStatus === "COLLECTED"
+          ? "info"
+          : "warning"
+    : order.status === "FAILED"
       ? "error"
       : order.status === "APPROVED"
         ? "info"
         : order.status === "SENT"
           ? "success"
           : "warning";
+  const title = transferStatus
+    ? t(`payment.order.transferState.${transferStatus}`)
+    : t(`payment.order.state.${order.status}`);
+  const color = {
+    success: "#16a34a",
+    error: "#dc2626",
+    warning: "#d97706",
+    info: "#2563eb",
+  }[tone];
+  const Icon = {
+    success: CheckCircleFilled,
+    error: CloseCircleFilled,
+    warning: ClockCircleFilled,
+    info: InfoCircleFilled,
+  }[tone];
+  // A neutral card: only the status line carries colour, so the facts below stay readable.
   return (
-    <Alert
-      type={tone}
-      showIcon
-      data-testid="payment-instruction"
-      title={t(`payment.order.state.${order.status}`)}
-      description={
+    <Card size="small" data-testid="payment-instruction">
+      <div
+        role="status"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          fontWeight: 600,
+        }}
+      >
+        <Icon style={{ color, fontSize: 18 }} />
+        <span style={{ color }}>{title}</span>
+      </div>
+      <Divider style={{ margin: "12px 0" }} />
+      {
         <Space orientation="vertical" size={8} style={{ width: "100%" }}>
           <Descriptions
             size="small"
@@ -105,6 +158,6 @@ export function PaymentOrderPanel({
           />
         </Space>
       }
-    />
+    </Card>
   );
 }
