@@ -62,7 +62,7 @@ describe("pageGeometry", () => {
     expect(area.y).toBeGreaterThan(268 * scale);
     expect(area.y + area.h!).toBeLessThan((399 - 12) * scale);
     expect(area.h).toBeGreaterThan(92);
-    // As wide as the block, from the label's margin; at least CodeCash's 240.
+    // As wide as the block, from the label's margin; at least 240.
     expect(area.x).toBeCloseTo(85 * scale, 1);
     expect(area.w).toBeGreaterThanOrEqual(240);
     // A signature placed in the middle of the space lies inside the area and on no text.

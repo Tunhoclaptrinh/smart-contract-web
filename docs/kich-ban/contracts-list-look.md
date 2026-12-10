@@ -1,6 +1,6 @@
-# Kịch bản: giao diện CodeCash cho danh sách, soạn và duyệt hợp đồng
+# Kịch bản: giao diện danh sách, soạn và duyệt hợp đồng
 
-Mục đích: ba màn hợp đồng trông như bản CodeCash cũ (ô đếm, văn bản xem trước cạnh form, thẻ tổng
+Mục đích: ba màn hợp đồng có ô đếm, văn bản xem trước cạnh form, thẻ tổng
 quan và dòng thời gian mốc), tiền hiện đủ đồng, trang chi tiết hiện tên hai bên và bộ luật.
 
 Tài khoản: `owner@novaan.vn` (bên mua, Chủ hợp đồng) và `supplier@phuminh.vn` (bên bán), mật khẩu
@@ -37,10 +37,10 @@ trước nằm dưới; trang chi tiết xếp một cột, khung trao đổi xu
 ## Tự động
 
 ```bash
-pnpm screenshots --scenario docs/kich-ban/contracts-codecash-look.scenario.json
-pnpm screenshots --scenario docs/kich-ban/contracts-codecash-look-supplier.scenario.json
+pnpm screenshots --scenario docs/kich-ban/contracts-list-look.scenario.json
+pnpm screenshots --scenario docs/kich-ban/contracts-list-look-supplier.scenario.json
 pnpm build && pnpm test:mobile   # /contracts, /contracts/new, /contracts/c-1 ở 390 px
 ```
 
-Ảnh: `docs/kich-ban/anh/contracts-codecash-look-*.png` (1280 và 390 px, mỗi bước chụp một ảnh),
+Ảnh: `docs/kich-ban/anh/contracts-list-look-*.png` (1280 và 390 px, mỗi bước chụp một ảnh),
 `docs/bao-cao/anh-giao-dien/contract-new-390.png`, `contract-review-390.png`.

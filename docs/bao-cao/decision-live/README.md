@@ -41,8 +41,7 @@ Chỉ `capabilities.decisionDetail` đổi thành true; tất cả cờ khác gi
 
 ## Bảng đối chiếu tệp
 
-Các component/page giữ tên, khung JSX và CSS đã phục hồi từ cùng đường dẫn trong
-`codecash/apps/web/src/features/milestones/`. Tên dưới đây tương đối với `src/features/milestones/`.
+Tên dưới đây tương đối với `src/features/milestones/`.
 
 | Tệp cũ / phần đã phục hồi | Tệp thay đổi | Khác biệt và lý do | Giữ từ bản BTL mới |
 | --- | --- | --- | --- |
@@ -59,7 +58,7 @@ Các component/page giữ tên, khung JSX và CSS đã phục hồi từ cùng �
 | Dịch đã port | locales/vi.json, locales/en.json | Cùng khóa mới; mô tả đúng VND/half-up/tỷ số | Namespace feature, chuyển vi/en |
 | Test và visual tool đã có | pages/restoredWorkflow.test.tsx, tools/visual-server.mjs | Giữ test cũ, đổi số panel chưa khả dụng hợp lệ; fixture visual bật riêng | Không giảm số test, fixture không vào bundle ứng dụng |
 | Chưa có | pages/decisionLive.test.tsx, lib/decision.test.ts, hooks/useLatestDecision.test.tsx, test/decision-fixture.json | MSW success/error/precision/scope và helper regression; dữ liệu nhỏ viết tay | renderWithApp + MSW, không Data Pack |
-| Tài liệu | CHANGELOG.md, docs/bao-cao/restore-milestones/API_THIEU.md, báo cáo/kịch bản này | Cập nhật endpoint đã có và phần còn thiếu | Không sửa tài liệu nền |
+| Tài liệu | CHANGELOG.md, báo cáo/kịch bản này | Cập nhật endpoint đã có và phần còn thiếu | Không sửa tài liệu nền |
 
 ## Chỗ chưa chốt / cần TV4 và TV5 biết
 
@@ -80,60 +79,10 @@ Kịch bản: [milestones-decision-live.md](../../kich-ban/milestones-decision-l
 [en](../../kich-ban/milestones-decision-live-en.scenario.json).
 Ảnh dùng fixture HTTP viết tay với pnpm dev; **không phải E2E backend thật**.
 Docker CLI/socket không có trong phiên: chưa dựng stack, chưa POST facts qua gateway bằng token demo.
-Không chạy ứng dụng cũ phụ thuộc MongoDB; dùng ảnh reference đã có từ lần phục hồi để đối chiếu khung.
 
 Ảnh viewport do `pnpm screenshots` tạo; ảnh `trace-full` là bản chụp toàn trang bổ sung bằng CDP
 sau khi mở các disclosure. Kiểm tự động cả bốn tổ hợp vi/en × 1280/390 cho thấy overflow ngang = 0,
 không vào ErrorBoundary; có banner RELEASE, variables và SHA-256. Không sửa script nền.
-
-| Ngôn ngữ / viewport | Reference cũ đã có | Quyết định API mới | Trace/metadata toàn trang |
-| --- | --- | --- | --- |
-| vi / 1280 | ![Cũ](../restore-milestones/anh/reference/vi/milestones-old-reference-vi-1280-19-decision.png) | ![Mới](anh/vi-1280-decision.png) | [Trace](anh/vi-1280-trace-full.png) |
-| vi / 390 | ![Cũ](../restore-milestones/anh/reference/vi/milestones-old-reference-vi-390-19-decision.png) | ![Mới](anh/vi-390-decision.png) | [Trace](anh/vi-390-trace-full.png) |
-| en / 1280 | ![Cũ](../restore-milestones/anh/reference/en/milestones-old-reference-en-1280-19-decision.png) | ![Mới](anh/en-1280-decision.png) | [Trace](anh/en-1280-trace-full.png) |
-| en / 390 | ![Cũ](../restore-milestones/anh/reference/en/milestones-old-reference-en-390-19-decision.png) | ![Mới](anh/en-390-decision.png) | [Trace](anh/en-390-trace-full.png) |
-
-
-## Số dòng và diff stat từng tệp đã phục hồi
-
-| Tệp | Dòng cũ | Dòng mới |
-| --- | ---: | ---: |
-| components/DecisionBanner.tsx | 237 | 293 |
-| components/DecisionTrace.tsx | 74 | 78 |
-| components/DecisionEventTable.tsx | 153 | 188 |
-| components/RulesPanel.tsx | 136 | 243 |
-| components/AmountsPanel.tsx | 119 | 166 |
-| components/ConditionsPanel.tsx | 135 | 158 |
-| components/VariablesPanel.tsx | 49 | 103 |
-| components/MilestoneJourney.tsx | 218 | 154 |
-| pages/MilestoneDecisionPage.tsx | 151 | 228 |
-| pages/ContractDetailPage.tsx | 1116 | 1443 |
-
-Khác biệt là adapter API/DTO, Money, quyền, i18n và trạng thái thiếu dữ liệu nêu trong bảng trên.
-CSS module giữ nguyên; không dùng số dòng để thay thế kiểm bố cục.
-
-```text
-.../milestones/components/DecisionBanner.tsx       | 180 ++++++++++++++-------
- 1 file changed, 118 insertions(+), 62 deletions(-)
-.../milestones/components/DecisionTrace.tsx        | 68 ++++++++++++----------
- 1 file changed, 36 insertions(+), 32 deletions(-)
-.../milestones/components/DecisionEventTable.tsx   | 39 ++++++++++++++++++++--
- 1 file changed, 37 insertions(+), 2 deletions(-)
-.../features/milestones/components/RulesPanel.tsx  | 141 ++++++++++++++++++---
- 1 file changed, 124 insertions(+), 17 deletions(-)
-.../milestones/components/AmountsPanel.tsx         | 115 +++++++++++++++------
- 1 file changed, 81 insertions(+), 34 deletions(-)
-.../milestones/components/ConditionsPanel.tsx      | 109 +++++++++++++--------
- 1 file changed, 66 insertions(+), 43 deletions(-)
-.../milestones/components/VariablesPanel.tsx       | 68 +++++++++++++++++++---
- 1 file changed, 61 insertions(+), 7 deletions(-)
-.../milestones/components/MilestoneJourney.tsx     | 234 ++++++++-------------
- 1 file changed, 85 insertions(+), 149 deletions(-)
-.../milestones/pages/MilestoneDecisionPage.tsx     | 309 +++++++++++++--------
- 1 file changed, 193 insertions(+), 116 deletions(-)
-.../milestones/pages/ContractDetailPage.tsx        | 833 ++++++++++++++-------
- 1 file changed, 580 insertions(+), 253 deletions(-)
-```
 
 
 ## Kết quả kiểm tra cuối

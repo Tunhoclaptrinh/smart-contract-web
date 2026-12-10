@@ -43,10 +43,6 @@ Chrome kiểm tra hợp đồng `B010-2026-0019`: PDF thật, đặt vị trí, 
 
 Màn thiết bị được kiểm tra thành công/sai mã/hết hạn/khác tài khoản bằng MSW. Không coi đó là thử nghiệm USB Token hoặc CA thương mại thật.
 
-## Đối chiếu CodeCash
-
-PR #47 đã có báo cáo và scenario chuyển 5 màn. Bản này giữ cấu trúc đó, chỉ điều chỉnh API, cách đọc PDF và các lỗi được mô tả ở trên. Repo `codecash` giữ nguyên chỉ đọc. Ảnh trong báo cáo là bản tích hợp; không khẳng định đã chạy CodeCash song song để chụp đối chiếu trực tiếp.
-
 ## Phạm vi PR
 
 Chỉ frontend, tài liệu và test frontend. Không đưa Newman/F3/backend vào PR này; không sửa nội dung hoặc trạng thái hợp đồng do người dùng tạo để ép luồng ký chạy qua.

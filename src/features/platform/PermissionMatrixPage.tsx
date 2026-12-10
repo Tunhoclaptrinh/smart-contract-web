@@ -85,8 +85,8 @@ const granted = (scope: EditableScope | undefined): scope is PermissionScope =>
   !!scope && scope !== "none";
 
 /**
- * The permission matrix the API enforces, laid out as CodeCash's read-only matrix (statistics per
- * role, module tabs, search, filters, holders, detail). Unlike CodeCash, the administrator changes
+ * The permission matrix the API enforces, laid out as a read-only matrix (statistics per
+ * role, module tabs, search, filters, holders, detail). The administrator changes
  * a role's scope in place; every change asks for a reason and is kept in the history below.
  */
 function PermissionMatrixPage() {

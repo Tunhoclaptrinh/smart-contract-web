@@ -24,7 +24,7 @@ bấm "Khôi phục mặc định".
 
 ## Kịch bản chính (quản trị hệ thống)
 
-1. Mở `/platform/permissions`. **Mong đợi:** bố cục như ma trận CodeCash: ô thống kê số quyền của
+1. Mở `/platform/permissions`. **Mong đợi:** bố cục ma trận quyền: ô thống kê số quyền của
    từng vai trò, tab theo phân hệ, ô tìm, bộ lọc, xuất; bảng quyền theo hàng (tên kèm mã), vai trò theo
    cột, mỗi ô một danh sách chọn phạm vi có màu, cột số người đang giữ quyền, nút xem chi tiết; nhãn
    "Phiên bản N" cạnh tiêu đề; nút "Khôi phục mặc định"; mục "Lịch sử thay đổi" bên dưới.

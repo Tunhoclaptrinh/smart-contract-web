@@ -355,7 +355,7 @@ async function peopleNames(
 /**
  * The document of an agreed contract nobody uploaded a file for: the contract sample the drafter
  * previewed (`POST /contracts/samples`), with its "VỊ TRÍ KÝ nn" page, stored as the primary
- * document as CodeCash signed its generated contract. Signing's own generated summary lacks the
+ * document the way a generated contract is signed. Signing's own generated summary lacks the
  * Vietnamese glyphs and the printed signing areas; it stays the fallback when the sample cannot
  * be drawn or stored.
  */

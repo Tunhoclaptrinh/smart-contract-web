@@ -409,7 +409,7 @@ describe("permission history and narrow screens", () => {
       window.matchMedia = stub;
     }
   });
-  it("lists the matrix as cards on a phone, as CodeCash does", async () => {
+  it("lists the matrix as cards on a phone", async () => {
     const stub = window.matchMedia;
     window.matchMedia = (query: string) => ({ ...stub(query), matches: false });
     try {

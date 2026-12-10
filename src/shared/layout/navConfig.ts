@@ -133,7 +133,7 @@ const contracts: NavItem = {
   labelKey: "nav.contracts",
 };
 
-/** Starts a new contract (TV2), as CodeCash's "Upload contract"; shown to who may draft. */
+/** Starts a new contract (TV2); shown to who may draft. */
 const upload: NavItem = {
   key: "upload",
   to: "/contracts/new",

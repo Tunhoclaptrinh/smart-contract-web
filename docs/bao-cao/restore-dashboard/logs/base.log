@@ -1,2 +1,0 @@
-$ node scripts/check-base-untouched.mjs
-base check passed: 287 changed file(s), none of them base (vs origin/base)

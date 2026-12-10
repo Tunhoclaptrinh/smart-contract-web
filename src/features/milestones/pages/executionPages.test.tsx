@@ -237,7 +237,7 @@ describe("execution task inbox", () => {
     );
     expect(await screen.findByText("Task contract destination")).toBeVisible();
   });
-  it("filters the inbox by the selected CodeCash group tab", async () => {
+  it("filters the inbox by the selected group tab", async () => {
     server.use(
       http.get("*/api/v1/tasks", () =>
         ok(

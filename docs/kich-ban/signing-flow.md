@@ -1,6 +1,6 @@
 # Kịch bản: Luồng ký số & xác minh (`/contracts/:id/sign-positions`, `/signing`, `/signing/:stepNo`, `/verify/:id?`, `/public/verify`, `/device`)
 
-Mục đích: kiểm tra 5 màn ký chép từ CodeCash (`SignaturePositionsPage`, `SigningFlowPage`, `SigningMethodPage`, `SignatureVerificationPage`, `DevicePage`) cùng trang tra cứu công khai (`/public/verify`) kết nối API thật của `btl-backend-signing` và `btl-backend-contract`.
+Mục đích: kiểm tra 5 màn ký (`SignaturePositionsPage`, `SigningFlowPage`, `SigningMethodPage`, `SignatureVerificationPage`, `DevicePage`) cùng trang tra cứu công khai (`/public/verify`) kết nối API thật của `btl-backend-signing` và `btl-backend-contract`.
 
 Tài khoản: `owner@novaan.vn` (bên mua, có `contracts:signature-slots`, `signing:sign`, `signing:verify`), `supplier@phuminh.vn` (bên cung cấp, có `signing:sign`, `signing:verify`), mật khẩu `Passw0rd!`. Stack chạy như `docs/kich-ban/README.md`.
 
