@@ -51,7 +51,7 @@ src/
   shared/            app shell: api client, auth, layout, ui helpers (<Money>, <MoneyInput>), lib
   i18n/, locales/    vi and en, one JSON per namespace
 packages/
-  ui/                base components, hooks and theme (ported from UniFlow via CodeCash)
+  ui/                base components, hooks and theme (ported from UniFlow)
   contracts/         types and resource/permission definitions the app reads
   api-client/        typed HTTP client
   config/            shared TypeScript config
@@ -89,8 +89,7 @@ packages/config/     cấu hình TypeScript dùng chung
 ```
 
 [CLAUDE.md](CLAUDE.md) và [AGENTS.md](AGENTS.md) hướng dẫn đóng góp và phạm vi sửa mã.
-Tài liệu thiết kế khởi tạo và đối chiếu nguồn được giữ tại [docs/PHAN_TICH.md](docs/PHAN_TICH.md),
-[docs/DOI_CHIEU_CODECASH.md](docs/DOI_CHIEU_CODECASH.md); lịch sử thay đổi ở [CHANGELOG.md](CHANGELOG.md).
+Tài liệu thiết kế khởi tạo được giữ tại [docs/PHAN_TICH.md](docs/PHAN_TICH.md); lịch sử thay đổi ở [CHANGELOG.md](CHANGELOG.md).
 
 ## Triển khai Vercel Hobby
 

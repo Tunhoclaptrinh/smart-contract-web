@@ -2,19 +2,12 @@
 
 <!-- Màn hoặc tính năng, và vì sao. -->
 
-## Nếu PR chuyển một màn từ CodeCash (bắt buộc, thiếu thì PR bị trả)
+## Nếu PR thêm hoặc đổi một màn
 
-- [ ] Bảng đối chiếu `tệp cũ → tệp mới → khác gì → vì sao`, đủ mọi tệp của màn cũ.
-- [ ] Danh sách chức năng của màn cũ, mỗi dòng ghi đã giữ hay lý do bỏ.
-- [ ] Ảnh chụp cạnh nhau màn cũ và màn mới (1280 px và 390 px).
-- [ ] Không bỏ cột, tab, bộ lọc, biểu đồ, panel, hành động; phần backend chưa có dữ liệu vẫn còn
-      giao diện với trạng thái rỗng.
-- [ ] Chỉ đổi: lời gọi API, tiền (`<Money>`), quyền, chữ (i18n vi và en), tên dự án.
-- [ ] Kết quả `git diff --no-index --stat ../codecash/apps/web/src/features/<x> src/features/<x>`:
-
-```text
-
-```
+- [ ] Danh sách chức năng của màn (khu vực, cột, tab, bộ lọc, hành động) và API nó gọi.
+- [ ] Ảnh chụp màn (1280 px và 390 px).
+- [ ] Phần backend chưa có dữ liệu vẫn còn giao diện với trạng thái rỗng.
+- [ ] Tiền qua `<Money>`, quyền qua `withPermission` / `<Can>`, chữ qua i18n (vi và en).
 
 ## Kịch bản bấm test và ảnh (mọi tính năng mới hoặc cải thiện)
 

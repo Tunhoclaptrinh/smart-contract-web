@@ -10,11 +10,11 @@ Dựng **phần nền** của web app trước khi có nghiệp vụ: bộ thàn
 
 ## Nguồn
 
-Lấy từ CodeCash (`apps/web`, `packages/ui`, `packages/contracts`, `packages/api-client`, `packages/config`) bản `c667ec4`, đã chạy ổn định và qua kiểm thử. Đi theo đúng thứ tự CodeCash đã lớn lên: cấu hình → gói dùng chung → giao diện nền → tầng dữ liệu → vỏ ứng dụng → CRUD → kiểm thử.
+Phần nền gồm `src` (web), `packages/ui`, `packages/contracts`, `packages/api-client`, `packages/config`, đã chạy ổn định và qua kiểm thử. Thứ tự dựng: cấu hình → gói dùng chung → giao diện nền → tầng dữ liệu → vỏ ứng dụng → CRUD → kiểm thử.
 
-| Lấy                                                                                  | Không lấy ở phần nền                                                    |
+| Gồm                                                                                  | Không lấy ở phần nền                                                    |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `packages/ui` (bộ UniFlow: DataTable, FormModal, DetailModal, hook danh sách, theme) | Màn nghiệp vụ trong `apps/web/src/features` (trừ CRUD và ma trận quyền) |
+| `packages/ui` (bộ UniFlow: DataTable, FormModal, DetailModal, hook danh sách, theme) | Màn nghiệp vụ trong `src/features` (trừ CRUD và ma trận quyền) |
 | `src/shared` (api, auth, layout, lib, ui chung), `src/i18n`, `src/styles`            | Thành phần riêng của hợp đồng và ký (xem trước hợp đồng, vị trí ký…)    |
 | Locale `common`, `platform`, `domain`, `audit`, `contracts`, `dashboard`             | Hướng dẫn sử dụng theo nghiệp vụ, thiết bị ký                           |
 | `ResourcePage` (CRUD + lọc + nhập/xuất), `PermissionMatrixPage`                      |                                                                         |
